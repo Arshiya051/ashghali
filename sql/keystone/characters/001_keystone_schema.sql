@@ -56,21 +56,24 @@ CREATE TABLE IF NOT EXISTS `keystone_dungeon_config` (
   PRIMARY KEY (`map_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- difficulty_mask uses spawnMask-compatible bits: 1=Normal, 2=Heroic, 3=both.
 CREATE TABLE IF NOT EXISTS `keystone_boss_data` (
   `map_id` SMALLINT UNSIGNED NOT NULL,
+  `difficulty_mask` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   `boss_id` TINYINT UNSIGNED NOT NULL,
   `creature_entry` INT UNSIGNED NOT NULL,
   `display_order` TINYINT UNSIGNED NOT NULL DEFAULT 0,
-  PRIMARY KEY (`map_id`, `boss_id`),
-  UNIQUE KEY `uq_keystone_boss_entry` (`map_id`, `creature_entry`)
+  PRIMARY KEY (`map_id`, `difficulty_mask`, `boss_id`),
+  UNIQUE KEY `uq_keystone_boss_entry` (`map_id`, `difficulty_mask`, `creature_entry`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `keystone_creature_forces` (
   `map_id` SMALLINT UNSIGNED NOT NULL,
+  `difficulty_mask` TINYINT UNSIGNED NOT NULL DEFAULT 1,
   `creature_entry` INT UNSIGNED NOT NULL,
   `forces_value` SMALLINT UNSIGNED NOT NULL DEFAULT 1,
   `is_boss` TINYINT(1) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`map_id`, `creature_entry`)
+  PRIMARY KEY (`map_id`, `difficulty_mask`, `creature_entry`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `keystone_best_runs` (
