@@ -727,8 +727,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "SELECT map_id, keystone_level, is_depleted, active_run_id FROM character_keystone "
         "WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_LOCK,
-        "UPDATE character_keystone SET active_run_id = ? WHERE guid = ? AND item_guid = ? "
-        "AND map_id = ? AND keystone_level = ? AND is_depleted = 0 AND active_run_id IS NULL", CONNECTION_BOTH);
+        "UPDATE character_keystone SET active_run_id = ?, is_depleted = 0 WHERE guid = ? AND item_guid = ? "
+        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL", CONNECTION_BOTH);
     PrepareStatement(CHAR_SEL_KEYSTONE_LOCK,
         "SELECT active_run_id FROM character_keystone WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_ITEM,
@@ -788,7 +788,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_INS_KEYSTONE_ACTIVE_INSTANCE,
         "INSERT INTO keystone_active_instances (map_id, instance_id, run_id, key_owner_guid, key_item_guid) "
         "SELECT ?, ?, ?, ?, ? FROM character_keystone WHERE guid = ? AND item_guid = ? "
-        "AND map_id = ? AND keystone_level = ? AND is_depleted = 0 AND active_run_id IS NULL", CONNECTION_BOTH);
+        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL", CONNECTION_BOTH);
     PrepareStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCE,
         "DELETE FROM keystone_active_instances WHERE run_id = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCES,
