@@ -36,7 +36,7 @@ Before consuming/locking a Keystone, validate all of the following:
 1. Player is inside the intended supported heroic dungeon instance.
 2. Dungeon config exists and is enabled.
 3. Item exists, belongs to the activating player, is the configured Keystone item, and has a valid non-depleted record.
-4. The group is non-raid and contains one to five players; pilot policy requires exactly five only if explicitly configured later. The implementation baseline is a party of at most five, not an unconditional five-player requirement.
+4. The group is non-raid and contains exactly five players, matching the agreed pilot roster size.
 5. Every roster member is online, in the same group, on the same map/instance, and eligible for the selected difficulty.
 6. No active run already owns the target instance.
 7. Boss and force configuration for the exact difficulty is available.
