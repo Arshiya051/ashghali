@@ -583,16 +583,12 @@ void Unit::DealDamageMods(Unit* victim, uint32 &damage, uint32* absorb)
     }
 }
 
-static KeystoneRunController* GetActiveKeystoneController(Unit* unit)
+static KeystoneRunController* GetInstanceKeystoneController(Unit* unit)
 {
     if (!unit)
         return NULL;
 
-    Creature* creature = unit->ToCreature();
-    if (!creature || creature->GetCharmerOrOwnerPlayerOrPlayerItself())
-        return NULL;
-
-    InstanceScript* instanceScript = creature->GetInstanceScript();
+    InstanceScript* instanceScript = unit->GetInstanceScript();
     if (!instanceScript)
         return NULL;
 
@@ -600,9 +596,24 @@ static KeystoneRunController* GetActiveKeystoneController(Unit* unit)
     return controller && controller->IsActive() ? controller : NULL;
 }
 
+static KeystoneRunController* GetActiveKeystoneController(Unit* unit)
+{
+    Creature* creature = unit ? unit->ToCreature() : NULL;
+    if (!creature || creature->GetCharmerOrOwnerPlayerOrPlayerItself())
+        return NULL;
+
+    return GetInstanceKeystoneController(unit);
+}
+
 uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDamage, DamageEffectType damagetype, SpellSchoolMask damageSchoolMask, SpellInfo const* spellProto, bool durabilityLoss, bool splitted)
 {
     if (!victim)
+        return 0;
+
+    KeystoneRunController* attackerRun = GetInstanceKeystoneController(this);
+    KeystoneRunController* victimRun = GetInstanceKeystoneController(victim);
+    if ((attackerRun && attackerRun->GetStatus() == KEYSTONE_RUN_COUNTDOWN) ||
+        (victimRun && victimRun->GetStatus() == KEYSTONE_RUN_COUNTDOWN))
         return 0;
 
     // Scale NPC creature health lazily for already-loaded mobs, and scale all
