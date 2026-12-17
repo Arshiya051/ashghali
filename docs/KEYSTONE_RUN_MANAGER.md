@@ -322,3 +322,19 @@ A depleted key remains reusable at its current level for another attempt. The ne
 The configured `health_damage_multiplier_per_level` is now applied as `multiplier^(keystoneLevel - 2)`; the default baseline is 1.08 and the value must be at least 1.0. Creature health is scaled at spawn, and already-loaded NPC creatures are scaled lazily before their first damage interaction. NPC creature outgoing damage is multiplied in the central `Unit::DealDamage` path, covering melee and spell damage. Player-controlled pets are deliberately excluded. This remains an experimental per-dungeon setting and should be tuned only after staging tests.
 
 Individual affix effects (the mechanics behind tiers 1/2/3) are still deferred; only the +4/+7/+10 tier gates and addon display are implemented.
+
+
+## CharacterDatabase repository groundwork added
+
+`KeystoneDatabaseRepository.{h,cpp}` now uses this fork's real CharacterDatabase API and registered prepared statements:
+- Reads schema readiness, enabled dungeon configuration, difficulty-specific boss/forces mappings, key records, and active-instance reservations.
+- Creates a run ID using the fork's registered `UUID_SHORT()` query.
+- Creates the active-instance reservation, locks the exact non-depleted key, inserts the run, and inserts all five unique roster GUIDs in one `SQLTransaction`.
+- Verifies the run row, all five member rows, key lock, and active-instance reservation after commit because this fork's `DirectCommitTransaction` returns `void`.
+- Compensates a failed/incomplete creation by releasing only the key lock and active-instance row associated with the generated run ID.
+- Provides startup recovery that releases stale key locks, marks persisted active runs `INTERRUPTED`, and clears ephemeral active-instance reservations.
+- Provides a bounded snapshot write method; callers must checkpoint on state changes and a modest interval, not every map tick.
+
+The active-instance guard is now a separate additive table with unique constraints on (map, instance), run ID, and key owner/item. This closes the race where two different items could otherwise attempt to start runs in the same live instance, or one item could be reserved by two instances. Fresh installs receive it in migration 001; existing Keystone installs receive it through migration 004.
+
+This repository is still an isolated persistence layer. It is not yet invoked by item activation, startup initialization, or InstanceScript. Group membership, map ownership, item template validation, and GM policy must be checked by the future world-facing manager before calling `CreateRun`. The item entry remains intentionally unconfigured.
