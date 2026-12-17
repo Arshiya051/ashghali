@@ -681,9 +681,6 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "FROM keystone_dungeon_config WHERE map_id = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_RUN_SNAPSHOT,
         "UPDATE keystone_runs SET state = ?, elapsed_ms = ?, forces_current = ?, deaths = ? WHERE run_id = ? "
-        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_UPD_KEYSTONE_INTERRUPT_ACTIVE,
-        "UPDATE keystone_runs SET state = 'INTERRUPTED', finished_at = NOW() "
-        "WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_SYNCH);
+        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_ASYNC);
 
 }
