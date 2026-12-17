@@ -710,7 +710,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
 
     PrepareStatement(CHAR_UPD_KEYSTONE_RUN_TERMINAL,
-        "UPDATE keystone_runs SET state = ?, finished_at = NOW(), result_level = ? "
+        "UPDATE keystone_runs SET state = ?, finished_at = NOW(), result_level = ?, "
+        "elapsed_ms = ?, forces_current = ?, deaths = ? "
         "WHERE run_id = ? AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
     PrepareStatement(CHAR_SEL_KEYSTONE_RUN_STATE,
         "SELECT state FROM keystone_runs WHERE run_id = ?", CONNECTION_SYNCH);
