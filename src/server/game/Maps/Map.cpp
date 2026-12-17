@@ -2369,11 +2369,11 @@ bool InstanceMap::CanEnter(Player* player)
 
     // Active Keystone instances are locked to their immutable five-player roster.
     // This check intentionally precedes the normal GM bypass.
-    bool const activeKeystoneRun = i_data && i_data->GetKeystoneRunController() &&
-        i_data->GetKeystoneRunController()->IsActive();
-    bool const keystoneRosterMember = activeKeystoneRun &&
+    bool const keystoneRosterLocked = i_data && i_data->GetKeystoneRunController() &&
+        i_data->GetKeystoneRunController()->IsRosterLocked();
+    bool const keystoneRosterMember = keystoneRosterLocked &&
         i_data->GetKeystoneRunController()->GetRoster().CanEnter(player->GetGUIDLow());
-    if (activeKeystoneRun && !keystoneRosterMember)
+    if (keystoneRosterLocked && !keystoneRosterMember)
     {
         player->SendTransferAborted(GetId(), TRANSFER_ABORT_MAX_PLAYERS);
         return false;
