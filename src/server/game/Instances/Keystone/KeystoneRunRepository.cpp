@@ -233,7 +233,7 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
     KeystoneItemRecord keyRecord;
     if (!LoadKeystoneForItem(keyOwnerGuid, keyItemGuid, keyRecord) ||
         keyRecord.MapId != mapId || keyRecord.Level != keystoneLevel ||
-        keyRecord.IsDepleted || keyRecord.ActiveRunId)
+        keyRecord.ActiveRunId)
         return false;
 
     PreparedStatement* activeInstanceStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_ACTIVE_INSTANCE);
