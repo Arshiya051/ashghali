@@ -7,11 +7,15 @@ This folder contains additive migrations for the Keystone Pilot.
 1. Back up the character database.
 2. Select the character database in your MySQL client.
 3. Execute `characters/001_keystone_schema.sql`.
-4. Verify that the seven `keystone_*` / `character_keystone` tables exist.
+4. Execute `characters/002_pilot_boss_seed.sql` to register the audited pilot bosses.
+5. Verify that the seven `keystone_*` / `character_keystone` tables exist and that
+   the boss rows are present for the intended difficulty masks.
 
-The migration is safe to re-run for table creation and does not drop, rename, or
-modify existing tables. It intentionally does not insert dungeon creature
-entries: those values must be checked against the live World database first.
+The schema migration is safe to re-run for table creation and does not drop,
+rename, or modify existing server tables. The boss seed is idempotent. It only
+registers boss identity; it does not enable either dungeon or guess Enemy Forces
+values. Force entries and time limits remain disabled/unconfigured until they
+are validated in-game on a staging realm.
 
 ## Database separation
 
