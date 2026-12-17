@@ -315,3 +315,10 @@ The run rules expose the agreed Classic thresholds: no affix tier below +4, tier
 
 
 A depleted key remains reusable at its current level for another attempt. The next successful reservation clears the depleted marker while locking the item to the new run; a later overtime result marks it depleted again. This avoids permanently bricking a pilot key while retaining the overtime result state for the UI and run history.
+
+
+## Experimental combat scaling added
+
+The configured `health_damage_multiplier_per_level` is now applied as `multiplier^(keystoneLevel - 2)`; the default baseline is 1.08 and the value must be at least 1.0. Creature health is scaled at spawn, and already-loaded NPC creatures are scaled lazily before their first damage interaction. NPC creature outgoing damage is multiplied in the central `Unit::DealDamage` path, covering melee and spell damage. Player-controlled pets are deliberately excluded. This remains an experimental per-dungeon setting and should be tuned only after staging tests.
+
+Individual affix effects (the mechanics behind tiers 1/2/3) are still deferred; only the +4/+7/+10 tier gates and addon display are implemented.
