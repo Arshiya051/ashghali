@@ -37,7 +37,7 @@ class Guild;
 
 
 InstanceScript::InstanceScript(Map* map)
-    : instance(map), completedEncounters(0), keystoneController(new KeystoneRunController())
+    : instance(map), completedEncounters(0), keystoneController(new KeystoneRunController(this))
 {
 }
 
