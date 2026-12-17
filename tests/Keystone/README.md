@@ -15,6 +15,7 @@ g++ -std=c++11 \
   src/server/game/Instances/Keystone/KeystoneRunRoster.cpp \
   src/server/game/Instances/Keystone/KeystoneRunProgress.cpp \
   src/server/game/Instances/Keystone/KeystoneCreatureCredit.cpp \
+  src/server/game/Instances/Keystone/KeystoneRunRules.cpp \
   -o KeystonePrimitivesTests
 
 ./KeystonePrimitivesTests
@@ -35,5 +36,6 @@ If this fork's build uses a different C++ standard or the shared headers require
 - Completion requiring both all bosses and the configured Enemy Forces threshold.
 - Invalid objective configuration and saturating force/death counters.
 - Per-run creature GUID deduplication, including respawn duplicate rejection.
+- +1/+2/+3 timed key-upgrade thresholds, boundary percentages, and max-level cap.
 
 These tests do not validate database persistence, map hooks, group membership, item use, eligible creature-kill credit, boss event integration, or reward delivery. They must not be interpreted as an end-to-end Keystone test. They have not been compiled or executed in this environment.
