@@ -124,6 +124,16 @@ static void TestObjectiveProgressValidationAndSaturation()
 
 
 
+static void TestScalingMultiplier()
+{
+    assert(KeystoneCalculateScalingMultiplier(1.08f, 2) == 1.0f);
+    assert(KeystoneCalculateScalingMultiplier(1.08f, 3) > 1.079f);
+    assert(KeystoneCalculateScalingMultiplier(1.08f, 3) < 1.081f);
+    assert(KeystoneCalculateScalingMultiplier(1.08f, 4) > 1.166f);
+    assert(KeystoneCalculateScalingMultiplier(1.08f, 4) < 1.167f);
+    assert(KeystoneCalculateScalingMultiplier(0.90f, 10) == 1.0f);
+}
+
 static void TestAffixTierGates()
 {
     assert(KeystoneGetAffixTier(2) == 0);
@@ -176,5 +186,6 @@ int main()
     TestCreatureCreditDeduplication();
     TestTimedUpgradeRules();
     TestAffixTierGates();
+    TestScalingMultiplier();
     return 0;
 }
