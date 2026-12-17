@@ -45,6 +45,12 @@ InstanceScript::~InstanceScript()
     delete keystoneController;
 }
 
+void InstanceScript::UpdateKeystone(uint32 diff)
+{
+    if (keystoneController)
+        keystoneController->Update(diff);
+}
+
 void InstanceScript::OnKeystoneCreatureKill(Creature* creature, Unit* /*killer*/, Player* creditedPlayer)
 {
     if (keystoneController)
