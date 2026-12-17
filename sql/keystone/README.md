@@ -13,7 +13,7 @@ Fresh installations must not run migration 002; its changes are already included
 
 ## Upgrade from the original 001 schema
 
-If the original schema has already been installed, back up the character database and execute `characters/002_keystone_runtime_safety.sql` exactly once.
+If the original schema has already been installed, back up the character database and execute `characters/002_keystone_runtime_safety.sql` and then `characters/003_keystone_item_run_lock.sql`, each exactly once.
 
 Migration 002:
 - Removes the unique constraint on `(map_id, instance_id)`, because instance IDs can be reused after unload/reset.
