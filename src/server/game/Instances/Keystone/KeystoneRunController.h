@@ -17,11 +17,12 @@
 
 class Creature;
 class Player;
+class InstanceScript;
 
 class KeystoneRunController
 {
 public:
-    KeystoneRunController();
+    explicit KeystoneRunController(InstanceScript* instance);
 
     // A controller instance is single-use. The caller must validate the exact
     // five-player group and target instance before calling Start.
@@ -59,6 +60,8 @@ private:
     uint32 _checkpointTimer;
     uint8 _keystoneLevel;
     bool _started;
+    InstanceScript* _instance;
+    uint32 _lastReportedSecond;
 };
 
 #endif
