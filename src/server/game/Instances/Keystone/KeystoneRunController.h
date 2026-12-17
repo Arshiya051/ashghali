@@ -40,6 +40,7 @@ public:
     bool Interrupt();
 
     bool IsActive() const { return _started && _state.IsActive(); }
+    bool IsRosterLocked() const { return _started && _state.GetStatus() != KEYSTONE_RUN_FAILED && _state.GetStatus() != KEYSTONE_RUN_INTERRUPTED; }
     bool IsScalingActive() const { return _started && _state.GetStatus() != KEYSTONE_RUN_FAILED && _state.GetStatus() != KEYSTONE_RUN_INTERRUPTED; }
     KeystoneRunStatus GetStatus() const { return _state.GetStatus(); }
     uint64 GetRunId() const { return _runId; }
@@ -66,6 +67,7 @@ private:
     uint32 _keyOwnerGuid;
     uint32 _keyItemGuid;
     bool _started;
+    bool _depleted;
     InstanceScript* _instance;
     uint32 _lastReportedSecond;
     uint32 _completionRetryTimer;
