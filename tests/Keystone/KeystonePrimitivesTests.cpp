@@ -1,4 +1,5 @@
 #include "KeystoneRunProgress.h"
+#include "KeystoneCreatureCredit.h"
 #include "KeystoneRunRoster.h"
 #include "KeystoneRunState.h"
 
@@ -120,6 +121,24 @@ static void TestObjectiveProgressValidationAndSaturation()
     assert(progress.GetDeaths() == 1);
 }
 
+
+static void TestCreatureCreditDeduplication()
+{
+    KeystoneRunProgress progress(1, 100);
+    KeystoneCreatureCredit credit;
+
+    assert(!credit.Credit(0, 10, progress));
+    assert(!credit.Credit(1000, 0, progress));
+    assert(credit.Credit(1000, 10, progress));
+    assert(credit.HasCredited(1000));
+    assert(!credit.Credit(1000, 10, progress)); // same spawn/respawn cannot double count
+    assert(progress.GetCurrentForces() == 10);
+    assert(credit.GetCreditedCount() == 1);
+
+    assert(credit.Credit(1001, 90, progress));
+    assert(progress.GetCurrentForces() == 100);
+}
+
 int main()
 {
     TestCountdownAndTimer();
@@ -128,5 +147,6 @@ int main()
     TestRosterFreezeAndReconnect();
     TestObjectiveProgress();
     TestObjectiveProgressValidationAndSaturation();
+    TestCreatureCreditDeduplication();
     return 0;
 }
