@@ -48,15 +48,16 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
         return false;
 
     uint32 const timeLimitMs = uint32(_config.TimeLimitSeconds) * 1000;
-    if (!_state.StartCountdown(10000, timeLimitMs))
-        return false;
 
     uint64 createdRunId = 0;
     if (!KeystoneRunRepository::CreateRun(mapId, instanceId, difficulty,
         keystoneLevel, timeLimitMs, _config.RequiredForces,
         keyOwnerGuid, keyItemGuid, roster, createdRunId))
+        return false;
+
+    if (!_state.StartCountdown(10000, timeLimitMs))
     {
-        _state.Fail();
+        KeystoneRunRepository::TerminalizeRun(createdRunId, KEYSTONE_RUN_INTERRUPTED, false, 0);
         return false;
     }
 
