@@ -51,7 +51,7 @@ InstanceScript::~InstanceScript()
 
 void InstanceScript::DoSendKeystoneMessage(char const* format, ...)
 {
-    InstanceMap::PlayerList const& players = instance->GetPlayers();
+    Map::PlayerList const& players = instance->GetPlayers();
     if (players.isEmpty())
         return;
 
