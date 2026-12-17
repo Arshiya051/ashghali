@@ -23,7 +23,7 @@
 #include "GameObject.h"
 #include "Group.h"
 #include "InstanceScript.h"
-#include "KeystoneRunController.h"
+#include "Keystone/KeystoneRunController.h"
 #include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
