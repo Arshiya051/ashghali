@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS `keystone_runs` (
   `instance_id` INT UNSIGNED NOT NULL,
   `difficulty` TINYINT UNSIGNED NOT NULL,
   `keystone_level` TINYINT UNSIGNED NOT NULL,
+  `key_owner_guid` INT UNSIGNED NOT NULL,
+  `key_item_guid` INT UNSIGNED NOT NULL,
   `state` VARCHAR(16) NOT NULL DEFAULT 'COUNTDOWN',
   `started_at` DATETIME NULL,
   `finished_at` DATETIME NULL,
@@ -38,7 +40,8 @@ CREATE TABLE IF NOT EXISTS `keystone_runs` (
   -- Instance IDs can be reused after an instance is unloaded/reset.
   -- Runtime code must enforce one active run per live instance.
   KEY `idx_keystone_instance` (`map_id`, `instance_id`),
-  KEY `idx_keystone_runs_state_created` (`state`, `created_at`)
+  KEY `idx_keystone_runs_state_created` (`state`, `created_at`),
+  KEY `idx_keystone_run_key` (`key_owner_guid`, `key_item_guid`, `state`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `keystone_run_members` (
