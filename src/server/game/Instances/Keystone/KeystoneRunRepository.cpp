@@ -305,7 +305,8 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
 
 
 bool KeystoneRunRepository::CompleteRunWithReward(uint64 runId, uint32 ownerGuid, uint32 itemGuid,
-    uint8 newKeyLevel, bool depleted, uint32 bestTimeMs, uint8 bestLevel)
+    uint8 newKeyLevel, bool depleted, uint32 elapsedMs, uint32 forcesCurrent,
+    uint16 deaths, uint8 bestLevel)
 {
     if (!runId || !ownerGuid || !itemGuid || !newKeyLevel)
         return false;
@@ -314,10 +315,13 @@ bool KeystoneRunRepository::CompleteRunWithReward(uint64 runId, uint32 ownerGuid
 
     PreparedStatement* claimStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_COMPLETE_REWARD);
     claimStmt->setUInt8(0, depleted ? 0 : newKeyLevel);
-    claimStmt->setUInt64(1, runId);
-    claimStmt->setUInt32(2, ownerGuid);
-    claimStmt->setUInt32(3, itemGuid);
+    claimStmt->setUInt32(1, elapsedMs);
+    claimStmt->setUInt32(2, forcesCurrent);
+    claimStmt->setUInt16(3, deaths);
     claimStmt->setUInt64(4, runId);
+    claimStmt->setUInt32(5, ownerGuid);
+    claimStmt->setUInt32(6, itemGuid);
+    claimStmt->setUInt64(7, runId);
     transaction->Append(claimStmt);
 
     PreparedStatement* keyStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_COMPLETE_KEY);
@@ -333,7 +337,7 @@ bool KeystoneRunRepository::CompleteRunWithReward(uint64 runId, uint32 ownerGuid
     {
         PreparedStatement* bestStmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_KEYSTONE_BEST_RUN);
         bestStmt->setUInt8(0, bestLevel);
-        bestStmt->setUInt32(1, bestTimeMs);
+        bestStmt->setUInt32(1, elapsedMs);
         bestStmt->setUInt64(2, runId);
         transaction->Append(bestStmt);
     }
