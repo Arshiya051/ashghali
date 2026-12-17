@@ -81,7 +81,13 @@ jobs:
           CONFIG_ROWS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_test -Nse "SELECT COUNT(*) FROM keystone_dungeon_config")
           test "$CONFIG_ROWS" = "0"
 
-      - name: Verify legacy upgrade migrations 002 through 004
+          BOSS_ROWS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_test -Nse "SELECT COUNT(*) FROM keystone_boss_data")
+          test "$BOSS_ROWS" = "9"
+
+          FORCE_ROWS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_test -Nse "SELECT COUNT(*) FROM keystone_creature_forces")
+          test "$FORCE_ROWS" = "0"
+
+      - name: Verify legacy upgrade migrations 002 through 005
         env:
           MYSQL_CONTAINER: ${{ steps.mysql.outputs.container }}
         run: |
@@ -93,6 +99,7 @@ jobs:
           # are exercised in the same order used by an existing installation.
           docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test -e "
             DROP TABLE IF EXISTS keystone_active_instances;
+            DELETE FROM keystone_boss_data;
             ALTER TABLE character_keystone DROP INDEX idx_character_keystone_active_run, DROP COLUMN active_run_id;
             ALTER TABLE keystone_runs DROP INDEX idx_keystone_instance, DROP INDEX idx_keystone_run_key,
               DROP COLUMN key_owner_guid, DROP COLUMN key_item_guid, DROP COLUMN reward_claimed,
@@ -111,6 +118,9 @@ jobs:
           docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/004_keystone_active_instance_guard.sql
           # Migration 004 is deliberately idempotent.
           docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/004_keystone_active_instance_guard.sql
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/005_keystone_pilot_bosses.sql
+          # Migration 005 is deliberately idempotent.
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/005_keystone_pilot_bosses.sql
 
           ACTIVE_GUARD_TABLE=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'keystone_legacy_test' AND table_name = 'keystone_active_instances'")
           test "$ACTIVE_GUARD_TABLE" = "1"
@@ -120,3 +130,9 @@ jobs:
 
           UPGRADED_COLUMNS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_legacy_test' AND ((table_name = 'character_keystone' AND column_name = 'active_run_id') OR (table_name = 'keystone_runs' AND column_name IN ('key_owner_guid', 'key_item_guid', 'reward_claimed')) OR (table_name = 'keystone_dungeon_config' AND column_name IN ('two_upgrade_remaining_percent', 'three_upgrade_remaining_percent')) OR (table_name IN ('keystone_boss_data', 'keystone_creature_forces') AND column_name = 'difficulty_mask'))")
           test "$UPGRADED_COLUMNS" = "8"
+
+          LEGACY_BOSS_ROWS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test -Nse "SELECT COUNT(*) FROM keystone_boss_data")
+          test "$LEGACY_BOSS_ROWS" = "9"
+
+          LEGACY_FORCE_ROWS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test -Nse "SELECT COUNT(*) FROM keystone_creature_forces")
+          test "$LEGACY_FORCE_ROWS" = "0"
