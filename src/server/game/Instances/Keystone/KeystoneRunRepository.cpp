@@ -16,6 +16,17 @@ namespace
             default:                     return NULL;
         }
     }
+
+    char const* GetPersistedTerminalState(KeystoneRunStatus status)
+    {
+        switch (status)
+        {
+            case KEYSTONE_RUN_COMPLETED:   return "COMPLETED";
+            case KEYSTONE_RUN_FAILED:      return "FAILED";
+            case KEYSTONE_RUN_INTERRUPTED: return "INTERRUPTED";
+            default:                       return NULL;
+        }
+    }
 }
 
 bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfig& config)
@@ -190,6 +201,37 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
 
     runId = candidateRunId;
     return true;
+}
+
+
+bool KeystoneRunRepository::TerminalizeRun(uint64 runId, KeystoneRunStatus terminalState,
+    bool hasResultLevel, uint8 resultLevel)
+{
+    char const* persistedState = GetPersistedTerminalState(terminalState);
+    if (!runId || !persistedState)
+        return false;
+
+    SQLTransaction transaction = CharacterDatabase.BeginTransaction();
+    PreparedStatement* updateStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_RUN_TERMINAL);
+    updateStmt->setString(0, persistedState);
+    if (hasResultLevel)
+        updateStmt->setUInt8(1, resultLevel);
+    else
+        updateStmt->setNull(1);
+    updateStmt->setUInt64(2, runId);
+    transaction->Append(updateStmt);
+
+    // This fork's direct transaction API is synchronous but has no success
+    // return. Read the persisted state after commit rather than trusting it.
+    CharacterDatabase.DirectCommitTransaction(transaction);
+
+    PreparedStatement* verifyStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_RUN_STATE);
+    verifyStmt->setUInt64(0, runId);
+    PreparedQueryResult result = CharacterDatabase.Query(verifyStmt);
+    if (!result)
+        return false;
+
+    return result->Fetch()[0].GetString() == persistedState;
 }
 
 bool KeystoneRunRepository::SaveRunSnapshot(uint64 runId, KeystoneRunState const& state,
