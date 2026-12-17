@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS `keystone_runs` (
   `result_level` TINYINT UNSIGNED NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`run_id`),
-  UNIQUE KEY `uq_keystone_instance` (`map_id`, `instance_id`),
+  KEY `idx_keystone_instance` (`map_id`, `instance_id`),
   KEY `idx_keystone_runs_state_created` (`state`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
