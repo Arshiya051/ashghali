@@ -19,6 +19,15 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
 {
 }
 
+float KeystoneRunController::GetScalingMultiplier() const
+{
+    if (!IsActive())
+        return 1.0f;
+
+    return KeystoneCalculateScalingMultiplier(
+        _config.HealthDamageMultiplierPerLevel, _keystoneLevel);
+}
+
 bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
     uint8 difficultyMask, uint8 keystoneLevel, uint32 keyOwnerGuid, uint32 keyItemGuid,
     KeystoneRunRoster const& roster)
