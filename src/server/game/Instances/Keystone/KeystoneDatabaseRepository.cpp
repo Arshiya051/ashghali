@@ -288,6 +288,94 @@ bool KeystoneDatabaseRepository::CreateRun(uint16 mapId, uint32 instanceId,
     return false;
 }
 
+bool KeystoneDatabaseRepository::CompleteRun(uint64 runId, uint32 ownerGuid,
+    uint32 itemGuid, uint8 resultLevel, bool depleted, uint32 elapsedMs,
+    uint32 forces, uint16 deaths)
+{
+    if (!runId || !ownerGuid || !itemGuid || !resultLevel)
+        return false;
+
+    SQLTransaction transaction = CharacterDatabase.BeginTransaction();
+
+    PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_COMPLETE_REWARD);
+    stmt->setUInt8(0, resultLevel);
+    stmt->setUInt32(1, elapsedMs);
+    stmt->setUInt32(2, forces);
+    stmt->setUInt16(3, deaths);
+    stmt->setUInt64(4, runId);
+    stmt->setUInt32(5, ownerGuid);
+    stmt->setUInt32(6, itemGuid);
+    stmt->setUInt64(7, runId);
+    transaction->Append(stmt);
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_COMPLETE_KEY);
+    stmt->setUInt8(0, resultLevel);
+    stmt->setBool(1, depleted);
+    stmt->setUInt32(2, ownerGuid);
+    stmt->setUInt32(3, itemGuid);
+    stmt->setUInt64(4, runId);
+    stmt->setUInt64(5, runId);
+    transaction->Append(stmt);
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_KEYSTONE_BEST_RUN);
+    stmt->setUInt8(0, resultLevel);
+    stmt->setUInt32(1, elapsedMs);
+    stmt->setUInt64(2, runId);
+    transaction->Append(stmt);
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCE);
+    stmt->setUInt64(0, runId);
+    transaction->Append(stmt);
+
+    CharacterDatabase.DirectCommitTransaction(transaction);
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_REWARD_VERIFY);
+    stmt->setUInt64(0, runId);
+    PreparedQueryResult rewardResult = CharacterDatabase.Query(stmt);
+    if (!rewardResult || (*rewardResult)[0].GetString() != "COMPLETED" ||
+        !(*rewardResult)[1].GetBool())
+        return false;
+
+    KeystoneKeyRecord key;
+    return LoadKey(ownerGuid, itemGuid, key) &&
+        key.activeRunId == 0 && key.level == resultLevel && key.depleted == depleted;
+}
+
+bool KeystoneDatabaseRepository::FinishRunWithoutReward(uint64 runId,
+    uint32 ownerGuid, uint32 itemGuid, char const* terminalState,
+    uint32 elapsedMs, uint32 forces, uint16 deaths)
+{
+    if (!runId || !ownerGuid || !itemGuid || !terminalState ||
+        (strcmp(terminalState, "FAILED") && strcmp(terminalState, "INTERRUPTED")))
+        return false;
+
+    SQLTransaction transaction = CharacterDatabase.BeginTransaction();
+
+    PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_RUN_TERMINAL);
+    stmt->setString(0, terminalState);
+    stmt->setUInt8(1, 0);
+    stmt->setUInt32(2, elapsedMs);
+    stmt->setUInt32(3, forces);
+    stmt->setUInt16(4, deaths);
+    stmt->setUInt64(5, runId);
+    transaction->Append(stmt);
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_UNLOCK_TERMINAL);
+    stmt->setUInt64(0, runId);
+    transaction->Append(stmt);
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCE);
+    stmt->setUInt64(0, runId);
+    transaction->Append(stmt);
+
+    CharacterDatabase.DirectCommitTransaction(transaction);
+
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_RUN_STATE);
+    stmt->setUInt64(0, runId);
+    PreparedQueryResult stateResult = CharacterDatabase.Query(stmt);
+    return stateResult && (*stateResult)[0].GetString() == terminalState;
+}
+
 void KeystoneDatabaseRepository::RecoverInterruptedRuns()
 {
     SQLTransaction transaction = CharacterDatabase.BeginTransaction();
