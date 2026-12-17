@@ -26,6 +26,7 @@
 #include "GridStates.h"
 #include "Group.h"
 #include "InstanceScript.h"
+#include "Keystone/KeystoneRunController.h"
 #include "LFGMgr.h"
 #include "MapInstanced.h"
 #include "MapManager.h"
