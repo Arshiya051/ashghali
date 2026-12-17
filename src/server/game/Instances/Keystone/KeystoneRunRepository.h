@@ -75,7 +75,12 @@ public:
         uint32 keyOwnerGuid, uint32 keyItemGuid,
         KeystoneRunRoster const& roster, uint64& runId);
 
-    // Idempotently terminalizes an active run and verifies the stored state.
+    // Atomically completes a run, claims its reward, updates/unlocks its key,
+    // and optionally records best-run data for all five roster members.
+    static bool CompleteRunWithReward(uint64 runId, uint32 ownerGuid, uint32 itemGuid,
+        uint8 newKeyLevel, bool depleted, uint32 bestTimeMs, uint8 bestLevel);
+
+    // Idempotently terminalizes a failed or interrupted run and verifies the stored state.
     static bool TerminalizeRun(uint64 runId, KeystoneRunStatus terminalState,
         bool hasResultLevel, uint8 resultLevel);
 
