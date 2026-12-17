@@ -11,7 +11,7 @@ bool KeystoneDatabaseRepository::IsSchemaReady()
 {
     PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_SCHEMA_READY);
     PreparedQueryResult result = CharacterDatabase.Query(stmt);
-    return result && (*result)[0].GetBool();
+    return result && (*result)[0].GetUInt64() != 0;
 }
 
 bool KeystoneDatabaseRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfig& config)
@@ -27,7 +27,7 @@ bool KeystoneDatabaseRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeon
     config.enabled = fields[0].GetBool();
     config.timeLimitSeconds = fields[1].GetUInt16();
     config.requiredForces = fields[2].GetUInt32();
-    config.healthDamageMultiplierPerLevel = static_cast<float>(atof(fields[3].GetString().c_str()));
+    config.healthDamageMultiplierPerLevel = static_cast<float>(fields[3].GetDouble());
     config.minKeystoneLevel = fields[4].GetUInt8();
     config.maxKeystoneLevel = fields[5].GetUInt8();
     config.twoUpgradeRemainingPercent = fields[6].GetUInt8();
