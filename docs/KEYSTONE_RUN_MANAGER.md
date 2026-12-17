@@ -275,7 +275,7 @@ Terminalization is paired with the atomic `CompleteRunWithReward` path. Completi
 
 - Every `InstanceScript` now owns a `KeystoneRunController`; `InstanceMap::Update` ticks it independently of dungeon-specific Update overrides.
 - The controller validates enabled dungeon config, the actual character/item keystone record, level range, and per-difficulty boss/force configuration before creating a run.
-- The registered `ItemScript` name is `item_keystone_pilot`. It only activates inside a Heroic dungeon with a non-raid party of exactly five online players, all in the same map/instance. It rejects GM roster members and rejects any non-roster occupant already inside.
+- The registered `ItemScript` name is `item_keystone_pilot`. It only activates inside a supported Heroic dungeon with a non-raid party of exactly five online, alive, out-of-combat players, all in the same map/instance. It rejects GM roster members and rejects any non-roster occupant already inside.
 - The item remains in inventory. The character record is reserved by `active_run_id`; the same transaction also inserts the run, five roster members, and a unique active-instance guard.
 - `InstanceMap::CanEnter` applies the roster lock before the normal GM bypass. Only frozen roster members can re-enter; a successful reconnect receives START/STATE/TICK UI resynchronization.
 - Active runs are interrupted and their item reservations released when an instance unloads. On worldserver startup, `World::SetInitialWorldSettings` checks the required schema columns and atomically interrupts stale runs/unlocks their keys before instances are created.
@@ -346,6 +346,8 @@ This repository is invoked by worldserver startup recovery, the item/controller 
 - Makes snapshot writes synchronous-capable and monotonic: elapsed time, forces, and deaths cannot regress, and persisted state cannot move backwards from RUNNING/OVERTIME.
 
 The startup recovery method is registered in `World::SetInitialWorldSettings`, after CharacterDatabase initialization and before instance-save loading. Run creation is called by the registered item script through the instance controller; terminal and snapshot methods are called by the controller.
+
+Objective completion callbacks are recorded during the map update, but the first completion/reward decision is deferred until the controller has advanced the timer for that update. This avoids granting an in-time completion using the previous tick's elapsed value when a kill lands on the timer boundary. As with most map-tick timers, the boundary is resolved at the server update granularity.
 
 
 ## Current pilot data and feature boundary
