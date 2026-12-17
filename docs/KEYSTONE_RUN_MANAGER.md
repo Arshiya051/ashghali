@@ -86,7 +86,7 @@ Do not delete the item at activation. Lock it to the run and consume/update it o
 
 1. Correct/upgrade SQL schema (this branch).
 2. [Implemented in this branch] Add a deterministic, dependency-free run state machine in `Instances/Keystone/KeystoneRunState.{h,cpp}`.
-3. Add database repository methods using prepared statements and transactions.
+3. [Implemented as persistence primitives] Add CharacterDatabase repository methods using this fork's prepared statements and SQLTransaction API.
 4. Connect item activation and group validation.
 5. Connect InstanceMap ticking, entry lock, player reconnect, and boss events.
 6. Add chat-message emitter consumed by the existing addon.
@@ -122,7 +122,7 @@ The repository connector can write source files but cannot run this fork's CMake
 - Rejection of completion from IDLE/COUNTDOWN and all repeated terminal transitions.
 - Saturation at the maximum `uint32` elapsed value.
 
-The database repository, item hook, group validation, map timer integration, roster lock, reconnect, boss bridge, reward transaction, and staging tests remain unimplemented. Dungeon configs remain disabled.
+The CharacterDatabase repository primitives are now present, but no production call site invokes them yet. Item activation, group validation, map timer integration, live roster entry lock/reconnect, boss bridge, reward transaction, and full staging tests remain unimplemented. Dungeon configs remain disabled.
 
 
 ## Immutable roster primitive added
@@ -138,7 +138,7 @@ The class deliberately does not inspect Group, Player, Map, GM permissions, or d
 
 ## Current implementation boundary
 
-The run state and roster are standalone core primitives, not yet connected to a live InstanceMap, item activation, database repository, or ScriptMgr hook. No dungeon is enabled by these changes. Neither primitive has been compiled or runtime-tested in this environment.
+The run state and roster are not yet connected to a live InstanceMap, item activation, or ScriptMgr hook. The roster can now be persisted through the repository, and active run snapshots can be queued, but no production call site invokes these methods yet. No dungeon is enabled by these changes. The primitives have not been compiled or runtime-tested in this environment.
 
 
 ## Verified source integration locations
@@ -193,7 +193,7 @@ The fork's database integration was inspected before adding repository code:
 - Statements are registered in `CharacterDatabaseConnection::DoPrepareStatements()` in the matching `.cpp`.
 - The global pool is `CharacterDatabase`, exposed by `DatabaseEnv.h`.
 - Synchronous reads use `CharacterDatabase.Query(preparedStatement)`; asynchronous writes use `CharacterDatabase.Execute(preparedStatement)`; direct synchronous SQL uses `CharacterDatabase.DirectExecute(const char*)`.
-- `SQLTransaction` and `DirectCommitTransaction` exist, but this repository layer does not yet create a run or persist its roster transactionally.
+- `SQLTransaction`, `BeginTransaction`, and synchronous `DirectCommitTransaction` exist; the new repository uses them to persist a run and its five roster rows atomically.
 
 Added files:
 - `KeystoneRunRepository.{h,cpp}`: loads a dungeon configuration row, queues a guarded run snapshot update, and provides a synchronous startup recovery operation that marks stale COUNTDOWN/RUNNING/OVERTIME rows INTERRUPTED.
@@ -203,7 +203,7 @@ Important semantics and remaining work:
 - `LoadDungeonConfig` is synchronous and validates nonzero timer/force target, a valid level range, and a positive scaling multiplier. It returns false for a missing or invalid row.
 - `SaveRunSnapshot` queues an asynchronous prepared statement and returns true only to indicate that the call passed local validation and was queued; it does **not** report database commit success. The SQL itself updates only rows still in an active state, preventing a late checkpoint from overwriting a terminal state.
 - `InterruptStaleActiveRuns` performs a synchronous constant SQL update. It must be called exactly once during startup, before any Keystone instance can be resumed or created. It is not called automatically by this repository class.
-- The repository does not yet create run IDs, persist the five roster members, perform a multi-table transaction, claim rewards, or reconcile asynchronous write failures. Those operations are deliberately not exposed as if they were already safe.
+- The repository now creates a candidate run ID, persists the run and five roster members in one transaction, and verifies the committed rows. It does not yet claim rewards or reconcile asynchronous checkpoint failures.
 - No SQL schema change was needed for this layer. No production code calls this repository yet; it is an integration-ready persistence primitive, not an activated feature.
 
 
