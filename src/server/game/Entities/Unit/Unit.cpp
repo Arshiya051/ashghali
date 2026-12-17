@@ -16580,6 +16580,7 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
 		
     // find player: owner of controlled `this` or `this` itself maybe
     Player* player = GetCharmerOrOwnerPlayerOrPlayerItself();
+    Player* keystoneCreditedPlayer = player;
     Creature* creature = victim->ToCreature();
 
     bool isRewardAllowed = true;
@@ -16781,9 +16782,9 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
 
         // Keystone kill event is routed through the owning InstanceScript for
         // every responsible player, including controlled units and pets.
-        if (creature->GetInstanceId() && player && player != victim)
+        if (creature->GetInstanceId() && keystoneCreditedPlayer && keystoneCreditedPlayer != victim)
             if (InstanceScript* keystoneInstance = creature->GetInstanceScript())
-                keystoneInstance->OnKeystoneCreatureKill(creature, this, player);
+                keystoneInstance->OnKeystoneCreatureKill(creature, this, keystoneCreditedPlayer);
 
         // Dungeon specific stuff, only applies to players killing creatures
         if (creature->GetInstanceId())
