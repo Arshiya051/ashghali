@@ -65,6 +65,9 @@ jobs:
           RUN_KEY_COLUMNS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'keystone_runs' AND column_name IN ('key_owner_guid', 'key_item_guid')")
           test "$RUN_KEY_COLUMNS" = "2"
 
+          UPGRADE_COLUMNS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'keystone_dungeon_config' AND column_name IN ('two_upgrade_remaining_percent', 'three_upgrade_remaining_percent')")
+          test "$UPGRADE_COLUMNS" = "2"
+
           DIFFICULTY_COLUMNS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND column_name = 'difficulty_mask' AND table_name IN ('keystone_boss_data', 'keystone_creature_forces')")
           test "$DIFFICULTY_COLUMNS" = "2"
 
