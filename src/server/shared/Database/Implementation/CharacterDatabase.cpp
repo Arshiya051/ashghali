@@ -740,7 +740,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
 
     PrepareStatement(CHAR_UPD_KEYSTONE_COMPLETE_REWARD,
-        "UPDATE keystone_runs SET state = 'COMPLETED', finished_at = NOW(), result_level = ?, reward_claimed = 1 "
+        "UPDATE keystone_runs SET state = 'COMPLETED', finished_at = NOW(), result_level = ?, "
+        "elapsed_ms = ?, forces_current = ?, deaths = ?, reward_claimed = 1 "
         "WHERE run_id = ? AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME', 'COMPLETED') AND reward_claimed = 0 "
         "AND EXISTS (SELECT 1 FROM character_keystone WHERE guid = ? AND item_guid = ? AND active_run_id = ?)", CONNECTION_BOTH);
     PrepareStatement(CHAR_UPD_KEYSTONE_COMPLETE_KEY,
