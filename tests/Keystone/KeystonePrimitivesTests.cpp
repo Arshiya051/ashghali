@@ -1,3 +1,4 @@
+#include "KeystoneRunProgress.h"
 #include "KeystoneRunRoster.h"
 #include "KeystoneRunState.h"
 
@@ -75,11 +76,53 @@ static void TestRosterFreezeAndReconnect()
     assert(!roster.Freeze());
 }
 
+static void TestObjectiveProgress()
+{
+    KeystoneRunProgress progress(3, 10000);
+    assert(progress.IsValid());
+    assert(!progress.IsComplete());
+    assert(!progress.MarkBossComplete(3));
+    assert(progress.MarkBossComplete(0));
+    assert(!progress.MarkBossComplete(0)); // duplicate boss event
+    assert(progress.MarkBossComplete(2));
+    assert(!progress.AreBossesComplete());
+    assert(progress.MarkBossComplete(1));
+    assert(progress.AreBossesComplete());
+    assert(!progress.AreForcesComplete());
+    assert(progress.AddForces(4000));
+    assert(progress.AddForces(6000));
+    assert(progress.AreForcesComplete());
+    assert(progress.IsComplete());
+    assert(!progress.AddForces(0));
+}
+
+static void TestObjectiveProgressValidationAndSaturation()
+{
+    KeystoneRunProgress invalidBossCount(0, 100);
+    KeystoneRunProgress invalidForceTarget(2, 0);
+    KeystoneRunProgress tooManyBosses(33, 100);
+    assert(!invalidBossCount.IsValid());
+    assert(!invalidBossCount.MarkBossComplete(0));
+    assert(!invalidForceTarget.IsValid());
+    assert(!tooManyBosses.IsValid());
+
+    KeystoneRunProgress progress(1, 100);
+    assert(progress.AddForces(std::numeric_limits<uint32>::max()));
+    assert(progress.GetCurrentForces() == std::numeric_limits<uint32>::max());
+    assert(progress.AddForces(1));
+    assert(progress.GetCurrentForces() == std::numeric_limits<uint32>::max());
+
+    assert(progress.AddDeath());
+    assert(progress.GetDeaths() == 1);
+}
+
 int main()
 {
     TestCountdownAndTimer();
     TestCountdownDeltaCarry();
     TestInvalidTransitions();
     TestRosterFreezeAndReconnect();
+    TestObjectiveProgress();
+    TestObjectiveProgressValidationAndSaturation();
     return 0;
 }
