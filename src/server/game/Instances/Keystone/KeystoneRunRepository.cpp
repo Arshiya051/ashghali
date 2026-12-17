@@ -90,6 +90,23 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
         }
     } while (bossResult->NextRow());
 
+    // Boss slots must be contiguous and zero-based because the progress
+    // primitive uses a compact slot range.
+    if (objectives.BossEntries.size() > 32)
+    {
+        objectives.BossEntries.clear();
+        objectives.BossCreatureEntries.clear();
+        return false;
+    }
+
+    for (uint8 bossSlot = 0; bossSlot < objectives.BossEntries.size(); ++bossSlot)
+        if (objectives.BossEntries.find(bossSlot) == objectives.BossEntries.end())
+        {
+            objectives.BossEntries.clear();
+            objectives.BossCreatureEntries.clear();
+            return false;
+        }
+
     PreparedStatement* forceStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_FORCES);
     forceStmt->setUInt16(0, mapId);
     forceStmt->setUInt8(1, difficultyMask);
