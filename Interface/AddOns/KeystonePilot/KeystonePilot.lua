@@ -14,7 +14,8 @@ local state = {
     forces = 0,
     forcesRequired = 100,
     deaths = 0,
-    status = "IDLE"
+    status = "IDLE",
+    affixTier = 0
 }
 
 local function FormatTime(seconds)
@@ -29,6 +30,7 @@ local function Render()
     frame.timer:SetText(FormatTime(state.elapsed) .. " / " .. FormatTime(state.timeLimit))
     frame.forces:SetText(string.format("Enemy Forces: %d%%", state.forces))
     frame.deaths:SetText("Deaths: " .. state.deaths)
+    frame.affixes:SetText(state.affixTier > 0 and ("Affix tier: " .. state.affixTier) or "Affixes: none")
     frame:Show()
 end
 
@@ -36,7 +38,8 @@ local function ParseMessage(message)
     -- Wire format (server system messages):
     -- [Keystone] START mapName level timeLimitSeconds
     -- [Keystone] TICK elapsedSeconds forcesPercent deaths
-    -- [Keystone] STATE RUNNING|OVERTIME|COMPLETED|FAILED|INTERRUPTED
+    -- [Keystone] AFFIX_TIER 0|1|2|3
+    -- [Keystone] STATE RUNNING|OVERTIME|COMPLETED|FAILED|INTERRUPTED|DEPLETED
     -- [Keystone] END resultLevel status
     local payload = message:match("%[Keystone%]%s*(.*)")
     if not payload then return end
@@ -53,6 +56,7 @@ local function ParseMessage(message)
             state.forces = 0
             state.deaths = 0
             state.status = "COUNTDOWN"
+            state.affixTier = 0
         end
     elseif command == "TICK" then
         local elapsed, forces, deaths = rest:match("^(%d+)%s+(%d+)%s+(%d+)$")
@@ -61,6 +65,9 @@ local function ParseMessage(message)
             state.forces = tonumber(forces)
             state.deaths = tonumber(deaths)
         end
+    elseif command == "AFFIX_TIER" then
+        local tier = rest:match("^(%d+)$")
+        if tier then state.affixTier = tonumber(tier) or 0 end
     elseif command == "STATE" then
         state.status = rest
     elseif command == "END" then
@@ -75,7 +82,7 @@ end
 local function CreateWindow()
     frame = CreateFrame("Frame", "KeystonePilotFrame", UIParent)
     frame:SetWidth(250)
-    frame:SetHeight(112)
+    frame:SetHeight(126)
     frame:SetPoint("TOP", UIParent, "TOP", 0, -180)
     frame:SetBackdrop({
         bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
@@ -99,6 +106,8 @@ local function CreateWindow()
     frame.forces:SetPoint("TOP", frame.timer, "BOTTOM", 0, -6)
     frame.deaths = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.deaths:SetPoint("TOP", frame.forces, "BOTTOM", 0, -4)
+    frame.affixes = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    frame.affixes:SetPoint("TOP", frame.deaths, "BOTTOM", 0, -4)
 
     frame:Hide()
     Render()
