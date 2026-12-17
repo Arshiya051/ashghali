@@ -790,7 +790,9 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_INS_KEYSTONE_ACTIVE_INSTANCE,
         "INSERT INTO keystone_active_instances (map_id, instance_id, run_id, key_owner_guid, key_item_guid) "
         "SELECT ?, ?, ?, ?, ? FROM character_keystone WHERE guid = ? AND item_guid = ? "
-        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL", CONNECTION_BOTH);
+        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL "
+        "AND NOT EXISTS (SELECT 1 FROM keystone_runs WHERE map_id = ? AND instance_id = ? "
+        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME'))", CONNECTION_BOTH);
     PrepareStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCE,
         "DELETE FROM keystone_active_instances WHERE run_id = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCES,
