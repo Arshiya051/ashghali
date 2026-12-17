@@ -17,6 +17,7 @@
  */
 
 #include "Creature.h"
+#include "Chat.h"
 #include "CreatureAI.h"
 #include "DatabaseEnv.h"
 #include "GameObject.h"
@@ -43,6 +44,24 @@ InstanceScript::InstanceScript(Map* map)
 InstanceScript::~InstanceScript()
 {
     delete keystoneController;
+}
+
+void InstanceScript::DoSendKeystoneMessage(char const* format, ...)
+{
+    InstanceMap::PlayerList const& players = instance->GetPlayers();
+    if (players.isEmpty())
+        return;
+
+    va_list ap;
+    va_start(ap, format);
+    char buffer[1024];
+    vsnprintf(buffer, sizeof(buffer), format, ap);
+    va_end(ap);
+
+    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+        if (Player* player = itr->getSource())
+            if (player->GetSession())
+                ChatHandler(player->GetSession()).SendSysMessage(buffer);
 }
 
 void InstanceScript::UpdateKeystone(uint32 diff)
