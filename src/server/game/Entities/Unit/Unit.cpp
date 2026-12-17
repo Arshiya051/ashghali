@@ -16735,6 +16735,12 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
             if (InstanceScript* encounterInstance = creature->GetInstanceScript())
                 encounterInstance->UpdateEncounterState(ENCOUNTER_CREDIT_KILL_CREATURE, creature->GetEntry(), creature);
 
+        // Keystone kill event is routed through the owning InstanceScript for
+        // every responsible player, including controlled units and pets.
+        if (creature->GetInstanceId() && isRewardAllowed && player)
+            if (InstanceScript* keystoneInstance = creature->GetInstanceScript())
+                keystoneInstance->OnKeystoneCreatureKill(creature, this, player);
+
         // Dungeon specific stuff, only applies to players killing creatures
         if (creature->GetInstanceId())
         {
