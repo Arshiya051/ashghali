@@ -37,5 +37,6 @@ If this fork's build uses a different C++ standard or the shared headers require
 - Invalid objective configuration and saturating force/death counters.
 - Per-run creature GUID deduplication, including respawn duplicate rejection.
 - +1/+2/+3 timed key-upgrade thresholds, boundary percentages, and max-level cap.
+- Affix tier gates at Keystone levels +4, +7, and +10.
 
 These tests do not validate database persistence, map hooks, group membership, item use, eligible creature-kill credit, boss event integration, or reward delivery. They must not be interpreted as an end-to-end Keystone test. They have not been compiled or executed in this environment.
