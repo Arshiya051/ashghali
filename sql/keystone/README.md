@@ -17,6 +17,7 @@ If the original 001 schema has already been installed, back up the character dat
 
 1. `characters/002_keystone_runtime_safety.sql`
 2. `characters/003_keystone_item_run_lock.sql`
+3. `characters/004_keystone_active_instance_guard.sql`
 
 Migration 002:
 - Removes the unique constraint on `(map_id, instance_id)`, because instance IDs can be reused after unload/reset.
@@ -44,4 +45,4 @@ Both maps remain disabled until runtime hooks, boss events, eligible Enemy Force
 
 The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks the expected tables, runtime-safety columns, item run-lock column, run-to-item identity columns, active-instance guard, and the absence of seeded dungeon configurations.
 
-This validates SQL migrations against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migrations 002 and 003 are intentionally not run by the fresh-install job.
+This validates SQL migrations against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migrations 002, 003, and 004 are intentionally not run by the fresh-install job; the workflow separately reconstructs and tests the legacy upgrade path.
