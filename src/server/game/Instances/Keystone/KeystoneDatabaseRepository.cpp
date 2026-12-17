@@ -4,6 +4,7 @@
 #include "PreparedStatement.h"
 
 #include <cstdlib>
+#include <cstring>
 #include <set>
 
 bool KeystoneDatabaseRepository::IsSchemaReady()
@@ -219,6 +220,9 @@ bool KeystoneDatabaseRepository::CreateRun(uint16 mapId, uint32 instanceId,
     stmt->setUInt16(11, mapId);
     stmt->setUInt8(12, keystoneLevel);
     stmt->setUInt64(13, runId);
+    stmt->setUInt64(14, runId);
+    stmt->setUInt16(15, mapId);
+    stmt->setUInt32(16, instanceId);
     transaction->Append(stmt);
 
     for (std::vector<uint32>::const_iterator itr = memberGuids.begin();
@@ -253,7 +257,7 @@ bool KeystoneDatabaseRepository::CreateRun(uint16 mapId, uint32 instanceId,
     bool const activeInstanceReserved = GetActiveRun(mapId, instanceId, activeRun) && activeRun == runId;
     bool const keyReserved = keyResult && !(*keyResult)[0].IsNull() &&
         (*keyResult)[0].GetUInt64() == runId;
-    bool const runInserted = runResult != NULL;
+    bool const runInserted = runResult;
     bool const rosterInserted = memberResult && (*memberResult)[0].GetUInt64() == 5;
 
     if (activeInstanceReserved && keyReserved && runInserted && rosterInserted)
