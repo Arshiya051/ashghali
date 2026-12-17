@@ -3,6 +3,7 @@
 #include "DatabaseEnv.h"
 #include "Group.h"
 #include "Item.h"
+#include "InstanceScript.h"
 #include "Keystone/KeystoneRunController.h"
 #include "Keystone/KeystoneRunRepository.h"
 #include "Keystone/KeystoneRunRoster.h"
