@@ -14,6 +14,8 @@ local state = {
     forces = 0,
     forcesRequired = 100,
     deaths = 0,
+    bossesCompleted = 0,
+    bossesRequired = 0,
     status = "IDLE",
     affixTier = 0
 }
@@ -29,6 +31,7 @@ local function Render()
     frame.status:SetText(state.status)
     frame.timer:SetText(FormatTime(state.elapsed) .. " / " .. FormatTime(state.timeLimit))
     frame.forces:SetText(string.format("Enemy Forces: %d%%", state.forces))
+    frame.bosses:SetText(string.format("Bosses: %d/%d", state.bossesCompleted, state.bossesRequired))
     frame.deaths:SetText("Deaths: " .. state.deaths)
     frame.affixes:SetText(state.affixTier > 0 and ("Affix tier: " .. state.affixTier) or "Affixes: none")
     frame:Show()
@@ -37,7 +40,7 @@ end
 local function ParseMessage(message)
     -- Wire format (server system messages):
     -- [Keystone] START mapName level timeLimitSeconds
-    -- [Keystone] TICK elapsedSeconds forcesPercent deaths
+    -- [Keystone] TICK elapsedSeconds forcesPercent deaths bossesDone bossesTotal
     -- [Keystone] AFFIX_TIER 0|1|2|3
     -- [Keystone] STATE RUNNING|OVERTIME|COMPLETED|FAILED|INTERRUPTED|DEPLETED
     -- [Keystone] END resultLevel status
@@ -55,15 +58,19 @@ local function ParseMessage(message)
             state.elapsed = 0
             state.forces = 0
             state.deaths = 0
+            state.bossesCompleted = 0
+            state.bossesRequired = 0
             state.status = "COUNTDOWN"
             state.affixTier = 0
         end
     elseif command == "TICK" then
-        local elapsed, forces, deaths = rest:match("^(%d+)%s+(%d+)%s+(%d+)$")
+        local elapsed, forces, deaths, bossesDone, bossesTotal = rest:match("^(%d+)%s+(%d+)%s+(%d+)%s+(%d+)%s+(%d+)$")
         if elapsed then
             state.elapsed = tonumber(elapsed)
             state.forces = tonumber(forces)
             state.deaths = tonumber(deaths)
+            state.bossesCompleted = tonumber(bossesDone)
+            state.bossesRequired = tonumber(bossesTotal)
         end
     elseif command == "AFFIX_TIER" then
         local tier = rest:match("^(%d+)$")
@@ -82,7 +89,7 @@ end
 local function CreateWindow()
     frame = CreateFrame("Frame", "KeystonePilotFrame", UIParent)
     frame:SetWidth(250)
-    frame:SetHeight(126)
+    frame:SetHeight(140)
     frame:SetPoint("TOP", UIParent, "TOP", 0, -180)
     frame:SetBackdrop({
         bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
@@ -104,8 +111,10 @@ local function CreateWindow()
     frame.timer:SetPoint("TOP", frame.status, "BOTTOM", 0, -8)
     frame.forces = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     frame.forces:SetPoint("TOP", frame.timer, "BOTTOM", 0, -6)
+    frame.bosses = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    frame.bosses:SetPoint("TOP", frame.forces, "BOTTOM", 0, -4)
     frame.deaths = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    frame.deaths:SetPoint("TOP", frame.forces, "BOTTOM", 0, -4)
+    frame.deaths:SetPoint("TOP", frame.bosses, "BOTTOM", 0, -4)
     frame.affixes = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.affixes:SetPoint("TOP", frame.deaths, "BOTTOM", 0, -4)
 
