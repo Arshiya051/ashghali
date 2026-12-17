@@ -312,3 +312,6 @@ The dungeon config stores two configurable remaining-time thresholds. Defaults a
 ## Affix tier gates added
 
 The run rules expose the agreed Classic thresholds: no affix tier below +4, tier 1 at +4, tier 2 at +7, and tier 3 at +10. The controller sends the tier to the addon on start and roster reconnect. This is tier selection/UI groundwork only; individual affix mechanics and their combat hooks remain deferred until the pilot run lifecycle is staged.
+
+
+A depleted key remains reusable at its current level for another attempt. The next successful reservation clears the depleted marker while locking the item to the new run; a later overtime result marks it depleted again. This avoids permanently bricking a pilot key while retaining the overtime result state for the UI and run history.
