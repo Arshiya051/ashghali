@@ -169,3 +169,18 @@ The next implementation patch must:
 ## Primitive test coverage added
 
 A standalone test source is provided at `tests/Keystone/KeystonePrimitivesTests.cpp`, with build instructions in `tests/Keystone/README.md`. It covers timer boundaries, countdown delta carry, terminal transitions, five-member freeze, duplicate rejection, reconnect membership, and late-join rejection. These tests have not been executed in this environment.
+
+
+## Objective progress primitive added
+
+`KeystoneRunProgress.{h,cpp}` now provides deterministic, configuration-driven objective counters:
+- Boss completion is tracked by zero-based configured slots (up to 32) in a bit mask.
+- Duplicate completion notifications for the same boss slot are ignored.
+- Enemy Forces are accumulated with saturating `uint32` arithmetic.
+- Deaths are counted with saturating `uint16` arithmetic.
+- Completion is true only when every configured boss slot is complete and the configured force threshold has been reached.
+- Invalid configurations (zero bosses, more than 32 bosses, or zero required forces) are rejected.
+
+Important integration boundary: this primitive does **not** decide whether a creature kill is eligible and does not deduplicate creature spawns. The future event bridge must validate eligible entries and maintain per-run credited-spawn identity before calling `AddForces`. Boss slot mappings must come from the validated per-difficulty configuration. No map IDs, creature entries, force values, or boss ordering are hardcoded here.
+
+Standalone test source now also covers invalid objective configuration, duplicate boss notifications, completion requirements, and force-counter saturation. These tests are source-only and have not been executed or compiled in this environment.
