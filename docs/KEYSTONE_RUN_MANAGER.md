@@ -91,7 +91,7 @@ Do not delete the item at activation. Lock it to the run and consume/update it o
 5. [Implemented foundation] Tick the controller from InstanceMap, lock entry to the immutable roster, support roster reconnect, and route boss/creature/player-death events.
 6. [Implemented] Emit the addon's START/TICK/STATE/END protocol through CHAT_MSG_SYSTEM.
 7. [Source tests added] Restart, database failure/replay, and live staging tests remain to be run on the maintainer's VS2013 realm build.
-8. Remaining work: validate actual creature/boss data, implement timed +1/+2/+3 upgrades, scaling/affixes, and only then enable the two pilot maps.
+8. Remaining work: validate live Enemy Forces entries/values, implement individual affix mechanics, and only then enable the two pilot maps.
 
 ## Current codebase integration points verified
 
@@ -122,7 +122,7 @@ The repository connector can write source files but cannot run this fork's CMake
 - Rejection of completion from IDLE/COUNTDOWN and all repeated terminal transitions.
 - Saturation at the maximum `uint32` elapsed value.
 
-The repository and controller are now called by the registered item script and InstanceScript lifecycle. The controller creates and locks the run, persists the five-member roster transactionally, advances countdown/timer, counts configured forces/bosses/deaths, and completes with an atomic reward/key/best-run transaction. The pilot item still requires an administrator-provided item_template/item_script_names binding and a character_keystone record. Dungeon configs remain disabled and no boss/force rows are seeded.
+The repository and controller are now called by the registered item script and InstanceScript lifecycle. The controller creates and locks the run, persists the five-member roster transactionally, advances countdown/timer, counts configured forces/bosses/deaths, and completes with an atomic reward/key/best-run transaction. The pilot item still requires an administrator-provided item_template/item_script_names binding and a character_keystone record. Dungeon configs remain disabled; the nine boss slots are seeded from the checked-in instance-script constants, while Enemy Forces rows remain unseeded.
 
 
 ## Immutable roster primitive added
@@ -138,7 +138,7 @@ The class deliberately does not inspect Group, Player, Map, GM permissions, or d
 
 ## Current implementation boundary
 
-The controller is now attached to every InstanceScript, ticked by InstanceMap, and reached by the item activation script. It enforces roster entry, supports reconnect UI resynchronization, and routes creature kills, boss completions, and player deaths into objective progress. The run/reward database methods are wired. However, the item entry binding and character key rows are deployment-specific, dungeon data is unseeded, and the C++ changes have not been compiled or runtime-tested in this environment.
+The controller is now attached to every InstanceScript, ticked by InstanceMap, and reached by the item activation script. It enforces roster entry, supports reconnect UI resynchronization, and routes creature kills, boss completions, and player deaths into objective progress. The run/reward database methods are wired. However, the item entry binding and character key rows are deployment-specific, boss slots are seeded from the instance scripts, but Enemy Forces data and enabled dungeon configs are still unseeded; the C++ changes have not been compiled or runtime-tested in this environment.
 
 
 ## Verified source integration locations
@@ -201,7 +201,7 @@ Added files:
 - `keystone_active_instances` provides unique reservations by map/instance, run ID, and owner/item pair.
 
 Important semantics and remaining work:
-- `LoadDungeonConfig` is synchronous and validates nonzero timer/force target, a valid level range, and a positive scaling multiplier. It returns false for a missing or invalid row.
+- `LoadDungeonConfig` is synchronous and validates nonzero timer/force target, a valid bounded level range, upgrade thresholds, and a bounded per-level scaling multiplier (at least 1.0, with cumulative maximum capped at 100). It returns false for a missing or invalid row.
 - `SaveRunSnapshot` performs a synchronous prepared update at bounded checkpoints. The SQL uses monotonic state/time/forces/death updates and only touches active rows, preventing delayed snapshots from regressing a run or overwriting terminal state.
 - `InterruptStaleActiveRuns` performs a synchronous recovery transaction and is called from `World::SetInitialWorldSettings` after the CharacterDatabase pool is open and before instance saves are loaded.
 - Run creation now reserves the active map/instance and exact Keystone item, inserts the run, and inserts all five unique roster members in one transaction. Post-commit checks verify all reservations and rows.
@@ -226,7 +226,7 @@ The item script validates the live Group/Player/InstanceMap and frozen roster be
 
 ## SQL CI result
 
-The GitHub Actions workflow validates both the fresh-install schema (001 applied twice) and the legacy upgrade path (002, 003, then 004) against disposable MySQL 5.7. It checks all eight tables, the required safety columns, and that no dungeon configuration rows are seeded. This is SQL-only validation and does not compile or exercise the C++ repository.
+The GitHub Actions workflow validates both the fresh-install schema (001 applied twice) and the legacy upgrade path (002 through 005) against disposable MySQL 5.7. It checks all eight tables, the required safety columns, the nine verified boss slots, and that no dungeon configuration or Enemy Forces rows are seeded. This is SQL-only validation and does not compile or exercise the C++ repository.
 
 
 ## Instance creature-death event bridge added
@@ -261,7 +261,7 @@ The CharacterDatabase repository now loads the configured boss slots and eligibl
 - The result is returned as explicit boss-slot and creature-entry maps. No map-specific IDs or force values are embedded in C++.
 - The caller must load this configuration before activating a run and must not proceed when the configuration is absent or ambiguous.
 
-The controller loads this configuration before creating a run. The pilot dungeon configuration tables remain unseeded until actual creature and boss data are validated.
+The controller loads this configuration before creating a run. Boss slot mappings for maps 645 and 725 are seeded from their checked-in scripts; Enemy Forces rows and enabled dungeon configs remain unseeded until live World DB data and force values are validated.
 
 
 ## Guarded terminal-state persistence added
@@ -346,3 +346,13 @@ This repository is invoked by worldserver startup recovery, the item/controller 
 - Makes snapshot writes synchronous-capable and monotonic: elapsed time, forces, and deaths cannot regress, and persisted state cannot move backwards from RUNNING/OVERTIME.
 
 The startup recovery method is registered in `World::SetInitialWorldSettings`, after CharacterDatabase initialization and before instance-save loading. Run creation is called by the registered item script through the instance controller; terminal and snapshot methods are called by the controller.
+
+
+## Current pilot data and feature boundary
+
+- Migration 001 and migration 005 seed the nine boss slots verified from the checked-in Blackrock Caverns and The Stonecore instance scripts. Migration 005 is for installations that already have the current schema but predate those seeds; the legacy upgrade path is 002 → 003 → 004 → 005.
+- Enemy Forces values are not seeded. The live World DB must be inspected to choose eligible trash entries and per-entry force values; spawn counts are not used as a substitute.
+- No `keystone_dungeon_config` rows are inserted, so both maps remain disabled until a maintainer supplies validated time limits and force targets.
+- Timed +1/+2/+3 upgrades, configurable health/damage scaling, and +4/+7/+10 affix tier selection/UI are implemented. Individual affix effects remain deferred.
+- The addon now receives boss progress as well as Enemy Forces, deaths, timer, run state, and affix tier.
+- A depleted key remains reusable at its current level; reserving it for a new attempt clears the depleted marker. An overtime completion marks it depleted again.
