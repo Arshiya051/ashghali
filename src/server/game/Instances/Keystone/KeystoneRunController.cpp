@@ -17,6 +17,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     KeystoneRunRoster const& roster)
 {
     if (_started || _state.GetStatus() != KEYSTONE_RUN_IDLE ||
+        (mapId != 645 && mapId != 725) ||
         !roster.IsFrozen() || roster.GetMemberCount() != KeystoneRunRoster::MAX_MEMBERS)
         return false;
 
