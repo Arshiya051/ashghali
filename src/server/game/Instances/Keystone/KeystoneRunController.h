@@ -1,0 +1,62 @@
+/*
+ * Keystone Pilot - per-instance run orchestration primitive.
+ *
+ * Group validation, item ownership/consumption, and InstanceScript ownership
+ * remain the caller's responsibility. This controller owns only the active
+ * run lifecycle after those checks have succeeded.
+ */
+
+#ifndef KEYSTONE_RUN_CONTROLLER_H
+#define KEYSTONE_RUN_CONTROLLER_H
+
+#include "KeystoneCreatureCredit.h"
+#include "KeystoneRunProgress.h"
+#include "KeystoneRunRepository.h"
+#include "KeystoneRunRoster.h"
+#include "KeystoneRunState.h"
+
+class Creature;
+class Player;
+
+class KeystoneRunController
+{
+public:
+    KeystoneRunController();
+
+    // A controller instance is single-use. The caller must validate the exact
+    // five-player group and target instance before calling Start.
+    bool Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
+        uint8 difficultyMask, uint8 keystoneLevel,
+        KeystoneRunRoster const& roster);
+
+    bool Update(uint32 diff);
+    bool OnCreatureKill(Creature* creature, Player* creditedPlayer);
+    bool OnBossStateChange(uint32 bossId, bool isDone);
+    bool Fail();
+    bool Interrupt();
+
+    bool IsActive() const { return _started && _state.IsActive(); }
+    KeystoneRunStatus GetStatus() const { return _state.GetStatus(); }
+    uint64 GetRunId() const { return _runId; }
+    uint32 GetElapsedMs() const { return _state.GetElapsedMs(); }
+    uint32 GetTimeRemainingMs() const { return _state.GetTimeRemainingMs(); }
+    KeystoneRunProgress const& GetProgress() const { return _progress; }
+    KeystoneRunRoster const& GetRoster() const { return _roster; }
+
+private:
+    void Checkpoint();
+    bool TryComplete();
+
+    KeystoneRunState _state;
+    KeystoneRunRoster _roster;
+    KeystoneRunProgress _progress;
+    KeystoneCreatureCredit _creatureCredit;
+    KeystoneDungeonConfig _config;
+    KeystoneDungeonObjectives _objectives;
+    uint64 _runId;
+    uint32 _checkpointTimer;
+    uint8 _keystoneLevel;
+    bool _started;
+};
+
+#endif
