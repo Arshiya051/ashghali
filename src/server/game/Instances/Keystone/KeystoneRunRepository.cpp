@@ -45,6 +45,83 @@ bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfi
 }
 
 
+
+bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficultyMask,
+    KeystoneDungeonObjectives& objectives)
+{
+    objectives.BossEntries.clear();
+    objectives.CreatureForces.clear();
+    objectives.BossCreatureEntries.clear();
+
+    // Pilot instances use one concrete difficulty at a time: 1=Normal, 2=Heroic.
+    if (!mapId || (difficultyMask != 1 && difficultyMask != 2))
+        return false;
+
+    PreparedStatement* bossStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_BOSSES);
+    bossStmt->setUInt16(0, mapId);
+    bossStmt->setUInt8(1, difficultyMask);
+    PreparedQueryResult bossResult = CharacterDatabase.Query(bossStmt);
+    if (!bossResult)
+        return false;
+
+    do
+    {
+        Field* fields = bossResult->Fetch();
+        uint8 bossId = fields[0].GetUInt8();
+        uint32 creatureEntry = fields[1].GetUInt32();
+        if (bossId >= 32 || !creatureEntry ||
+            !objectives.BossEntries.insert(std::make_pair(bossId, creatureEntry)).second)
+        {
+            objectives.BossEntries.clear();
+            objectives.BossCreatureEntries.clear();
+            return false;
+        }
+
+        objectives.BossCreatureEntries.insert(creatureEntry);
+    } while (bossResult->NextRow());
+
+    PreparedStatement* forceStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_FORCES);
+    forceStmt->setUInt16(0, mapId);
+    forceStmt->setUInt8(1, difficultyMask);
+    PreparedQueryResult forceResult = CharacterDatabase.Query(forceStmt);
+    if (!forceResult)
+    {
+        objectives.BossEntries.clear();
+        objectives.BossCreatureEntries.clear();
+        return false;
+    }
+
+    do
+    {
+        Field* fields = forceResult->Fetch();
+        uint32 creatureEntry = fields[0].GetUInt32();
+        uint16 forceValue = fields[1].GetUInt16();
+        bool isBoss = fields[2].GetUInt8() != 0;
+        if (!creatureEntry || !forceValue ||
+            !objectives.CreatureForces.insert(std::make_pair(creatureEntry, KeystoneCreatureForceData())).second)
+        {
+            objectives.BossEntries.clear();
+            objectives.CreatureForces.clear();
+            objectives.BossCreatureEntries.clear();
+            return false;
+        }
+
+        KeystoneCreatureForceData& forceData = objectives.CreatureForces[creatureEntry];
+        forceData.Value = forceValue;
+        forceData.IsBoss = isBoss;
+    } while (forceResult->NextRow());
+
+    if (objectives.BossEntries.empty() || objectives.CreatureForces.empty())
+    {
+        objectives.BossEntries.clear();
+        objectives.CreatureForces.clear();
+        objectives.BossCreatureEntries.clear();
+        return false;
+    }
+
+    return true;
+}
+
 bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 difficulty,
     uint8 keystoneLevel, uint32 timeLimitMs, uint32 requiredForces,
     KeystoneRunRoster const& roster, uint64& runId)
