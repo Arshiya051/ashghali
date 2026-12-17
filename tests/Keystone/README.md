@@ -26,6 +26,7 @@ If this fork's build uses a different C++ standard or the shared headers require
 ## Covered cases
 
 - Countdown progression and exact timer boundary.
+- Large update-delta carry and uint32 elapsed-time saturation.
 - Carrying excess update time across the countdown boundary.
 - Valid and invalid terminal transitions.
 - Exactly five unique roster members before freeze.
