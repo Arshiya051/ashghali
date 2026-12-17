@@ -69,6 +69,10 @@ static void TestRosterFreezeAndReconnect()
     assert(roster.Freeze());
     assert(roster.IsFrozen());
     assert(roster.GetMemberCount() == 5);
+    uint32 memberGuid = 0;
+    assert(roster.GetMemberGuid(0, memberGuid) && memberGuid == 100);
+    assert(roster.GetMemberGuid(4, memberGuid) && memberGuid == 104);
+    assert(!roster.GetMemberGuid(5, memberGuid));
     assert(roster.CanEnter(100)); // reconnect for an existing roster member
     assert(roster.CanEnter(104));
     assert(!roster.CanEnter(105)); // late join rejected
