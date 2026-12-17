@@ -238,3 +238,13 @@ The GitHub Actions MySQL 5.7.44 validation completed successfully for the correc
 ## Per-run creature credit deduplication added
 
 `KeystoneCreatureCredit` records full creature GUIDs in a per-run set and applies a configured force value to `KeystoneRunProgress` at most once per GUID. Repeated death callbacks for the same spawn/respawn are rejected. Zero GUIDs, zero force values, and invalid progress objects are rejected. The tracker intentionally does not query the database, infer force values, or decide whether summons/adds should count; those policies remain in the validated dungeon configuration/event bridge.
+
+
+## Boss completion event bridge added
+
+- `InstanceScript::OnKeystoneBossStateChange(bossId, state)` is a default no-op callback.
+- The base `InstanceScript::SetBossState` invokes it only after a real state transition to `DONE`; repeated DONE updates and load-time initialization do not emit a duplicate completion.
+- The Stonecore uses the standard `SetBossState` path and therefore reaches the callback without a dungeon-specific gameplay change.
+- Blackrock Caverns uses its custom `SetData` encounter array. Its five boss slots now notify the same callback only when a slot transitions to DONE, after updating the stored encounter value.
+- Callback boss IDs are the zero-based encounter slots in each instance script. The future Keystone controller must match them against validated per-dungeon/difficulty boss configuration; it must not infer boss order from creature entry alone.
+- No active Keystone controller currently overrides these callbacks, so the existing dungeons retain their normal behavior.
