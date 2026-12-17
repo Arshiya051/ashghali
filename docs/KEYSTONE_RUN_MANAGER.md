@@ -184,3 +184,24 @@ A standalone test source is provided at `tests/Keystone/KeystonePrimitivesTests.
 Important integration boundary: this primitive does **not** decide whether a creature kill is eligible and does not deduplicate creature spawns. The future event bridge must validate eligible entries and maintain per-run credited-spawn identity before calling `AddForces`. Boss slot mappings must come from the validated per-difficulty configuration. No map IDs, creature entries, force values, or boss ordering are hardcoded here.
 
 Standalone test source now also covers invalid objective configuration, duplicate boss notifications, completion requirements, and force-counter saturation. These tests are source-only and have not been executed or compiled in this environment.
+
+
+## CharacterDatabase repository groundwork added
+
+The fork's database integration was inspected before adding repository code:
+- Character statement IDs are declared in `src/server/shared/Database/Implementation/CharacterDatabase.h`.
+- Statements are registered in `CharacterDatabaseConnection::DoPrepareStatements()` in the matching `.cpp`.
+- The global pool is `CharacterDatabase`, exposed by `DatabaseEnv.h`.
+- Synchronous reads use `CharacterDatabase.Query(preparedStatement)`; asynchronous writes use `CharacterDatabase.Execute(preparedStatement)`; direct synchronous SQL uses `CharacterDatabase.DirectExecute(const char*)`.
+- `SQLTransaction` and `DirectCommitTransaction` exist, but this repository layer does not yet create a run or persist its roster transactionally.
+
+Added files:
+- `KeystoneRunRepository.{h,cpp}`: loads a dungeon configuration row, queues a guarded run snapshot update, and provides a synchronous startup recovery operation that marks stale COUNTDOWN/RUNNING/OVERTIME rows INTERRUPTED.
+- Registered the config SELECT and run snapshot UPDATE using this fork's real CharacterDatabase statement enum and preparation function.
+
+Important semantics and remaining work:
+- `LoadDungeonConfig` is synchronous and validates nonzero timer/force target, a valid level range, and a positive scaling multiplier. It returns false for a missing or invalid row.
+- `SaveRunSnapshot` queues an asynchronous prepared statement and returns true only to indicate that the call passed local validation and was queued; it does **not** report database commit success. The SQL itself updates only rows still in an active state, preventing a late checkpoint from overwriting a terminal state.
+- `InterruptStaleActiveRuns` performs a synchronous constant SQL update. It must be called exactly once during startup, before any Keystone instance can be resumed or created. It is not called automatically by this repository class.
+- The repository does not yet create run IDs, persist the five roster members, perform a multi-table transaction, claim rewards, or reconcile asynchronous write failures. Those operations are deliberately not exposed as if they were already safe.
+- No SQL schema change was needed for this layer. No production code calls this repository yet; it is an integration-ready persistence primitive, not an activated feature.
