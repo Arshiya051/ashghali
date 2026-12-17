@@ -59,10 +59,15 @@ bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfi
     config.HealthDamageMultiplierPerLevel = float(atof(fields[3].GetString().c_str()));
     config.MinKeystoneLevel = fields[4].GetUInt8();
     config.MaxKeystoneLevel = fields[5].GetUInt8();
+    config.TwoUpgradeRemainingPercent = fields[6].GetUInt8();
+    config.ThreeUpgradeRemainingPercent = fields[7].GetUInt8();
 
     if (!config.TimeLimitSeconds || !config.RequiredForces ||
         !config.MinKeystoneLevel || config.MaxKeystoneLevel < config.MinKeystoneLevel ||
-        config.HealthDamageMultiplierPerLevel <= 0.0f)
+        config.HealthDamageMultiplierPerLevel <= 0.0f ||
+        !config.TwoUpgradeRemainingPercent || config.TwoUpgradeRemainingPercent > 100 ||
+        config.ThreeUpgradeRemainingPercent < config.TwoUpgradeRemainingPercent ||
+        config.ThreeUpgradeRemainingPercent > 100)
         return false;
 
     return true;
