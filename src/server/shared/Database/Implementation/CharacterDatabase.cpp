@@ -690,9 +690,12 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "SELECT run_id FROM keystone_runs WHERE run_id = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_INS_KEYSTONE_RUN,
         "INSERT INTO keystone_runs (run_id, map_id, instance_id, difficulty, keystone_level, state, time_limit_ms, forces_required) "
-        "VALUES (?, ?, ?, ?, ?, 'COUNTDOWN', ?, ?)", CONNECTION_BOTH);
+        "SELECT ?, ?, ?, ?, ?, 'COUNTDOWN', ?, ? FROM character_keystone "
+        "WHERE guid = ? AND item_guid = ? AND map_id = ? AND keystone_level = ? "
+        "AND is_depleted = 0 AND active_run_id = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_INS_KEYSTONE_RUN_MEMBER,
-        "INSERT INTO keystone_run_members (run_id, character_guid, role) VALUES (?, ?, ?)", CONNECTION_BOTH);
+        "INSERT INTO keystone_run_members (run_id, character_guid, role) "
+        "SELECT ?, ?, ? FROM keystone_runs WHERE run_id = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_SEL_KEYSTONE_RUN_MEMBER_COUNT,
         "SELECT COUNT(*) FROM keystone_run_members WHERE run_id = ?", CONNECTION_SYNCH);
 
