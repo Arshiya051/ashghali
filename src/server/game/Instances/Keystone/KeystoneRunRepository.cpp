@@ -64,7 +64,7 @@ bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfi
 
     if (!config.TimeLimitSeconds || !config.RequiredForces ||
         !config.MinKeystoneLevel || config.MaxKeystoneLevel < config.MinKeystoneLevel ||
-        config.HealthDamageMultiplierPerLevel <= 0.0f ||
+        config.HealthDamageMultiplierPerLevel < 1.0f ||
         !config.TwoUpgradeRemainingPercent || config.TwoUpgradeRemainingPercent > 100 ||
         config.ThreeUpgradeRemainingPercent < config.TwoUpgradeRemainingPercent ||
         config.ThreeUpgradeRemainingPercent > 100)
