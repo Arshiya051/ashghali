@@ -166,6 +166,8 @@ class InstanceScript : public ZoneScript
 
         // Called once for an instance creature death, including pet/owner kills.
         virtual void OnKeystoneCreatureKill(Creature* /*creature*/, Unit* /*killer*/, Player* /*creditedPlayer*/) {}
+        // Called once when an instance encounter changes to DONE.
+        virtual void OnKeystoneBossStateChange(uint32 /*bossId*/, EncounterState /*state*/) {}
 
         //Handle open / close objects
         //use HandleGameObject(0, boolen, GO); in OnObjectCreate in instance scripts
