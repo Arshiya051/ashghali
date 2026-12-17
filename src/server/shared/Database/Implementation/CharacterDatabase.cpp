@@ -674,4 +674,16 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 	PrepareStatement(CHAR_UPD_QUEST_TRACK_COMPLETE_TIME, "UPDATE quest_tracker SET quest_complete_time = NOW() WHERE id = ? AND character_guid = ? ORDER BY quest_accept_time DESC LIMIT 1", CONNECTION_ASYNC);
 	PrepareStatement(CHAR_UPD_QUEST_TRACK_ABANDON_TIME, "UPDATE quest_tracker SET quest_abandon_time = NOW() WHERE id = ? AND character_guid = ? ORDER BY quest_accept_time DESC LIMIT 1", CONNECTION_ASYNC);
  
+
+    // Keystone Pilot - synchronous config read and durable run safety writes.
+    PrepareStatement(CHAR_SEL_KEYSTONE_DUNGEON_CONFIG,
+        "SELECT enabled, time_limit_seconds, required_forces, health_damage_multiplier_per_level, min_keystone_level, max_keystone_level "
+        "FROM keystone_dungeon_config WHERE map_id = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_RUN_SNAPSHOT,
+        "UPDATE keystone_runs SET state = ?, elapsed_ms = ?, forces_current = ?, deaths = ? WHERE run_id = ? "
+        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_INTERRUPT_ACTIVE,
+        "UPDATE keystone_runs SET state = 'INTERRUPTED', finished_at = NOW() "
+        "WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_SYNCH);
+
 }
