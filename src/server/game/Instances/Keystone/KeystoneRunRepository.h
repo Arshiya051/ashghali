@@ -92,7 +92,7 @@ public:
 
     // Startup-only safety recovery: active rows are terminalized as INTERRUPTED.
     // This method is deliberately synchronous to avoid a race with instance load.
-    static void InterruptStaleActiveRuns();
+    static bool InterruptStaleActiveRuns();
 };
 
 #endif
