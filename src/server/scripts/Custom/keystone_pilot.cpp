@@ -82,7 +82,7 @@ public:
                 member->GetSession()->GetSecurity() > SEC_PLAYER ||
                 !roster.AddMember(member->GetGUIDLow()))
             {
-                player->GetSession()->SendNotification("All five party members must be online in this exact dungeon instance. Game Masters cannot join the reward roster.");
+                player->GetSession()->SendNotification("All five party members must be online, out of combat, and inside this exact dungeon instance. Game Masters cannot join the reward roster.");
                 return true;
             }
         }
