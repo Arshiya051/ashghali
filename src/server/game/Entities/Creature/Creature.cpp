@@ -1175,10 +1175,13 @@ void Creature::SelectLevel(const CreatureTemplate* cinfo)
 
     SetModifierValue(UNIT_MOD_ATTACK_POWER, BASE_VALUE, cinfo->attackpower);
 
-    if (InstanceScript* instanceScript = GetInstanceScript())
-        if (KeystoneRunController* controller = instanceScript->GetKeystoneRunController())
-            if (controller->IsScalingActive())
-                ApplyKeystoneScaling(controller->GetScalingMultiplier());
+    // Keystone scaling is for dungeon enemies only. Player-owned pets and
+    // charmed creatures must retain their normal health and damage profile.
+    if (!GetCharmerOrOwnerPlayerOrPlayerItself())
+        if (InstanceScript* instanceScript = GetInstanceScript())
+            if (KeystoneRunController* controller = instanceScript->GetKeystoneRunController())
+                if (controller->IsScalingActive())
+                    ApplyKeystoneScaling(controller->GetScalingMultiplier());
 }
 
 
