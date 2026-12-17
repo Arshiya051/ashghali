@@ -1,0 +1,7 @@
+-- Upgrade an installation that already applied the earlier Keystone schema.
+-- Run exactly once against the CHARACTER database after a backup.
+-- Fresh installs using the current 001_keystone_schema.sql must skip this file.
+
+ALTER TABLE `character_keystone`
+  ADD COLUMN `active_run_id` BIGINT UNSIGNED NULL DEFAULT NULL AFTER `is_depleted`,
+  ADD KEY `idx_character_keystone_active_run` (`active_run_id`);
