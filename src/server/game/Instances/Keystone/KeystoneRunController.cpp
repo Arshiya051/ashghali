@@ -3,6 +3,7 @@
 #include "Creature.h"
 #include "Player.h"
 #include "InstanceScript.h"
+#include "KeystoneRunRules.h"
 
 KeystoneRunController::KeystoneRunController()
     : _runId(0),
@@ -255,20 +256,10 @@ bool KeystoneRunController::TryComplete()
     if (inTime)
     {
         uint32 const timeLimitMs = uint32(_config.TimeLimitSeconds) * 1000;
-        uint64 const remainingPercent = timeLimitMs ?
-            uint64(_state.GetTimeRemainingMs()) * 100 / timeLimitMs : 0;
-
-        uint8 upgrades = 1;
-        if (remainingPercent >= _config.ThreeUpgradeRemainingPercent)
-            upgrades = 3;
-        else if (remainingPercent >= _config.TwoUpgradeRemainingPercent)
-            upgrades = 2;
-
-        uint16 upgradedLevel = uint16(_keystoneLevel) + upgrades;
-        if (upgradedLevel > _config.MaxKeystoneLevel)
-            upgradedLevel = _config.MaxKeystoneLevel;
-
-        resultLevel = uint8(upgradedLevel);
+        resultLevel = KeystoneCalculateUpgradeLevel(_keystoneLevel,
+            _state.GetTimeRemainingMs(), timeLimitMs,
+            _config.TwoUpgradeRemainingPercent, _config.ThreeUpgradeRemainingPercent,
+            _config.MaxKeystoneLevel);
         bestLevel = resultLevel;
     }
 
