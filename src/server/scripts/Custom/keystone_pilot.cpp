@@ -91,6 +91,16 @@ public:
             return true;
         }
 
+        // Do not start a run while an outsider or GM is already inside.
+        Map::PlayerList const& instancePlayers = instanceMap->GetPlayers();
+        for (Map::PlayerList::const_iterator itr = instancePlayers.begin(); itr != instancePlayers.end(); ++itr)
+            if (Player* instancePlayer = itr->getSource())
+                if (!roster.CanEnter(instancePlayer->GetGUIDLow()))
+                {
+                    player->GetSession()->SendNotification("Only the five registered party members may be present when the Keystone starts.");
+                    return true;
+                }
+
         uint8 const difficultyMask = instanceMap->IsHeroic() ? 2 : 1;
         if (!instanceScript->GetKeystoneRunController()->Start(
             instanceMap->GetId(), instanceMap->GetInstanceId(),
