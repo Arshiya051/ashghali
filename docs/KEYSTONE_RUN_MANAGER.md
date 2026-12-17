@@ -307,3 +307,8 @@ The item must already exist in the player's inventory and the World DB item-scri
 ## Timed key upgrades implemented
 
 The dungeon config stores two configurable remaining-time thresholds. Defaults are 40% remaining for a +2 upgrade and 60% remaining for a +3 upgrade; any in-time completion below the +2 threshold receives +1. The computed key level is capped at the configured maximum. Overtime completion does not upgrade the key, marks it depleted, and is excluded from best-run records. These thresholds are configuration defaults and can be tuned per dungeon without changing C++.
+
+
+## Affix tier gates added
+
+The run rules expose the agreed Classic thresholds: no affix tier below +4, tier 1 at +4, tier 2 at +7, and tier 3 at +10. The controller sends the tier to the addon on start and roster reconnect. This is tier selection/UI groundwork only; individual affix mechanics and their combat hooks remain deferred until the pilot run lifecycle is staged.
