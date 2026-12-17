@@ -273,6 +273,8 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
     activeLockStmt->setUInt32(6, keyItemGuid);
     activeLockStmt->setUInt16(7, mapId);
     activeLockStmt->setUInt8(8, keystoneLevel);
+    activeLockStmt->setUInt16(9, mapId);
+    activeLockStmt->setUInt32(10, instanceId);
     transaction->Append(activeLockStmt);
 
     PreparedStatement* lockStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_LOCK);
