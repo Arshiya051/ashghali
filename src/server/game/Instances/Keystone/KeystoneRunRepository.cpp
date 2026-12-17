@@ -407,7 +407,7 @@ bool KeystoneRunRepository::InterruptStaleActiveRuns()
 {
     PreparedStatement* schemaStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_SCHEMA_READY);
     PreparedQueryResult schemaResult = CharacterDatabase.Query(schemaStmt);
-    if (!schemaResult || schemaResult->Fetch()[0].GetUInt32() != 7)
+    if (!schemaResult || schemaResult->Fetch()[0].GetUInt8() != 1)
         return false;
 
     SQLTransaction transaction = CharacterDatabase.BeginTransaction();
