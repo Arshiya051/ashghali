@@ -60,3 +60,35 @@ keystone upgrade twice.
 - Item template entry and script binding.
 - Central damage path coverage for spells, melee, pets, and triggered damage.
 - Crash/restart and duplicate completion/reward behavior.
+
+## Pilot World DB audit (supplied export)
+
+The supplied `creature` / `creature_template` export contains 86 grouped
+spawn rows: 32 for Blackrock Caverns (map 645) and 54 for The Stonecore
+(map 725). The reported spawn-count sums are 220 and 849 respectively; these
+are database spawn records/counts, **not** Enemy Forces percentages or kill
+credits.
+
+Difficulty handling follows the exported `spawnMask` bits:
+- `1`: Normal
+- `2`: Heroic
+- `3`: shared by Normal and Heroic
+
+Blackrock Caverns has five primary boss entries shared by both difficulties.
+The Stonecore has four primary bosses, with distinct Heroic creature entries.
+These verified boss mappings are seeded by
+`sql/keystone/characters/002_pilot_boss_seed.sql`.
+
+Enemy Forces are intentionally not seeded yet. Creature rank alone is not a
+safe inclusion rule: some rank-0 entries are legitimate hostile creatures,
+while some rank-1 entries are encounter helpers, triggers, or scripted actors.
+Likewise, spawn counts do not represent the number of enemies a party must kill.
+Force credit must be granted by runtime kill events, with duplicate-spawn,
+summon, pet-owner, evade/reset, and respawn behavior handled explicitly.
+Entries such as invisible/world triggers, channel targets, stalactite triggers,
+encounter-only adds, hatchlings, and scripted NPCs remain subject to in-game
+validation before receiving a force value.
+
+The initial catalog therefore establishes boss identity and difficulty mapping,
+not a guessed trash-force balance. Keep both pilot dungeons disabled until
+Enemy Forces eligibility and values are validated in a staging realm.
