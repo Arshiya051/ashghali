@@ -1,0 +1,41 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install OpenSSL
+        run: choco install openssl --version=1.1.1.2100 -y --no-progress
+
+      - name: Configure
+        shell: cmd
+        run: |
+          mkdir build
+          cd build
+          cmake .. -G "Visual Studio 17 2022" -A x64 ^
+            -DTOOLS=0 -DWITH_WARNINGS=0 ^
+            -DBOOST_ROOT="%BOOST_ROOT_1_83_0%" ^
+            -DMYSQL_INCLUDE_DIR="C:/Program Files/MySQL/MySQL Server 8.0/include" ^
+            -DMYSQL_LIBRARY="C:/Program Files/MySQL/MySQL Server 8.0/lib/libmysql.lib" ^
+            -DOPENSSL_ROOT_DIR="C:/Program Files/OpenSSL-Win64"
+
+      - name: Build
+        shell: cmd
+        run: cmake --build build --config RelWithDebInfo -j 4
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-build
+          path: |
+            build/bin/RelWithDebInfo/*.exe
+            build/bin/RelWithDebInfo/*.dll
+            build/bin/RelWithDebInfo/*.conf.dist
