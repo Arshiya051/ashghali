@@ -262,6 +262,7 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
     verifyRunStmt->setUInt64(0, candidateRunId);
     if (!CharacterDatabase.Query(verifyRunStmt))
     {
+        KeystoneRunRepository::TerminalizeRun(candidateRunId, KEYSTONE_RUN_INTERRUPTED, false, 0);
         UnlockKeystoneItem(keyOwnerGuid, keyItemGuid, candidateRunId);
         return false;
     }
