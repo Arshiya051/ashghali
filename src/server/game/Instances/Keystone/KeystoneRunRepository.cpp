@@ -64,11 +64,21 @@ bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfi
 
     if (!config.TimeLimitSeconds || !config.RequiredForces ||
         !config.MinKeystoneLevel || config.MaxKeystoneLevel < config.MinKeystoneLevel ||
+        config.MaxKeystoneLevel > 60 ||
         config.HealthDamageMultiplierPerLevel < 1.0f ||
+        config.HealthDamageMultiplierPerLevel > 1.5f ||
         !config.TwoUpgradeRemainingPercent || config.TwoUpgradeRemainingPercent > 100 ||
         config.ThreeUpgradeRemainingPercent < config.TwoUpgradeRemainingPercent ||
         config.ThreeUpgradeRemainingPercent > 100)
         return false;
+
+    float maxScalingMultiplier = 1.0f;
+    for (uint8 level = 2; level < config.MaxKeystoneLevel; ++level)
+    {
+        maxScalingMultiplier *= config.HealthDamageMultiplierPerLevel;
+        if (maxScalingMultiplier > 100.0f)
+            return false;
+    }
 
     return true;
 }
