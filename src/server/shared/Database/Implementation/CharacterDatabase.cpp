@@ -774,4 +774,9 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_KEYSTONE_ACTIVE_RUN_COUNT,
         "SELECT COUNT(*) FROM keystone_runs WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_SYNCH);
 
+
+    PrepareStatement(CHAR_SEL_KEYSTONE_ACTIVE_INSTANCE,
+        "SELECT run_id FROM keystone_runs WHERE map_id = ? AND instance_id = ? "
+        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME') LIMIT 1", CONNECTION_SYNCH);
+
 }
