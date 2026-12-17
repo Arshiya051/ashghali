@@ -12,7 +12,8 @@ KeystoneRunController::KeystoneRunController()
 }
 
 bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
-    uint8 difficultyMask, uint8 keystoneLevel, KeystoneRunRoster const& roster)
+    uint8 difficultyMask, uint8 keystoneLevel, uint32 keyOwnerGuid, uint32 keyItemGuid,
+    KeystoneRunRoster const& roster)
 {
     if (_started || _state.GetStatus() != KEYSTONE_RUN_IDLE ||
         !roster.IsFrozen() || roster.GetMemberCount() != KeystoneRunRoster::MAX_MEMBERS)
@@ -22,6 +23,12 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
         !_config.Enabled ||
         keystoneLevel < _config.MinKeystoneLevel ||
         keystoneLevel > _config.MaxKeystoneLevel)
+        return false;
+
+    KeystoneItemRecord keyRecord;
+    if (!KeystoneRunRepository::LoadKeystoneForItem(keyOwnerGuid, keyItemGuid, keyRecord) ||
+        keyRecord.MapId != mapId || keyRecord.Level != keystoneLevel ||
+        keyRecord.IsDepleted || keyRecord.ActiveRunId)
         return false;
 
     if (!KeystoneRunRepository::LoadDungeonObjectives(mapId, difficultyMask, _objectives))
@@ -38,7 +45,8 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
 
     uint64 createdRunId = 0;
     if (!KeystoneRunRepository::CreateRun(mapId, instanceId, difficulty,
-        keystoneLevel, timeLimitMs, _config.RequiredForces, roster, createdRunId))
+        keystoneLevel, timeLimitMs, _config.RequiredForces,
+        keyOwnerGuid, keyItemGuid, roster, createdRunId))
     {
         _state.Fail();
         return false;
