@@ -85,7 +85,7 @@ Do not delete the item at activation. Lock it to the run and consume/update it o
 ## Implementation order
 
 1. Correct/upgrade SQL schema (this branch).
-2. Add run-state types and transition validation in a small core module.
+2. [Implemented in this branch] Add a deterministic, dependency-free run state machine in `Instances/Keystone/KeystoneRunState.{h,cpp}`.
 3. Add database repository methods using prepared statements and transactions.
 4. Connect item activation and group validation.
 5. Connect InstanceMap ticking, entry lock, player reconnect, and boss events.
@@ -100,6 +100,26 @@ Do not delete the item at activation. Lock it to the run and consume/update it o
 - `InstanceMap` exposes `CanEnter`, `GetInstanceId`, `GetDifficulty`, and `GetInstanceScript`.
 - Existing Blackrock Caverns and The Stonecore encounter implementations must be adapted separately; their state reporting is not identical.
 
-## Not implemented yet
+## State-machine behavior added in this branch
 
-This document is an implementation contract, not a claim that the C++ manager, item hook, SQL repository, timer, roster lock, reward transaction, or tests have already been implemented. Dungeon configs remain disabled.
+`KeystoneRunState` is a deterministic in-memory state primitive. It handles:
+- IDLE to COUNTDOWN/RUNNING initialization.
+- Countdown expiration, including carrying an oversized update delta into the run timer.
+- RUNNING to OVERTIME at the exact configured time limit.
+- Idempotency through rejecting invalid/repeated terminal transitions.
+- COMPLETED, FAILED, and INTERRUPTED terminal states.
+- Saturating elapsed-time arithmetic to avoid unsigned overflow.
+
+It intentionally does not own maps, players, database connections, items, rewards, or Enemy Forces. It is not yet wired into `InstanceMap` or `InstanceScript`.
+
+## Validation still required
+
+The repository connector can write source files but cannot run this fork's CMake build or realm tests. The new C++ state primitive has therefore **not** been compiled or runtime-tested in this environment. Before integration, compile the worldserver and add deterministic tests for:
+- Countdown shorter than, equal to, and longer than one update delta.
+- Update delta crossing the countdown and part/all of the timer.
+- Timer boundary entering OVERTIME exactly once.
+- Completion from RUNNING and OVERTIME.
+- Rejection of completion from IDLE/COUNTDOWN and all repeated terminal transitions.
+- Saturation at the maximum `uint32` elapsed value.
+
+The database repository, item hook, group validation, map timer integration, roster lock, reconnect, boss bridge, reward transaction, and staging tests remain unimplemented. Dungeon configs remain disabled.
