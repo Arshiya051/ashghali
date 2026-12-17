@@ -728,7 +728,9 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_LOCK,
         "UPDATE character_keystone SET active_run_id = ?, is_depleted = 0 WHERE guid = ? AND item_guid = ? "
-        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL", CONNECTION_BOTH);
+        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL "
+        "AND NOT EXISTS (SELECT 1 FROM keystone_runs WHERE map_id = ? AND instance_id = ? "
+        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME'))", CONNECTION_BOTH);
     PrepareStatement(CHAR_SEL_KEYSTONE_LOCK,
         "SELECT active_run_id FROM character_keystone WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_ITEM,
@@ -793,5 +795,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "DELETE FROM keystone_active_instances WHERE run_id = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCES,
         "DELETE FROM keystone_active_instances", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_ACTIVE_INSTANCE_COUNT,
+        "SELECT COUNT(*) FROM keystone_active_instances", CONNECTION_SYNCH);
 
 }
