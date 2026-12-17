@@ -721,8 +721,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "SELECT map_id, keystone_level, is_depleted, active_run_id FROM character_keystone "
         "WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_LOCK,
-        "UPDATE character_keystone SET active_run_id = ? WHERE guid = ? AND item_guid = ? "
-        "AND map_id = ? AND keystone_level = ? AND is_depleted = 0 AND active_run_id IS NULL", CONNECTION_BOTH);
+        "UPDATE character_keystone SET active_run_id = ?, is_depleted = 0 WHERE guid = ? AND item_guid = ? "
+        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL", CONNECTION_BOTH);
     PrepareStatement(CHAR_SEL_KEYSTONE_LOCK,
         "SELECT active_run_id FROM character_keystone WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_ITEM,
