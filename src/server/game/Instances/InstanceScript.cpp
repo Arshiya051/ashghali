@@ -43,6 +43,9 @@ InstanceScript::InstanceScript(Map* map)
 
 InstanceScript::~InstanceScript()
 {
+    if (keystoneController && keystoneController->IsActive())
+        keystoneController->Interrupt();
+
     delete keystoneController;
 }
 
@@ -86,6 +89,12 @@ void InstanceScript::OnKeystonePlayerDeath(Player* deadPlayer)
 {
     if (keystoneController)
         keystoneController->OnPlayerDeath(deadPlayer);
+}
+
+void InstanceScript::OnKeystonePlayerEnter(Player* player)
+{
+    if (keystoneController)
+        keystoneController->OnPlayerEnter(player);
 }
 
 void InstanceScript::SaveToDB()
