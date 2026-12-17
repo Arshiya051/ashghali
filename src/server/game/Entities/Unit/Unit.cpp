@@ -596,15 +596,6 @@ static KeystoneRunController* GetInstanceKeystoneController(Unit* unit)
     return controller && controller->IsActive() ? controller : NULL;
 }
 
-static KeystoneRunController* GetActiveKeystoneController(Unit* unit)
-{
-    Creature* creature = unit ? unit->ToCreature() : NULL;
-    if (!creature || creature->GetCharmerOrOwnerPlayerOrPlayerItself())
-        return NULL;
-
-    return GetInstanceKeystoneController(unit);
-}
-
 uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDamage, DamageEffectType damagetype, SpellSchoolMask damageSchoolMask, SpellInfo const* spellProto, bool durabilityLoss, bool splitted)
 {
     if (!victim)
@@ -618,23 +609,25 @@ uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDam
 
     // Scale NPC creature health lazily for already-loaded mobs, and scale all
     // creature outgoing damage centrally so melee and spell damage share a rule.
-    if (KeystoneRunController* attackerController = GetActiveKeystoneController(this))
-    {
-        float const multiplier = attackerController->GetScalingMultiplier();
+    if (attackerRun)
         if (Creature* attackerCreature = ToCreature())
-            attackerCreature->ApplyKeystoneScaling(multiplier);
+            if (!attackerCreature->GetCharmerOrOwnerPlayerOrPlayerItself())
+            {
+                float const multiplier = attackerRun->GetScalingMultiplier();
+                attackerCreature->ApplyKeystoneScaling(multiplier);
 
-        if (multiplier > 1.0f && damagetype != NODAMAGE && !splitted)
-        {
-            double const scaledDamage = double(damage) * multiplier;
-            uint64 const maxDamage = std::numeric_limits<uint32>::max();
-            damage = scaledDamage >= double(maxDamage) ? uint32(maxDamage) : uint32(scaledDamage);
-        }
-    }
+                if (multiplier > 1.0f && damagetype != NODAMAGE && !splitted)
+                {
+                    double const scaledDamage = double(damage) * multiplier;
+                    uint64 const maxDamage = std::numeric_limits<uint32>::max();
+                    damage = scaledDamage >= double(maxDamage) ? uint32(maxDamage) : uint32(scaledDamage);
+                }
+            }
 
-    if (KeystoneRunController* victimController = GetActiveKeystoneController(victim))
+    if (victimRun)
         if (Creature* victimCreature = victim->ToCreature())
-            victimCreature->ApplyKeystoneScaling(victimController->GetScalingMultiplier());
+            if (!victimCreature->GetCharmerOrOwnerPlayerOrPlayerItself())
+                victimCreature->ApplyKeystoneScaling(victimRun->GetScalingMultiplier());
 
     if (victim->IsAIEnabled && !victim->GetAI())
     {
