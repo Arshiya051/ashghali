@@ -2366,7 +2366,17 @@ bool InstanceMap::CanEnter(Player* player)
         return false;
     }
 
-    // allow GM's to enter
+    // Active Keystone instances are locked to their immutable five-player roster.
+    // This check intentionally precedes the normal GM bypass.
+    if (i_data && i_data->GetKeystoneRunController() &&
+        i_data->GetKeystoneRunController()->IsActive() &&
+        !i_data->GetKeystoneRunController()->GetRoster().CanEnter(player->GetGUIDLow()))
+    {
+        player->SendTransferAborted(GetId(), TRANSFER_ABORT_MAX_PLAYERS);
+        return false;
+    }
+
+    // allow GM's to enter only when no active Keystone roster lock rejects them
     if (player->isGameMaster())
         return Map::CanEnter(player);
 
@@ -2533,7 +2543,10 @@ bool InstanceMap::AddPlayerToMap(Player* player)
     Map::AddPlayerToMap(player);
 
     if (i_data)
+    {
         i_data->OnPlayerEnter(player);
+        i_data->OnKeystonePlayerEnter(player);
+    }
 
     return true;
 }
