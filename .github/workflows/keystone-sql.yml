@@ -59,6 +59,9 @@ jobs:
           REWARD_COLUMN=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'keystone_runs' AND column_name = 'reward_claimed'")
           test "$REWARD_COLUMN" = "1"
 
+          ACTIVE_RUN_LOCK=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'character_keystone' AND column_name = 'active_run_id'")
+          test "$ACTIVE_RUN_LOCK" = "1"
+
           DIFFICULTY_COLUMNS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND column_name = 'difficulty_mask' AND table_name IN ('keystone_boss_data', 'keystone_creature_forces')")
           test "$DIFFICULTY_COLUMNS" = "2"
 
