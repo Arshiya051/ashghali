@@ -27,6 +27,7 @@ public:
     // five-player group and target instance before calling Start.
     bool Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
         uint8 difficultyMask, uint8 keystoneLevel,
+        uint32 keyOwnerGuid, uint32 keyItemGuid,
         KeystoneRunRoster const& roster);
 
     bool Update(uint32 diff);
