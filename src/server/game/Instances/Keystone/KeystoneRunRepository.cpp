@@ -514,5 +514,10 @@ bool KeystoneRunRepository::InterruptStaleActiveRuns()
 
     PreparedStatement* verifyStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_ACTIVE_RUN_COUNT);
     PreparedQueryResult verifyResult = CharacterDatabase.Query(verifyStmt);
-    return verifyResult && verifyResult->Fetch()[0].GetUInt32() == 0;
+
+    PreparedStatement* activeInstanceCountStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_ACTIVE_INSTANCE_COUNT);
+    PreparedQueryResult activeInstanceCountResult = CharacterDatabase.Query(activeInstanceCountStmt);
+
+    return verifyResult && verifyResult->Fetch()[0].GetUInt64() == 0 &&
+        activeInstanceCountResult && activeInstanceCountResult->Fetch()[0].GetUInt64() == 0;
 }
