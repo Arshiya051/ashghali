@@ -291,6 +291,65 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
     return true;
 }
 
+
+bool KeystoneRunRepository::CompleteRunWithReward(uint64 runId, uint32 ownerGuid, uint32 itemGuid,
+    uint8 newKeyLevel, bool depleted, uint32 bestTimeMs, uint8 bestLevel)
+{
+    if (!runId || !ownerGuid || !itemGuid || !newKeyLevel)
+        return false;
+
+    SQLTransaction transaction = CharacterDatabase.BeginTransaction();
+
+    PreparedStatement* claimStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_COMPLETE_REWARD);
+    claimStmt->setUInt8(0, depleted ? 0 : newKeyLevel);
+    claimStmt->setUInt64(1, runId);
+    claimStmt->setUInt32(2, ownerGuid);
+    claimStmt->setUInt32(3, itemGuid);
+    claimStmt->setUInt64(4, runId);
+    transaction->Append(claimStmt);
+
+    PreparedStatement* keyStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_COMPLETE_KEY);
+    keyStmt->setUInt8(0, newKeyLevel);
+    keyStmt->setUInt8(1, depleted ? 1 : 0);
+    keyStmt->setUInt32(2, ownerGuid);
+    keyStmt->setUInt32(3, itemGuid);
+    keyStmt->setUInt64(4, runId);
+    keyStmt->setUInt64(5, runId);
+    transaction->Append(keyStmt);
+
+    if (!depleted && bestLevel)
+    {
+        PreparedStatement* bestStmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_KEYSTONE_BEST_RUN);
+        bestStmt->setUInt8(0, bestLevel);
+        bestStmt->setUInt32(1, bestTimeMs);
+        bestStmt->setUInt64(2, runId);
+        transaction->Append(bestStmt);
+    }
+
+    // The reward flag, key update, and best-run rows commit together. Replaying
+    // this transaction is idempotent: the key lock is cleared once and the
+    // best-run upsert never downgrades a character's record.
+    CharacterDatabase.DirectCommitTransaction(transaction);
+
+    PreparedStatement* verifyRunStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_REWARD_VERIFY);
+    verifyRunStmt->setUInt64(0, runId);
+    PreparedQueryResult runResult = CharacterDatabase.Query(verifyRunStmt);
+    if (!runResult)
+        return false;
+
+    Field* runFields = runResult->Fetch();
+    if (runFields[0].GetString() != "COMPLETED" || runFields[1].GetUInt8() == 0)
+        return false;
+
+    KeystoneItemRecord keyRecord;
+    if (!LoadKeystoneForItem(ownerGuid, itemGuid, keyRecord))
+        return false;
+
+    return keyRecord.Level == newKeyLevel &&
+        keyRecord.IsDepleted == depleted &&
+        keyRecord.ActiveRunId == 0;
+}
+
 bool KeystoneRunRepository::TerminalizeRun(uint64 runId, KeystoneRunStatus terminalState,
     bool hasResultLevel, uint8 resultLevel)
 {
