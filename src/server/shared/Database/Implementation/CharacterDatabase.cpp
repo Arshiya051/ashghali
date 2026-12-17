@@ -683,4 +683,17 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "UPDATE keystone_runs SET state = ?, elapsed_ms = ?, forces_current = ?, deaths = ? WHERE run_id = ? "
         "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_ASYNC);
 
+
+    PrepareStatement(CHAR_SEL_KEYSTONE_NEW_RUN_ID,
+        "SELECT UUID_SHORT()", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_RUN_EXISTS,
+        "SELECT run_id FROM keystone_runs WHERE run_id = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_INS_KEYSTONE_RUN,
+        "INSERT INTO keystone_runs (run_id, map_id, instance_id, difficulty, keystone_level, state, time_limit_ms, forces_required) "
+        "VALUES (?, ?, ?, ?, ?, 'COUNTDOWN', ?, ?)", CONNECTION_BOTH);
+    PrepareStatement(CHAR_INS_KEYSTONE_RUN_MEMBER,
+        "INSERT INTO keystone_run_members (run_id, character_guid, role) VALUES (?, ?, ?)", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_RUN_MEMBER_COUNT,
+        "SELECT COUNT(*) FROM keystone_run_members WHERE run_id = ?", CONNECTION_SYNCH);
+
 }
