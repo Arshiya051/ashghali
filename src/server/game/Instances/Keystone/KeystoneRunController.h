@@ -71,6 +71,7 @@ private:
     InstanceScript* _instance;
     uint32 _lastReportedSecond;
     uint32 _completionRetryTimer;
+    bool _completionAttemptPending;
 };
 
 #endif
