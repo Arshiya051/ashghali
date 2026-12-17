@@ -16819,10 +16819,11 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
 
     // Count deaths only through the owning instance and let its Keystone
     // controller filter against the frozen roster and active run state.
-    if (Player* deadPlayer = victim->ToPlayer())
-        if (deadPlayer->GetInstanceId())
-            if (InstanceScript* keystoneInstance = deadPlayer->GetInstanceScript())
-                keystoneInstance->OnKeystonePlayerDeath(deadPlayer);
+    if (!spiritOfRedemption)
+        if (Player* deadPlayer = victim->ToPlayer())
+            if (deadPlayer->GetInstanceId())
+                if (InstanceScript* keystoneInstance = deadPlayer->GetInstanceScript())
+                    keystoneInstance->OnKeystonePlayerDeath(deadPlayer);
 }
 
 void Unit::SetControlled(bool apply, UnitState state)
