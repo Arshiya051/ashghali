@@ -721,8 +721,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "SELECT map_id, keystone_level, is_depleted, active_run_id FROM character_keystone "
         "WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_LOCK,
-        "UPDATE character_keystone SET active_run_id = ?, is_depleted = 0 WHERE guid = ? AND item_guid = ? "
-        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL", CONNECTION_BOTH);
+        "UPDATE character_keystone SET active_run_id = ? WHERE guid = ? AND item_guid = ? "
+        "AND map_id = ? AND keystone_level = ? AND is_depleted = 0 AND active_run_id IS NULL", CONNECTION_BOTH);
     PrepareStatement(CHAR_SEL_KEYSTONE_LOCK,
         "SELECT active_run_id FROM character_keystone WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_ITEM,
@@ -766,7 +766,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "SELECT "
         "(SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() "
         "AND table_name IN ('character_keystone', 'keystone_runs', 'keystone_run_members', "
-        "'keystone_dungeon_config', 'keystone_boss_data', 'keystone_creature_forces', 'keystone_best_runs')) = 7 "
+        "'keystone_dungeon_config', 'keystone_boss_data', 'keystone_creature_forces', 'keystone_best_runs', 'keystone_active_instances')) = 8 "
         "AND "
         "(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND "
         "((table_name = 'character_keystone' AND column_name = 'active_run_id') OR "
@@ -778,7 +778,14 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
 
     PrepareStatement(CHAR_SEL_KEYSTONE_ACTIVE_INSTANCE,
-        "SELECT run_id FROM keystone_runs WHERE map_id = ? AND instance_id = ? "
-        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME') LIMIT 1", CONNECTION_SYNCH);
+        "SELECT run_id FROM keystone_active_instances WHERE map_id = ? AND instance_id = ? LIMIT 1", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_INS_KEYSTONE_ACTIVE_INSTANCE,
+        "INSERT INTO keystone_active_instances (map_id, instance_id, run_id, key_owner_guid, key_item_guid) "
+        "SELECT ?, ?, ?, ?, ? FROM character_keystone WHERE guid = ? AND item_guid = ? "
+        "AND map_id = ? AND keystone_level = ? AND is_depleted = 0 AND active_run_id IS NULL", CONNECTION_BOTH);
+    PrepareStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCE,
+        "DELETE FROM keystone_active_instances WHERE run_id = ?", CONNECTION_BOTH);
+    PrepareStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCES,
+        "DELETE FROM keystone_active_instances", CONNECTION_BOTH);
 
 }
