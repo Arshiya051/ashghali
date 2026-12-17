@@ -78,11 +78,11 @@ public:
             if (!member || member->GetGroup() != group ||
                 member->GetMap() != instanceMap ||
                 member->GetInstanceId() != instanceMap->GetInstanceId() ||
-                !member->GetSession() || member->IsInCombat() ||
+                !member->GetSession() || !member->IsAlive() || member->IsInCombat() ||
                 member->GetSession()->GetSecurity() > SEC_PLAYER ||
                 !roster.AddMember(member->GetGUIDLow()))
             {
-                player->GetSession()->SendNotification("All five party members must be online, out of combat, and inside this exact dungeon instance. Game Masters cannot join the reward roster.");
+                player->GetSession()->SendNotification("All five party members must be online, alive, out of combat, and inside this exact dungeon instance. Game Masters cannot join the reward roster.");
                 return true;
             }
         }
