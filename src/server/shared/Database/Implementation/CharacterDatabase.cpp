@@ -704,4 +704,11 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "SELECT creature_entry, forces_value, is_boss FROM keystone_creature_forces "
         "WHERE map_id = ? AND (difficulty_mask & ?) <> 0 ORDER BY creature_entry", CONNECTION_SYNCH);
 
+
+    PrepareStatement(CHAR_UPD_KEYSTONE_RUN_TERMINAL,
+        "UPDATE keystone_runs SET state = ?, finished_at = NOW(), result_level = ? "
+        "WHERE run_id = ? AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_RUN_STATE,
+        "SELECT state FROM keystone_runs WHERE run_id = ?", CONNECTION_SYNCH);
+
 }
