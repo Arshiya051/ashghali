@@ -38,6 +38,11 @@ namespace
         stmt->setUInt32(1, itemGuid);
         stmt->setUInt64(2, runId);
         transaction->Append(stmt);
+
+        stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCE);
+        stmt->setUInt64(0, runId);
+        transaction->Append(stmt);
+
         CharacterDatabase.DirectCommitTransaction(transaction);
     }
 }
@@ -395,9 +400,12 @@ bool KeystoneRunRepository::CompleteRunWithReward(uint64 runId, uint32 ownerGuid
         transaction->Append(bestStmt);
     }
 
-    // The reward flag, key update, and best-run rows commit together. Replaying
-    // this transaction is idempotent: the key lock is cleared once and the
-    // best-run upsert never downgrades a character's record.
+    PreparedStatement* activeDeleteStmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCE);
+    activeDeleteStmt->setUInt64(0, runId);
+    transaction->Append(activeDeleteStmt);
+
+    // The reward flag, key update, best-run rows, and instance-lock release
+    // commit together. Replaying is idempotent and cannot claim twice.
     CharacterDatabase.DirectCommitTransaction(transaction);
 
     PreparedStatement* verifyRunStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_REWARD_VERIFY);
@@ -444,6 +452,10 @@ bool KeystoneRunRepository::TerminalizeRun(uint64 runId, KeystoneRunStatus termi
     unlockStmt->setUInt64(0, runId);
     transaction->Append(unlockStmt);
 
+    PreparedStatement* activeDeleteStmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCE);
+    activeDeleteStmt->setUInt64(0, runId);
+    transaction->Append(activeDeleteStmt);
+
     // This fork's direct transaction API is synchronous but has no success
     // return. Read the persisted state after commit rather than trusting it.
     CharacterDatabase.DirectCommitTransaction(transaction);
@@ -466,12 +478,13 @@ bool KeystoneRunRepository::SaveRunSnapshot(uint64 runId, KeystoneRunState const
 
     PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_RUN_SNAPSHOT);
     stmt->setString(0, persistedState);
-    stmt->setUInt32(1, state.GetElapsedMs());
-    stmt->setUInt32(2, forcesCurrent);
-    stmt->setUInt16(3, deaths);
-    stmt->setUInt64(4, runId);
+    stmt->setString(1, persistedState);
+    stmt->setUInt32(2, state.GetElapsedMs());
+    stmt->setUInt32(3, forcesCurrent);
+    stmt->setUInt16(4, deaths);
+    stmt->setUInt64(5, runId);
 
-    CharacterDatabase.Execute(stmt);
+    CharacterDatabase.DirectExecute(stmt);
     return true;
 }
 
@@ -479,7 +492,7 @@ bool KeystoneRunRepository::InterruptStaleActiveRuns()
 {
     PreparedStatement* schemaStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_SCHEMA_READY);
     PreparedQueryResult schemaResult = CharacterDatabase.Query(schemaStmt);
-    if (!schemaResult || schemaResult->Fetch()[0].GetUInt8() != 1)
+    if (!schemaResult || schemaResult->Fetch()[0].GetUInt64() == 0)
         return false;
 
     SQLTransaction transaction = CharacterDatabase.BeginTransaction();
@@ -490,7 +503,10 @@ bool KeystoneRunRepository::InterruptStaleActiveRuns()
     PreparedStatement* interruptStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_INTERRUPT_ACTIVE);
     transaction->Append(interruptStmt);
 
-    // Unlock reservations and interrupt active runs atomically before instances load.
+    PreparedStatement* activeDeleteStmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCES);
+    transaction->Append(activeDeleteStmt);
+
+    // Unlock reservations, interrupt active runs, and clear instance guards atomically before instances load.
     CharacterDatabase.DirectCommitTransaction(transaction);
 
     PreparedStatement* verifyStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_ACTIVE_RUN_COUNT);
