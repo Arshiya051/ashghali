@@ -59,6 +59,8 @@ private:
     uint64 _runId;
     uint32 _checkpointTimer;
     uint8 _keystoneLevel;
+    uint32 _keyOwnerGuid;
+    uint32 _keyItemGuid;
     bool _started;
     InstanceScript* _instance;
     uint32 _lastReportedSecond;
