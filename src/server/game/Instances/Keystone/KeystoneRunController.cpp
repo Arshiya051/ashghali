@@ -220,7 +220,8 @@ bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
 bool KeystoneRunController::Fail()
 {
     if (!IsActive() || !KeystoneRunRepository::TerminalizeRun(
-        _runId, KEYSTONE_RUN_FAILED, false, 0))
+        _runId, KEYSTONE_RUN_FAILED, false, 0, _state.GetElapsedMs(),
+        _progress.GetCurrentForces(), _progress.GetDeaths()))
         return false;
 
     bool const failed = _state.Fail();
@@ -235,7 +236,8 @@ bool KeystoneRunController::Fail()
 bool KeystoneRunController::Interrupt()
 {
     if (!IsActive() || !KeystoneRunRepository::TerminalizeRun(
-        _runId, KEYSTONE_RUN_INTERRUPTED, false, 0))
+        _runId, KEYSTONE_RUN_INTERRUPTED, false, 0, _state.GetElapsedMs(),
+        _progress.GetCurrentForces(), _progress.GetDeaths()))
         return false;
 
     bool const interrupted = _state.Interrupt();
