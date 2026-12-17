@@ -76,7 +76,7 @@ jobs:
           CONFIG_ROWS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_test -Nse "SELECT COUNT(*) FROM keystone_dungeon_config")
           test "$CONFIG_ROWS" = "0"
 
-      - name: Verify legacy upgrade migrations 002 and 003
+      - name: Verify legacy upgrade migrations 002 through 004
         env:
           MYSQL_CONTAINER: ${{ steps.mysql.outputs.container }}
         run: |
