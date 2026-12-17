@@ -281,7 +281,8 @@ bool KeystoneRunController::TryComplete()
     if (completed && _instance)
     {
         _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
-        _instance->DoSendKeystoneMessage("[Keystone] END %u COMPLETED", _keystoneLevel);
+        _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
+            _keystoneLevel, inTime ? "COMPLETED" : "DEPLETED");
     }
     return completed;
 }
