@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: keystone-sql-\${{ github.ref }}
+  group: keystone-sql-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
