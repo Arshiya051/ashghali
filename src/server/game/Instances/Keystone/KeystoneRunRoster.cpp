@@ -32,3 +32,16 @@ bool KeystoneRunRoster::CanEnter(uint32 characterGuid) const
     // Reconnect is allowed for roster members. Late join is never allowed.
     return _frozen && IsMember(characterGuid);
 }
+
+bool KeystoneRunRoster::GetMemberGuid(uint8 index, uint32& characterGuid) const
+{
+    if (index >= _members.size())
+        return false;
+
+    std::set<uint32>::const_iterator itr = _members.begin();
+    for (uint8 i = 0; i < index; ++i)
+        ++itr;
+
+    characterGuid = *itr;
+    return true;
+}
