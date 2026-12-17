@@ -33,6 +33,7 @@
 #include "Group.h"
 #include "InstanceSaveMgr.h"
 #include "InstanceScript.h"
+#include "Keystone/KeystoneRunController.h"
 #include "Log.h"
 #include "MapManager.h"
 #include "MoveSpline.h"
@@ -580,10 +581,47 @@ void Unit::DealDamageMods(Unit* victim, uint32 &damage, uint32* absorb)
     }
 }
 
+static KeystoneRunController* GetActiveKeystoneController(Unit* unit)
+{
+    if (!unit)
+        return NULL;
+
+    Creature* creature = unit->ToCreature();
+    if (!creature || creature->GetCharmerOrOwnerPlayerOrPlayerItself())
+        return NULL;
+
+    InstanceScript* instanceScript = creature->GetInstanceScript();
+    if (!instanceScript)
+        return NULL;
+
+    KeystoneRunController* controller = instanceScript->GetKeystoneRunController();
+    return controller && controller->IsActive() ? controller : NULL;
+}
+
 uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDamage, DamageEffectType damagetype, SpellSchoolMask damageSchoolMask, SpellInfo const* spellProto, bool durabilityLoss, bool splitted)
 {
     if (!victim)
         return 0;
+
+    // Scale NPC creature health lazily for already-loaded mobs, and scale all
+    // creature outgoing damage centrally so melee and spell damage share a rule.
+    if (KeystoneRunController* attackerController = GetActiveKeystoneController(this))
+    {
+        float const multiplier = attackerController->GetScalingMultiplier();
+        if (Creature* attackerCreature = ToCreature())
+            attackerCreature->ApplyKeystoneScaling(multiplier);
+
+        if (multiplier > 1.0f && damagetype != NODAMAGE && !splitted)
+        {
+            double const scaledDamage = double(damage) * multiplier;
+            uint64 const maxDamage = std::numeric_limits<uint32>::max();
+            damage = scaledDamage >= double(maxDamage) ? uint32(maxDamage) : uint32(scaledDamage);
+        }
+    }
+
+    if (KeystoneRunController* victimController = GetActiveKeystoneController(victim))
+        if (Creature* victimCreature = victim->ToCreature())
+            victimCreature->ApplyKeystoneScaling(victimController->GetScalingMultiplier());
 
     if (victim->IsAIEnabled && !victim->GetAI())
     {
