@@ -239,6 +239,8 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
 
             bossInfo->state = state;
             SaveToDB();
+            if (state == DONE)
+                OnKeystoneBossStateChange(id, state);
         }
 
         for (uint32 type = 0; type < MAX_DOOR_TYPES; ++type)
