@@ -173,6 +173,7 @@ class InstanceScript : public ZoneScript
 
         KeystoneRunController* GetKeystoneRunController() const { return keystoneController; }
         void UpdateKeystone(uint32 diff);
+        void DoSendKeystoneMessage(char const* format, ...);
 
         //Handle open / close objects
         //use HandleGameObject(0, boolen, GO); in OnObjectCreate in instance scripts
