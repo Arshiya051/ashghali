@@ -11,6 +11,7 @@
 
 #include "Common.h"
 #include "KeystoneRunState.h"
+#include "KeystoneRunRoster.h"
 
 struct KeystoneDungeonConfig
 {
@@ -33,6 +34,12 @@ class KeystoneRunRepository
 public:
     // Synchronous read. Returns false if the map has no configuration row.
     static bool LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfig& config);
+
+    // Atomically creates a COUNTDOWN run and all five immutable roster rows.
+    // Returns true only after a synchronous post-commit verification succeeds.
+    static bool CreateRun(uint16 mapId, uint32 instanceId, uint8 difficulty,
+        uint8 keystoneLevel, uint32 timeLimitMs, uint32 requiredForces,
+        KeystoneRunRoster const& roster, uint64& runId);
 
     // Queues an asynchronous checkpoint. Only active states can be written;
     // terminal or unknown states are rejected. True means queued, not committed.
