@@ -737,4 +737,25 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "UPDATE character_keystone ck INNER JOIN keystone_runs kr ON ck.active_run_id = kr.run_id "
         "SET ck.active_run_id = NULL WHERE kr.run_id = ? AND kr.state IN ('FAILED', 'INTERRUPTED')", CONNECTION_BOTH);
 
+
+    PrepareStatement(CHAR_UPD_KEYSTONE_COMPLETE_REWARD,
+        "UPDATE keystone_runs SET state = 'COMPLETED', finished_at = NOW(), result_level = ?, reward_claimed = 1 "
+        "WHERE run_id = ? AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME', 'COMPLETED') AND reward_claimed = 0 "
+        "AND EXISTS (SELECT 1 FROM character_keystone WHERE active_run_id = ?)", CONNECTION_BOTH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_COMPLETE_KEY,
+        "UPDATE character_keystone SET keystone_level = ?, is_depleted = ?, active_run_id = NULL "
+        "WHERE guid = ? AND item_guid = ? AND active_run_id = ? "
+        "AND EXISTS (SELECT 1 FROM keystone_runs WHERE run_id = ? AND state = 'COMPLETED' AND reward_claimed = 1)", CONNECTION_BOTH);
+    PrepareStatement(CHAR_INS_KEYSTONE_BEST_RUN,
+        "INSERT INTO keystone_best_runs (character_guid, map_id, best_level, best_time_ms, completed_at) "
+        "SELECT m.character_guid, r.map_id, ?, ?, NOW() FROM keystone_run_members m "
+        "INNER JOIN keystone_runs r ON r.run_id = m.run_id "
+        "WHERE m.run_id = ? AND r.state = 'COMPLETED' AND r.reward_claimed = 1 "
+        "ON DUPLICATE KEY UPDATE "
+        "completed_at = IF(VALUES(best_level) > best_level OR (VALUES(best_level) = best_level AND VALUES(best_time_ms) < best_time_ms), VALUES(completed_at), completed_at), "
+        "best_time_ms = IF(VALUES(best_level) > best_level, VALUES(best_time_ms), IF(VALUES(best_level) = best_level, LEAST(best_time_ms, VALUES(best_time_ms)), best_time_ms)), "
+        "best_level = GREATEST(best_level, VALUES(best_level))", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_REWARD_VERIFY,
+        "SELECT state, reward_claimed FROM keystone_runs WHERE run_id = ?", CONNECTION_SYNCH);
+
 }
