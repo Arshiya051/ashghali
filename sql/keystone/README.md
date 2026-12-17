@@ -9,7 +9,7 @@ This folder contains additive migrations for the Keystone Pilot.
 3. Execute `characters/001_keystone_schema.sql`.
 4. Verify that all eight Keystone tables exist and that `character_keystone.active_run_id` is present.
 
-Fresh installations must not run migrations 002, 003, or 004; their changes are already included in the corrected 001 migration.
+Fresh installations must not run migrations 002, 003, 004, or 005; the current schema and nine verified boss slots are already included in corrected 001. No dungeon is enabled and no Enemy Forces values are seeded.
 
 ## Upgrade from an earlier Keystone schema
 
@@ -18,6 +18,7 @@ If the original 001 schema has already been installed, back up the character dat
 1. `characters/002_keystone_runtime_safety.sql`
 2. `characters/003_keystone_item_run_lock.sql`
 3. `characters/004_keystone_active_instance_guard.sql`
+4. `characters/005_keystone_pilot_bosses.sql`
 
 Migration 002:
 - Removes the unique constraint on `(map_id, instance_id)`, because instance IDs can be reused after unload/reset.
@@ -28,7 +29,9 @@ Migration 003 adds `character_keystone.active_run_id` and its index, plus `key_o
 
 Migration 004 creates `keystone_active_instances`, a short-lived uniqueness guard that prevents two simultaneous runs from reserving the same map/instance or physical Keystone item. Rows are removed when a run is terminalized or during startup recovery; historical run records remain intact.
 
-Do not run 002, 003, or 004 on a fresh database created from the corrected 001 file. Migrations 002 and 003 are one-time upgrades; 004 uses CREATE TABLE IF NOT EXISTS and is safe to re-run.
+Migration 005 seeds the nine boss slots verified against the checked-in Blackrock Caverns and The Stonecore instance scripts. It is repeatable with `INSERT IGNORE`. Enemy Forces rows remain intentionally unseeded until the eligible trash entries and per-entry values are verified against the live World database.
+
+Do not run 002, 003, 004, or 005 on a fresh database created from the corrected 001 file. Migrations 002 and 003 are one-time upgrades; 004 is safe to re-run and 005 uses INSERT IGNORE.
 
 ## Database separation
 
@@ -43,6 +46,6 @@ Both maps remain disabled until runtime hooks, boss events, eligible Enemy Force
 
 ## Automated validation
 
-The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks all eight tables, runtime-safety columns, item run-lock column, run-to-item identity columns, all three active-instance uniqueness indexes, migration 004 idempotency, and the absence of seeded dungeon configurations.
+The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks all eight tables, runtime-safety columns, item run-lock column, run-to-item identity columns, all three active-instance uniqueness indexes, migration 004 idempotency, nine verified boss rows, and the absence of seeded dungeon configurations or Enemy Forces values.
 
-This validates SQL migrations against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migrations 002, 003, and 004 are intentionally not run by the fresh-install job; the workflow separately reconstructs and tests the legacy upgrade path.
+This validates SQL migrations against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migrations 002, 003, 004, and 005 are intentionally not run by the fresh-install path; the workflow separately reconstructs and tests the legacy upgrade path.
