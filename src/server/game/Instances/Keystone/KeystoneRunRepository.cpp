@@ -32,7 +32,7 @@ bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfi
     config.TimeLimitSeconds = fields[1].GetUInt16();
     config.RequiredForces = fields[2].GetUInt32();
     // MySQL DECIMAL is returned as text by this fork's Field implementation.
-    config.HealthDamageMultiplierPerLevel = float(atof(fields[3].GetString()));
+    config.HealthDamageMultiplierPerLevel = float(atof(fields[3].GetString().c_str()));
     config.MinKeystoneLevel = fields[4].GetUInt8();
     config.MaxKeystoneLevel = fields[5].GetUInt8();
 
@@ -48,7 +48,7 @@ bool KeystoneRunRepository::SaveRunSnapshot(uint64 runId, KeystoneRunState const
     uint32 forcesCurrent, uint16 deaths)
 {
     char const* persistedState = GetPersistedState(state.GetStatus());
-    if (!runId || !persistedState || state.GetElapsedMs() > 0xFFFFFFFF)
+    if (!runId || !persistedState)
         return false;
 
     PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_RUN_SNAPSHOT);
