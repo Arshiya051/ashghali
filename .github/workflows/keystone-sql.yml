@@ -76,19 +76,32 @@ jobs:
           CONFIG_ROWS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_test -Nse "SELECT COUNT(*) FROM keystone_dungeon_config")
           test "$CONFIG_ROWS" = "0"
 
-      - name: Verify legacy upgrade migration 003
+      - name: Verify legacy upgrade migrations 002 and 003
         env:
           MYSQL_CONTAINER: ${{ steps.mysql.outputs.container }}
         run: |
           set -euo pipefail
-          docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -e "CREATE DATABASE keystone_upgrade_test"
-          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_upgrade_test < sql/keystone/characters/001_keystone_schema.sql
-          docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_upgrade_test -e "
-            ALTER TABLE character_keystone DROP INDEX idx_character_keystone_active_run, DROP COLUMN active_run_id;
-            ALTER TABLE keystone_runs DROP INDEX idx_keystone_run_key, DROP COLUMN key_owner_guid, DROP COLUMN key_item_guid;
-            ALTER TABLE keystone_dungeon_config DROP COLUMN two_upgrade_remaining_percent, DROP COLUMN three_upgrade_remaining_percent;
-          "
-          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_upgrade_test < sql/keystone/characters/003_keystone_item_run_lock.sql
+          docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -e "CREATE DATABASE keystone_legacy_test"
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/001_keystone_schema.sql
 
-          UPGRADED_COLUMNS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_upgrade_test' AND ((table_name = 'character_keystone' AND column_name = 'active_run_id') OR (table_name = 'keystone_runs' AND column_name IN ('key_owner_guid', 'key_item_guid')) OR (table_name = 'keystone_dungeon_config' AND column_name IN ('two_upgrade_remaining_percent', 'three_upgrade_remaining_percent')))")
-          test "$UPGRADED_COLUMNS" = "5"
+          # Reconstruct the original 001 layout so both one-time upgrade files
+          # are exercised in the same order used by an existing installation.
+          docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test -e "
+            ALTER TABLE character_keystone DROP INDEX idx_character_keystone_active_run, DROP COLUMN active_run_id;
+            ALTER TABLE keystone_runs DROP INDEX idx_keystone_instance, DROP INDEX idx_keystone_run_key,
+              DROP COLUMN key_owner_guid, DROP COLUMN key_item_guid, DROP COLUMN reward_claimed,
+              ADD UNIQUE KEY uq_keystone_instance (map_id, instance_id);
+            ALTER TABLE keystone_boss_data DROP INDEX uq_keystone_boss_entry, DROP PRIMARY KEY,
+              DROP COLUMN difficulty_mask, ADD PRIMARY KEY (map_id, boss_id),
+              ADD UNIQUE KEY uq_keystone_boss_entry (map_id, creature_entry);
+            ALTER TABLE keystone_creature_forces DROP PRIMARY KEY, DROP COLUMN difficulty_mask,
+              ADD PRIMARY KEY (map_id, creature_entry);
+            ALTER TABLE keystone_dungeon_config DROP COLUMN two_upgrade_remaining_percent,
+              DROP COLUMN three_upgrade_remaining_percent;
+          "
+
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/002_keystone_runtime_safety.sql
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/003_keystone_item_run_lock.sql
+
+          UPGRADED_COLUMNS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_legacy_test' AND ((table_name = 'character_keystone' AND column_name = 'active_run_id') OR (table_name = 'keystone_runs' AND column_name IN ('key_owner_guid', 'key_item_guid', 'reward_claimed')) OR (table_name = 'keystone_dungeon_config' AND column_name IN ('two_upgrade_remaining_percent', 'three_upgrade_remaining_percent')) OR (table_name IN ('keystone_boss_data', 'keystone_creature_forces') AND column_name = 'difficulty_mask'))")
+          test "$UPGRADED_COLUMNS" = "8"
