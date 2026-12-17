@@ -2,6 +2,7 @@
 
 #include "Creature.h"
 #include "Player.h"
+#include "InstanceScript.h"
 
 KeystoneRunController::KeystoneRunController()
     : _runId(0),
@@ -56,7 +57,12 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _runId = createdRunId;
     _keystoneLevel = keystoneLevel;
     _checkpointTimer = 0;
+    _lastReportedSecond = 0;
     _started = true;
+
+    if (_instance && _instance->instance)
+        _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
+            _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
     return true;
 }
 
@@ -65,6 +71,7 @@ bool KeystoneRunController::Update(uint32 diff)
     if (!IsActive() || !diff)
         return false;
 
+    KeystoneRunStatus const previousStatus = _state.GetStatus();
     bool const stateChanged = _state.Update(diff);
     bool checkpointDue = false;
 
@@ -78,6 +85,28 @@ bool KeystoneRunController::Update(uint32 diff)
 
     if (stateChanged || checkpointDue)
         Checkpoint();
+
+    if (_instance && stateChanged)
+    {
+        if (previousStatus == KEYSTONE_RUN_COUNTDOWN && _state.GetStatus() == KEYSTONE_RUN_RUNNING)
+            _instance->DoSendKeystoneMessage("[Keystone] STATE RUNNING");
+        else if (_state.GetStatus() == KEYSTONE_RUN_OVERTIME)
+            _instance->DoSendKeystoneMessage("[Keystone] STATE OVERTIME");
+    }
+
+    if (_instance && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME))
+    {
+        uint32 const elapsedSecond = _state.GetElapsedMs() / 1000;
+        if (elapsedSecond != _lastReportedSecond)
+        {
+            _lastReportedSecond = elapsedSecond;
+            uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
+            if (forcesPercent > 100)
+                forcesPercent = 100;
+            _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u",
+                elapsedSecond, uint32(forcesPercent), uint32(_progress.GetDeaths()));
+        }
+    }
 
     return TryComplete() || stateChanged;
 }
@@ -139,7 +168,13 @@ bool KeystoneRunController::Fail()
         _runId, KEYSTONE_RUN_FAILED, false, 0))
         return false;
 
-    return _state.Fail();
+    bool const failed = _state.Fail();
+    if (failed && _instance)
+    {
+        _instance->DoSendKeystoneMessage("[Keystone] STATE FAILED");
+        _instance->DoSendKeystoneMessage("[Keystone] END %u FAILED", _keystoneLevel);
+    }
+    return failed;
 }
 
 bool KeystoneRunController::Interrupt()
@@ -148,7 +183,13 @@ bool KeystoneRunController::Interrupt()
         _runId, KEYSTONE_RUN_INTERRUPTED, false, 0))
         return false;
 
-    return _state.Interrupt();
+    bool const interrupted = _state.Interrupt();
+    if (interrupted && _instance)
+    {
+        _instance->DoSendKeystoneMessage("[Keystone] STATE INTERRUPTED");
+        _instance->DoSendKeystoneMessage("[Keystone] END %u INTERRUPTED", _keystoneLevel);
+    }
+    return interrupted;
 }
 
 void KeystoneRunController::Checkpoint()
@@ -169,5 +210,11 @@ bool KeystoneRunController::TryComplete()
         inTime, inTime ? _keystoneLevel : 0))
         return false;
 
-    return _state.Complete();
+    bool const completed = _state.Complete();
+    if (completed && _instance)
+    {
+        _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
+        _instance->DoSendKeystoneMessage("[Keystone] END %u COMPLETED", _keystoneLevel);
+    }
+    return completed;
 }
