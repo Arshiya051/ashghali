@@ -56,6 +56,8 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _roster = roster;
     _runId = createdRunId;
     _keystoneLevel = keystoneLevel;
+    _keyOwnerGuid = keyOwnerGuid;
+    _keyItemGuid = keyItemGuid;
     _checkpointTimer = 0;
     _lastReportedSecond = 0;
     _started = true;
@@ -206,8 +208,9 @@ bool KeystoneRunController::TryComplete()
         return false;
 
     bool const inTime = _state.GetStatus() == KEYSTONE_RUN_RUNNING;
-    if (!KeystoneRunRepository::TerminalizeRun(_runId, KEYSTONE_RUN_COMPLETED,
-        inTime, inTime ? _keystoneLevel : 0))
+    uint8 const resultLevel = _keystoneLevel; // Upgrade tiers are applied by the timed-result policy.
+    if (!KeystoneRunRepository::CompleteRunWithReward(_runId, _keyOwnerGuid, _keyItemGuid,
+        resultLevel, !inTime, _state.GetElapsedMs(), inTime ? resultLevel : 0))
         return false;
 
     bool const completed = _state.Complete();
