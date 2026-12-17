@@ -12,20 +12,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install OpenSSL
-        run: choco install openssl --version=1.1.1.2100 -y --no-progress
+      - name: Install OpenSSL 1.0.2u
+        shell: powershell
+        run: |
+          Invoke-WebRequest -Uri "https://slproweb.com/download/Win64OpenSSL-1_0_2u.exe" -OutFile ssl.exe
+          Start-Process -FilePath .\ssl.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=C:\OpenSSL-Win64" -Wait
+          dir C:\OpenSSL-Win64\lib\VC
 
       - name: Configure
         shell: cmd
         run: |
           mkdir build
           cd build
-          cmake .. -G "Visual Studio 17 2022" -A x64 ^
-            -DTOOLS=0 -DWITH_WARNINGS=0 ^
-            -DBOOST_ROOT="%BOOST_ROOT_1_83_0%" ^
-            -DMYSQL_INCLUDE_DIR="C:/Program Files/MySQL/MySQL Server 8.0/include" ^
-            -DMYSQL_LIBRARY="C:/Program Files/MySQL/MySQL Server 8.0/lib/libmysql.lib" ^
-            -DOPENSSL_ROOT_DIR="C:/Program Files/OpenSSL-Win64"
+          cmake .. -G "Visual Studio 17 2022" -A x64 -DTOOLS=0 -DWITH_WARNINGS=0 -DOPENSSL_ROOT_DIR="C:/OpenSSL-Win64"
 
       - name: Build
         shell: cmd
@@ -39,3 +38,5 @@ jobs:
             build/bin/RelWithDebInfo/*.exe
             build/bin/RelWithDebInfo/*.dll
             build/bin/RelWithDebInfo/*.conf.dist
+            C:/OpenSSL-Win64/libeay32.dll
+            C:/OpenSSL-Win64/ssleay32.dll
