@@ -124,6 +124,18 @@ static void TestObjectiveProgressValidationAndSaturation()
 
 
 
+static void TestAffixTierGates()
+{
+    assert(KeystoneGetAffixTier(2) == 0);
+    assert(KeystoneGetAffixTier(3) == 0);
+    assert(KeystoneGetAffixTier(4) == 1);
+    assert(KeystoneGetAffixTier(6) == 1);
+    assert(KeystoneGetAffixTier(7) == 2);
+    assert(KeystoneGetAffixTier(9) == 2);
+    assert(KeystoneGetAffixTier(10) == 3);
+    assert(KeystoneGetAffixTier(30) == 3);
+}
+
 static void TestTimedUpgradeRules()
 {
     // 40% and 60% of the timer remaining are the default +2/+3 thresholds.
@@ -163,5 +175,6 @@ int main()
     TestObjectiveProgressValidationAndSaturation();
     TestCreatureCreditDeduplication();
     TestTimedUpgradeRules();
+    TestAffixTierGates();
     return 0;
 }
