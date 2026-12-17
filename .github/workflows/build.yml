@@ -12,11 +12,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install OpenSSL 1.0.2u
-        shell: powershell
+      - name: Build OpenSSL 1.0.2u from source
+        shell: cmd
         run: |
-          Invoke-WebRequest -Uri "https://slproweb.com/download/Win64OpenSSL-1_0_2u.exe" -OutFile ssl.exe
-          Start-Process -FilePath .\ssl.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=C:\OpenSSL-Win64" -Wait
+          curl -L -o ssl.tar.gz https://github.com/openssl/openssl/archive/refs/tags/OpenSSL_1_0_2u.tar.gz
+          tar -xzf ssl.tar.gz
+          cd openssl-OpenSSL_1_0_2u
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          perl Configure VC-WIN64A no-asm --prefix=C:\OpenSSL-Win64
+          call ms\do_win64a.bat
+          nmake -f ms\ntdll.mak
+          nmake -f ms\ntdll.mak install
+          mkdir C:\OpenSSL-Win64\lib\VC
+          copy C:\OpenSSL-Win64\lib\*.lib C:\OpenSSL-Win64\lib\VC\
           dir C:\OpenSSL-Win64\lib\VC
 
       - name: Configure
@@ -38,5 +46,4 @@ jobs:
             build/bin/RelWithDebInfo/*.exe
             build/bin/RelWithDebInfo/*.dll
             build/bin/RelWithDebInfo/*.conf.dist
-            C:/OpenSSL-Win64/libeay32.dll
-            C:/OpenSSL-Win64/ssleay32.dll
+            C:/OpenSSL-Win64/bin/*.dll
