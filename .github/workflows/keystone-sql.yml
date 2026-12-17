@@ -5,16 +5,10 @@ on:
     paths:
       - "sql/keystone/**"
       - ".github/workflows/keystone-sql.yml"
-  push:
-    branches:
-      - "feature/keystone-*"
-    paths:
-      - "sql/keystone/**"
-      - ".github/workflows/keystone-sql.yml"
   workflow_dispatch:
 
 concurrency:
-  group: keystone-sql-${{ github.ref }}
+  group: keystone-sql-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
