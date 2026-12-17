@@ -164,6 +164,7 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
     if (TryComplete())
         return true;
 
+    _completionRetryTimer = 0;
     Checkpoint();
     return true;
 }
