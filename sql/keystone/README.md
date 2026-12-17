@@ -42,7 +42,7 @@ All initial Keystone state and configuration tables are placed in the character 
 - Blackrock Caverns: map 645
 - The Stonecore: map 725
 
-Both maps remain disabled until runtime hooks, boss events, eligible Enemy Forces, and staging validation are complete.
+The runtime hooks are present, but both maps remain disabled until validated boss/creature entries and force values are loaded from the live World database and the full flow is staged.
 
 ## Automated validation
 
