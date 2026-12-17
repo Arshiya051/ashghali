@@ -220,3 +220,8 @@ The repository now also exposes `CreateRun(...)`:
 The pool's `DirectCommitTransaction` API returns no success flag. The repository therefore performs post-commit verification instead of assuming that a void return means success. A candidate ID collision causes a safe failure; the caller must not begin countdown unless `CreateRun` returns true.
 
 The repository does not yet validate the live Group/Player/InstanceMap or consume/lock the Keystone item. Those checks must happen before this method is called. The method is a persistence primitive and must be invoked on the world thread or another context where synchronous CharacterDatabase calls are permitted.
+
+
+## SQL CI result
+
+The GitHub Actions MySQL 5.7.44 validation completed successfully for the corrected fresh-install migration: migration 001 was applied twice, all seven tables were found, the reward/difficulty columns were verified, and no dungeon configuration rows were seeded. This is SQL-only validation and does not compile or exercise the C++ repository.
