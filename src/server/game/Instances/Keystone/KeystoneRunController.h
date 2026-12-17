@@ -40,6 +40,7 @@ public:
     bool Interrupt();
 
     bool IsActive() const { return _started && _state.IsActive(); }
+    bool IsScalingActive() const { return _started && _state.GetStatus() != KEYSTONE_RUN_FAILED && _state.GetStatus() != KEYSTONE_RUN_INTERRUPTED; }
     KeystoneRunStatus GetStatus() const { return _state.GetStatus(); }
     uint64 GetRunId() const { return _runId; }
     uint32 GetElapsedMs() const { return _state.GetElapsedMs(); }
