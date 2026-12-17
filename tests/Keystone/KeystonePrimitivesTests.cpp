@@ -41,6 +41,19 @@ static void TestCountdownDeltaCarry()
     assert(run.GetStatus() == KEYSTONE_RUN_OVERTIME);
 }
 
+static void TestLargeDeltaDoesNotOverflowTimer()
+{
+    KeystoneRunState run;
+    assert(run.StartCountdown(1, std::numeric_limits<uint32>::max()));
+    assert(run.Update(std::numeric_limits<uint32>::max()));
+    assert(run.GetStatus() == KEYSTONE_RUN_RUNNING);
+    assert(run.GetElapsedMs() == std::numeric_limits<uint32>::max() - 1);
+    assert(run.GetTimeRemainingMs() == 1);
+    assert(run.Update(10));
+    assert(run.GetStatus() == KEYSTONE_RUN_OVERTIME);
+    assert(run.GetElapsedMs() == std::numeric_limits<uint32>::max());
+}
+
 static void TestInvalidTransitions()
 {
     KeystoneRunState run;
@@ -179,6 +192,7 @@ int main()
 {
     TestCountdownAndTimer();
     TestCountdownDeltaCarry();
+    TestLargeDeltaDoesNotOverflowTimer();
     TestInvalidTransitions();
     TestRosterFreezeAndReconnect();
     TestObjectiveProgress();
