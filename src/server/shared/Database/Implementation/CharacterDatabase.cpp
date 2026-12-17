@@ -711,4 +711,22 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_KEYSTONE_RUN_STATE,
         "SELECT state FROM keystone_runs WHERE run_id = ?", CONNECTION_SYNCH);
 
+
+    PrepareStatement(CHAR_SEL_KEYSTONE_ITEM,
+        "SELECT map_id, keystone_level, is_depleted, active_run_id FROM character_keystone "
+        "WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_LOCK,
+        "UPDATE character_keystone SET active_run_id = ? WHERE guid = ? AND item_guid = ? "
+        "AND map_id = ? AND keystone_level = ? AND is_depleted = 0 AND active_run_id IS NULL", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_LOCK,
+        "SELECT active_run_id FROM character_keystone WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_ITEM,
+        "UPDATE character_keystone SET active_run_id = NULL WHERE guid = ? AND item_guid = ? AND active_run_id = ?", CONNECTION_BOTH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_STALE_KEYS,
+        "UPDATE character_keystone ck INNER JOIN keystone_runs kr ON ck.active_run_id = kr.run_id "
+        "SET ck.active_run_id = NULL WHERE kr.state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_INTERRUPT_ACTIVE,
+        "UPDATE keystone_runs SET state = 'INTERRUPTED', finished_at = NOW() "
+        "WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
+
 }
