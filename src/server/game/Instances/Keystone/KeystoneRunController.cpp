@@ -113,6 +113,18 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
     return true;
 }
 
+
+bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
+{
+    if (!IsActive() || !deadPlayer ||
+        (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
+        !_roster.CanEnter(deadPlayer->GetGUIDLow()) || !_progress.AddDeath())
+        return false;
+
+    Checkpoint();
+    return true;
+}
+
 bool KeystoneRunController::Fail()
 {
     if (!IsActive() || !KeystoneRunRepository::TerminalizeRun(
