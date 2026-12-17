@@ -7,20 +7,25 @@ This folder contains additive migrations for the Keystone Pilot.
 1. Back up the character database.
 2. Select the character database in your MySQL client.
 3. Execute `characters/001_keystone_schema.sql`.
-4. Verify that the seven Keystone tables exist.
+4. Verify that all seven Keystone tables exist and that `character_keystone.active_run_id` is present.
 
-Fresh installations must not run migration 002; its changes are already included in 001.
+Fresh installations must not run migrations 002 or 003; their changes are already included in the corrected 001 migration.
 
-## Upgrade from the original 001 schema
+## Upgrade from an earlier Keystone schema
 
-If the original schema has already been installed, back up the character database and execute `characters/002_keystone_runtime_safety.sql` and then `characters/003_keystone_item_run_lock.sql`, each exactly once.
+If the original 001 schema has already been installed, back up the character database and execute these migrations in order, exactly once each:
+
+1. `characters/002_keystone_runtime_safety.sql`
+2. `characters/003_keystone_item_run_lock.sql`
 
 Migration 002:
 - Removes the unique constraint on `(map_id, instance_id)`, because instance IDs can be reused after unload/reset.
 - Adds difficulty-aware keys for boss and creature-force data.
 - Adds the durable `reward_claimed` guard used by exactly-once reward processing.
 
-Do not run 002 on a fresh database created from the corrected 001 file. It is a one-time upgrade, not an idempotent migration.
+Migration 003 adds `character_keystone.active_run_id` and its index. This lock reserves one Keystone item for one active run until terminal reward or startup-recovery processing releases it.
+
+Do not run 002 or 003 on a fresh database created from the corrected 001 file. These are one-time upgrade migrations, not idempotent migrations.
 
 ## Database separation
 
@@ -35,6 +40,6 @@ Both maps remain disabled until runtime hooks, boss events, eligible Enemy Force
 
 ## Automated validation
 
-The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks the expected tables, runtime-safety columns, and the absence of seeded dungeon configurations.
+The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks the expected tables, runtime-safety columns, the item run-lock column, and the absence of seeded dungeon configurations.
 
-This validates the SQL migration against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migration 002 is intentionally not run by the fresh-install job.
+This validates SQL migrations against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migrations 002 and 003 are intentionally not run by the fresh-install job.
