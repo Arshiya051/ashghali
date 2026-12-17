@@ -367,7 +367,8 @@ bool KeystoneRunRepository::CompleteRunWithReward(uint64 runId, uint32 ownerGuid
 }
 
 bool KeystoneRunRepository::TerminalizeRun(uint64 runId, KeystoneRunStatus terminalState,
-    bool hasResultLevel, uint8 resultLevel)
+    bool hasResultLevel, uint8 resultLevel, uint32 elapsedMs,
+    uint32 forcesCurrent, uint16 deaths)
 {
     char const* persistedState = GetPersistedTerminalState(terminalState);
     if (!runId || !persistedState)
