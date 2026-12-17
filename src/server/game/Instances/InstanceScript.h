@@ -171,6 +171,7 @@ class InstanceScript : public ZoneScript
         virtual void OnKeystoneBossStateChange(uint32 bossId, EncounterState state);
 
         KeystoneRunController* GetKeystoneRunController() const { return keystoneController; }
+        void UpdateKeystone(uint32 diff);
 
         //Handle open / close objects
         //use HandleGameObject(0, boolen, GO); in OnObjectCreate in instance scripts
