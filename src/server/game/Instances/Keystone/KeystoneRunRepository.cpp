@@ -21,7 +21,6 @@ namespace
     {
         switch (status)
         {
-            case KEYSTONE_RUN_COMPLETED:   return "COMPLETED";
             case KEYSTONE_RUN_FAILED:      return "FAILED";
             case KEYSTONE_RUN_INTERRUPTED: return "INTERRUPTED";
             default:                       return NULL;
@@ -308,6 +307,10 @@ bool KeystoneRunRepository::TerminalizeRun(uint64 runId, KeystoneRunStatus termi
         updateStmt->setNull(1);
     updateStmt->setUInt64(2, runId);
     transaction->Append(updateStmt);
+
+    PreparedStatement* unlockStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_UNLOCK_TERMINAL);
+    unlockStmt->setUInt64(0, runId);
+    transaction->Append(unlockStmt);
 
     // This fork's direct transaction API is synchronous but has no success
     // return. Read the persisted state after commit rather than trusting it.
