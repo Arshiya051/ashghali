@@ -17,7 +17,8 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _depleted(false),
       _instance(instance),
       _lastReportedSecond(0),
-      _completionRetryTimer(0)
+      _completionRetryTimer(0),
+      _completionAttemptPending(false)
 {
 }
 
@@ -87,6 +88,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _checkpointTimer = 0;
     _lastReportedSecond = 0;
     _completionRetryTimer = 0;
+    _completionAttemptPending = false;
     _started = true;
 
     if (_instance && _instance->instance)
@@ -144,7 +146,17 @@ bool KeystoneRunController::Update(uint32 diff)
     bool completionRetryDue = false;
     if (_progress.IsComplete())
     {
-        if (diff >= 5000 - _completionRetryTimer)
+        // Objective callbacks can occur during Map::Update. Defer the first
+        // completion decision until this controller tick has advanced the
+        // timer, so a kill on the timer boundary cannot be rewarded in-time
+        // using the previous tick's elapsed value.
+        if (_completionAttemptPending)
+        {
+            _completionAttemptPending = false;
+            _completionRetryTimer = 0;
+            completionRetryDue = true;
+        }
+        else if (diff >= 5000 - _completionRetryTimer)
         {
             _completionRetryTimer = 0;
             completionRetryDue = true;
@@ -153,7 +165,10 @@ bool KeystoneRunController::Update(uint32 diff)
             _completionRetryTimer += diff;
     }
     else
+    {
         _completionRetryTimer = 0;
+        _completionAttemptPending = false;
+    }
 
     return (completionRetryDue && TryComplete()) || stateChanged;
 }
@@ -173,9 +188,7 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
     if (!_creatureCredit.Credit(creature->GetGUID(), itr->second.Value, _progress))
         return false;
 
-    if (TryComplete())
-        return true;
-
+    _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
     Checkpoint();
     return true;
@@ -191,9 +204,7 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
     if (!_progress.MarkBossComplete(uint8(bossId)))
         return false;
 
-    if (TryComplete())
-        return true;
-
+    _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
     Checkpoint();
     return true;
