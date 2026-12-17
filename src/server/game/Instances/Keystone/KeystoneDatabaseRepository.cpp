@@ -263,7 +263,9 @@ bool KeystoneDatabaseRepository::CreateRun(uint16 mapId, uint32 instanceId,
     bool const activeInstanceReserved = GetActiveRun(mapId, instanceId, activeRun) && activeRun == runId;
     bool const keyReserved = keyResult && !(*keyResult)[0].IsNull() &&
         (*keyResult)[0].GetUInt64() == runId;
-    bool const runInserted = runResult;
+    bool runInserted = false;
+    if (runResult)
+        runInserted = true;
     bool const rosterInserted = memberResult && (*memberResult)[0].GetUInt64() == 5;
 
     if (activeInstanceReserved && keyReserved && runInserted && rosterInserted)
@@ -373,7 +375,11 @@ bool KeystoneDatabaseRepository::FinishRunWithoutReward(uint64 runId,
     stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_RUN_STATE);
     stmt->setUInt64(0, runId);
     PreparedQueryResult stateResult = CharacterDatabase.Query(stmt);
-    return stateResult && (*stateResult)[0].GetString() == terminalState;
+    if (!stateResult || (*stateResult)[0].GetString() != terminalState)
+        return false;
+
+    KeystoneKeyRecord key;
+    return LoadKey(ownerGuid, itemGuid, key) && key.activeRunId == 0;
 }
 
 void KeystoneDatabaseRepository::RecoverInterruptedRuns()
