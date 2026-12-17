@@ -28,6 +28,7 @@ public:
     bool IsMember(uint32 characterGuid) const;
     bool CanEnter(uint32 characterGuid) const;
     uint8 GetMemberCount() const { return uint8(_members.size()); }
+    bool GetMemberGuid(uint8 index, uint32& characterGuid) const;
 
 private:
     std::set<uint32> _members;
