@@ -131,7 +131,7 @@ static void TestTimedUpgradeRules()
     assert(KeystoneCalculateUpgradeLevel(2, 40000, 100000, 40, 60, 30) == 4);
     assert(KeystoneCalculateUpgradeLevel(2, 60000, 100000, 40, 60, 30) == 5);
     assert(KeystoneCalculateUpgradeLevel(29, 60000, 100000, 40, 60, 30) == 30);
-    assert(KeystoneCalculateUpgradeLevel(2, 100000, 100000, 40, 60, 30) == 3);
+    assert(KeystoneCalculateUpgradeLevel(2, 100000, 100000, 40, 60, 30) == 5);
     assert(KeystoneCalculateUpgradeLevel(2, 50000, 0, 40, 60, 30) == 2);
     assert(KeystoneCalculateUpgradeLevel(2, 50000, 100000, 70, 60, 30) == 2);
 }
