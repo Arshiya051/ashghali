@@ -5,11 +5,16 @@
 #include "InstanceScript.h"
 #include "KeystoneRunRules.h"
 
-KeystoneRunController::KeystoneRunController()
+KeystoneRunController::KeystoneRunController(InstanceScript* instance)
     : _runId(0),
       _checkpointTimer(0),
       _keystoneLevel(0),
-      _started(false)
+      _keyOwnerGuid(0),
+      _keyItemGuid(0),
+      _started(false),
+      _instance(instance),
+      _lastReportedSecond(0),
+      _completionRetryTimer(0)
 {
 }
 
