@@ -210,19 +210,13 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
         _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
     _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
 
-    if (_state.GetStatus() == KEYSTONE_RUN_COMPLETED)
-    {
-        _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
-        _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
-            _keystoneLevel, _depleted ? "DEPLETED" : "COMPLETED");
-        return;
-    }
-
     char const* stateName = "COUNTDOWN";
     if (_state.GetStatus() == KEYSTONE_RUN_RUNNING)
         stateName = "RUNNING";
     else if (_state.GetStatus() == KEYSTONE_RUN_OVERTIME)
         stateName = "OVERTIME";
+    else if (_state.GetStatus() == KEYSTONE_RUN_COMPLETED)
+        stateName = "COMPLETED";
     _instance->DoSendKeystoneMessage("[Keystone] STATE %s", stateName);
 
     uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
@@ -232,6 +226,10 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
     _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u %u %u",
         _lastReportedSecond, uint32(forcesPercent), uint32(_progress.GetDeaths()),
         uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()));
+
+    if (_state.GetStatus() == KEYSTONE_RUN_COMPLETED)
+        _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
+            _keystoneLevel, _depleted ? "DEPLETED" : "COMPLETED");
 }
 
 bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
