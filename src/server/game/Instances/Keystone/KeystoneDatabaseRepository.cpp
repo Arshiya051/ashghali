@@ -155,12 +155,18 @@ bool KeystoneDatabaseRepository::CreateRun(uint16 mapId, uint32 instanceId,
         return false;
 
     std::set<uint32> uniqueMembers;
+    bool ownerIsMember = false;
     for (std::vector<uint32>::const_iterator itr = memberGuids.begin();
         itr != memberGuids.end(); ++itr)
     {
         if (!*itr || !uniqueMembers.insert(*itr).second)
             return false;
+        if (*itr == ownerGuid)
+            ownerIsMember = true;
     }
+
+    if (!ownerIsMember)
+        return false;
 
     KeystoneKeyRecord key;
     if (!LoadKey(ownerGuid, itemGuid, key) || key.mapId != mapId ||
@@ -313,6 +319,6 @@ bool KeystoneDatabaseRepository::SaveSnapshot(uint64 runId, char const* state,
     stmt->setUInt32(2, forces);
     stmt->setUInt16(3, deaths);
     stmt->setUInt64(4, runId);
-    CharacterDatabase.Execute(stmt);
+    CharacterDatabase.DirectExecute(stmt);
     return true;
 }
