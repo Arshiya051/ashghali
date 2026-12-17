@@ -27,6 +27,20 @@ namespace
             default:                       return NULL;
         }
     }
+
+    void UnlockKeystoneItem(uint32 ownerGuid, uint32 itemGuid, uint64 runId)
+    {
+        if (!ownerGuid || !itemGuid || !runId)
+            return;
+
+        SQLTransaction transaction = CharacterDatabase.BeginTransaction();
+        PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_UNLOCK_ITEM);
+        stmt->setUInt32(0, ownerGuid);
+        stmt->setUInt32(1, itemGuid);
+        stmt->setUInt64(2, runId);
+        transaction->Append(stmt);
+        CharacterDatabase.DirectCommitTransaction(transaction);
+    }
 }
 
 bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfig& config)
@@ -246,7 +260,10 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
     PreparedStatement* verifyRunStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_RUN_EXISTS);
     verifyRunStmt->setUInt64(0, candidateRunId);
     if (!CharacterDatabase.Query(verifyRunStmt))
+    {
+        UnlockKeystoneItem(keyOwnerGuid, keyItemGuid, candidateRunId);
         return false;
+    }
 
     PreparedStatement* verifyMembersStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_RUN_MEMBER_COUNT);
     verifyMembersStmt->setUInt64(0, candidateRunId);
@@ -254,13 +271,7 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
     if (!membersResult || membersResult->Fetch()[0].GetUInt64() != KeystoneRunRoster::MAX_MEMBERS)
     {
         KeystoneRunRepository::TerminalizeRun(candidateRunId, KEYSTONE_RUN_INTERRUPTED, false, 0);
-        PreparedStatement* unlockStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_UNLOCK_ITEM);
-        unlockStmt->setUInt32(0, keyOwnerGuid);
-        unlockStmt->setUInt32(1, keyItemGuid);
-        unlockStmt->setUInt64(2, candidateRunId);
-        SQLTransaction unlockTransaction = CharacterDatabase.BeginTransaction();
-        unlockTransaction->Append(unlockStmt);
-        CharacterDatabase.DirectCommitTransaction(unlockTransaction);
+        UnlockKeystoneItem(keyOwnerGuid, keyItemGuid, candidateRunId);
         return false;
     }
 
@@ -335,7 +346,14 @@ bool KeystoneRunRepository::SaveRunSnapshot(uint64 runId, KeystoneRunState const
 
 void KeystoneRunRepository::InterruptStaleActiveRuns()
 {
-    CharacterDatabase.DirectExecute(
-        "UPDATE keystone_runs SET state = 'INTERRUPTED', finished_at = NOW() "
-        "WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')");
+    SQLTransaction transaction = CharacterDatabase.BeginTransaction();
+
+    PreparedStatement* unlockStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_UNLOCK_STALE_KEYS);
+    transaction->Append(unlockStmt);
+
+    PreparedStatement* interruptStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_INTERRUPT_ACTIVE);
+    transaction->Append(interruptStmt);
+
+    // Unlock reservations and interrupt active runs atomically before instances load.
+    CharacterDatabase.DirectCommitTransaction(transaction);
 }
