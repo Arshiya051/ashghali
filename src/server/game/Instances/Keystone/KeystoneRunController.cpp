@@ -2,6 +2,7 @@
 
 #include "Creature.h"
 #include "Player.h"
+#include "Map.h"
 #include "InstanceScript.h"
 #include "KeystoneRunRules.h"
 
