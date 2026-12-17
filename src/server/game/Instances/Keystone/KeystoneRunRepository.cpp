@@ -232,13 +232,15 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
     runStmt->setUInt32(2, instanceId);
     runStmt->setUInt8(3, difficulty);
     runStmt->setUInt8(4, keystoneLevel);
-    runStmt->setUInt32(5, timeLimitMs);
-    runStmt->setUInt32(6, requiredForces);
-    runStmt->setUInt32(7, keyOwnerGuid);
-    runStmt->setUInt32(8, keyItemGuid);
-    runStmt->setUInt16(9, mapId);
-    runStmt->setUInt8(10, keystoneLevel);
-    runStmt->setUInt64(11, candidateRunId);
+    runStmt->setUInt32(5, keyOwnerGuid);
+    runStmt->setUInt32(6, keyItemGuid);
+    runStmt->setUInt32(7, timeLimitMs);
+    runStmt->setUInt32(8, requiredForces);
+    runStmt->setUInt32(9, keyOwnerGuid);
+    runStmt->setUInt32(10, keyItemGuid);
+    runStmt->setUInt16(11, mapId);
+    runStmt->setUInt8(12, keystoneLevel);
+    runStmt->setUInt64(13, candidateRunId);
     transaction->Append(runStmt);
 
     for (uint8 i = 0; i < KeystoneRunRoster::MAX_MEMBERS; ++i)
