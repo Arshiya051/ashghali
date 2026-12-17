@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "sql/keystone/**"
+      - "src/server/shared/Database/Implementation/CharacterDatabase.*"
+      - "src/server/game/Instances/Keystone/KeystoneRunRepository.*"
       - ".github/workflows/keystone-sql.yml"
   workflow_dispatch:
 
@@ -58,6 +60,9 @@ jobs:
           TABLE_COUNT=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'keystone_test' AND table_name IN ('character_keystone', 'keystone_runs', 'keystone_run_members', 'keystone_dungeon_config', 'keystone_boss_data', 'keystone_creature_forces', 'keystone_best_runs', 'keystone_active_instances')")
           test "$TABLE_COUNT" = "8"
 
+          ACTIVE_GUARD_INDEXES=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema = 'keystone_test' AND table_name = 'keystone_active_instances' AND index_name IN ('PRIMARY', 'uq_keystone_active_run', 'uq_keystone_active_item')")
+          test "$ACTIVE_GUARD_INDEXES" = "3"
+
           REWARD_COLUMN=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'keystone_runs' AND column_name = 'reward_claimed'")
           test "$REWARD_COLUMN" = "1"
 
@@ -104,9 +109,14 @@ jobs:
           docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/002_keystone_runtime_safety.sql
           docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/003_keystone_item_run_lock.sql
           docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/004_keystone_active_instance_guard.sql
+          # Migration 004 is deliberately idempotent.
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/004_keystone_active_instance_guard.sql
 
           ACTIVE_GUARD_TABLE=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'keystone_legacy_test' AND table_name = 'keystone_active_instances'")
           test "$ACTIVE_GUARD_TABLE" = "1"
+
+          LEGACY_GUARD_INDEXES=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema = 'keystone_legacy_test' AND table_name = 'keystone_active_instances' AND index_name IN ('PRIMARY', 'uq_keystone_active_run', 'uq_keystone_active_item')")
+          test "$LEGACY_GUARD_INDEXES" = "3"
 
           UPGRADED_COLUMNS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_legacy_test' AND ((table_name = 'character_keystone' AND column_name = 'active_run_id') OR (table_name = 'keystone_runs' AND column_name IN ('key_owner_guid', 'key_item_guid', 'reward_claimed')) OR (table_name = 'keystone_dungeon_config' AND column_name IN ('two_upgrade_remaining_percent', 'three_upgrade_remaining_percent')) OR (table_name IN ('keystone_boss_data', 'keystone_creature_forces') AND column_name = 'difficulty_mask'))")
           test "$UPGRADED_COLUMNS" = "8"
