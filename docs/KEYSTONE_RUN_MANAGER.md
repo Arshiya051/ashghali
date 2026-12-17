@@ -225,3 +225,16 @@ The repository does not yet validate the live Group/Player/InstanceMap or consum
 ## SQL CI result
 
 The GitHub Actions MySQL 5.7.44 validation completed successfully for the corrected fresh-install migration: migration 001 was applied twice, all seven tables were found, the reward/difficulty columns were verified, and no dungeon configuration rows were seeded. This is SQL-only validation and does not compile or exercise the C++ repository.
+
+
+## Instance creature-death event bridge added
+
+- `InstanceScript` now has a default no-op `OnKeystoneCreatureKill(Creature*, Unit*, Player*)` callback.
+- The central `Unit::Kill` path invokes this callback for an instance creature death when the death is reward-eligible and a responsible player can be resolved.
+- The responsible player is resolved by the existing owner/charmer/player logic, so controlled-unit and pet kills reach the same instance callback. The callback is not invoked for non-reward-eligible kills or when no responsible player is available.
+- Existing dungeon scripts inherit a no-op implementation, so this hook alone does not change their encounter or loot behavior.
+- The callback is an event source only. The instance-specific Keystone controller must still check that a run is active, verify roster membership, look up the exact difficulty's eligible creature entry and force value, and call the deduplication primitive.
+
+## Per-run creature credit deduplication added
+
+`KeystoneCreatureCredit` records full creature GUIDs in a per-run set and applies a configured force value to `KeystoneRunProgress` at most once per GUID. Repeated death callbacks for the same spawn/respawn are rejected. Zero GUIDs, zero force values, and invalid progress objects are rejected. The tracker intentionally does not query the database, infer force values, or decide whether summons/adds should count; those policies remain in the validated dungeon configuration/event bridge.
