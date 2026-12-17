@@ -70,14 +70,13 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
         uint8 bossId = fields[0].GetUInt8();
         uint32 creatureEntry = fields[1].GetUInt32();
         if (bossId >= 32 || !creatureEntry ||
-            !objectives.BossEntries.insert(std::make_pair(bossId, creatureEntry)).second)
+            !objectives.BossEntries.insert(std::make_pair(bossId, creatureEntry)).second ||
+            !objectives.BossCreatureEntries.insert(creatureEntry).second)
         {
             objectives.BossEntries.clear();
             objectives.BossCreatureEntries.clear();
             return false;
         }
-
-        objectives.BossCreatureEntries.insert(creatureEntry);
     } while (bossResult->NextRow());
 
     PreparedStatement* forceStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_FORCES);
