@@ -64,9 +64,9 @@ public:
             return true;
         }
 
-        if (keyRecord.IsDepleted || keyRecord.ActiveRunId)
+        if (keyRecord.ActiveRunId)
         {
-            player->GetSession()->SendNotification("This Keystone is depleted or already reserved by another run.");
+            player->GetSession()->SendNotification("This Keystone is already reserved by another run.");
             return true;
         }
 
