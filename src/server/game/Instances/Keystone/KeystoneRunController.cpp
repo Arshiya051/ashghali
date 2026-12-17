@@ -22,7 +22,7 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
 
 float KeystoneRunController::GetScalingMultiplier() const
 {
-    return IsActive() ? _scalingMultiplier : 1.0f;
+    return IsScalingActive() ? _scalingMultiplier : 1.0f;
 }
 
 bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
