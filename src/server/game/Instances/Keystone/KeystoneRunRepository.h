@@ -32,6 +32,15 @@ struct KeystoneDungeonConfig
     uint8 MaxKeystoneLevel;
 };
 
+struct KeystoneItemRecord
+{
+    KeystoneItemRecord() : MapId(0), Level(0), IsDepleted(false), ActiveRunId(0) {}
+    uint16 MapId;
+    uint8 Level;
+    bool IsDepleted;
+    uint64 ActiveRunId;
+};
+
 struct KeystoneCreatureForceData
 {
     KeystoneCreatureForceData() : Value(0), IsBoss(false) {}
@@ -52,6 +61,9 @@ public:
     // Synchronous read. Returns false if the map has no configuration row.
     static bool LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfig& config);
 
+    // Loads a character's keystone item record by owner and item GUID.
+    static bool LoadKeystoneForItem(uint32 ownerGuid, uint32 itemGuid, KeystoneItemRecord& record);
+
     // Loads the validated boss-slot and creature-force data for one difficulty.
     static bool LoadDungeonObjectives(uint16 mapId, uint8 difficultyMask,
         KeystoneDungeonObjectives& objectives);
@@ -60,6 +72,7 @@ public:
     // Returns true only after a synchronous post-commit verification succeeds.
     static bool CreateRun(uint16 mapId, uint32 instanceId, uint8 difficulty,
         uint8 keystoneLevel, uint32 timeLimitMs, uint32 requiredForces,
+        uint32 keyOwnerGuid, uint32 keyItemGuid,
         KeystoneRunRoster const& roster, uint64& runId);
 
     // Idempotently terminalizes an active run and verifies the stored state.
