@@ -338,3 +338,9 @@ Individual affix effects (the mechanics behind tiers 1/2/3) are still deferred; 
 The active-instance guard is now a separate additive table with unique constraints on (map, instance), run ID, and key owner/item. This closes the race where two different items could otherwise attempt to start runs in the same live instance, or one item could be reserved by two instances. Fresh installs receive it in migration 001; existing Keystone installs receive it through migration 004.
 
 This repository is still an isolated persistence layer. It is not yet invoked by item activation, startup initialization, or InstanceScript. Group membership, map ownership, item template validation, and GM policy must be checked by the future world-facing manager before calling `CreateRun`. The item entry remains intentionally unconfigured.
+
+- Implements atomic completion persistence: one conditional reward-claim update, key level/depleted update, per-member best-run upsert, and active-instance release in the same transaction.
+- Implements idempotent FAILED/INTERRUPTED terminalization without issuing a reward.
+- Makes snapshot writes synchronous-capable and monotonic: elapsed time, forces, and deaths cannot regress, and persisted state cannot move backwards from RUNNING/OVERTIME.
+
+The startup recovery method is available but is not yet registered with worldserver startup. The future top-level manager must call it only after the CharacterDatabase pool is open and before accepting player instance entry. Likewise, the repository's run creation and terminal methods are not yet wired to item or instance hooks.
