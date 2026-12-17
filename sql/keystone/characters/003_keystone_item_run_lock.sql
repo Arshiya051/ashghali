@@ -10,3 +10,7 @@ ALTER TABLE `keystone_runs`
   ADD COLUMN `key_owner_guid` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `keystone_level`,
   ADD COLUMN `key_item_guid` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `key_owner_guid`,
   ADD KEY `idx_keystone_run_key` (`key_owner_guid`, `key_item_guid`, `state`);
+
+ALTER TABLE `keystone_dungeon_config`
+  ADD COLUMN `two_upgrade_remaining_percent` TINYINT UNSIGNED NOT NULL DEFAULT 40 AFTER `max_keystone_level`,
+  ADD COLUMN `three_upgrade_remaining_percent` TINYINT UNSIGNED NOT NULL DEFAULT 60 AFTER `two_upgrade_remaining_percent`;
