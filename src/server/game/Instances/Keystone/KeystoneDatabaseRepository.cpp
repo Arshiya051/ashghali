@@ -315,10 +315,11 @@ bool KeystoneDatabaseRepository::SaveSnapshot(uint64 runId, char const* state,
 
     PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_RUN_SNAPSHOT);
     stmt->setString(0, state);
-    stmt->setUInt32(1, elapsedMs);
-    stmt->setUInt32(2, forces);
-    stmt->setUInt16(3, deaths);
-    stmt->setUInt64(4, runId);
+    stmt->setString(1, state);
+    stmt->setUInt32(2, elapsedMs);
+    stmt->setUInt32(3, forces);
+    stmt->setUInt16(4, deaths);
+    stmt->setUInt64(5, runId);
     CharacterDatabase.DirectExecute(stmt);
     return true;
 }
