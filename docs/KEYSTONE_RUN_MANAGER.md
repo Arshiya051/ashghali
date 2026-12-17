@@ -123,3 +123,19 @@ The repository connector can write source files but cannot run this fork's CMake
 - Saturation at the maximum `uint32` elapsed value.
 
 The database repository, item hook, group validation, map timer integration, roster lock, reconnect, boss bridge, reward transaction, and staging tests remain unimplemented. Dungeon configs remain disabled.
+
+
+## Immutable roster primitive added
+
+`KeystoneRunRoster` stores character GUIDs only and provides:
+- A hard maximum of five members.
+- Rejection of zero GUIDs, duplicate GUIDs, and additions after freeze.
+- Freeze only when exactly five unique members have been added.
+- Entry authorization only for frozen roster members.
+- Reconnect authorization by GUID membership without retaining online Player pointers.
+
+The class deliberately does not inspect Group, Player, Map, GM permissions, or database state. Its caller must validate that all five characters are online, in the same non-raid party, in the target instance, and eligible for the selected dungeon difficulty before adding them. It must also persist the roster before starting the countdown.
+
+## Current implementation boundary
+
+The run state and roster are standalone core primitives, not yet connected to a live InstanceMap, item activation, database repository, or ScriptMgr hook. No dungeon is enabled by these changes. Neither primitive has been compiled or runtime-tested in this environment.
