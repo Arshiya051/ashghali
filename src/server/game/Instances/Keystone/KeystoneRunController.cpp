@@ -72,8 +72,11 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _started = true;
 
     if (_instance && _instance->instance)
-        _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
-            _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
+        {
+            _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
+                _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
+            _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
+        }
     return true;
 }
 
@@ -186,6 +189,7 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
 
     _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
         _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
+    _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
 
     char const* stateName = "COUNTDOWN";
     if (_state.GetStatus() == KEYSTONE_RUN_RUNNING)
