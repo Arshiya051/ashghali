@@ -7,6 +7,6 @@ ALTER TABLE `character_keystone`
   ADD KEY `idx_character_keystone_active_run` (`active_run_id`);
 
 ALTER TABLE `keystone_runs`
-  ADD COLUMN `key_owner_guid` INT UNSIGNED NOT NULL AFTER `keystone_level`,
-  ADD COLUMN `key_item_guid` INT UNSIGNED NOT NULL AFTER `key_owner_guid`,
+  ADD COLUMN `key_owner_guid` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `keystone_level`,
+  ADD COLUMN `key_item_guid` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `key_owner_guid`,
   ADD KEY `idx_keystone_run_key` (`key_owner_guid`, `key_item_guid`, `state`);
