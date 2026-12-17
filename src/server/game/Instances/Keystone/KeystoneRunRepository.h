@@ -20,7 +20,7 @@ struct KeystoneDungeonConfig
 {
     KeystoneDungeonConfig()
         : Enabled(false), TimeLimitSeconds(0), RequiredForces(0),
-          HealthDamageMultiplierPerLevel(1.0f), MinKeystoneLevel(0), MaxKeystoneLevel(0)
+          HealthDamageMultiplierPerLevel(1.0f), MinKeystoneLevel(0), MaxKeystoneLevel(0), TwoUpgradeRemainingPercent(40), ThreeUpgradeRemainingPercent(60)
     {
     }
 
@@ -30,6 +30,8 @@ struct KeystoneDungeonConfig
     float HealthDamageMultiplierPerLevel;
     uint8 MinKeystoneLevel;
     uint8 MaxKeystoneLevel;
+    uint8 TwoUpgradeRemainingPercent;
+    uint8 ThreeUpgradeRemainingPercent;
 };
 
 struct KeystoneItemRecord
