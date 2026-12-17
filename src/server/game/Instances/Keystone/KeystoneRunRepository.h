@@ -34,8 +34,9 @@ public:
     // Synchronous read. Returns false if the map has no configuration row.
     static bool LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfig& config);
 
-    // Synchronous checkpoint. Only active states can be written; terminal or
-    // unknown states are rejected. The SQL update also refuses terminal rows.
+    // Queues an asynchronous checkpoint. Only active states can be written;
+    // terminal or unknown states are rejected. True means queued, not committed.
+    // The SQL update also refuses terminal rows.
     static bool SaveRunSnapshot(uint64 runId, KeystoneRunState const& state,
         uint32 forcesCurrent, uint16 deaths);
 
