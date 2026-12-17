@@ -32,6 +32,7 @@
 #include "Group.h"
 #include "GroupMgr.h"
 #include "InstanceScript.h"
+#include "Keystone/KeystoneRunController.h"
 #include "Log.h"
 #include "LootMgr.h"
 #include "MapManager.h"
@@ -51,6 +52,8 @@
 #include "WaypointMovementGenerator.h"
 #include "World.h"
 #include "WorldPacket.h"
+
+#include <limits>
 
 // apply implementation of the singletons
 
@@ -147,7 +150,7 @@ m_PlayerDamageReq(0), m_lootRecipient(0), m_lootRecipientGroup(0), m_corpseRemov
 m_respawnDelay(300), m_corpseDelay(60), m_respawnradius(0.0f), m_reactState(REACT_AGGRESSIVE),
 m_defaultMovementType(IDLE_MOTION_TYPE), m_DBTableGuid(0), m_equipmentId(1), m_originalEquipmentId(1), m_AlreadyCallAssistance(false),
 m_AlreadySearchedAssistance(false), m_regenHealth(true), m_AI_locked(false), m_meleeDamageSchoolMask(SPELL_SCHOOL_MASK_NORMAL),
-m_creatureInfo(NULL), m_creatureData(NULL), m_path_id(0), m_formation(NULL)
+m_creatureInfo(NULL), m_creatureData(NULL), m_path_id(0), m_formation(NULL), m_keystoneScalingMultiplier(1.0f)
 {
     m_regenTimer = CREATURE_REGEN_INTERVAL;
     m_valuesCount = UNIT_END;
@@ -1127,6 +1130,7 @@ void Creature::SaveToDB(uint32 mapid, uint8 spawnMask, uint32 phaseMask)
 
 void Creature::SelectLevel(const CreatureTemplate* cinfo)
 {
+    m_keystoneScalingMultiplier = 1.0f;
     uint32 rank = isPet()? 0 : cinfo->rank;
 
     // level
@@ -1171,6 +1175,39 @@ void Creature::SelectLevel(const CreatureTemplate* cinfo)
 
     SetModifierValue(UNIT_MOD_ATTACK_POWER, BASE_VALUE, cinfo->attackpower);
 
+    if (InstanceScript* instanceScript = GetInstanceScript())
+        if (KeystoneRunController* controller = instanceScript->GetKeystoneRunController())
+            if (controller->IsActive())
+                ApplyKeystoneScaling(controller->GetScalingMultiplier());
+}
+
+
+void Creature::ApplyKeystoneScaling(float multiplier)
+{
+    if (multiplier <= 1.0f || multiplier <= m_keystoneScalingMultiplier)
+        return;
+
+    float const scale = multiplier / m_keystoneScalingMultiplier;
+    uint32 const oldMaxHealth = GetMaxHealth();
+    uint32 const oldHealth = GetHealth();
+    uint64 const maxValue = std::numeric_limits<uint32>::max();
+
+    double scaledCreateHealth = double(GetCreateHealth()) * scale;
+    double scaledMaxHealth = double(oldMaxHealth) * scale;
+    uint32 newCreateHealth = scaledCreateHealth >= double(maxValue) ?
+        uint32(maxValue) : uint32(scaledCreateHealth);
+    uint32 newMaxHealth = scaledMaxHealth >= double(maxValue) ?
+        uint32(maxValue) : uint32(scaledMaxHealth);
+
+    uint32 newHealth = oldMaxHealth ?
+        uint32((uint64(oldHealth) * newMaxHealth) / oldMaxHealth) : newMaxHealth;
+    if (newHealth > newMaxHealth)
+        newHealth = newMaxHealth;
+
+    SetCreateHealth(newCreateHealth);
+    SetMaxHealth(newMaxHealth);
+    SetHealth(newHealth);
+    m_keystoneScalingMultiplier = multiplier;
 }
 
 float Creature::_GetHealthMod(int32 Rank)
