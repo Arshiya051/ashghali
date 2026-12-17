@@ -16781,7 +16781,7 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
 
         // Keystone kill event is routed through the owning InstanceScript for
         // every responsible player, including controlled units and pets.
-        if (creature->GetInstanceId() && isRewardAllowed && player)
+        if (creature->GetInstanceId() && player && player != victim)
             if (InstanceScript* keystoneInstance = creature->GetInstanceScript())
                 keystoneInstance->OnKeystoneCreatureKill(creature, this, player);
 
