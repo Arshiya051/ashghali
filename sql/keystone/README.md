@@ -52,3 +52,10 @@ The runtime hooks are present, but both maps remain disabled until validated bos
 The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks all eight tables, runtime-safety columns, item run-lock column, run-to-item identity columns, all three active-instance uniqueness indexes, migration 004 idempotency, nine verified boss rows, and the absence of seeded dungeon configurations or Enemy Forces values.
 
 This validates SQL migrations against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migrations 002, 003, 004, and 005 are intentionally not run by the fresh-install path; the workflow separately reconstructs and tests the legacy upgrade path.
+
+
+## World database data audit
+
+Before enabling either pilot map, run the read-only query at `world/001_pilot_creature_inventory.sql` against the live `world4` database. It lists creature templates spawned on maps 645 and 725 and checks the nine seeded boss entries against `creature_template`.
+
+The reported `spawn_count` is informational only; it is **not** an Enemy Forces value. Review the entries in-game, decide which trash creatures are eligible, assign force values, then populate `characters.keystone_creature_forces` for the appropriate Heroic difficulty mask. Keep `keystone_dungeon_config.enabled = 0` until the configuration is reviewed and staging-tested.
