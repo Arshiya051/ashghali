@@ -153,6 +153,29 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 }
 
 
+
+void KeystoneRunController::OnPlayerEnter(Player* player)
+{
+    if (!IsActive() || !player || !_roster.CanEnter(player->GetGUIDLow()) || !_instance || !_instance->instance)
+        return;
+
+    _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
+        _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
+
+    char const* stateName = "COUNTDOWN";
+    if (_state.GetStatus() == KEYSTONE_RUN_RUNNING)
+        stateName = "RUNNING";
+    else if (_state.GetStatus() == KEYSTONE_RUN_OVERTIME)
+        stateName = "OVERTIME";
+    _instance->DoSendKeystoneMessage("[Keystone] STATE %s", stateName);
+
+    uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
+    if (forcesPercent > 100)
+        forcesPercent = 100;
+    _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u",
+        _state.GetElapsedMs() / 1000, uint32(forcesPercent), uint32(_progress.GetDeaths()));
+}
+
 bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
 {
     if (!IsActive() || !deadPlayer ||
