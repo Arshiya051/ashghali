@@ -1,0 +1,105 @@
+# Keystone Run Manager — Core Implementation Plan
+
+## Goal
+
+Implement the first playable Keystone lifecycle without affixes or combat scaling. The pilot must be safe to run on a staging realm before any dungeon is enabled on a live realm.
+
+## Core ownership
+
+- The live run is associated with one concrete `InstanceMap` and its `InstanceScript`.
+- The persistent identity is `keystone_runs.run_id`; `(map_id, instance_id)` is not a durable identity because instance IDs can be reused after unload/reset.
+- The manager must not retain raw `Player*` or `Creature*` pointers across updates. Resolve online players from their GUIDs and the current map when needed.
+- Instance lifecycle hooks own ticking and entry checks. Persistent records survive instance destruction, but an interrupted process must never resume a timer or award a result after restart.
+
+## States and allowed transitions
+
+```
+IDLE -> COUNTDOWN -> RUNNING -> OVERTIME -> COMPLETED
+                         |          |
+                         +----------+-> FAILED
+COUNTDOWN/RUNNING/OVERTIME -> INTERRUPTED (startup recovery only)
+```
+
+- `COUNTDOWN`: roster is frozen; countdown is ten seconds. No timer or kill credit yet.
+- `RUNNING`: timer and eligible kill credit are active.
+- `OVERTIME`: timer expired; completion may continue, but the key is depleted.
+- `COMPLETED`: all required bosses are complete and required forces are met.
+- `FAILED`: explicit unrecoverable run failure; no upgrade reward.
+- `INTERRUPTED`: server restart/crash recovery terminal state; no completion reward.
+
+Reject every transition not explicitly listed. Terminal transitions must be idempotent.
+
+## Start validation
+
+Before consuming/locking a Keystone, validate all of the following:
+
+1. Player is inside the intended supported heroic dungeon instance.
+2. Dungeon config exists and is enabled.
+3. Item exists, belongs to the activating player, is the configured Keystone item, and has a valid non-depleted record.
+4. The group is non-raid and contains one to five players; pilot policy requires exactly five only if explicitly configured later. The implementation baseline is a party of at most five, not an unconditional five-player requirement.
+5. Every roster member is online, in the same group, on the same map/instance, and eligible for the selected difficulty.
+6. No active run already owns the target instance.
+7. Boss and force configuration for the exact difficulty is available.
+
+Do not delete the item at activation. Lock it to the run and consume/update it only inside the terminal reward transaction. This avoids item loss if activation fails.
+
+## Roster and entry policy
+
+- Persist the immutable roster before countdown begins.
+- Reject non-roster entry while a run is COUNTDOWN/RUNNING/OVERTIME.
+- A roster member may reconnect and re-enter the same run.
+- GM bypass must remain explicit and must not add the GM to the reward roster.
+- A player leaving the instance does not remove them from the roster or grant a replacement slot.
+- A party/group change after activation must not silently rewrite the roster.
+
+## Timer and persistence
+
+- Use the map update delta for live elapsed time; do not rely on wall-clock time for per-tick countdown.
+- Persist elapsed time at state transitions and on a bounded checkpoint interval (recommended five seconds), plus every force/death update.
+- Store `started_at` and `finished_at` for audit/reporting, but do not use wall-clock subtraction as the only in-process timer.
+- On startup, atomically transition every stale COUNTDOWN/RUNNING/OVERTIME row to INTERRUPTED. Never restore an active run from a previous process.
+- Avoid writing one SQL update every map tick.
+
+## Exactly-once completion and reward
+
+- Terminalization must be a conditional database update from an active state to a terminal state.
+- Reward claiming must use a compare-and-set update (`reward_claimed = 0` to `1`) scoped to `run_id`; only the worker that changes exactly one row may proceed.
+- The run result, key level/depleted flag, and best-run rows must be committed transactionally where the core's item persistence allows it.
+- If item persistence cannot participate in the same transaction, use a durable reward-outbox/claim record and reconcile it on login. Do not issue an in-memory-only reward.
+- Never award a reward for INTERRUPTED or FAILED.
+
+## Boss completion
+
+- Use the InstanceScript encounter state as the source of truth where available.
+- Blackrock Caverns uses custom SetData/encounter state; The Stonecore uses SetBossState. Adapt both scripts to report the same normalized boss completion event.
+- A boss counts once per configured boss slot. Repeated DONE notifications must not increment completion twice.
+- A boss entry alone is not sufficient evidence of completion.
+
+## Enemy Forces (deferred from this stage)
+
+- Force credit is a separate, audited kill-event pipeline.
+- A spawn/creature must be credited at most once per run; respawns, evade/reset, summons, owner/pet kills, and encounter adds need explicit policy.
+- Never derive force value from database spawn_count.
+- Do not enable either dungeon until the eligible-entry list and values have been validated in-game.
+
+## Implementation order
+
+1. Correct/upgrade SQL schema (this branch).
+2. Add run-state types and transition validation in a small core module.
+3. Add database repository methods using prepared statements and transactions.
+4. Connect item activation and group validation.
+5. Connect InstanceMap ticking, entry lock, player reconnect, and boss events.
+6. Add chat-message emitter consumed by the existing addon.
+7. Add staging tests for restart, duplicate terminal events, roster lock, reconnect, and reward replay.
+8. Only then add forces, scaling, affixes, and enable the two pilot maps.
+
+## Current codebase integration points verified
+
+- `InstanceScript::Update(uint32)` is called by `InstanceMap::Update`.
+- `InstanceScript` already exposes `OnPlayerEnter`, `OnPlayerLeave`, and `SetBossState`.
+- `InstanceMap` exposes `CanEnter`, `GetInstanceId`, `GetDifficulty`, and `GetInstanceScript`.
+- Existing Blackrock Caverns and The Stonecore encounter implementations must be adapted separately; their state reporting is not identical.
+
+## Not implemented yet
+
+This document is an implementation contract, not a claim that the C++ manager, item hook, SQL repository, timer, roster lock, reward transaction, or tests have already been implemented. Dungeon configs remain disabled.
