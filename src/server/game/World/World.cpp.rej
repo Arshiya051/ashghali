@@ -1,0 +1,59 @@
+--- src/server/game/World/World.cpp
++++ src/server/game/World/World.cpp
+@@ -80,6 +80,7 @@
+ #include "Channel.h"
+ #include "WardenCheckMgr.h"
+ #include "Warden.h"
++#include "PlayerBotMgr.h"
+ #include "CalendarMgr.h"
+ #include "BattlefieldMgr.h"
+ #include "InfoMgr.h"
+@@ -297,6 +298,18 @@ void World::AddSession_(WorldSession* s)
+     }
+ }
+ 
++void World::AddBotSession(WorldSession* s)
++{
++    ASSERT(s);
++    // bots use dedicated accounts, so no kick of an old session should ever be needed; refuse silently if it is
++    if (m_sessions.find(s->GetAccountId()) != m_sessions.end())
++    {
++        delete s;
++        return;
++    }
++    m_sessions[s->GetAccountId()] = s;
++}
++
+ bool World::HasRecentlyDisconnected(WorldSession* session)
+ {
+     if (!session)
+@@ -400,6 +413,8 @@ bool World::RemoveQueuedPlayer(WorldSession* sess)
+ /// Initialize config values
+ void World::LoadConfigSettings(bool reload)
+ {
++    sPlayerBotMgr->LoadConfig();
++
+     if (reload)
+     {
+         if (!ConfigMgr::Load())
+@@ -1952,6 +1967,9 @@ void World::SetInitialWorldSettings()
+ 
+     sInfoMgr->Initialize();
+ 
++    sLog->outInfo(LOG_FILTER_SERVER_LOADING, "Loading PlayerBots...");
++    sPlayerBotMgr->Load();
++
+     uint32 startupDuration = GetMSTimeDiffToNow(startupBegin);
+ 
+     sLog->outInfo(LOG_FILTER_WORLDSERVER, "World initialized in %u minutes %u seconds", (startupDuration / 60000), ((startupDuration % 60000) / 1000));
+@@ -2136,6 +2154,10 @@ void World::Update(uint32 diff)
+     UpdateSessions(diff);
+     RecordTimeDiff("UpdateSessions");
+ 
++    /// PlayerBots: update bot manager and bot AIs
++    sPlayerBotMgr->Update(diff);
++    RecordTimeDiff("UpdatePlayerBots");
++
+     /// <li> Handle weather updates when the timer has passed
+     if (m_timers[WUPDATE_WEATHERS].Passed())
+     {

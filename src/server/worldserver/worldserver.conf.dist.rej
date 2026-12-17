@@ -1,0 +1,42 @@
+--- src/server/worldserver/worldserver.conf.dist
++++ src/server/worldserver/worldserver.conf.dist
+@@ -3193,3 +3193,39 @@ DuelResetCooldown.Enable = 1
+                       
+ DuelReset.Area.One = NULL                        
+ DuelReset.Area.Two = NULL                
++
++###################################################################################################
++# PLAYERBOTS (Cataclysm 4.3.4)
++#
++#    PlayerBots.Enable                 Master switch (1 = on). Default 1
++#    PlayerBots.MaxPerPlayer           Party bots one player may own. Default 9
++#    PlayerBots.MaxTotal               Bots on the whole server. Default 200
++#    PlayerBots.AutoGear               Equip the best available gear automatically. Default 1
++#    PlayerBots.Gear.MaxQuality        Highest item quality used (0 poor .. 4 epic). Default 4
++#    PlayerBots.Gear.MaxItemLevel      Highest item level used, 0 = unlimited. Default 0
++#    PlayerBots.AutoTalents            Fill talents for the bot's role/spec. Default 1
++#    PlayerBots.RestoreOutOfCombat     Refill health/mana when out of combat. Default 1
++#    PlayerBots.RestoreDelaySeconds    Seconds out of combat before the refill. Default 8
++#    PlayerBots.ReviveDelaySeconds     Seconds a dead bot waits before it is revived next to its owner. Default 6
++#    PlayerBots.FollowMinDistance      Follow distance of melee bots. Default 3
++#    PlayerBots.FollowMaxDistance      Follow distance of ranged bots / healers. Default 6
++#    PlayerBots.TeleportDistance       Bots farther away than this teleport to the owner. Default 55
++#    PlayerBots.Debug                  Extra log output. Default 0
++#    PlayerBots.BattleBots.Enable      Allow .battlebot commands. Default 1
++###################################################################################################
++
++PlayerBots.Enable = 1
++PlayerBots.MaxPerPlayer = 9
++PlayerBots.MaxTotal = 200
++PlayerBots.AutoGear = 1
++PlayerBots.Gear.MaxQuality = 4
++PlayerBots.Gear.MaxItemLevel = 0
++PlayerBots.AutoTalents = 1
++PlayerBots.RestoreOutOfCombat = 1
++PlayerBots.RestoreDelaySeconds = 8
++PlayerBots.ReviveDelaySeconds = 6
++PlayerBots.FollowMinDistance = 3
++PlayerBots.FollowMaxDistance = 6
++PlayerBots.TeleportDistance = 55
++PlayerBots.Debug = 0
++PlayerBots.BattleBots.Enable = 1

@@ -1,0 +1,348 @@
+diff --git a/src/server/game/CMakeLists.txt b/src/server/game/CMakeLists.txt
+index 73f330f..edc9bba 100644
+--- a/src/server/game/CMakeLists.txt
++++ b/src/server/game/CMakeLists.txt
+@@ -37,6 +37,7 @@ file(GLOB_RECURSE sources_Miscellaneous Miscellaneous/*.cpp Miscellaneous/*.h)
+ file(GLOB_RECURSE sources_Movement Movement/*.cpp Movement/*.h)
+ file(GLOB_RECURSE sources_OutdoorPvP OutdoorPvP/*.cpp OutdoorPvP/*.h)
+ file(GLOB_RECURSE sources_Pools Pools/*.cpp Pools/*.h)
++file(GLOB_RECURSE sources_PlayerBots PlayerBots/*.cpp PlayerBots/*.h)
+ file(GLOB_RECURSE sources_Quests Quests/*.cpp Quests/*.h)
+ file(GLOB_RECURSE sources_Reputation Reputation/*.cpp Reputation/*.h)
+ file(GLOB_RECURSE sources_Scripting Scripting/*.cpp Scripting/*.h)
+@@ -88,6 +89,7 @@ set(game_STAT_SRCS
+   ${sources_Movement}
+   ${sources_OutdoorPvP}
+   ${sources_Pools}
++  ${sources_PlayerBots}
+   ${sources_Quests}
+   ${sources_Reputation}
+   ${sources_Scripting}
+@@ -182,6 +184,7 @@ include_directories(
+   ${CMAKE_CURRENT_SOURCE_DIR}/Movement/Waypoints
+   ${CMAKE_CURRENT_SOURCE_DIR}/OutdoorPvP
+   ${CMAKE_CURRENT_SOURCE_DIR}/Pools
++  ${CMAKE_CURRENT_SOURCE_DIR}/PlayerBots
+   ${CMAKE_CURRENT_SOURCE_DIR}/PrecompiledHeaders
+   ${CMAKE_CURRENT_SOURCE_DIR}/Quests
+   ${CMAKE_CURRENT_SOURCE_DIR}/Reputation
+diff --git a/src/server/game/Groups/Group.h b/src/server/game/Groups/Group.h
+index 50f6984..c316c7e 100644
+--- a/src/server/game/Groups/Group.h
++++ b/src/server/game/Groups/Group.h
+@@ -273,6 +273,7 @@ class Group
+         void ChangeMembersGroup(uint64 guid, uint8 group);
+         void ChangeMembersGroup(Player* player, uint8 group);
+         void SetTargetIcon(uint8 id, uint64 whoGuid, uint64 targetGuid);
++        uint64 GetTargetIcon(uint8 id) const { return id < TARGETICONCOUNT ? m_targetIcons[id] : 0; }   // PlayerBots
+         void SetGroupMemberFlag(uint64 guid, bool apply, GroupMemberFlags flag);
+         void SetEveryoneAssistant(Group* group, bool active);
+         void UpdateGuildAchievementCriteria(AchievementCriteriaTypes type, uint32 miscValue1, uint32 miscValue2, uint32 miscValue3, Unit* unit, WorldObject* rewardSource);
+diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
+index 8d311bd..911a813 100644
+--- a/src/server/game/Handlers/CharacterHandler.cpp
++++ b/src/server/game/Handlers/CharacterHandler.cpp
+@@ -50,6 +50,7 @@
+ #include "WorldPacket.h"
+ #include "WorldSession.h"
+ #include "InfoMgr.h"
++#include "PlayerBotMgr.h"
+ 
+ class LoginQueryHolder : public SQLQueryHolder
+ {
+@@ -913,6 +914,71 @@ void WorldSession::HandlePlayerLoginOpcode(WorldPacket& recvData)
+     _charLoginCallback = CharacterDatabase.DelayQueryHolder((SQLQueryHolder*)holder);
+ }
+ 
++// ---- PlayerBots: server side login of a bot character (no client / socket involved) ----
++bool WorldSession::BotLogin(uint32 guidLow)
++{
++    if (PlayerLoading() || GetPlayer() != NULL)
++        return false;
++
++    m_playerLoading = true;
++    _allowedCharsToLogin.insert(guidLow);
++
++    LoginQueryHolder* holder = new LoginQueryHolder(GetAccountId(), MAKE_NEW_GUID(guidLow, 0, HIGHGUID_PLAYER));
++    if (!holder->Initialize())
++    {
++        delete holder;
++        m_playerLoading = false;
++        return false;
++    }
++
++    _charLoginCallback = CharacterDatabase.DelayQueryHolder((SQLQueryHolder*)holder);
++    return true;
++}
++
++// ---- PlayerBots: server side creation of a bot character; returns new guid (low) or 0 ----
++uint32 WorldSession::BotCreateCharacter(std::string const& name, uint8 race, uint8 cls, uint8 gender, uint8 skin, uint8 face, uint8 hairStyle, uint8 hairColor, uint8 facialHair)
++{
++    WorldPacket empty;
++    CharacterCreateInfo* createInfo = new CharacterCreateInfo(name, race, cls, gender, skin, face, hairStyle, hairColor, facialHair, 0, empty);
++
++    Player newChar(this);
++    newChar.GetMotionMaster()->Initialize();
++    if (!newChar.Create(sObjectMgr->GenerateLowGuid(HIGHGUID_PLAYER), createInfo))
++    {
++        newChar.CleanupsBeforeDelete();
++        delete createInfo;
++        return 0;
++    }
++
++    newChar.setCinematic(1);                                    // no intro cinematic
++    newChar.SetAtLoginFlag(AT_LOGIN_FIRST);
++    newChar.SaveToDB(true);
++
++    uint32 guidLow = newChar.GetGUIDLow();
++
++    // account character counter (realmcharacters), same as the normal creation handler
++    QueryResult cnt = CharacterDatabase.PQuery("SELECT COUNT(guid) FROM characters WHERE account = '%u'", GetAccountId());
++    uint32 charCount = cnt ? (*cnt)[0].GetUInt32() : 1;
++    SQLTransaction trans = LoginDatabase.BeginTransaction();
++    PreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_DEL_REALM_CHARACTERS_BY_REALM);
++    stmt->setUInt32(0, GetAccountId());
++    stmt->setUInt32(1, realmID);
++    trans->Append(stmt);
++    stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_REALM_CHARACTERS);
++    stmt->setUInt32(0, charCount);
++    stmt->setUInt32(1, GetAccountId());
++    stmt->setUInt32(2, realmID);
++    trans->Append(stmt);
++    LoginDatabase.CommitTransaction(trans);
++
++    sInfoMgr->IncreaseAccountCharCount(GetAccountId());
++    sInfoMgr->UpdateCharBase(guidLow, std::string(newChar.GetName()), newChar.getGender(), newChar.getRace(), newChar.getClass(), GetAccountId(), newChar.getLevel());
++
++    newChar.CleanupsBeforeDelete();
++    delete createInfo;
++    return guidLow;
++}
++
+ void WorldSession::HandleLoadScreenOpcode(WorldPacket& recvPacket)
+ {
+     sLog->outInfo(LOG_FILTER_GENERAL, "WORLD: Recvd CMSG_LOAD_SCREEN");
+diff --git a/src/server/game/Scripting/ScriptLoader.cpp b/src/server/game/Scripting/ScriptLoader.cpp
+index ca3bfd3..1fd0b7d 100644
+--- a/src/server/game/Scripting/ScriptLoader.cpp
++++ b/src/server/game/Scripting/ScriptLoader.cpp
+@@ -52,6 +52,7 @@ void AddSC_achievement_commandscript();
+ void AddSC_ban_commandscript();
+ void AddSC_bf_commandscript();
+ void AddSC_cast_commandscript();
++void AddSC_playerbot_commandscript();
+ void AddSC_character_commandscript();
+ void AddSC_cheat_commandscript();
+ void AddSC_debug_commandscript();
+@@ -836,6 +837,7 @@ void AddCommandScripts()
+     AddSC_ban_commandscript();
+     AddSC_bf_commandscript();
+     AddSC_cast_commandscript();
++    AddSC_playerbot_commandscript();
+     AddSC_character_commandscript();
+     AddSC_cheat_commandscript();
+     AddSC_debug_commandscript();
+diff --git a/src/server/game/Server/WorldSession.cpp b/src/server/game/Server/WorldSession.cpp
+index c811e2f..5f46b10 100644
+--- a/src/server/game/Server/WorldSession.cpp
++++ b/src/server/game/Server/WorldSession.cpp
+@@ -109,6 +109,8 @@ WorldSession::WorldSession(uint32 id, WorldSocket* sock, AccountTypes sec, uint8
+     _logoutTime(0),
+     m_inQueue(false),
+     m_playerLoading(false),
++    m_isBot(false),
++    m_botExpired(false),
+     m_playerLogout(false),
+     m_playerRecentlyLogout(false),
+     m_playerSave(false),
+@@ -312,7 +314,7 @@ bool WorldSession::Update(uint32 diff, PacketFilter& updater)
+ 
+     ///- Before we process anything:
+     /// If necessary, kick the player from the character select screen
+-    if (IsConnectionIdle())
++    if (IsConnectionIdle() && m_Socket && !m_isBot)
+         m_Socket->CloseSocket();
+ 
+     const uint32 opcodeMinTime = 50;
+@@ -468,6 +470,13 @@ bool WorldSession::Update(uint32 diff, PacketFilter& updater)
+ 			}
+         }
+ 
++        if (m_isBot)
++        {
++            if (m_botExpired && !GetPlayer())
++                return false;                                   // PlayerBots: bot session removed by PlayerBotMgr
++            return true;
++        }
++
+         if (!m_Socket)
+             return false;                                       //Will remove this session from the world session map
+     }
+diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
+index 10ed3ed..d7c3ca1 100644
+--- a/src/server/game/Server/WorldSession.h
++++ b/src/server/game/Server/WorldSession.h
+@@ -251,6 +251,13 @@ class WorldSession
+         WorldSession(uint32 id, WorldSocket* sock, AccountTypes sec, uint8 expansion, time_t mute_time, LocaleConstant locale, uint32 recruiter, bool isARecruiter);
+         ~WorldSession();
+ 
++        // ---- PlayerBots: socket-less bot session support ----
++        bool IsBot() const { return m_isBot; }
++        void SetBot(bool v) { m_isBot = v; }
++        void ExpireBotSession() { m_botExpired = true; }
++        uint32 BotCreateCharacter(std::string const& name, uint8 race, uint8 cls, uint8 gender, uint8 skin, uint8 face, uint8 hairStyle, uint8 hairColor, uint8 facialHair);
++        bool BotLogin(uint32 guidLow);
++        // -----------------------------------------------------
+         bool PlayerLoading() const { return m_playerLoading; }
+         bool PlayerLogout() const { return m_playerLogout; }
+         bool PlayerLogoutWithSave() const { return m_playerLogout && m_playerSave; }
+@@ -1083,6 +1090,8 @@ class WorldSession
+         time_t _logoutTime;
+         bool m_inQueue;                                     // session wait in auth.queue
+         bool m_playerLoading;                               // code processed in LoginPlayer
++        bool m_isBot;                                       // PlayerBots: session without socket
++        bool m_botExpired;                                  // PlayerBots: bot session scheduled for removal
+         bool m_playerLogout;                                // code processed in LogoutPlayer
+         bool m_playerRecentlyLogout;
+         bool m_playerSave;
+diff --git a/src/server/game/World/World.cpp b/src/server/game/World/World.cpp
+index aaa7832..b31e1dc 100644
+--- a/src/server/game/World/World.cpp
++++ b/src/server/game/World/World.cpp
+@@ -80,6 +80,7 @@
+ #include "Channel.h"
+ #include "WardenCheckMgr.h"
+ #include "Warden.h"
++#include "PlayerBotMgr.h"
+ #include "CalendarMgr.h"
+ #include "BattlefieldMgr.h"
+ #include "InfoMgr.h"
+@@ -297,6 +298,18 @@ void World::AddSession_(WorldSession* s)
+     }
+ }
+ 
++void World::AddBotSession(WorldSession* s)
++{
++    ASSERT(s);
++    // bots use dedicated accounts, so no kick of an old session should ever be needed; refuse silently if it is
++    if (m_sessions.find(s->GetAccountId()) != m_sessions.end())
++    {
++        delete s;
++        return;
++    }
++    m_sessions[s->GetAccountId()] = s;
++}
++
+ bool World::HasRecentlyDisconnected(WorldSession* session)
+ {
+     if (!session)
+@@ -400,6 +413,8 @@ bool World::RemoveQueuedPlayer(WorldSession* sess)
+ /// Initialize config values
+ void World::LoadConfigSettings(bool reload)
+ {
++    sPlayerBotMgr->LoadConfig();
++
+     if (reload)
+     {
+         if (!ConfigMgr::Load())
+@@ -1952,6 +1967,9 @@ void World::SetInitialWorldSettings()
+ 
+     sInfoMgr->Initialize();
+ 
++    sLog->outInfo(LOG_FILTER_SERVER_LOADING, "Loading PlayerBots...");
++    sPlayerBotMgr->Load();
++
+     uint32 startupDuration = GetMSTimeDiffToNow(startupBegin);
+ 
+     sLog->outInfo(LOG_FILTER_WORLDSERVER, "World initialized in %u minutes %u seconds", (startupDuration / 60000), ((startupDuration % 60000) / 1000));
+@@ -2136,6 +2154,10 @@ void World::Update(uint32 diff)
+     UpdateSessions(diff);
+     RecordTimeDiff("UpdateSessions");
+ 
++    /// PlayerBots: update bot manager and bot AIs
++    sPlayerBotMgr->Update(diff);
++    RecordTimeDiff("UpdatePlayerBots");
++
+     /// <li> Handle weather updates when the timer has passed
+     if (m_timers[WUPDATE_WEATHERS].Passed())
+     {
+diff --git a/src/server/game/World/World.h b/src/server/game/World/World.h
+index ca60bb8..f583378 100644
+--- a/src/server/game/World/World.h
++++ b/src/server/game/World/World.h
+@@ -596,6 +596,7 @@ class World
+ 
+         WorldSession* FindSession(uint32 id) const;
+         void AddSession(WorldSession* s);
++        void AddBotSession(WorldSession* s);                // PlayerBots: socket-less session, bypasses the login queue
+         void SendAutoBroadcast();
+         bool RemoveSession(uint32 id);
+         /// Get the number of current active sessions
+diff --git a/src/server/scripts/CMakeLists.txt b/src/server/scripts/CMakeLists.txt
+index 0d6af43..680f8a4 100644
+--- a/src/server/scripts/CMakeLists.txt
++++ b/src/server/scripts/CMakeLists.txt
+@@ -124,6 +124,7 @@ include_directories(
+   ${CMAKE_SOURCE_DIR}/src/server/game/Opcodes
+   ${CMAKE_SOURCE_DIR}/src/server/game/OutdoorPvP
+   ${CMAKE_SOURCE_DIR}/src/server/game/Pools
++  ${CMAKE_SOURCE_DIR}/src/server/game/PlayerBots
+   ${CMAKE_SOURCE_DIR}/src/server/game/PrecompiledHeaders
+   ${CMAKE_SOURCE_DIR}/src/server/game/Quests
+   ${CMAKE_SOURCE_DIR}/src/server/game/Reputation
+diff --git a/src/server/worldserver/CMakeLists.txt b/src/server/worldserver/CMakeLists.txt
+index 7d3da26..ff2860f 100644
+--- a/src/server/worldserver/CMakeLists.txt
++++ b/src/server/worldserver/CMakeLists.txt
+@@ -112,6 +112,7 @@ include_directories(
+   ${CMAKE_SOURCE_DIR}/src/server/game/Movement/Waypoints
+   ${CMAKE_SOURCE_DIR}/src/server/game/OutdoorPvP
+   ${CMAKE_SOURCE_DIR}/src/server/game/Pools
++  ${CMAKE_SOURCE_DIR}/src/server/game/PlayerBots
+   ${CMAKE_SOURCE_DIR}/src/server/game/PrecompiledHeaders
+   ${CMAKE_SOURCE_DIR}/src/server/game/Quests
+   ${CMAKE_SOURCE_DIR}/src/server/game/Reputation
+diff --git a/src/server/worldserver/worldserver.conf.dist b/src/server/worldserver/worldserver.conf.dist
+index bb70fbc..81c2d27 100644
+--- a/src/server/worldserver/worldserver.conf.dist
++++ b/src/server/worldserver/worldserver.conf.dist
+@@ -3193,3 +3193,39 @@ DuelResetCooldown.Enable = 1
+                       
+ DuelReset.Area.One = NULL                        
+ DuelReset.Area.Two = NULL                
++
++###################################################################################################
++# PLAYERBOTS (Cataclysm 4.3.4)
++#
++#    PlayerBots.Enable                 Master switch (1 = on). Default 1
++#    PlayerBots.MaxPerPlayer           Party bots one player may own. Default 9
++#    PlayerBots.MaxTotal               Bots on the whole server. Default 200
++#    PlayerBots.AutoGear               Equip the best available gear automatically. Default 1
++#    PlayerBots.Gear.MaxQuality        Highest item quality used (0 poor .. 4 epic). Default 4
++#    PlayerBots.Gear.MaxItemLevel      Highest item level used, 0 = unlimited. Default 0
++#    PlayerBots.AutoTalents            Fill talents for the bot's role/spec. Default 1
++#    PlayerBots.RestoreOutOfCombat     Refill health/mana when out of combat. Default 1
++#    PlayerBots.RestoreDelaySeconds    Seconds out of combat before the refill. Default 8
++#    PlayerBots.ReviveDelaySeconds     Seconds a dead bot waits before it is revived next to its owner. Default 6
++#    PlayerBots.FollowMinDistance      Follow distance of melee bots. Default 3
++#    PlayerBots.FollowMaxDistance      Follow distance of ranged bots / healers. Default 6
++#    PlayerBots.TeleportDistance       Bots farther away than this teleport to the owner. Default 55
++#    PlayerBots.Debug                  Extra log output. Default 0
++#    PlayerBots.BattleBots.Enable      Allow .battlebot commands. Default 1
++###################################################################################################
++
++PlayerBots.Enable = 1
++PlayerBots.MaxPerPlayer = 9
++PlayerBots.MaxTotal = 200
++PlayerBots.AutoGear = 1
++PlayerBots.Gear.MaxQuality = 4
++PlayerBots.Gear.MaxItemLevel = 0
++PlayerBots.AutoTalents = 1
++PlayerBots.RestoreOutOfCombat = 1
++PlayerBots.RestoreDelaySeconds = 8
++PlayerBots.ReviveDelaySeconds = 6
++PlayerBots.FollowMinDistance = 3
++PlayerBots.FollowMaxDistance = 6
++PlayerBots.TeleportDistance = 55
++PlayerBots.Debug = 0
++PlayerBots.BattleBots.Enable = 1

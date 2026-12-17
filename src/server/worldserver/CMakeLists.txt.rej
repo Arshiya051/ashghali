@@ -1,0 +1,10 @@
+--- src/server/worldserver/CMakeLists.txt
++++ src/server/worldserver/CMakeLists.txt
+@@ -112,6 +112,7 @@ include_directories(
+   ${CMAKE_SOURCE_DIR}/src/server/game/Movement/Waypoints
+   ${CMAKE_SOURCE_DIR}/src/server/game/OutdoorPvP
+   ${CMAKE_SOURCE_DIR}/src/server/game/Pools
++  ${CMAKE_SOURCE_DIR}/src/server/game/PlayerBots
+   ${CMAKE_SOURCE_DIR}/src/server/game/PrecompiledHeaders
+   ${CMAKE_SOURCE_DIR}/src/server/game/Quests
+   ${CMAKE_SOURCE_DIR}/src/server/game/Reputation

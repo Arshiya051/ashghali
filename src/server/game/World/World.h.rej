@@ -1,0 +1,10 @@
+--- src/server/game/World/World.h
++++ src/server/game/World/World.h
+@@ -596,6 +596,7 @@ class World
+ 
+         WorldSession* FindSession(uint32 id) const;
+         void AddSession(WorldSession* s);
++        void AddBotSession(WorldSession* s);                // PlayerBots: socket-less session, bypasses the login queue
+         void SendAutoBroadcast();
+         bool RemoveSession(uint32 id);
+         /// Get the number of current active sessions

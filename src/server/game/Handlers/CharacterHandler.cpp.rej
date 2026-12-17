@@ -1,0 +1,82 @@
+--- src/server/game/Handlers/CharacterHandler.cpp
++++ src/server/game/Handlers/CharacterHandler.cpp
+@@ -50,6 +50,7 @@
+ #include "WorldPacket.h"
+ #include "WorldSession.h"
+ #include "InfoMgr.h"
++#include "PlayerBotMgr.h"
+ 
+ class LoginQueryHolder : public SQLQueryHolder
+ {
+@@ -913,6 +914,71 @@ void WorldSession::HandlePlayerLoginOpcode(WorldPacket& recvData)
+     _charLoginCallback = CharacterDatabase.DelayQueryHolder((SQLQueryHolder*)holder);
+ }
+ 
++// ---- PlayerBots: server side login of a bot character (no client / socket involved) ----
++bool WorldSession::BotLogin(uint32 guidLow)
++{
++    if (PlayerLoading() || GetPlayer() != NULL)
++        return false;
++
++    m_playerLoading = true;
++    _allowedCharsToLogin.insert(guidLow);
++
++    LoginQueryHolder* holder = new LoginQueryHolder(GetAccountId(), MAKE_NEW_GUID(guidLow, 0, HIGHGUID_PLAYER));
++    if (!holder->Initialize())
++    {
++        delete holder;
++        m_playerLoading = false;
++        return false;
++    }
++
++    _charLoginCallback = CharacterDatabase.DelayQueryHolder((SQLQueryHolder*)holder);
++    return true;
++}
++
++// ---- PlayerBots: server side creation of a bot character; returns new guid (low) or 0 ----
++uint32 WorldSession::BotCreateCharacter(std::string const& name, uint8 race, uint8 cls, uint8 gender, uint8 skin, uint8 face, uint8 hairStyle, uint8 hairColor, uint8 facialHair)
++{
++    WorldPacket empty;
++    CharacterCreateInfo* createInfo = new CharacterCreateInfo(name, race, cls, gender, skin, face, hairStyle, hairColor, facialHair, 0, empty);
++
++    Player newChar(this);
++    newChar.GetMotionMaster()->Initialize();
++    if (!newChar.Create(sObjectMgr->GenerateLowGuid(HIGHGUID_PLAYER), createInfo))
++    {
++        newChar.CleanupsBeforeDelete();
++        delete createInfo;
++        return 0;
++    }
++
++    newChar.setCinematic(1);                                    // no intro cinematic
++    newChar.SetAtLoginFlag(AT_LOGIN_FIRST);
++    newChar.SaveToDB(true);
++
++    uint32 guidLow = newChar.GetGUIDLow();
++
++    // account character counter (realmcharacters), same as the normal creation handler
++    QueryResult cnt = CharacterDatabase.PQuery("SELECT COUNT(guid) FROM characters WHERE account = '%u'", GetAccountId());
++    uint32 charCount = cnt ? (*cnt)[0].GetUInt32() : 1;
++    SQLTransaction trans = LoginDatabase.BeginTransaction();
++    PreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_DEL_REALM_CHARACTERS_BY_REALM);
++    stmt->setUInt32(0, GetAccountId());
++    stmt->setUInt32(1, realmID);
++    trans->Append(stmt);
++    stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_REALM_CHARACTERS);
++    stmt->setUInt32(0, charCount);
++    stmt->setUInt32(1, GetAccountId());
++    stmt->setUInt32(2, realmID);
++    trans->Append(stmt);
++    LoginDatabase.CommitTransaction(trans);
++
++    sInfoMgr->IncreaseAccountCharCount(GetAccountId());
++    sInfoMgr->UpdateCharBase(guidLow, std::string(newChar.GetName()), newChar.getGender(), newChar.getRace(), newChar.getClass(), GetAccountId(), newChar.getLevel());
++
++    newChar.CleanupsBeforeDelete();
++    delete createInfo;
++    return guidLow;
++}
++
+ void WorldSession::HandleLoadScreenOpcode(WorldPacket& recvPacket)
+ {
+     sLog->outInfo(LOG_FILTER_GENERAL, "WORLD: Recvd CMSG_LOAD_SCREEN");

@@ -1,0 +1,34 @@
+--- src/server/game/Server/WorldSession.cpp
++++ src/server/game/Server/WorldSession.cpp
+@@ -109,6 +109,8 @@ WorldSession::WorldSession(uint32 id, WorldSocket* sock, AccountTypes sec, uint8
+     _logoutTime(0),
+     m_inQueue(false),
+     m_playerLoading(false),
++    m_isBot(false),
++    m_botExpired(false),
+     m_playerLogout(false),
+     m_playerRecentlyLogout(false),
+     m_playerSave(false),
+@@ -312,7 +314,7 @@ bool WorldSession::Update(uint32 diff, PacketFilter& updater)
+ 
+     ///- Before we process anything:
+     /// If necessary, kick the player from the character select screen
+-    if (IsConnectionIdle())
++    if (IsConnectionIdle() && m_Socket && !m_isBot)
+         m_Socket->CloseSocket();
+ 
+     const uint32 opcodeMinTime = 50;
+@@ -468,6 +470,13 @@ bool WorldSession::Update(uint32 diff, PacketFilter& updater)
+ 			}
+         }
+ 
++        if (m_isBot)
++        {
++            if (m_botExpired && !GetPlayer())
++                return false;                                   // PlayerBots: bot session removed by PlayerBotMgr
++            return true;
++        }
++
+         if (!m_Socket)
+             return false;                                       //Will remove this session from the world session map
+     }

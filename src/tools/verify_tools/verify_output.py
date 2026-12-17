@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""
+Verifies the output of mapextractor / vmap4extractor+assembler / mmaps_generator.
+
+usage:  python3 verify_output.py <folder-that-contains maps/ dbc/ vmaps/ mmaps/>
+
+Checks (all read-only):
+  * every maps/*.map : signatures, section offsets, height range, NaN/inf, liquid + hole sizes
+  * dbc/*.dbc        : WDBC header size matches file size (truncated / unpatched tables)
+  * vmaps/           : every map that has .map tiles must have a .vmtree and matching .vmtile files
+  * mmaps/           : every map that has .map tiles should have a .mmap and .mmtile files
+"""
+import os, sys, struct, math, collections, re
+
+def fail(lst, msg): lst.append(msg)
+
+def check_map(path, errs, warns):
+    size = os.path.getsize(path)
+    with open(path, 'rb') as f:
+        data = f.read()
+    if size < 44:
+        return fail(errs, f"{path}: too short")
+    magic, ver, build, ao, asz, ho, hsz, lo, lsz, hoo, hosz = struct.unpack_from('<4s4sIIIIIIIII', data, 0)
+    if magic != b'MAPS' or ver != b'v1.3':
+        return fail(errs, f"{path}: bad signature {magic!r}/{ver!r}")
+    for name, off, sz in (('area', ao, asz), ('height', ho, hsz), ('liquid', lo, lsz), ('holes', hoo, hosz)):
+        if off + sz > size:
+            return fail(errs, f"{path}: {name} section outside file")
+    if not ho:
+        return fail(errs, f"{path}: no height section")
+    fourcc, flags, gmin, gmax = struct.unpack_from('<4sIff', data, ho)
+    if fourcc != b'MHGT':
+        return fail(errs, f"{path}: bad MHGT header")
+    if any(math.isnan(v) or math.isinf(v) for v in (gmin, gmax)) or gmin < -100000 or gmax > 100000 or gmin > gmax + 0.001:
+        return fail(errs, f"{path}: insane height range {gmin}..{gmax}")
+    if not flags & 1:
+        if flags & 4: cnt, w = 129*129 + 128*128, 1
+        elif flags & 2: cnt, w = 129*129 + 128*128, 2
+        else: cnt, w = 129*129 + 128*128, 4
+        need = 16 + cnt * w
+        if hsz < need:
+            return fail(errs, f"{path}: height section {hsz} bytes, expected {need}")
+        if w == 4:
+            vals = struct.unpack_from(f'<{cnt}f', data, ho + 16)
+            bad = sum(1 for v in vals if v != v or abs(v) > 100000)
+            if bad:
+                return fail(errs, f"{path}: {bad} NaN/insane float heights")
+    if lo:
+        fourcc, lflags, ltype, ox, oy, lw, lh, level = struct.unpack_from('<4sHHBBBBf', data, lo)
+        if fourcc != b'MLIQ':
+            return fail(errs, f"{path}: bad MLIQ header")
+        need = 16
+        if not lflags & 1: need += 256 * 2 + 256
+        if not lflags & 2: need += 4 * lw * lh
+        if lsz != need:
+            return fail(errs, f"{path}: liquid section is {lsz} bytes but header implies {need}")
+        if ox + lw > 129 or oy + lh > 129:
+            return fail(errs, f"{path}: liquid rectangle outside the tile")
+    if hosz and hosz != 512:
+        return fail(errs, f"{path}: holes section must be 512 bytes, is {hosz}")
+
+def check_dbc(path, errs):
+    with open(path, 'rb') as f:
+        h = f.read(20)
+        size = os.fstat(f.fileno()).st_size
+    if h[:4] == b'PTCH':
+        return fail(errs, f"{path}: raw patch delta (patch archive not applied)")
+    if h[:4] != b'WDBC':
+        return fail(errs, f"{path}: no WDBC signature")
+    rec, fld, rsz, ssz = struct.unpack_from('<4I', h, 4)
+    if 20 + rec * rsz + ssz != size:
+        fail(errs, f"{path}: size does not match header (truncated?)")
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__); return 2
+    root = sys.argv[1]
+    errs, warns = [], []
+    tiles = collections.defaultdict(set)   # mapid -> {(y, x)}
+
+    maps_dir = os.path.join(root, 'maps')
+    if os.path.isdir(maps_dir):
+        for fn in sorted(os.listdir(maps_dir)):
+            m = re.fullmatch(r'(\d{3})(\d{2})(\d{2})\.map', fn)
+            if not m:
+                continue
+            tiles[int(m.group(1))].add((int(m.group(2)), int(m.group(3))))
+            check_map(os.path.join(maps_dir, fn), errs, warns)
+    else:
+        fail(errs, "maps/ folder missing")
+
+    dbc_dir = os.path.join(root, 'dbc')
+    ndbc = 0
+    if os.path.isdir(dbc_dir):
+        for fn in sorted(os.listdir(dbc_dir)):
+            if fn.lower().endswith('.dbc'):
+                ndbc += 1
+                check_dbc(os.path.join(dbc_dir, fn), errs)
+        if ndbc < 320:
+            fail(warns, f"only {ndbc} .dbc files (a full 4.3.4.15595 client gives ~328)")
+    else:
+        fail(warns, "dbc/ folder missing")
+
+    vdir = os.path.join(root, 'vmaps')
+    if os.path.isdir(vdir):
+        files = set(os.listdir(vdir))
+        for mid, t in sorted(tiles.items()):
+            if f"{mid:03d}.vmtree" not in files:
+                fail(warns, f"map {mid}: has .map tiles but no {mid:03d}.vmtree in vmaps/ (creatures can fall through WMOs/buildings)")
+                continue
+            missing = [tt for tt in t if f"{mid:03d}_{tt[1]:02d}_{tt[0]:02d}.vmtile" not in files]
+            # a tile without any WMO/M2 object legitimately has no vmtile, so this is only informational
+            if len(missing) == len(t):
+                fail(warns, f"map {mid}: no .vmtile at all for its {len(t)} terrain tiles")
+        # WMO-only maps (dungeons/raids/BGs without ADT) have only a .vmtree
+        trees = {int(x[:3]) for x in files if x.endswith('.vmtree')}
+        print(f"vmaps: {len(trees)} maps with a .vmtree")
+    else:
+        fail(warns, "vmaps/ folder missing")
+
+    mdir = os.path.join(root, 'mmaps')
+    if os.path.isdir(mdir):
+        files = set(os.listdir(mdir))
+        have = {int(x[:3]) for x in files if x.endswith('.mmap')}
+        for mid in sorted(tiles):
+            if mid not in have:
+                fail(warns, f"map {mid}: has terrain but no {mid:03d}.mmap (no pathfinding there)")
+        print(f"mmaps: {len(have)} maps with .mmap, {sum(1 for x in files if x.endswith('.mmtile'))} tiles")
+    else:
+        fail(warns, "mmaps/ folder missing")
+
+    print(f"maps : {sum(len(v) for v in tiles.values())} tiles in {len(tiles)} maps checked")
+    print(f"dbc  : {ndbc} files checked")
+    for w in warns: print("WARN ", w)
+    for e in errs:  print("ERROR", e)
+    print("RESULT:", "FAILED" if errs else "OK", f"({len(errs)} errors, {len(warns)} warnings)")
+    return 1 if errs else 0
+
+if __name__ == '__main__':
+    sys.exit(main())

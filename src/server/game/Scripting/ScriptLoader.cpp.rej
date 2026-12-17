@@ -1,0 +1,18 @@
+--- src/server/game/Scripting/ScriptLoader.cpp
++++ src/server/game/Scripting/ScriptLoader.cpp
+@@ -52,6 +52,7 @@ void AddSC_achievement_commandscript();
+ void AddSC_ban_commandscript();
+ void AddSC_bf_commandscript();
+ void AddSC_cast_commandscript();
++void AddSC_playerbot_commandscript();
+ void AddSC_character_commandscript();
+ void AddSC_cheat_commandscript();
+ void AddSC_debug_commandscript();
+@@ -836,6 +837,7 @@ void AddCommandScripts()
+     AddSC_ban_commandscript();
+     AddSC_bf_commandscript();
+     AddSC_cast_commandscript();
++    AddSC_playerbot_commandscript();
+     AddSC_character_commandscript();
+     AddSC_cheat_commandscript();
+     AddSC_debug_commandscript();

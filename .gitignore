@@ -1,0 +1,10 @@
+build/
+Build/
+*.log
+*.exe
+*.dll
+*.pdb
+*.obj
+*.zip
+*.rar
+.vs/
