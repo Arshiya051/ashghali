@@ -64,5 +64,5 @@ jobs:
           DIFFICULTY_COLUMNS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND column_name = 'difficulty_mask' AND table_name IN ('keystone_boss_data', 'keystone_creature_forces')")
           test "$DIFFICULTY_COLUMNS" = "2"
 
-          CONFIG_ROWS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM keystone_dungeon_config")
+          CONFIG_ROWS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot keystone_test -Nse "SELECT COUNT(*) FROM keystone_dungeon_config")
           test "$CONFIG_ROWS" = "0"
