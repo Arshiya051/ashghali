@@ -169,6 +169,7 @@ class InstanceScript : public ZoneScript
         virtual void OnKeystoneCreatureKill(Creature* creature, Unit* killer, Player* creditedPlayer);
         // Called once when an instance encounter changes to DONE.
         virtual void OnKeystoneBossStateChange(uint32 bossId, EncounterState state);
+        virtual void OnKeystonePlayerDeath(Player* deadPlayer);
 
         KeystoneRunController* GetKeystoneRunController() const { return keystoneController; }
         void UpdateKeystone(uint32 diff);
