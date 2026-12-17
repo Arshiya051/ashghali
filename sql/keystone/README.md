@@ -43,6 +43,6 @@ Both maps remain disabled until runtime hooks, boss events, eligible Enemy Force
 
 ## Automated validation
 
-The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks the expected tables, runtime-safety columns, item run-lock column, run-to-item identity columns, active-instance guard, and the absence of seeded dungeon configurations.
+The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks all eight tables, runtime-safety columns, item run-lock column, run-to-item identity columns, all three active-instance uniqueness indexes, migration 004 idempotency, and the absence of seeded dungeon configurations.
 
 This validates SQL migrations against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migrations 002, 003, and 004 are intentionally not run by the fresh-install job; the workflow separately reconstructs and tests the legacy upgrade path.
