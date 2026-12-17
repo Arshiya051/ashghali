@@ -118,8 +118,9 @@ bool KeystoneRunController::Update(uint32 diff)
             uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
             if (forcesPercent > 100)
                 forcesPercent = 100;
-            _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u",
-                elapsedSecond, uint32(forcesPercent), uint32(_progress.GetDeaths()));
+            _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u %u %u",
+                elapsedSecond, uint32(forcesPercent), uint32(_progress.GetDeaths()),
+                uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()));
         }
     }
 
@@ -202,8 +203,9 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
     uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
     if (forcesPercent > 100)
         forcesPercent = 100;
-    _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u",
-        _state.GetElapsedMs() / 1000, uint32(forcesPercent), uint32(_progress.GetDeaths()));
+    _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u %u %u",
+        _state.GetElapsedMs() / 1000, uint32(forcesPercent), uint32(_progress.GetDeaths()),
+        uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()));
 }
 
 bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
