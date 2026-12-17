@@ -1,0 +1,6 @@
+## Interface: 40300
+## Title: Keystone Pilot
+## Notes: Classic-style Mythic Keystone run tracker for this Cataclysm realm.
+## Author: Keystone Pilot
+## Version: 0.1.0
+KeystonePilot.lua
