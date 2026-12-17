@@ -111,8 +111,8 @@ CREATE TABLE IF NOT EXISTS `keystone_best_runs` (
   KEY `idx_keystone_best_map_level` (`map_id`, `best_level`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Deliberately no guessed creature entries or active dungeon rows are inserted.
--- Populate dungeon/boss/forces configuration only after validating your World DB.
+-- No guessed trash entries, force values, or active dungeon rows are inserted.
+-- The boss slots below are the exact entries from the checked-in instance scripts.
 
 -- Boss slots are sourced from the active instance-script constants.
 -- difficulty_mask=3 means the same boss entry is used for Normal and Heroic.
