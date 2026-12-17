@@ -196,15 +196,17 @@ The fork's database integration was inspected before adding repository code:
 - `SQLTransaction`, `BeginTransaction`, and synchronous `DirectCommitTransaction` exist; the new repository uses them to persist a run and its five roster rows atomically.
 
 Added files:
-- `KeystoneRunRepository.{h,cpp}`: loads a dungeon configuration row, queues a guarded run snapshot update, and provides a synchronous startup recovery operation that marks stale COUNTDOWN/RUNNING/OVERTIME rows INTERRUPTED.
-- Registered the config SELECT and run snapshot UPDATE using this fork's real CharacterDatabase statement enum and preparation function.
+- `KeystoneRunRepository.{h,cpp}`: loads dungeon configuration, item records and per-difficulty objectives; atomically creates a run, locks the key and instance, persists the five-player roster, checkpoints progress, terminalizes runs, and claims completion rewards.
+- Registered all Keystone statements in this fork's real CharacterDatabase statement enum and preparation function.
+- `keystone_active_instances` provides unique reservations by map/instance, run ID, and owner/item pair.
 
 Important semantics and remaining work:
 - `LoadDungeonConfig` is synchronous and validates nonzero timer/force target, a valid level range, and a positive scaling multiplier. It returns false for a missing or invalid row.
-- `SaveRunSnapshot` queues an asynchronous prepared statement and returns true only to indicate that the call passed local validation and was queued; it does **not** report database commit success. The SQL itself updates only rows still in an active state, preventing a late checkpoint from overwriting a terminal state.
-- `InterruptStaleActiveRuns` performs a synchronous constant SQL update. It must be called exactly once during startup, before any Keystone instance can be resumed or created. It is not called automatically by this repository class.
-- The repository now creates a candidate run ID, persists the run and five roster members in one transaction, and verifies the committed rows. It does not yet claim rewards or reconcile asynchronous checkpoint failures.
-- No SQL schema change was needed for this layer. No production code calls this repository yet; it is an integration-ready persistence primitive, not an activated feature.
+- `SaveRunSnapshot` performs a synchronous prepared update at bounded checkpoints. The SQL uses monotonic state/time/forces/death updates and only touches active rows, preventing delayed snapshots from regressing a run or overwriting terminal state.
+- `InterruptStaleActiveRuns` performs a synchronous recovery transaction and is called from `World::SetInitialWorldSettings` after the CharacterDatabase pool is open and before instance saves are loaded.
+- Run creation now reserves the active map/instance and exact Keystone item, inserts the run, and inserts all five unique roster members in one transaction. Post-commit checks verify all reservations and rows.
+- Completion now uses the reward_claimed compare-and-set, key update/depletion, best-run upserts, and active-instance release in one transaction. FAILED/INTERRUPTED runs release their key and instance locks without a reward.
+- Fresh-install schema 001 includes the active-instance guard; existing Keystone installations add it with migration 004. Production item and instance hooks now call the repository through the controller.
 
 
 ### Atomic run creation and roster persistence added
@@ -219,12 +221,12 @@ The repository now also exposes `CreateRun(...)`:
 
 The pool's `DirectCommitTransaction` API returns no success flag. The repository therefore performs post-commit verification instead of assuming that a void return means success. A candidate ID collision causes a safe failure; the caller must not begin countdown unless `CreateRun` returns true.
 
-The repository does not yet validate the live Group/Player/InstanceMap or consume/lock the Keystone item. Those checks must happen before this method is called. The method is a persistence primitive and must be invoked on the world thread or another context where synchronous CharacterDatabase calls are permitted.
+The item script validates the live Group/Player/InstanceMap and frozen roster before calling the controller. The repository then performs the durable item/instance reservation. The synchronous calls execute on the world thread; callers must not invoke them from a database worker callback.
 
 
 ## SQL CI result
 
-The GitHub Actions MySQL 5.7.44 validation completed successfully for the corrected fresh-install migration: migration 001 was applied twice, all seven tables were found, the reward/difficulty columns were verified, and no dungeon configuration rows were seeded. This is SQL-only validation and does not compile or exercise the C++ repository.
+The GitHub Actions workflow validates both the fresh-install schema (001 applied twice) and the legacy upgrade path (002, 003, then 004) against disposable MySQL 5.7. It checks all eight tables, the required safety columns, and that no dungeon configuration rows are seeded. This is SQL-only validation and does not compile or exercise the C++ repository.
 
 
 ## Instance creature-death event bridge added
@@ -259,14 +261,14 @@ The CharacterDatabase repository now loads the configured boss slots and eligibl
 - The result is returned as explicit boss-slot and creature-entry maps. No map-specific IDs or force values are embedded in C++.
 - The caller must load this configuration before activating a run and must not proceed when the configuration is absent or ambiguous.
 
-The query loader is implemented but has no live caller yet. The pilot dungeon configuration tables remain unseeded until actual creature and boss data are validated.
+The controller loads this configuration before creating a run. The pilot dungeon configuration tables remain unseeded until actual creature and boss data are validated.
 
 
 ## Guarded terminal-state persistence added
 
 `KeystoneRunRepository::TerminalizeRun` accepts only COMPLETED, FAILED, or INTERRUPTED. It issues a conditional update that can change only COUNTDOWN/RUNNING/OVERTIME rows, sets `finished_at`, and optionally stores `result_level`. It then reads the stored state back synchronously because this fork's `DirectCommitTransaction` API has no success return value. Repeating the same terminalization is safe and verifies the already stored state; a different or missing state is rejected.
 
-This is state terminalization only. The exactly-once reward claim, key update/depletion, best-run write, and outbox/reconciliation flow are still not implemented. Callers must not issue rewards based solely on the terminal-state verification.
+Terminalization is paired with the atomic `CompleteRunWithReward` path. Completion updates the run, claims the reward once, updates/depletes the key, writes best-run rows, and releases the active-instance reservation in one transaction. FAILED/INTERRUPTED terminalization releases reservations without rewards. No separate outbox is needed for these same-database updates because they commit together.
 
 
 ## Runtime controller and item activation added
@@ -274,11 +276,11 @@ This is state terminalization only. The exactly-once reward claim, key update/de
 - Every `InstanceScript` now owns a `KeystoneRunController`; `InstanceMap::Update` ticks it independently of dungeon-specific Update overrides.
 - The controller validates enabled dungeon config, the actual character/item keystone record, level range, and per-difficulty boss/force configuration before creating a run.
 - The registered `ItemScript` name is `item_keystone_pilot`. It only activates inside a Heroic dungeon with a non-raid party of exactly five online players, all in the same map/instance. It rejects GM roster members and rejects any non-roster occupant already inside.
-- The item remains in inventory. The character record is reserved by `active_run_id` in the same transaction that inserts the run and five roster members.
+- The item remains in inventory. The character record is reserved by `active_run_id`; the same transaction also inserts the run, five roster members, and a unique active-instance guard.
 - `InstanceMap::CanEnter` applies the roster lock before the normal GM bypass. Only frozen roster members can re-enter; a successful reconnect receives START/STATE/TICK UI resynchronization.
 - Active runs are interrupted and their item reservations released when an instance unloads. On worldserver startup, `World::SetInitialWorldSettings` checks the required schema columns and atomically interrupts stale runs/unlocks their keys before instances are created.
 - The controller sends the addon protocol through `ChatHandler::SendSysMessage`, which produces `CHAT_MSG_SYSTEM` messages.
-- Timed completion currently records the existing key level (no +1/+2/+3 upgrade yet). Overtime completion marks the key depleted and does not create a best-run row.
+- Timed completion applies configurable +1/+2/+3 upgrades based on remaining-time thresholds, capped at the configured maximum. Overtime completion keeps the current key level, marks it depleted, and does not create a best-run row.
 
 ## Atomic completion and reward persistence added
 
@@ -337,10 +339,10 @@ The existing `KeystoneRunRepository.{h,cpp}` now uses this fork's real Character
 
 The active-instance guard is now a separate additive table with unique constraints on (map, instance), run ID, and key owner/item. This closes the race where two different items could otherwise attempt to start runs in the same live instance, or one item could be reserved by two instances. Fresh installs receive it in migration 001; existing Keystone installs receive it through migration 004.
 
-This repository is now invoked by the existing worldserver startup recovery hook. It is still not wired to item activation or InstanceScript. Group membership, map ownership, item template validation, and GM policy must be checked by the future world-facing manager before calling `CreateRun`. The item entry remains intentionally unconfigured.
+This repository is invoked by worldserver startup recovery, the item/controller activation flow, and instance lifecycle terminal handling. The item template entry and per-character item rows remain deployment configuration; no item ID is hardcoded.
 
 - Implements atomic completion persistence: one conditional reward-claim update, key level/depleted update, per-member best-run upsert, and active-instance release in the same transaction.
 - Implements idempotent FAILED/INTERRUPTED terminalization without issuing a reward.
 - Makes snapshot writes synchronous-capable and monotonic: elapsed time, forces, and deaths cannot regress, and persisted state cannot move backwards from RUNNING/OVERTIME.
 
-The startup recovery method is available but is not yet registered with worldserver startup. The future top-level manager must call it only after the CharacterDatabase pool is open and before accepting player instance entry. Likewise, the repository's run creation and terminal methods are not yet wired to item or instance hooks.
+The startup recovery method is registered in `World::SetInitialWorldSettings`, after CharacterDatabase initialization and before instance-save loading. Run creation is called by the registered item script through the instance controller; terminal and snapshot methods are called by the controller.
