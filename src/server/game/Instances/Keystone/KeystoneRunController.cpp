@@ -14,6 +14,7 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _keyOwnerGuid(0),
       _keyItemGuid(0),
       _started(false),
+      _depleted(false),
       _instance(instance),
       _lastReportedSecond(0),
       _completionRetryTimer(0)
@@ -202,12 +203,20 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 
 void KeystoneRunController::OnPlayerEnter(Player* player)
 {
-    if (!IsActive() || !player || !_roster.CanEnter(player->GetGUIDLow()) || !_instance || !_instance->instance)
+    if (!IsRosterLocked() || !player || !_roster.CanEnter(player->GetGUIDLow()) || !_instance || !_instance->instance)
         return;
 
     _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
         _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
     _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
+
+    if (_state.GetStatus() == KEYSTONE_RUN_COMPLETED)
+    {
+        _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
+        _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
+            _keystoneLevel, _depleted ? "DEPLETED" : "COMPLETED");
+        return;
+    }
 
     char const* stateName = "COUNTDOWN";
     if (_state.GetStatus() == KEYSTONE_RUN_RUNNING)
@@ -301,12 +310,13 @@ bool KeystoneRunController::TryComplete()
         return false;
 
     _keystoneLevel = resultLevel;
+    _depleted = !inTime;
     bool const completed = _state.Complete();
     if (completed && _instance)
     {
         _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
         _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
-            _keystoneLevel, inTime ? "COMPLETED" : "DEPLETED");
+            _keystoneLevel, _depleted ? "DEPLETED" : "COMPLETED");
     }
     return completed;
 }
