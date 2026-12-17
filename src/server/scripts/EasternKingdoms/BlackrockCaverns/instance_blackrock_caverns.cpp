@@ -245,18 +245,28 @@ public:
             switch (type)
             {
                 case DATA_ROMOGG_BONECRUSHER_EVENT:
+                    if (data == DONE && uiEncounter[0] != DONE)
+                        OnKeystoneBossStateChange(0, DONE);
                     uiEncounter[0] = data;
                     break;
                 case DATA_CORLA_EVENT:
+                    if (data == DONE && uiEncounter[1] != DONE)
+                        OnKeystoneBossStateChange(1, DONE);
                     uiEncounter[1] = data;
                     break;
                 case DATA_KARSH_STEELBENDER_EVENT:
+                    if (data == DONE && uiEncounter[2] != DONE)
+                        OnKeystoneBossStateChange(2, DONE);
                     uiEncounter[2] = data;
                     break;
                 case DATA_BEAUTY_EVENT:
+                    if (data == DONE && uiEncounter[3] != DONE)
+                        OnKeystoneBossStateChange(3, DONE);
                     uiEncounter[3] = data;
                     break;
                 case DATA_ASCENDANT_LORD_OBSIDIUS_EVENT:
+                    if (data == DONE && uiEncounter[4] != DONE)
+                        OnKeystoneBossStateChange(4, DONE);
                     uiEncounter[4] = data;
                     break;
             }
