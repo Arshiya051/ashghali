@@ -303,7 +303,7 @@ INSERT INTO character_keystone (guid, item_guid, map_id, keystone_level)
 VALUES (<CHARACTER_GUID_LOW>, <ITEM_GUID_LOW>, 645, 2);
 ```
 
-The item must already exist in the player's inventory and the World DB item-script binding must match its template entry. No item entry or creature data has been guessed. Neither pilot dungeon is enabled by the migrations.
+The item must already exist in the player's inventory and the World DB item-script binding must match its template entry. No item template entry, trash spawn list, or Enemy Forces value has been guessed. The nine boss-slot entries are seeded from the checked-in instance-script constants. Neither pilot dungeon is enabled by the migrations.
 
 
 ## Timed key upgrades implemented
