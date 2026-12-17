@@ -32,3 +32,9 @@ All initial Keystone state and configuration tables are placed in the character 
 - The Stonecore: map 725
 
 Both maps remain disabled until runtime hooks, boss events, eligible Enemy Forces, and staging validation are complete.
+
+## Automated validation
+
+The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks the expected tables, runtime-safety columns, and the absence of seeded dungeon configurations.
+
+This validates the SQL migration against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migration 002 is intentionally not run by the fresh-install job.
