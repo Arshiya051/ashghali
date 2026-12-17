@@ -272,7 +272,8 @@ bool KeystoneRunController::TryComplete()
     }
 
     if (!KeystoneRunRepository::CompleteRunWithReward(_runId, _keyOwnerGuid, _keyItemGuid,
-        resultLevel, !inTime, _state.GetElapsedMs(), bestLevel))
+        resultLevel, !inTime, _state.GetElapsedMs(), _progress.GetCurrentForces(),
+        _progress.GetDeaths(), bestLevel))
         return false;
 
     _keystoneLevel = resultLevel;
