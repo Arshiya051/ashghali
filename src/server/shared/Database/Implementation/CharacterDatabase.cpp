@@ -682,6 +682,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "FROM keystone_dungeon_config WHERE map_id = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_RUN_SNAPSHOT,
         "UPDATE keystone_runs SET "
+        "started_at = IF(started_at IS NULL AND ? IN ('RUNNING', 'OVERTIME'), NOW(), started_at), "
         "state = CASE WHEN state = 'OVERTIME' OR ? = 'OVERTIME' THEN 'OVERTIME' "
         "WHEN state = 'RUNNING' OR ? = 'RUNNING' THEN 'RUNNING' ELSE 'COUNTDOWN' END, "
         "elapsed_ms = GREATEST(elapsed_ms, ?), forces_current = GREATEST(forces_current, ?), "
