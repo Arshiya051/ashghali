@@ -29,7 +29,7 @@ Migration 003 adds `character_keystone.active_run_id` and its index, plus `key_o
 
 Migration 004 creates `keystone_active_instances`, a short-lived uniqueness guard that prevents two simultaneous runs from reserving the same map/instance or physical Keystone item. Rows are removed when a run is terminalized or during startup recovery; historical run records remain intact.
 
-Migration 005 seeds the nine boss slots verified against the checked-in Blackrock Caverns and The Stonecore instance scripts. It is repeatable with `INSERT IGNORE`. Enemy Forces rows remain intentionally unseeded until the eligible trash entries and per-entry values are verified against the live World database.
+Migration 005 seeds the nine boss slots verified against the checked-in Blackrock Caverns and The Stonecore instance scripts. It is repeatable with `INSERT IGNORE`. Enemy Forces rows remain intentionally unseeded until the eligible trash entries and per-entry values are verified against the live World database. If an installation already has the current schema but predates these boss rows, execute migration 005 alone.
 
 Do not run 002, 003, 004, or 005 on a fresh database created from the corrected 001 file. Migrations 002 and 003 are one-time upgrades; 004 is safe to re-run and 005 uses INSERT IGNORE.
 
