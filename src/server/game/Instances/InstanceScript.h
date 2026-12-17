@@ -164,6 +164,9 @@ class InstanceScript : public ZoneScript
         //Called when a player leaves the instance.
         virtual void OnPlayerLeave(Player* /*player*/) {}
 
+        // Called once for an instance creature death, including pet/owner kills.
+        virtual void OnKeystoneCreatureKill(Creature* /*creature*/, Unit* /*killer*/, Player* /*creditedPlayer*/) {}
+
         //Handle open / close objects
         //use HandleGameObject(0, boolen, GO); in OnObjectCreate in instance scripts
         //use HandleGameObject(GUID, boolen, NULL); in any other script
