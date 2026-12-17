@@ -60,6 +60,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _keyItemGuid = keyItemGuid;
     _checkpointTimer = 0;
     _lastReportedSecond = 0;
+    _completionRetryTimer = 0;
     _started = true;
 
     if (_instance && _instance->instance)
@@ -110,7 +111,21 @@ bool KeystoneRunController::Update(uint32 diff)
         }
     }
 
-    return TryComplete() || stateChanged;
+    bool completionRetryDue = false;
+    if (_progress.IsComplete())
+    {
+        if (diff >= 5000 - _completionRetryTimer)
+        {
+            _completionRetryTimer = 0;
+            completionRetryDue = true;
+        }
+        else
+            _completionRetryTimer += diff;
+    }
+    else
+        _completionRetryTimer = 0;
+
+    return (completionRetryDue && TryComplete()) || stateChanged;
 }
 
 bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedPlayer)
@@ -131,6 +146,7 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
     if (TryComplete())
         return true;
 
+    _completionRetryTimer = 0;
     Checkpoint();
     return true;
 }
