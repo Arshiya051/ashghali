@@ -95,8 +95,8 @@ jobs:
           docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -e "CREATE DATABASE keystone_legacy_test"
           docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test < sql/keystone/characters/001_keystone_schema.sql
 
-          # Reconstruct the original 001 layout so both one-time upgrade files
-          # are exercised in the same order used by an existing installation.
+          # Reconstruct the original 001 layout so the complete legacy upgrade chain
+          # is exercised in the same order used by an existing installation.
           docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test -e "
             DROP TABLE IF EXISTS keystone_active_instances;
             DELETE FROM keystone_boss_data;
