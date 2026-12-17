@@ -13,7 +13,7 @@ Fresh installations must not run migrations 002, 003, 004, or 005; the current s
 
 ## Upgrade from an earlier Keystone schema
 
-If the original 001 schema has already been installed, back up the character database and execute these migrations in order, exactly once each:
+If the original 001 schema has already been installed, back up the character database and execute these migrations in order. Run 002 and 003 once; 004 and 005 are safe to re-run:
 
 1. `characters/002_keystone_runtime_safety.sql`
 2. `characters/003_keystone_item_run_lock.sql`
