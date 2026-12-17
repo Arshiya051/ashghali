@@ -732,4 +732,9 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "UPDATE keystone_runs SET state = 'INTERRUPTED', finished_at = NOW() "
         "WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
 
+
+    PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_TERMINAL,
+        "UPDATE character_keystone ck INNER JOIN keystone_runs kr ON ck.active_run_id = kr.run_id "
+        "SET ck.active_run_id = NULL WHERE kr.run_id = ? AND kr.state IN ('FAILED', 'INTERRUPTED')", CONNECTION_BOTH);
+
 }
