@@ -458,6 +458,7 @@ class Creature : public Unit, public GridObject<Creature>, public MapCreature
         bool Create(uint32 guidlow, Map* map, uint32 phaseMask, uint32 Entry, uint32 vehId, uint32 team, float x, float y, float z, float ang, const CreatureData* data = NULL);
         bool LoadCreaturesAddon(bool reload = false);
         void SelectLevel(const CreatureTemplate* cinfo);
+        void ApplyKeystoneScaling(float multiplier);
         void LoadEquipment(int8 id = 1, bool force = false);
 
         uint32 GetDBTableGUIDLow() const { return m_DBTableGuid; }
@@ -795,6 +796,7 @@ class Creature : public Unit, public GridObject<Creature>, public MapCreature
 
         //Formation var
         CreatureGroup* m_formation;
+        float m_keystoneScalingMultiplier;
         bool TriggerJustRespawned;
 };
 
