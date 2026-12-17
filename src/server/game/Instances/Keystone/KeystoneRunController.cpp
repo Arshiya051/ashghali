@@ -248,11 +248,34 @@ bool KeystoneRunController::TryComplete()
         return false;
 
     bool const inTime = _state.GetStatus() == KEYSTONE_RUN_RUNNING;
-    uint8 const resultLevel = _keystoneLevel; // Upgrade tiers are applied by the timed-result policy.
+    uint8 resultLevel = _keystoneLevel;
+    uint8 bestLevel = 0;
+
+    if (inTime)
+    {
+        uint32 const timeLimitMs = uint32(_config.TimeLimitSeconds) * 1000;
+        uint64 const remainingPercent = timeLimitMs ?
+            uint64(_state.GetTimeRemainingMs()) * 100 / timeLimitMs : 0;
+
+        uint8 upgrades = 1;
+        if (remainingPercent >= _config.ThreeUpgradeRemainingPercent)
+            upgrades = 3;
+        else if (remainingPercent >= _config.TwoUpgradeRemainingPercent)
+            upgrades = 2;
+
+        uint16 upgradedLevel = uint16(_keystoneLevel) + upgrades;
+        if (upgradedLevel > _config.MaxKeystoneLevel)
+            upgradedLevel = _config.MaxKeystoneLevel;
+
+        resultLevel = uint8(upgradedLevel);
+        bestLevel = resultLevel;
+    }
+
     if (!KeystoneRunRepository::CompleteRunWithReward(_runId, _keyOwnerGuid, _keyItemGuid,
-        resultLevel, !inTime, _state.GetElapsedMs(), inTime ? resultLevel : 0))
+        resultLevel, !inTime, _state.GetElapsedMs(), bestLevel))
         return false;
 
+    _keystoneLevel = resultLevel;
     bool const completed = _state.Complete();
     if (completed && _instance)
     {
