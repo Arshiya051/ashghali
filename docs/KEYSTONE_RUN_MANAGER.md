@@ -302,3 +302,8 @@ VALUES (<CHARACTER_GUID_LOW>, <ITEM_GUID_LOW>, 645, 2);
 ```
 
 The item must already exist in the player's inventory and the World DB item-script binding must match its template entry. No item entry or creature data has been guessed. Neither pilot dungeon is enabled by the migrations.
+
+
+## Timed key upgrades implemented
+
+The dungeon config stores two configurable remaining-time thresholds. Defaults are 40% remaining for a +2 upgrade and 60% remaining for a +3 upgrade; any in-time completion below the +2 threshold receives +1. The computed key level is capped at the configured maximum. Overtime completion does not upgrade the key, marks it depleted, and is excluded from best-run records. These thresholds are configuration defaults and can be tuned per dungeon without changing C++.
