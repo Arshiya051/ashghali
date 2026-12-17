@@ -44,6 +44,21 @@ CREATE TABLE IF NOT EXISTS `keystone_runs` (
   KEY `idx_keystone_run_key` (`key_owner_guid`, `key_item_guid`, `state`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Ephemeral uniqueness guard for one active run per instance and one active
+-- reservation per physical Keystone item. Rows are removed at terminalization
+-- or startup recovery; historical runs remain in keystone_runs.
+CREATE TABLE IF NOT EXISTS `keystone_active_instances` (
+  `map_id` SMALLINT UNSIGNED NOT NULL,
+  `instance_id` INT UNSIGNED NOT NULL,
+  `run_id` BIGINT UNSIGNED NOT NULL,
+  `key_owner_guid` INT UNSIGNED NOT NULL,
+  `key_item_guid` INT UNSIGNED NOT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`map_id`, `instance_id`),
+  UNIQUE KEY `uq_keystone_active_run` (`run_id`),
+  UNIQUE KEY `uq_keystone_active_item` (`key_owner_guid`, `key_item_guid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS `keystone_run_members` (
   `run_id` BIGINT UNSIGNED NOT NULL,
   `character_guid` INT UNSIGNED NOT NULL,
