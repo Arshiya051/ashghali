@@ -1206,6 +1206,7 @@ void Creature::ApplyKeystoneScaling(float multiplier)
 
     SetCreateHealth(newCreateHealth);
     SetMaxHealth(newMaxHealth);
+    SetModifierValue(UNIT_MOD_HEALTH, BASE_VALUE, float(newMaxHealth));
     SetHealth(newHealth);
     m_keystoneScalingMultiplier = multiplier;
 }
