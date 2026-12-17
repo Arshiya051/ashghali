@@ -49,6 +49,14 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     if (!KeystoneRunRepository::LoadDungeonObjectives(mapId, difficultyMask, _objectives))
         return false;
 
+    if (!_instance || _instance->IsKeystoneEncounterInProgress())
+        return false;
+
+    for (std::map<uint8, uint32>::const_iterator itr = _objectives.BossEntries.begin();
+        itr != _objectives.BossEntries.end(); ++itr)
+        if (_instance->IsKeystoneBossCompleted(itr->first))
+            return false;
+
     uint8 const bossCount = uint8(_objectives.BossEntries.size());
     _progress = KeystoneRunProgress(bossCount, _config.RequiredForces);
     if (!_progress.IsValid())
