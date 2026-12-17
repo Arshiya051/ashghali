@@ -681,8 +681,12 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "two_upgrade_remaining_percent, three_upgrade_remaining_percent "
         "FROM keystone_dungeon_config WHERE map_id = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_RUN_SNAPSHOT,
-        "UPDATE keystone_runs SET state = ?, elapsed_ms = ?, forces_current = ?, deaths = ? WHERE run_id = ? "
-        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_ASYNC);
+        "UPDATE keystone_runs SET "
+        "state = CASE WHEN state = 'OVERTIME' OR ? = 'OVERTIME' THEN 'OVERTIME' "
+        "WHEN state = 'RUNNING' OR ? = 'RUNNING' THEN 'RUNNING' ELSE 'COUNTDOWN' END, "
+        "elapsed_ms = GREATEST(elapsed_ms, ?), forces_current = GREATEST(forces_current, ?), "
+        "deaths = GREATEST(deaths, ?) WHERE run_id = ? "
+        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
 
 
     PrepareStatement(CHAR_SEL_KEYSTONE_NEW_RUN_ID,
