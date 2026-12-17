@@ -19,6 +19,7 @@ If the original 001 schema has already been installed, back up the character dat
 2. `characters/003_keystone_item_run_lock.sql`
 3. `characters/004_keystone_active_instance_guard.sql`
 4. `characters/005_keystone_pilot_bosses.sql`
+4. `characters/005_keystone_pilot_bosses.sql`
 
 Migration 002:
 - Removes the unique constraint on `(map_id, instance_id)`, because instance IDs can be reused after unload/reset.
@@ -28,6 +29,8 @@ Migration 002:
 Migration 003 adds `character_keystone.active_run_id` and its index, plus `key_owner_guid` and `key_item_guid` on `keystone_runs` (with zero defaults for legacy rows). These columns reserve and durably associate one Keystone item with one run until terminal reward or startup-recovery processing releases it.
 
 Migration 004 creates `keystone_active_instances`, a short-lived uniqueness guard that prevents two simultaneous runs from reserving the same map/instance or physical Keystone item. Rows are removed when a run is terminalized or during startup recovery; historical run records remain intact.
+
+Migration 005 seeds the nine boss-slot mappings from the checked-in Blackrock Caverns and The Stonecore instance-script constants. It uses `INSERT IGNORE` and is safe to re-run. It does not seed trash entries, Enemy Forces values, or enable either dungeon.
 
 Migration 005 seeds the nine boss slots verified against the checked-in Blackrock Caverns and The Stonecore instance scripts. It is repeatable with `INSERT IGNORE`. Enemy Forces rows remain intentionally unseeded until the eligible trash entries and per-entry values are verified against the live World database. If an installation already has the current schema but predates these boss rows, execute migration 005 alone.
 
