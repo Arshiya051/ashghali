@@ -62,6 +62,10 @@ public:
         uint8 keystoneLevel, uint32 timeLimitMs, uint32 requiredForces,
         KeystoneRunRoster const& roster, uint64& runId);
 
+    // Idempotently terminalizes an active run and verifies the stored state.
+    static bool TerminalizeRun(uint64 runId, KeystoneRunStatus terminalState,
+        bool hasResultLevel, uint8 resultLevel);
+
     // Queues an asynchronous checkpoint. Only active states can be written;
     // terminal or unknown states are rejected. True means queued, not committed.
     // The SQL update also refuses terminal rows.
