@@ -35,6 +35,7 @@ public:
     bool OnCreatureKill(Creature* creature, Player* creditedPlayer);
     bool OnBossStateChange(uint32 bossId, bool isDone);
     bool OnPlayerDeath(Player* deadPlayer);
+    void OnPlayerEnter(Player* player);
     bool Fail();
     bool Interrupt();
 
