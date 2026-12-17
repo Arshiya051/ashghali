@@ -113,3 +113,21 @@ CREATE TABLE IF NOT EXISTS `keystone_best_runs` (
 
 -- Deliberately no guessed creature entries or active dungeon rows are inserted.
 -- Populate dungeon/boss/forces configuration only after validating your World DB.
+
+-- Boss slots are sourced from the active instance-script constants.
+-- difficulty_mask=3 means the same boss entry is used for Normal and Heroic.
+INSERT IGNORE INTO `keystone_boss_data`
+  (`map_id`, `difficulty_mask`, `boss_id`, `creature_entry`, `display_order`)
+VALUES
+  (645, 3, 0, 39665, 0), -- Rom'ogg Bonecrusher
+  (645, 3, 1, 39679, 1), -- Corla
+  (645, 3, 2, 39698, 2), -- Karsh Steelbender
+  (645, 3, 3, 39700, 3), -- Beauty
+  (645, 3, 4, 39705, 4), -- Ascendant Lord Obsidius
+  (725, 3, 0, 43438, 0), -- Corborus
+  (725, 3, 1, 43214, 1), -- Slabhide
+  (725, 3, 2, 42188, 2), -- Ozruk
+  (725, 3, 3, 42333, 3); -- High Priestess Azil
+
+-- Enemy Forces are intentionally not seeded: eligible trash entries and
+-- per-entry values still require validation against the live World database.
