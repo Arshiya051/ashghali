@@ -56,7 +56,7 @@ bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfi
     config.TimeLimitSeconds = fields[1].GetUInt16();
     config.RequiredForces = fields[2].GetUInt32();
     // MySQL DECIMAL is returned as text by this fork's Field implementation.
-    config.HealthDamageMultiplierPerLevel = float(atof(fields[3].GetString().c_str()));
+    config.HealthDamageMultiplierPerLevel = float(fields[3].GetDouble());
     config.MinKeystoneLevel = fields[4].GetUInt8();
     config.MaxKeystoneLevel = fields[5].GetUInt8();
     config.TwoUpgradeRemainingPercent = fields[6].GetUInt8();
@@ -104,7 +104,7 @@ bool KeystoneRunRepository::LoadKeystoneForItem(uint32 ownerGuid, uint32 itemGui
     record.MapId = fields[0].GetUInt16();
     record.Level = fields[1].GetUInt8();
     record.IsDepleted = fields[2].GetUInt8() != 0;
-    record.ActiveRunId = fields[3].GetUInt64();
+    record.ActiveRunId = fields[3].IsNull() ? 0 : fields[3].GetUInt64();
     return true;
 }
 
@@ -212,6 +212,25 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
         !roster.IsFrozen() || roster.GetMemberCount() != KeystoneRunRoster::MAX_MEMBERS)
         return false;
 
+    bool ownerIsMember = false;
+    for (uint8 i = 0; i < KeystoneRunRoster::MAX_MEMBERS; ++i)
+    {
+        uint32 characterGuid = 0;
+        if (!roster.GetMemberGuid(i, characterGuid) || !characterGuid)
+            return false;
+        if (characterGuid == keyOwnerGuid)
+            ownerIsMember = true;
+    }
+
+    if (!ownerIsMember)
+        return false;
+
+    KeystoneItemRecord keyRecord;
+    if (!LoadKeystoneForItem(keyOwnerGuid, keyItemGuid, keyRecord) ||
+        keyRecord.MapId != mapId || keyRecord.Level != keystoneLevel ||
+        keyRecord.IsDepleted || keyRecord.ActiveRunId)
+        return false;
+
     PreparedStatement* activeInstanceStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_ACTIVE_INSTANCE);
     activeInstanceStmt->setUInt16(0, mapId);
     activeInstanceStmt->setUInt32(1, instanceId);
@@ -236,8 +255,21 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
 
     SQLTransaction transaction = CharacterDatabase.BeginTransaction();
 
-    // Reserve the exact key first. The run INSERT below is conditional on this
-    // lock, so a stale/depleted/already-active key cannot create a playable run.
+    // Reserve both the map/instance and physical key. Unique indexes on the
+    // active table serialize competing starts, including starts using different
+    // keys in the same instance.
+    PreparedStatement* activeLockStmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_KEYSTONE_ACTIVE_INSTANCE);
+    activeLockStmt->setUInt16(0, mapId);
+    activeLockStmt->setUInt32(1, instanceId);
+    activeLockStmt->setUInt64(2, candidateRunId);
+    activeLockStmt->setUInt32(3, keyOwnerGuid);
+    activeLockStmt->setUInt32(4, keyItemGuid);
+    activeLockStmt->setUInt32(5, keyOwnerGuid);
+    activeLockStmt->setUInt32(6, keyItemGuid);
+    activeLockStmt->setUInt16(7, mapId);
+    activeLockStmt->setUInt8(8, keystoneLevel);
+    transaction->Append(activeLockStmt);
+
     PreparedStatement* lockStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_LOCK);
     lockStmt->setUInt64(0, candidateRunId);
     lockStmt->setUInt32(1, keyOwnerGuid);
@@ -261,13 +293,15 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
     runStmt->setUInt16(11, mapId);
     runStmt->setUInt8(12, keystoneLevel);
     runStmt->setUInt64(13, candidateRunId);
+    runStmt->setUInt64(14, candidateRunId);
+    runStmt->setUInt16(15, mapId);
+    runStmt->setUInt32(16, instanceId);
     transaction->Append(runStmt);
 
     for (uint8 i = 0; i < KeystoneRunRoster::MAX_MEMBERS; ++i)
     {
         uint32 characterGuid = 0;
-        if (!roster.GetMemberGuid(i, characterGuid) || !characterGuid)
-            return false;
+        roster.GetMemberGuid(i, characterGuid);
 
         PreparedStatement* memberStmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_KEYSTONE_RUN_MEMBER);
         memberStmt->setUInt64(0, candidateRunId);
@@ -279,33 +313,42 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
 
     CharacterDatabase.DirectCommitTransaction(transaction);
 
+    // DirectCommitTransaction returns void in this fork. Verify every durable
+    // invariant after commit; do not infer success from the absence of an error.
     PreparedStatement* verifyRunStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_RUN_EXISTS);
     verifyRunStmt->setUInt64(0, candidateRunId);
-    if (!CharacterDatabase.Query(verifyRunStmt))
-    {
-        KeystoneRunRepository::TerminalizeRun(candidateRunId, KEYSTONE_RUN_INTERRUPTED, false, 0);
-        UnlockKeystoneItem(keyOwnerGuid, keyItemGuid, candidateRunId);
-        return false;
-    }
+    PreparedQueryResult runResult = CharacterDatabase.Query(verifyRunStmt);
 
     PreparedStatement* verifyMembersStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_RUN_MEMBER_COUNT);
     verifyMembersStmt->setUInt64(0, candidateRunId);
     PreparedQueryResult membersResult = CharacterDatabase.Query(verifyMembersStmt);
-    if (!membersResult || membersResult->Fetch()[0].GetUInt64() != KeystoneRunRoster::MAX_MEMBERS)
-    {
-        KeystoneRunRepository::TerminalizeRun(candidateRunId, KEYSTONE_RUN_INTERRUPTED, false, 0);
-        UnlockKeystoneItem(keyOwnerGuid, keyItemGuid, candidateRunId);
-        return false;
-    }
 
     PreparedStatement* verifyLockStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_LOCK);
     verifyLockStmt->setUInt32(0, keyOwnerGuid);
     verifyLockStmt->setUInt32(1, keyItemGuid);
     PreparedQueryResult lockResult = CharacterDatabase.Query(verifyLockStmt);
-    if (!lockResult || lockResult->Fetch()[0].GetUInt64() != candidateRunId)
+
+    PreparedStatement* verifyActiveStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_ACTIVE_INSTANCE);
+    verifyActiveStmt->setUInt16(0, mapId);
+    verifyActiveStmt->setUInt32(1, instanceId);
+    PreparedQueryResult activeResult = CharacterDatabase.Query(verifyActiveStmt);
+
+    bool runInserted = false;
+    if (runResult)
+        runInserted = true;
+
+    bool membersInserted = membersResult &&
+        membersResult->Fetch()[0].GetUInt64() == KeystoneRunRoster::MAX_MEMBERS;
+    bool keyLocked = lockResult && !lockResult->Fetch()[0].IsNull() &&
+        lockResult->Fetch()[0].GetUInt64() == candidateRunId;
+    bool instanceLocked = activeResult &&
+        activeResult->Fetch()[0].GetUInt64() == candidateRunId;
+
+    if (!runInserted || !membersInserted || !keyLocked || !instanceLocked)
     {
         KeystoneRunRepository::TerminalizeRun(candidateRunId, KEYSTONE_RUN_INTERRUPTED, false, 0);
         UnlockKeystoneItem(keyOwnerGuid, keyItemGuid, candidateRunId);
+        runId = 0;
         return false;
     }
 
