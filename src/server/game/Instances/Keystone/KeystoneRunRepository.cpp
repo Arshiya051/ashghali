@@ -282,13 +282,7 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
     if (!lockResult || lockResult->Fetch()[0].GetUInt64() != candidateRunId)
     {
         KeystoneRunRepository::TerminalizeRun(candidateRunId, KEYSTONE_RUN_INTERRUPTED, false, 0);
-        PreparedStatement* unlockStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_UNLOCK_ITEM);
-        unlockStmt->setUInt32(0, keyOwnerGuid);
-        unlockStmt->setUInt32(1, keyItemGuid);
-        unlockStmt->setUInt64(2, candidateRunId);
-        SQLTransaction unlockTransaction = CharacterDatabase.BeginTransaction();
-        unlockTransaction->Append(unlockStmt);
-        CharacterDatabase.DirectCommitTransaction(unlockTransaction);
+        UnlockKeystoneItem(keyOwnerGuid, keyItemGuid, candidateRunId);
         return false;
     }
 
