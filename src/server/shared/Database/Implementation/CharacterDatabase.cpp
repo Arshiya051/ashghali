@@ -696,4 +696,12 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_KEYSTONE_RUN_MEMBER_COUNT,
         "SELECT COUNT(*) FROM keystone_run_members WHERE run_id = ?", CONNECTION_SYNCH);
 
+
+    PrepareStatement(CHAR_SEL_KEYSTONE_BOSSES,
+        "SELECT boss_id, creature_entry FROM keystone_boss_data "
+        "WHERE map_id = ? AND (difficulty_mask & ?) <> 0 ORDER BY boss_id", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_FORCES,
+        "SELECT creature_entry, forces_value, is_boss FROM keystone_creature_forces "
+        "WHERE map_id = ? AND (difficulty_mask & ?) <> 0 ORDER BY creature_entry", CONNECTION_SYNCH);
+
 }
