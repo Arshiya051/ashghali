@@ -59,3 +59,6 @@ This validates SQL migrations against MySQL 5.7; it does not compile the C++ cor
 Before enabling either pilot map, run the read-only query at `world/001_pilot_creature_inventory.sql` against the live `world4` database. It lists creature templates spawned on maps 645 and 725 and checks the nine seeded boss entries against `creature_template`.
 
 The reported `spawn_count` is informational only; it is **not** an Enemy Forces value. Review the entries in-game, decide which trash creatures are eligible, assign force values, then populate `characters.keystone_creature_forces` for the appropriate Heroic difficulty mask. Keep `keystone_dungeon_config.enabled = 0` until the configuration is reviewed and staging-tested.
+
+
+The selected item template should be Bind on Pickup (`bonding = 1`) and configured as non-vendable/non-tradeable. The read-only World DB audit query also checks whether `item_keystone_pilot` is bound and reports the template's bonding/flags. Do not bind the script to a generic tradable item.
