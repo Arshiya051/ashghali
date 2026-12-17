@@ -13,6 +13,10 @@ on:
       - ".github/workflows/keystone-sql.yml"
   workflow_dispatch:
 
+concurrency:
+  group: keystone-sql-\${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   mysql-57-schema:
     runs-on: ubuntu-latest
