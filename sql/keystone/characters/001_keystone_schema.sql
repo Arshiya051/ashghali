@@ -8,11 +8,13 @@ CREATE TABLE IF NOT EXISTS `character_keystone` (
   `map_id` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   `keystone_level` TINYINT UNSIGNED NOT NULL DEFAULT 2,
   `is_depleted` TINYINT(1) NOT NULL DEFAULT 0,
+  `active_run_id` BIGINT UNSIGNED NULL DEFAULT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`guid`),
   UNIQUE KEY `uq_character_keystone_item` (`item_guid`),
-  KEY `idx_character_keystone_map_level` (`map_id`, `keystone_level`)
+  KEY `idx_character_keystone_map_level` (`map_id`, `keystone_level`),
+  KEY `idx_character_keystone_active_run` (`active_run_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `keystone_runs` (
