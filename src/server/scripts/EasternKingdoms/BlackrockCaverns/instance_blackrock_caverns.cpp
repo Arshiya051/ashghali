@@ -195,6 +195,20 @@ public:
             return false;
         }
 
+        bool IsKeystoneEncounterInProgress() const
+        {
+            for (uint8 i = 0; i < ENCOUNTERS; ++i)
+                if (uiEncounter[i] == IN_PROGRESS)
+                    return true;
+
+            return false;
+        }
+
+        bool IsKeystoneBossCompleted(uint32 bossId) const
+        {
+            return bossId < ENCOUNTERS && uiEncounter[bossId] == DONE;
+        }
+
         void OnCreatureCreate(Creature* creature)
         {
             switch (creature->GetEntry())
