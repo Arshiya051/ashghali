@@ -44,6 +44,7 @@ public:
     uint64 GetRunId() const { return _runId; }
     uint32 GetElapsedMs() const { return _state.GetElapsedMs(); }
     uint32 GetTimeRemainingMs() const { return _state.GetTimeRemainingMs(); }
+    float GetScalingMultiplier() const;
     KeystoneRunProgress const& GetProgress() const { return _progress; }
     KeystoneRunRoster const& GetRoster() const { return _roster; }
 
