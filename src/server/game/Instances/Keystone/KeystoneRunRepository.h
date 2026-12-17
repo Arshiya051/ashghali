@@ -85,7 +85,8 @@ public:
 
     // Idempotently terminalizes a failed or interrupted run and verifies the stored state.
     static bool TerminalizeRun(uint64 runId, KeystoneRunStatus terminalState,
-        bool hasResultLevel, uint8 resultLevel);
+        bool hasResultLevel, uint8 resultLevel, uint32 elapsedMs = 0,
+        uint32 forcesCurrent = 0, uint16 deaths = 0);
 
     // Queues an asynchronous checkpoint. Only active states can be written;
     // terminal or unknown states are rejected. True means queued, not committed.
