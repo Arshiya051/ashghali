@@ -760,9 +760,15 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
 
     PrepareStatement(CHAR_SEL_KEYSTONE_SCHEMA_READY,
-        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() "
+        "SELECT "
+        "(SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() "
         "AND table_name IN ('character_keystone', 'keystone_runs', 'keystone_run_members', "
-        "'keystone_dungeon_config', 'keystone_boss_data', 'keystone_creature_forces', 'keystone_best_runs')", CONNECTION_SYNCH);
+        "'keystone_dungeon_config', 'keystone_boss_data', 'keystone_creature_forces', 'keystone_best_runs')) = 7 "
+        "AND "
+        "(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND "
+        "((table_name = 'character_keystone' AND column_name = 'active_run_id') OR "
+        "(table_name = 'keystone_runs' AND column_name IN ('key_owner_guid', 'key_item_guid', 'reward_claimed')) OR "
+        "(table_name IN ('keystone_boss_data', 'keystone_creature_forces') AND column_name = 'difficulty_mask'))) = 6", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_KEYSTONE_ACTIVE_RUN_COUNT,
         "SELECT COUNT(*) FROM keystone_runs WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_SYNCH);
 
