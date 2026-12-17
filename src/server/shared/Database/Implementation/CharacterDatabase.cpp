@@ -693,7 +693,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "INSERT INTO keystone_runs (run_id, map_id, instance_id, difficulty, keystone_level, key_owner_guid, key_item_guid, state, time_limit_ms, forces_required) "
         "SELECT ?, ?, ?, ?, ?, ?, ?, 'COUNTDOWN', ?, ? FROM character_keystone "
         "WHERE guid = ? AND item_guid = ? AND map_id = ? AND keystone_level = ? "
-        "AND is_depleted = 0 AND active_run_id = ?", CONNECTION_BOTH);
+        "AND is_depleted = 0 AND active_run_id = ? "
+        "AND EXISTS (SELECT 1 FROM keystone_active_instances WHERE run_id = ? AND map_id = ? AND instance_id = ?)", CONNECTION_BOTH);
     PrepareStatement(CHAR_INS_KEYSTONE_RUN_MEMBER,
         "INSERT INTO keystone_run_members (run_id, character_guid, role) "
         "SELECT ?, ?, ? FROM keystone_runs WHERE run_id = ?", CONNECTION_BOTH);
@@ -728,8 +729,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_ITEM,
         "UPDATE character_keystone SET active_run_id = NULL WHERE guid = ? AND item_guid = ? AND active_run_id = ?", CONNECTION_BOTH);
     PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_STALE_KEYS,
-        "UPDATE character_keystone ck INNER JOIN keystone_runs kr ON ck.active_run_id = kr.run_id "
-        "SET ck.active_run_id = NULL WHERE kr.state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
+        "UPDATE character_keystone ck LEFT JOIN keystone_runs kr ON ck.active_run_id = kr.run_id "
+        "SET ck.active_run_id = NULL WHERE kr.run_id IS NULL OR kr.state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
     PrepareStatement(CHAR_UPD_KEYSTONE_INTERRUPT_ACTIVE,
         "UPDATE keystone_runs SET state = 'INTERRUPTED', finished_at = NOW() "
         "WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
