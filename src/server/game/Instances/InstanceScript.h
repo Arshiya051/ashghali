@@ -158,6 +158,8 @@ class InstanceScript : public ZoneScript
         //Used by the map's CanEnter function.
         //This is to prevent players from entering during boss encounters.
         virtual bool IsEncounterInProgress() const;
+        virtual bool IsKeystoneEncounterInProgress() const { return IsEncounterInProgress(); }
+        virtual bool IsKeystoneBossCompleted(uint32 bossId) const { return GetBossState(bossId) == DONE; }
 
         //Called when a player successfully enters the instance.
         virtual void OnPlayerEnter(Player* /*player*/) {}
