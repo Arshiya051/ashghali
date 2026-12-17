@@ -34,3 +34,17 @@ FROM characters.keystone_boss_data b
 LEFT JOIN creature_template ct ON ct.entry = b.creature_entry
 WHERE b.map_id IN (645, 725)
 ORDER BY b.map_id, b.boss_id, b.difficulty_mask;
+
+-- Verify the item_script_names binding after selecting a dedicated, soulbound
+-- Keystone item template. A missing row means the item has not been bound yet.
+SELECT
+    s.Id AS item_entry,
+    i.name AS item_name,
+    i.bonding,
+    i.flags,
+    CASE WHEN i.entry IS NULL THEN 'MISSING_ITEM_TEMPLATE'
+         WHEN i.bonding <> 1 THEN 'NOT_BIND_ON_PICKUP'
+         ELSE 'OK' END AS item_status
+FROM item_script_names s
+LEFT JOIN item_template i ON i.entry = s.Id
+WHERE s.ScriptName = 'item_keystone_pilot';
