@@ -23,7 +23,7 @@ Migration 002:
 - Adds difficulty-aware keys for boss and creature-force data.
 - Adds the durable `reward_claimed` guard used by exactly-once reward processing.
 
-Migration 003 adds `character_keystone.active_run_id` and its index. This lock reserves one Keystone item for one active run until terminal reward or startup-recovery processing releases it.
+Migration 003 adds `character_keystone.active_run_id` and its index, plus `key_owner_guid` and `key_item_guid` on `keystone_runs` (with zero defaults for legacy rows). These columns reserve and durably associate one Keystone item with one run until terminal reward or startup-recovery processing releases it.
 
 Do not run 002 or 003 on a fresh database created from the corrected 001 file. These are one-time upgrade migrations, not idempotent migrations.
 
@@ -40,6 +40,6 @@ Both maps remain disabled until runtime hooks, boss events, eligible Enemy Force
 
 ## Automated validation
 
-The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks the expected tables, runtime-safety columns, the item run-lock column, and the absence of seeded dungeon configurations.
+The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks the expected tables, runtime-safety columns, the item run-lock column, run-to-item identity columns, and the absence of seeded dungeon configurations.
 
 This validates SQL migrations against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migrations 002 and 003 are intentionally not run by the fresh-install job.
