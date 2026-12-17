@@ -326,7 +326,7 @@ Individual affix effects (the mechanics behind tiers 1/2/3) are still deferred; 
 
 ## CharacterDatabase repository groundwork added
 
-`KeystoneDatabaseRepository.{h,cpp}` now uses this fork's real CharacterDatabase API and registered prepared statements:
+The existing `KeystoneRunRepository.{h,cpp}` now uses this fork's real CharacterDatabase API and registered prepared statements:
 - Reads schema readiness, enabled dungeon configuration, difficulty-specific boss/forces mappings, key records, and active-instance reservations.
 - Creates a run ID using the fork's registered `UUID_SHORT()` query.
 - Creates the active-instance reservation, locks the exact non-depleted key, inserts the run, and inserts all five unique roster GUIDs in one `SQLTransaction`.
@@ -337,7 +337,7 @@ Individual affix effects (the mechanics behind tiers 1/2/3) are still deferred; 
 
 The active-instance guard is now a separate additive table with unique constraints on (map, instance), run ID, and key owner/item. This closes the race where two different items could otherwise attempt to start runs in the same live instance, or one item could be reserved by two instances. Fresh installs receive it in migration 001; existing Keystone installs receive it through migration 004.
 
-This repository is still an isolated persistence layer. It is not yet invoked by item activation, startup initialization, or InstanceScript. Group membership, map ownership, item template validation, and GM policy must be checked by the future world-facing manager before calling `CreateRun`. The item entry remains intentionally unconfigured.
+This repository is now invoked by the existing worldserver startup recovery hook. It is still not wired to item activation or InstanceScript. Group membership, map ownership, item template validation, and GM policy must be checked by the future world-facing manager before calling `CreateRun`. The item entry remains intentionally unconfigured.
 
 - Implements atomic completion persistence: one conditional reward-claim update, key level/depleted update, per-member best-run upsert, and active-instance release in the same transaction.
 - Implements idempotent FAILED/INTERRUPTED terminalization without issuing a reward.
