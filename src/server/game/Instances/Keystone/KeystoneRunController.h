@@ -65,6 +65,7 @@ private:
     bool _started;
     InstanceScript* _instance;
     uint32 _lastReportedSecond;
+    uint32 _completionRetryTimer;
 };
 
 #endif
