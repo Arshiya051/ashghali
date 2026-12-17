@@ -87,18 +87,18 @@ Do not delete the item at activation. Lock it to the run and consume/update it o
 1. Correct/upgrade SQL schema (this branch).
 2. [Implemented in this branch] Add a deterministic, dependency-free run state machine in `Instances/Keystone/KeystoneRunState.{h,cpp}`.
 3. [Implemented as persistence primitives] Add CharacterDatabase repository methods using this fork's prepared statements and SQLTransaction API.
-4. Connect item activation and group validation.
-5. Connect InstanceMap ticking, entry lock, player reconnect, and boss events.
-6. Add chat-message emitter consumed by the existing addon.
-7. Add staging tests for restart, duplicate terminal events, roster lock, reconnect, and reward replay.
-8. Only then add forces, scaling, affixes, and enable the two pilot maps.
+4. [Implemented foundation] Register the database-bound item activation script and validate the five-player group, item ownership, heroic instance, and frozen roster. The actual item entry/script-name row and per-character key records still require deployment configuration.
+5. [Implemented foundation] Tick the controller from InstanceMap, lock entry to the immutable roster, support roster reconnect, and route boss/creature/player-death events.
+6. [Implemented] Emit the addon's START/TICK/STATE/END protocol through CHAT_MSG_SYSTEM.
+7. [Source tests added] Restart, database failure/replay, and live staging tests remain to be run on the maintainer's VS2013 realm build.
+8. Remaining work: validate actual creature/boss data, implement timed +1/+2/+3 upgrades, scaling/affixes, and only then enable the two pilot maps.
 
 ## Current codebase integration points verified
 
 - `InstanceScript::Update(uint32)` is called by `InstanceMap::Update`.
 - `InstanceScript` already exposes `OnPlayerEnter`, `OnPlayerLeave`, and `SetBossState`.
 - `InstanceMap` exposes `CanEnter`, `GetInstanceId`, `GetDifficulty`, and `GetInstanceScript`.
-- Existing Blackrock Caverns and The Stonecore encounter implementations must be adapted separately; their state reporting is not identical.
+- A default no-op Keystone boss-state callback is now emitted by the base SetBossState path; Blackrock Caverns' custom SetData slots bridge to the same callback.
 
 ## State-machine behavior added in this branch
 
@@ -110,7 +110,7 @@ Do not delete the item at activation. Lock it to the run and consume/update it o
 - COMPLETED, FAILED, and INTERRUPTED terminal states.
 - Saturating elapsed-time arithmetic to avoid unsigned overflow.
 
-It intentionally does not own maps, players, database connections, items, rewards, or Enemy Forces. It is not yet wired into `InstanceMap` or `InstanceScript`.
+The run controller composes the state primitive with the frozen roster, objective counters, creature-credit deduplicator, and CharacterDatabase repository. InstanceMap owns ticking and entry checks; InstanceScript owns the controller and routes the normalized encounter/kill/death callbacks.
 
 ## Validation still required
 
@@ -122,7 +122,7 @@ The repository connector can write source files but cannot run this fork's CMake
 - Rejection of completion from IDLE/COUNTDOWN and all repeated terminal transitions.
 - Saturation at the maximum `uint32` elapsed value.
 
-The CharacterDatabase repository primitives are now present, but no production call site invokes them yet. Item activation, group validation, map timer integration, live roster entry lock/reconnect, boss bridge, reward transaction, and full staging tests remain unimplemented. Dungeon configs remain disabled.
+The repository and controller are now called by the registered item script and InstanceScript lifecycle. The controller creates and locks the run, persists the five-member roster transactionally, advances countdown/timer, counts configured forces/bosses/deaths, and completes with an atomic reward/key/best-run transaction. The pilot item still requires an administrator-provided item_template/item_script_names binding and a character_keystone record. Dungeon configs remain disabled and no boss/force rows are seeded.
 
 
 ## Immutable roster primitive added
@@ -138,7 +138,7 @@ The class deliberately does not inspect Group, Player, Map, GM permissions, or d
 
 ## Current implementation boundary
 
-The run state and roster are not yet connected to a live InstanceMap, item activation, or ScriptMgr hook. The roster can now be persisted through the repository, and active run snapshots can be queued, but no production call site invokes these methods yet. No dungeon is enabled by these changes. The primitives have not been compiled or runtime-tested in this environment.
+The controller is now attached to every InstanceScript, ticked by InstanceMap, and reached by the item activation script. It enforces roster entry, supports reconnect UI resynchronization, and routes creature kills, boss completions, and player deaths into objective progress. The run/reward database methods are wired. However, the item entry binding and character key rows are deployment-specific, dungeon data is unseeded, and the C++ changes have not been compiled or runtime-tested in this environment.
 
 
 ## Verified source integration locations
@@ -267,3 +267,38 @@ The query loader is implemented but has no live caller yet. The pilot dungeon co
 `KeystoneRunRepository::TerminalizeRun` accepts only COMPLETED, FAILED, or INTERRUPTED. It issues a conditional update that can change only COUNTDOWN/RUNNING/OVERTIME rows, sets `finished_at`, and optionally stores `result_level`. It then reads the stored state back synchronously because this fork's `DirectCommitTransaction` API has no success return value. Repeating the same terminalization is safe and verifies the already stored state; a different or missing state is rejected.
 
 This is state terminalization only. The exactly-once reward claim, key update/depletion, best-run write, and outbox/reconciliation flow are still not implemented. Callers must not issue rewards based solely on the terminal-state verification.
+
+
+## Runtime controller and item activation added
+
+- Every `InstanceScript` now owns a `KeystoneRunController`; `InstanceMap::Update` ticks it independently of dungeon-specific Update overrides.
+- The controller validates enabled dungeon config, the actual character/item keystone record, level range, and per-difficulty boss/force configuration before creating a run.
+- The registered `ItemScript` name is `item_keystone_pilot`. It only activates inside a Heroic dungeon with a non-raid party of exactly five online players, all in the same map/instance. It rejects GM roster members and rejects any non-roster occupant already inside.
+- The item remains in inventory. The character record is reserved by `active_run_id` in the same transaction that inserts the run and five roster members.
+- `InstanceMap::CanEnter` applies the roster lock before the normal GM bypass. Only frozen roster members can re-enter; a successful reconnect receives START/STATE/TICK UI resynchronization.
+- Active runs are interrupted and their item reservations released when an instance unloads. On worldserver startup, `World::SetInitialWorldSettings` checks the required schema columns and atomically interrupts stale runs/unlocks their keys before instances are created.
+- The controller sends the addon protocol through `ChatHandler::SendSysMessage`, which produces `CHAT_MSG_SYSTEM` messages.
+- Timed completion currently records the existing key level (no +1/+2/+3 upgrade yet). Overtime completion marks the key depleted and does not create a best-run row.
+
+## Atomic completion and reward persistence added
+
+`CompleteRunWithReward` performs the run terminal transition, `reward_claimed` compare-and-set, key depletion/level update and unlock, and optional five-member best-run upserts in one CharacterDatabase transaction. It verifies the committed run and key state afterward. Replaying the same completion is idempotent. Failed/interrupted terminalization releases the item lock in its transaction; startup recovery releases reservations for stale active runs.
+
+## Deployment-only item binding
+
+The source intentionally does not invent an item template entry. To make the script callable on the realm:
+1. Choose/create the actual Keystone item template in the World database.
+2. Add its entry to `item_script_names` with script name `item_keystone_pilot`.
+3. Create a matching row in the Character database's `character_keystone` table for each issued item, using the character GUID low and item GUID low, the intended map ID, and the initial key level.
+
+Example shape only (replace the values with real IDs; do not execute the placeholders):
+
+```sql
+INSERT INTO item_script_names (Id, ScriptName)
+VALUES (<YOUR_ITEM_TEMPLATE_ENTRY>, 'item_keystone_pilot');
+
+INSERT INTO character_keystone (guid, item_guid, map_id, keystone_level)
+VALUES (<CHARACTER_GUID_LOW>, <ITEM_GUID_LOW>, 645, 2);
+```
+
+The item must already exist in the player's inventory and the World DB item-script binding must match its template entry. No item entry or creature data has been guessed. Neither pilot dungeon is enabled by the migrations.
