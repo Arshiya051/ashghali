@@ -205,3 +205,18 @@ Important semantics and remaining work:
 - `InterruptStaleActiveRuns` performs a synchronous constant SQL update. It must be called exactly once during startup, before any Keystone instance can be resumed or created. It is not called automatically by this repository class.
 - The repository does not yet create run IDs, persist the five roster members, perform a multi-table transaction, claim rewards, or reconcile asynchronous write failures. Those operations are deliberately not exposed as if they were already safe.
 - No SQL schema change was needed for this layer. No production code calls this repository yet; it is an integration-ready persistence primitive, not an activated feature.
+
+
+### Atomic run creation and roster persistence added
+
+The repository now also exposes `CreateRun(...)`:
+- It refuses an unfrozen roster, any roster size other than five, zero identifiers/limits, or a zero required-force target.
+- It obtains a candidate 64-bit identifier from MySQL `UUID_SHORT()` using a synchronous query, and checks for an existing row before attempting creation.
+- It appends the run row and all five character GUID rows to one `SQLTransaction`.
+- Both INSERT statements are registered with `CONNECTION_BOTH`, because this fork's `DirectCommitTransaction` executes on a synchronous connection.
+- After the synchronous transaction call, it verifies that the run row exists and exactly five member rows were committed before returning the run ID.
+- The item is not consumed or changed by this operation.
+
+The pool's `DirectCommitTransaction` API returns no success flag. The repository therefore performs post-commit verification instead of assuming that a void return means success. A candidate ID collision causes a safe failure; the caller must not begin countdown unless `CreateRun` returns true.
+
+The repository does not yet validate the live Group/Player/InstanceMap or consume/lock the Keystone item. Those checks must happen before this method is called. The method is a persistence primitive and must be invoked on the world thread or another context where synchronous CharacterDatabase calls are permitted.
