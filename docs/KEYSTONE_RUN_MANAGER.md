@@ -260,3 +260,10 @@ The CharacterDatabase repository now loads the configured boss slots and eligibl
 - The caller must load this configuration before activating a run and must not proceed when the configuration is absent or ambiguous.
 
 The query loader is implemented but has no live caller yet. The pilot dungeon configuration tables remain unseeded until actual creature and boss data are validated.
+
+
+## Guarded terminal-state persistence added
+
+`KeystoneRunRepository::TerminalizeRun` accepts only COMPLETED, FAILED, or INTERRUPTED. It issues a conditional update that can change only COUNTDOWN/RUNNING/OVERTIME rows, sets `finished_at`, and optionally stores `result_level`. It then reads the stored state back synchronously because this fork's `DirectCommitTransaction` API has no success return value. Repeating the same terminalization is safe and verifies the already stored state; a different or missing state is rejected.
+
+This is state terminalization only. The exactly-once reward claim, key update/depletion, best-run write, and outbox/reconciliation flow are still not implemented. Callers must not issue rewards based solely on the terminal-state verification.
