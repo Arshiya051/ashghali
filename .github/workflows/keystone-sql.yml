@@ -32,44 +32,46 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install MySQL client
+      - name: Locate MySQL service container
+        id: mysql
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y mysql-client
+          set -euo pipefail
+          MYSQL_CONTAINER=$(docker ps -q --filter "name=mysql" | head -n 1)
+          test -n "$MYSQL_CONTAINER"
+          echo "container=$MYSQL_CONTAINER" >> "$GITHUB_OUTPUT"
 
       - name: Apply fresh-install migration twice
         env:
-          MYSQL_PWD: keystone_ci_password
+          MYSQL_CONTAINER: ${{ steps.mysql.outputs.container }}
         run: |
           set -euo pipefail
-          mysql --protocol=tcp -h 127.0.0.1 -uroot keystone_test < sql/keystone/characters/001_keystone_schema.sql
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_test < sql/keystone/characters/001_keystone_schema.sql
           # 001 is intentionally safe to re-run for a fresh installation.
-          mysql --protocol=tcp -h 127.0.0.1 -uroot keystone_test < sql/keystone/characters/001_keystone_schema.sql
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_test < sql/keystone/characters/001_keystone_schema.sql
 
       - name: Verify Keystone schema
         env:
-          MYSQL_PWD: keystone_ci_password
+          MYSQL_CONTAINER: ${{ steps.mysql.outputs.container }}
         run: |
           set -euo pipefail
-          TABLE_COUNT=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'keystone_test' AND table_name IN ('character_keystone', 'keystone_runs', 'keystone_run_members', 'keystone_dungeon_config', 'keystone_boss_data', 'keystone_creature_forces', 'keystone_best_runs')")
+          TABLE_COUNT=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'keystone_test' AND table_name IN ('character_keystone', 'keystone_runs', 'keystone_run_members', 'keystone_dungeon_config', 'keystone_boss_data', 'keystone_creature_forces', 'keystone_best_runs')")
           test "$TABLE_COUNT" = "7"
 
-          mysql --protocol=tcp -h 127.0.0.1 -uroot -e "SHOW CREATE TABLE keystone_runs; SHOW CREATE TABLE keystone_boss_data; SHOW CREATE TABLE keystone_creature_forces;" keystone_test
-
-          REWARD_COLUMN=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'keystone_runs' AND column_name = 'reward_claimed'")
+          REWARD_COLUMN=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'keystone_runs' AND column_name = 'reward_claimed'")
           test "$REWARD_COLUMN" = "1"
 
-          ACTIVE_RUN_LOCK=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'character_keystone' AND column_name = 'active_run_id'")
+          ACTIVE_RUN_LOCK=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'character_keystone' AND column_name = 'active_run_id'")
           test "$ACTIVE_RUN_LOCK" = "1"
 
-          RUN_KEY_COLUMNS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'keystone_runs' AND column_name IN ('key_owner_guid', 'key_item_guid')")
+          RUN_KEY_COLUMNS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'keystone_runs' AND column_name IN ('key_owner_guid', 'key_item_guid')")
           test "$RUN_KEY_COLUMNS" = "2"
 
-          UPGRADE_COLUMNS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'keystone_dungeon_config' AND column_name IN ('two_upgrade_remaining_percent', 'three_upgrade_remaining_percent')")
+          UPGRADE_COLUMNS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND table_name = 'keystone_dungeon_config' AND column_name IN ('two_upgrade_remaining_percent', 'three_upgrade_remaining_percent')")
           test "$UPGRADE_COLUMNS" = "2"
 
-          DIFFICULTY_COLUMNS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND column_name = 'difficulty_mask' AND table_name IN ('keystone_boss_data', 'keystone_creature_forces')")
+          DIFFICULTY_COLUMNS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'keystone_test' AND column_name = 'difficulty_mask' AND table_name IN ('keystone_boss_data', 'keystone_creature_forces')")
           test "$DIFFICULTY_COLUMNS" = "2"
 
-          CONFIG_ROWS=$(mysql --protocol=tcp -h 127.0.0.1 -uroot keystone_test -Nse "SELECT COUNT(*) FROM keystone_dungeon_config")
+          CONFIG_ROWS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_test -Nse "SELECT COUNT(*) FROM keystone_dungeon_config")
           test "$CONFIG_ROWS" = "0"
