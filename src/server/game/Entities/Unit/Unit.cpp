@@ -62,6 +62,8 @@
 #include "World.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+
+#include <limits>
 #include "MovementStructures.h"
 #include "InfoMgr.h"
 
