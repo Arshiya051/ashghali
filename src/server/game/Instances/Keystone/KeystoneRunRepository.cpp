@@ -380,7 +380,10 @@ bool KeystoneRunRepository::TerminalizeRun(uint64 runId, KeystoneRunStatus termi
         updateStmt->setUInt8(1, resultLevel);
     else
         updateStmt->setNull(1);
-    updateStmt->setUInt64(2, runId);
+    updateStmt->setUInt32(2, elapsedMs);
+    updateStmt->setUInt32(3, forcesCurrent);
+    updateStmt->setUInt16(4, deaths);
+    updateStmt->setUInt64(5, runId);
     transaction->Append(updateStmt);
 
     PreparedStatement* unlockStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_UNLOCK_TERMINAL);
