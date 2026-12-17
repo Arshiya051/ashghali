@@ -170,6 +170,7 @@ class InstanceScript : public ZoneScript
         // Called once when an instance encounter changes to DONE.
         virtual void OnKeystoneBossStateChange(uint32 bossId, EncounterState state);
         virtual void OnKeystonePlayerDeath(Player* deadPlayer);
+        void OnKeystonePlayerEnter(Player* player);
 
         KeystoneRunController* GetKeystoneRunController() const { return keystoneController; }
         void UpdateKeystone(uint32 diff);
