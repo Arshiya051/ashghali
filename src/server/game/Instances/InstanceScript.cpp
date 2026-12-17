@@ -63,6 +63,12 @@ void InstanceScript::OnKeystoneBossStateChange(uint32 bossId, EncounterState sta
         keystoneController->OnBossStateChange(bossId, state == DONE);
 }
 
+void InstanceScript::OnKeystonePlayerDeath(Player* deadPlayer)
+{
+    if (keystoneController)
+        keystoneController->OnPlayerDeath(deadPlayer);
+}
+
 void InstanceScript::SaveToDB()
 {
     std::string data = GetSaveData();
