@@ -139,3 +139,33 @@ The class deliberately does not inspect Group, Player, Map, GM permissions, or d
 ## Current implementation boundary
 
 The run state and roster are standalone core primitives, not yet connected to a live InstanceMap, item activation, database repository, or ScriptMgr hook. No dungeon is enabled by these changes. Neither primitive has been compiled or runtime-tested in this environment.
+
+
+## Verified source integration locations
+
+The fork was inspected directly and the following extension points exist:
+- `InstanceMap::Update(uint32)` calls `InstanceScript::Update(uint32)` after `Map::Update`.
+- `InstanceScript` exposes virtual `Update`, `OnPlayerEnter`, and `OnPlayerLeave`.
+- `InstanceMap::CanEnter(Player*)` performs existing player-cap, encounter, and party checks; its current GM bypass occurs before normal restrictions.
+- `ItemScript::OnUse(Player*, Item*, SpellCastTargets const&)` is available.
+- `src/server/game/CMakeLists.txt` recursively includes `Instances/*.cpp` and headers.
+- Script registration is in `src/server/game/Scripting/ScriptLoader.cpp`; custom registrations are declared in its `#ifdef SCRIPTS` block and invoked from `AddCustomScripts()`.
+
+These are verified extension points, not proof that Keystone is connected to them.
+
+## Why the live integration is intentionally not guessed
+
+Before a safe end-to-end integration, the implementation needs the real Keystone item entry and script-name mapping, exact character-database connection access and prepared-statement registration conventions for this fork, plus an explicit policy for GM entry and existing instance binds. The uploaded world SQL dump did not include the live item-template/script-name rows. Hardcoding an unknown item entry or inventing DB statement IDs would produce code that may compile but cannot activate reliably, or worse, can interfere with normal dungeon entry.
+
+The next implementation patch must:
+1. Add a configured Keystone item entry and a matching `item_script_names` row, then register its ItemScript in `AddCustomScripts()`.
+2. Validate the entire five-player group and the target InstanceMap before mutating the item.
+3. Persist the run and all five roster members transactionally before countdown starts.
+4. Store the active run ID in the owning instance script/manager and reject non-roster entry in the existing CanEnter path, while preserving the explicit GM policy.
+5. Checkpoint elapsed time and state transitions without per-tick SQL writes.
+6. On startup, mark all persisted active runs INTERRUPTED before any instance can resume them.
+7. Add exactly-once reward processing only after item persistence and character database transactions have been traced end-to-end.
+
+## Primitive test coverage added
+
+A standalone test source is provided at `tests/Keystone/KeystonePrimitivesTests.cpp`, with build instructions in `tests/Keystone/README.md`. It covers timer boundaries, countdown delta carry, terminal transitions, five-member freeze, duplicate rejection, reconnect membership, and late-join rejection. These tests have not been executed in this environment.
