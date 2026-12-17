@@ -88,9 +88,10 @@ public:
         bool hasResultLevel, uint8 resultLevel, uint32 elapsedMs = 0,
         uint32 forcesCurrent = 0, uint16 deaths = 0);
 
-    // Queues an asynchronous checkpoint. Only active states can be written;
-    // terminal or unknown states are rejected. True means queued, not committed.
-    // The SQL update also refuses terminal rows.
+    // Performs a bounded synchronous checkpoint. Only active states are
+    // accepted; elapsed time, forces, deaths, and persisted state are monotonic.
+    // This fork's DirectExecute returns void, so true means validated/issued,
+    // not that the database reported a successful commit.
     static bool SaveRunSnapshot(uint64 runId, KeystoneRunState const& state,
         uint32 forcesCurrent, uint16 deaths);
 
