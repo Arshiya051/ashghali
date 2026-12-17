@@ -73,6 +73,17 @@ public:
         uint32 timeLimitMs, uint32 requiredForces,
         std::vector<uint32> const& memberGuids, uint64& runId);
 
+    // Exactly-once reward transaction: terminalizes the run, updates the
+    // owner's key, updates each member's best record, and releases the lock.
+    static bool CompleteRun(uint64 runId, uint32 ownerGuid, uint32 itemGuid,
+        uint8 resultLevel, bool depleted, uint32 elapsedMs,
+        uint32 forces, uint16 deaths);
+
+    // FAILED/INTERRUPTED terminalization without a reward. Repeated calls are safe.
+    static bool FinishRunWithoutReward(uint64 runId, uint32 ownerGuid,
+        uint32 itemGuid, char const* terminalState, uint32 elapsedMs,
+        uint32 forces, uint16 deaths);
+
     // Called once during worldserver startup, before instances can be entered.
     static void RecoverInterruptedRuns();
 
