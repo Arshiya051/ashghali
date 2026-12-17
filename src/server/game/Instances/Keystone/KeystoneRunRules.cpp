@@ -1,5 +1,17 @@
 #include "KeystoneRunRules.h"
 
+float KeystoneCalculateScalingMultiplier(float multiplierPerLevel, uint8 keystoneLevel)
+{
+    if (multiplierPerLevel < 1.0f || keystoneLevel <= 2)
+        return 1.0f;
+
+    float multiplier = 1.0f;
+    for (uint8 level = 2; level < keystoneLevel; ++level)
+        multiplier *= multiplierPerLevel;
+
+    return multiplier;
+}
+
 uint8 KeystoneGetAffixTier(uint8 keystoneLevel)
 {
     if (keystoneLevel >= 10)
