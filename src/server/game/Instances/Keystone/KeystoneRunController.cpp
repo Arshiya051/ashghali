@@ -10,6 +10,7 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
     : _runId(0),
       _checkpointTimer(0),
       _keystoneLevel(0),
+      _scalingMultiplier(1.0f),
       _keyOwnerGuid(0),
       _keyItemGuid(0),
       _started(false),
@@ -21,11 +22,7 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
 
 float KeystoneRunController::GetScalingMultiplier() const
 {
-    if (!IsActive())
-        return 1.0f;
-
-    return KeystoneCalculateScalingMultiplier(
-        _config.HealthDamageMultiplierPerLevel, _keystoneLevel);
+    return IsActive() ? _scalingMultiplier : 1.0f;
 }
 
 bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
@@ -74,6 +71,8 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _roster = roster;
     _runId = createdRunId;
     _keystoneLevel = keystoneLevel;
+    _scalingMultiplier = KeystoneCalculateScalingMultiplier(
+        _config.HealthDamageMultiplierPerLevel, _keystoneLevel);
     _keyOwnerGuid = keyOwnerGuid;
     _keyItemGuid = keyItemGuid;
     _checkpointTimer = 0;
