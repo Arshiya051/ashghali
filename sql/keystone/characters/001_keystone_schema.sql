@@ -61,6 +61,8 @@ CREATE TABLE IF NOT EXISTS `keystone_dungeon_config` (
   `health_damage_multiplier_per_level` DECIMAL(6,4) NOT NULL DEFAULT 1.0800,
   `min_keystone_level` TINYINT UNSIGNED NOT NULL DEFAULT 2,
   `max_keystone_level` TINYINT UNSIGNED NOT NULL DEFAULT 30,
+  `two_upgrade_remaining_percent` TINYINT UNSIGNED NOT NULL DEFAULT 40,
+  `three_upgrade_remaining_percent` TINYINT UNSIGNED NOT NULL DEFAULT 60,
   PRIMARY KEY (`map_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
