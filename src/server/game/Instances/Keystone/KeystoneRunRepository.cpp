@@ -403,8 +403,13 @@ bool KeystoneRunRepository::SaveRunSnapshot(uint64 runId, KeystoneRunState const
     return true;
 }
 
-void KeystoneRunRepository::InterruptStaleActiveRuns()
+bool KeystoneRunRepository::InterruptStaleActiveRuns()
 {
+    PreparedStatement* schemaStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_SCHEMA_READY);
+    PreparedQueryResult schemaResult = CharacterDatabase.Query(schemaStmt);
+    if (!schemaResult || schemaResult->Fetch()[0].GetUInt32() != 7)
+        return false;
+
     SQLTransaction transaction = CharacterDatabase.BeginTransaction();
 
     PreparedStatement* unlockStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_UNLOCK_STALE_KEYS);
@@ -415,4 +420,8 @@ void KeystoneRunRepository::InterruptStaleActiveRuns()
 
     // Unlock reservations and interrupt active runs atomically before instances load.
     CharacterDatabase.DirectCommitTransaction(transaction);
+
+    PreparedStatement* verifyStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_ACTIVE_RUN_COUNT);
+    PreparedQueryResult verifyResult = CharacterDatabase.Query(verifyStmt);
+    return verifyResult && verifyResult->Fetch()[0].GetUInt32() == 0;
 }
