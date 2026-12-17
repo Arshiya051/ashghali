@@ -76,7 +76,7 @@ public:
             if (!member || member->GetGroup() != group ||
                 member->GetMap() != instanceMap ||
                 member->GetInstanceId() != instanceMap->GetInstanceId() ||
-                member->IsGameMaster() ||
+                member->GetSession() && member->GetSession()->GetSecurity() > SEC_PLAYER ||
                 !roster.AddMember(member->GetGUIDLow()))
             {
                 player->GetSession()->SendNotification("All five party members must be online in this exact dungeon instance. Game Masters cannot join the reward roster.");
