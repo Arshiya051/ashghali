@@ -58,12 +58,13 @@ bool KeystoneRunRepository::SaveRunSnapshot(uint64 runId, KeystoneRunState const
     stmt->setUInt16(3, deaths);
     stmt->setUInt64(4, runId);
 
-    CharacterDatabase.DirectExecute(stmt);
+    CharacterDatabase.Execute(stmt);
     return true;
 }
 
 void KeystoneRunRepository::InterruptStaleActiveRuns()
 {
-    PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_INTERRUPT_ACTIVE);
-    CharacterDatabase.DirectExecute(stmt);
+    CharacterDatabase.DirectExecute(
+        "UPDATE keystone_runs SET state = 'INTERRUPTED', finished_at = NOW() "
+        "WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')");
 }
