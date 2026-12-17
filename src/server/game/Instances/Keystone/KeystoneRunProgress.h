@@ -13,7 +13,7 @@
 class KeystoneRunProgress
 {
 public:
-    KeystoneRunProgress(uint8 bossCount, uint32 requiredForces);
+    KeystoneRunProgress(uint8 bossCount = 0, uint32 requiredForces = 0);
 
     bool IsValid() const { return _valid; }
 
