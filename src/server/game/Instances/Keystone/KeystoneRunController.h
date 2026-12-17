@@ -32,6 +32,7 @@ public:
     bool Update(uint32 diff);
     bool OnCreatureKill(Creature* creature, Player* creditedPlayer);
     bool OnBossStateChange(uint32 bossId, bool isDone);
+    bool OnPlayerDeath(Player* deadPlayer);
     bool Fail();
     bool Interrupt();
 
