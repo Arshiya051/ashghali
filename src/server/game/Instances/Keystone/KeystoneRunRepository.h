@@ -13,6 +13,9 @@
 #include "KeystoneRunState.h"
 #include "KeystoneRunRoster.h"
 
+#include <map>
+#include <set>
+
 struct KeystoneDungeonConfig
 {
     KeystoneDungeonConfig()
@@ -29,11 +32,29 @@ struct KeystoneDungeonConfig
     uint8 MaxKeystoneLevel;
 };
 
+struct KeystoneCreatureForceData
+{
+    KeystoneCreatureForceData() : Value(0), IsBoss(false) {}
+    uint16 Value;
+    bool IsBoss;
+};
+
+struct KeystoneDungeonObjectives
+{
+    std::map<uint8, uint32> BossEntries;
+    std::map<uint32, KeystoneCreatureForceData> CreatureForces;
+    std::set<uint32> BossCreatureEntries;
+};
+
 class KeystoneRunRepository
 {
 public:
     // Synchronous read. Returns false if the map has no configuration row.
     static bool LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfig& config);
+
+    // Loads the validated boss-slot and creature-force data for one difficulty.
+    static bool LoadDungeonObjectives(uint16 mapId, uint8 difficultyMask,
+        KeystoneDungeonObjectives& objectives);
 
     // Atomically creates a COUNTDOWN run and all five immutable roster rows.
     // Returns true only after a synchronous post-commit verification succeeds.
