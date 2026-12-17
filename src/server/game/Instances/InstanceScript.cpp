@@ -22,6 +22,7 @@
 #include "GameObject.h"
 #include "Group.h"
 #include "InstanceScript.h"
+#include "KeystoneRunController.h"
 #include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
@@ -32,6 +33,29 @@
 #include "Guild.h"
 
 class Guild;
+
+
+InstanceScript::InstanceScript(Map* map)
+    : instance(map), completedEncounters(0), keystoneController(new KeystoneRunController())
+{
+}
+
+InstanceScript::~InstanceScript()
+{
+    delete keystoneController;
+}
+
+void InstanceScript::OnKeystoneCreatureKill(Creature* creature, Unit* /*killer*/, Player* creditedPlayer)
+{
+    if (keystoneController)
+        keystoneController->OnCreatureKill(creature, creditedPlayer);
+}
+
+void InstanceScript::OnKeystoneBossStateChange(uint32 bossId, EncounterState state)
+{
+    if (keystoneController)
+        keystoneController->OnBossStateChange(bossId, state == DONE);
+}
 
 void InstanceScript::SaveToDB()
 {
