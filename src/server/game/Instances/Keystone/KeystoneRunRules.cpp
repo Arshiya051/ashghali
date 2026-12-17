@@ -1,5 +1,16 @@
 #include "KeystoneRunRules.h"
 
+uint8 KeystoneGetAffixTier(uint8 keystoneLevel)
+{
+    if (keystoneLevel >= 10)
+        return 3;
+    if (keystoneLevel >= 7)
+        return 2;
+    if (keystoneLevel >= 4)
+        return 1;
+    return 0;
+}
+
 uint8 KeystoneCalculateUpgradeLevel(uint8 keyLevel, uint32 remainingMs,
     uint32 timeLimitMs, uint8 twoUpgradeRemainingPercent,
     uint8 threeUpgradeRemainingPercent, uint8 maxLevel)
