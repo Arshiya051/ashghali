@@ -58,16 +58,17 @@ bool KeystoneRunController::Update(uint32 diff)
         return false;
 
     bool const stateChanged = _state.Update(diff);
+    bool checkpointDue = false;
 
     if (diff >= 5000 - _checkpointTimer)
     {
         _checkpointTimer = 0;
-        Checkpoint();
+        checkpointDue = true;
     }
     else
         _checkpointTimer += diff;
 
-    if (stateChanged)
+    if (stateChanged || checkpointDue)
         Checkpoint();
 
     return TryComplete() || stateChanged;
@@ -97,7 +98,7 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
 
 bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 {
-    if (!IsActive() || !isDone ||
+    if (!IsActive() || !isDone || bossId >= 32 ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
         _objectives.BossEntries.find(uint8(bossId)) == _objectives.BossEntries.end())
         return false;
