@@ -248,3 +248,15 @@ The GitHub Actions MySQL 5.7.44 validation completed successfully for the correc
 - Blackrock Caverns uses its custom `SetData` encounter array. Its five boss slots now notify the same callback only when a slot transitions to DONE, after updating the stored encounter value.
 - Callback boss IDs are the zero-based encounter slots in each instance script. The future Keystone controller must match them against validated per-dungeon/difficulty boss configuration; it must not infer boss order from creature entry alone.
 - No active Keystone controller currently overrides these callbacks, so the existing dungeons retain their normal behavior.
+
+
+## Per-difficulty objective configuration loading added
+
+The CharacterDatabase repository now loads the configured boss slots and eligible creature-force rows for one concrete difficulty:
+- Difficulty mask 1 selects Normal-compatible rows; mask 2 selects Heroic-compatible rows. Rows marked 3 (both) are included by the SQL bitmask predicate.
+- Boss IDs must be in the supported 0–31 range, entries must be nonzero, and duplicate boss IDs or duplicate boss creature entries are rejected.
+- Force entries and values must be nonzero; duplicate creature entries after difficulty filtering are rejected rather than silently choosing one row.
+- The result is returned as explicit boss-slot and creature-entry maps. No map-specific IDs or force values are embedded in C++.
+- The caller must load this configuration before activating a run and must not proceed when the configuration is absent or ambiguous.
+
+The query loader is implemented but has no live caller yet. The pilot dungeon configuration tables remain unseeded until actual creature and boss data are validated.
