@@ -58,6 +58,12 @@ public:
             return true;
         }
 
+        if (keyRecord.IsDepleted)
+        {
+            player->GetSession()->SendNotification("This Keystone is depleted. Visit the Keystone Steward to reforge it.");
+            return true;
+        }
+
         if (keyRecord.MapId != instanceMap->GetId())
         {
             player->GetSession()->SendNotification("This Keystone belongs to a different dungeon.");

@@ -1,21 +1,51 @@
 # Keystone Pilot — Enemy Forces audit
 
-## Scope
+## Scope and source inventory
 
 The pilot is limited to Blackrock Caverns (map 645) and The Stonecore (map 725).
-The read-only inventory is `sql/keystone/world/001_pilot_creature_inventory.sql`
-and targets the user's `world` schema (not `world4`).
 
-## Data rules
+The first staging seed was built from the maintainer-supplied exports:
+- `4.csv`: grouped creature-template inventory and spawn counts.
+- `5.csv`: spawn-mask/phase-mask breakdown.
+- `123.zip` / `1.csv`: individual creature spawn GUIDs and template metadata.
+- `2.csv`: confirms the two instance scripts and map IDs.
 
-- Build the eligible list from actual creature templates and spawn records in the live World database.
-- `spawn_count` is informational only. Never use spawn count as a force value.
-- Store force values by `(map_id, difficulty_mask, creature_entry)`; do not store one row per spawn.
-- Do not infer eligibility from creature rank alone. Review the creature name, flags, role in the dungeon route, and in-game behavior.
-- Do not count temporary summons, encounter adds, pets, totems, critters, spirit-service creatures, guards, or trigger helpers.
-- Do not count a creature merely because it shares an entry with an eligible creature if that particular unit is a summon or utility unit.
-- Boss completion remains driven by the normalized InstanceScript encounter state. Boss force credit, if desired, must be an explicit audited row and must not replace the boss objective.
-- The total required forces and per-entry values must be tuned against the actual route and validated in a staging run before either map is enabled.
+The read-only query `sql/keystone/world/001_pilot_creature_inventory.sql` remains the way to refresh this inventory from the live `world` schema. The supplied DB schema archive does not contain the full live creature rows, so the CSV spawn export is the source for this initial pilot list.
+
+## Staging force policy
+
+- Force credit is stored once per creature template and difficulty mask, not once per spawn.
+- Every eligible DB-spawned trash creature is worth one point.
+- Optional named elite Raz the Crazed (entry 39670) is worth five points.
+- The required target is 80% of the available weighted pool, rounded up. This lets a group skip some route packs without making the dungeon impossible to complete.
+- The controller deduplicates by creature spawn GUID per run, so a respawn/repeated kill callback cannot grant the same spawn twice.
+- Boss completion remains a separate objective and is never substituted by Enemy Forces.
+
+### Blackrock Caverns (645)
+
+Included entries:
+`39670, 39708, 39978, 39980, 39982, 39985, 39987, 39990, 39994, 40004, 40017, 40019, 40021, 40023, 40084, 50284`.
+
+The included route trash covers Twilight Hammer mobs, Quicksilver/Conflagration area mobs, Incendiary Sparks and Bellows Slaves. Raz the Crazed receives five points per kill.
+
+Excluded from the initial seed: the five encounter bosses, Beauty's four pets, Corla/Obsidius encounter helpers, invisible stalkers, DND/trigger actors, Finkle Einhorn, and Fire Cyclone helper actors.
+
+- Regular trash pool: 165 points.
+- Raz the Crazed: 2 database spawns × 5 = 10 points.
+- Total available: 175.
+- Required target: 140 (80%).
+
+### The Stonecore (725)
+
+Normal and Heroic templates are seeded separately.
+
+- Normal pool: 261 points.
+- Heroic pool: 278 points.
+- Heroic required target: 223 (80%, rounded up).
+
+Included entries cover the Rift Conjurer, Bruiser, Warbringer, Magmalord, Flayer, Crystalspawn Giant, Berserker, Earthshaper, Devout Follower, Sentry, Rock Borer and Unbound Earth Rager variants.
+
+Excluded from the initial seed: bosses, Millhouse Manastorm encounter helper, Stalactite triggers, world/generic triggers, summon enabler stalkers, shale hatchling critters, Earthwarden Yrsa and teleporters.
 
 ## Runtime safeguards
 
@@ -27,16 +57,10 @@ The central kill bridge may see kills caused by players, pets, and controlled un
 - an exact creature-entry match in the audited force configuration;
 - a creature GUID that has not already received credit in this run.
 
-The controller does not award forces for a creature that is absent from the force table. Respawn/repeated kill notifications are deduplicated per run.
+The controller does not award forces for a creature that is absent from the force table.
 
-## Review checklist before seeding
+## Tuning after first staging run
 
-1. Run the inventory SQL against the live `world` database.
-2. Review every row for both maps; separate hostile route trash from neutral, friendly, utility, and encounter-only units.
-3. Inspect instance scripts for temporary summons that share entries with database spawns.
-4. Assign a force value to each eligible creature template based on the actual amount of route progress it represents.
-5. Seed `keystone_creature_forces` for the intended difficulty mask only.
-6. Confirm the sum and route coverage in a staging run, including respawns, pets, summons, and repeated death callbacks.
-7. Only then enable the dungeon configuration.
+These are initial weights, not a claim that the route is finally balanced. Validate that all included entries are attackable and that no excluded actor is incorrectly credited. Adjust the 80% target or per-entry weights only after measuring actual route completion time and observed spawn behavior.
 
-No force entries or required-force totals are seeded by this branch because the live World database inventory and route values have not yet been reviewed.
+The seed is in `sql/keystone/characters/002_pilot_enemy_forces_and_config.sql`. It enables only the two pilot maps and only the initial core-run test; affix mechanics remain a separate unfinished milestone.

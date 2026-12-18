@@ -1608,12 +1608,14 @@ void AddBattlegroundScripts()
 #ifdef SCRIPTS
 /* This is where custom scripts' loading functions should be declared. */
 void AddSC_keystone_pilot();
+void AddSC_keystone_steward();
 #endif
 
 void AddCustomScripts()
 {
 #ifdef SCRIPTS
      AddSC_keystone_pilot();
+     AddSC_keystone_steward();
      AddSC_quest_autocomplete();
 	 AddSC_park_commandscript();
 	 AddSC_DuelReset();
