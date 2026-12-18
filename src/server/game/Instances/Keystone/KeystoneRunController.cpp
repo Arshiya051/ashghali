@@ -6,6 +6,7 @@
 #include "InstanceScript.h"
 #include "KeystoneRunRules.h"
 #include "GridNotifiers.h"
+#include "CellImpl.h"
 #include "SpellMgr.h"
 
 
