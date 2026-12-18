@@ -214,7 +214,7 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 
 void KeystoneRunController::OnPlayerEnter(Player* player)
 {
-    if (!IsActive() || !player || !_roster.CanEnter(player->GetGUIDLow()) || !_instance || !_instance->instance)
+    if (!IsRosterLocked() || !player || !_roster.CanEnter(player->GetGUIDLow()) || !_instance || !_instance->instance)
         return;
 
     _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
