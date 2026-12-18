@@ -1,9 +1,9 @@
 -- READ-ONLY inventory query for the Keystone Pilot maps.
--- Run this against the live World database (expected schema name: world4).
+-- Run this against the live World database (expected schema name: world).
 -- spawn_count is informational only. Do NOT derive Enemy Forces values from it.
 -- Review the eligible creature entries in-game before populating keystone_creature_forces.
 
-USE world4;
+USE world;
 
 -- All database-spawned creature templates present on the two pilot maps.
 SELECT
