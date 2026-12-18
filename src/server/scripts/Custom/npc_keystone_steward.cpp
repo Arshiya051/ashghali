@@ -35,9 +35,14 @@ namespace
         if (!keyItem || keyItem->GetOwnerGUID() != player->GetGUID())
         {
             player->DestroyItemCount(KEYSTONE_ITEM_ENTRY, 1, true);
+            player->SaveToDB();
             player->GetSession()->SendNotification("The Keystone item could not be created. Please contact a Game Master.");
             return false;
         }
+
+        // Persist the physical item first. The repository later verifies that
+        // item_instance contains this exact GUID and owner before activation.
+        player->SaveToDB();
 
         // Register the exact physical item GUID. A stale, unlocked character row
         // may be refreshed; an active-run reservation is never overwritten.
@@ -61,6 +66,7 @@ namespace
         if (!CharacterDatabase.Query(verifyQuery))
         {
             player->DestroyItemCount(KEYSTONE_ITEM_ENTRY, 1, true);
+            player->SaveToDB();
             player->GetSession()->SendNotification("The Keystone could not be registered in the character database. No key was issued.");
             return false;
         }
