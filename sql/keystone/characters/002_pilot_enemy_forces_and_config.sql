@@ -12,7 +12,7 @@
 --     teleporters and DND helpers are deliberately excluded.
 --
 -- Calculated Heroic totals:
---   Blackrock Caverns: 131 regular + 2 * 5 Raz = 141 available; target 113.
+--   Blackrock Caverns: 165 regular + 2 * 5 Raz = 175 available; target 140.
 --   The Stonecore: 278 available; target 223.
 --
 -- Apply after characters/001_keystone_schema.sql. This migration is idempotent
@@ -29,7 +29,7 @@ INSERT INTO `keystone_dungeon_config`
      `max_keystone_level`, `two_upgrade_remaining_percent`,
      `three_upgrade_remaining_percent`)
 VALUES
-    (645, 1, 1800, 113, 1.0800, 2, 30, 40, 60),
+    (645, 1, 1800, 140, 1.0800, 2, 30, 40, 60),
     (725, 1, 1800, 223, 1.0800, 2, 30, 40, 60)
 ON DUPLICATE KEY UPDATE
     `enabled` = VALUES(`enabled`),
@@ -62,8 +62,9 @@ DELETE FROM `keystone_creature_forces` WHERE `map_id` IN (645, 725);
 
 -- Blackrock Caverns: spawnMask=3, shared by Normal/Heroic.
 -- Excludes bosses 39665/39679/39698/39700/39705, Beauty's pets,
--- encounter helpers, DND/trigger NPCs, neutral Finkle/Bellows Slave,
--- and Fire Cyclone encounter actors.
+-- Beauty's encounter pets, encounter helpers, DND/trigger NPCs, neutral
+-- Finkle, and Fire Cyclone encounter actors. Bellows Slaves and Incendiary
+-- Sparks are hostile killable trash and are included.
 INSERT INTO `keystone_creature_forces`
     (`map_id`, `difficulty_mask`, `creature_entry`, `forces_value`, `is_boss`)
 VALUES
@@ -79,7 +80,9 @@ VALUES
     (645, 3, 40004, 1, 0), -- Quicksilver
     (645, 3, 40017, 1, 0), -- Twilight Element Warden
     (645, 3, 40019, 1, 0), -- Twilight Obsidian Borer
+    (645, 3, 40021, 1, 0), -- Incendiary Spark
     (645, 3, 40023, 1, 0), -- Defiled Earth Rager
+    (645, 3, 40084, 1, 0), -- Bellows Slave
     (645, 3, 50284, 1, 0); -- Twilight Zealot
 
 -- The Stonecore Normal. Each eligible DB spawn contributes one point.
@@ -118,7 +121,7 @@ VALUES
 
 COMMIT;
 
--- Post-import verification. Expected force rows: 14 BRC, 12 Stonecore Normal,
+-- Post-import verification. Expected force rows: 16 BRC, 12 Stonecore Normal,
 -- and 12 Stonecore Heroic; the dungeon config contains exactly two rows.
 SELECT map_id, enabled, time_limit_seconds, required_forces,
        health_damage_multiplier_per_level, min_keystone_level, max_keystone_level
