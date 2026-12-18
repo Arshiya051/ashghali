@@ -759,8 +759,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_UPD_KEYSTONE_COMPLETE_KEY,
         "UPDATE character_keystone SET keystone_level = ?, is_depleted = ?, active_run_id = NULL "
         "WHERE guid = ? AND item_guid = ? AND active_run_id = ? "
-        "AND EXISTS (SELECT 1 FROM keystone_runs WHERE run_id = ? AND state = 'COMPLETED' AND reward_claimed = 1) "
-        "AND EXISTS (SELECT 1 FROM item_instance ii WHERE ii.guid = character_keystone.item_guid AND ii.owner_guid = character_keystone.guid)", CONNECTION_BOTH);
+        "AND EXISTS (SELECT 1 FROM keystone_runs WHERE run_id = ? AND state = 'COMPLETED' AND reward_claimed = 1)", CONNECTION_BOTH);
     PrepareStatement(CHAR_INS_KEYSTONE_BEST_RUN,
         "INSERT INTO keystone_best_runs (character_guid, map_id, best_level, best_time_ms, completed_at) "
         "SELECT m.character_guid, r.map_id, ?, ?, NOW() FROM keystone_run_members m "
