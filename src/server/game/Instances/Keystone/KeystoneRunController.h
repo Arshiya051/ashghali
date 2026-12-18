@@ -45,6 +45,7 @@ public:
     bool IsRosterLocked() const { return _started && _state.GetStatus() != KEYSTONE_RUN_FAILED && _state.GetStatus() != KEYSTONE_RUN_INTERRUPTED; }
     bool IsScalingActive() const { return _started && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME); }
     void TrackScaledCreature(Creature* creature);
+    void TryApplyRagingAffix(Creature* creature, uint32 incomingDamage);
     KeystoneRunStatus GetStatus() const { return _state.GetStatus(); }
     uint64 GetRunId() const { return _runId; }
     uint32 GetElapsedMs() const { return _state.GetElapsedMs(); }
