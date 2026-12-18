@@ -12,10 +12,14 @@ SELECT
     i.subclass,
     i.bonding,
     i.flags,
+    i.spellid_1, i.spellid_2, i.spellid_3, i.spellid_4, i.spellid_5,
     s.ScriptName,
     CASE
         WHEN i.entry IS NULL THEN 'MISSING_ITEM_TEMPLATE'
         WHEN i.bonding <> 1 THEN 'NOT_BIND_ON_PICKUP'
+        WHEN COALESCE(i.spellid_1, 0) = 0 AND COALESCE(i.spellid_2, 0) = 0
+         AND COALESCE(i.spellid_3, 0) = 0 AND COALESCE(i.spellid_4, 0) = 0
+         AND COALESCE(i.spellid_5, 0) = 0 THEN 'NO_CLIENT_USE_SPELL_CHECK_ITEM_USABILITY'
         WHEN s.ScriptName IS NULL THEN 'MISSING_SCRIPT_BINDING'
         WHEN s.ScriptName <> 'item_keystone_pilot' THEN 'SCRIPT_BINDING_CONFLICT'
         ELSE 'OK'
