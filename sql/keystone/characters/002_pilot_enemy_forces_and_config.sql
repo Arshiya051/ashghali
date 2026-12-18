@@ -15,9 +15,10 @@
 --   Blackrock Caverns: 165 regular + 2 * 5 Raz = 175 available; target 140.
 --   The Stonecore: 278 available; target 223.
 --
--- Apply after characters/001_keystone_schema.sql. This migration is idempotent
--- for the listed pilot entries and intentionally replaces only pilot-map force
--- rows and The Stonecore boss-entry audit rows.
+-- Apply after characters/001_keystone_schema.sql and review the live World DB
+-- with world/005_pilot_readiness_audit.sql. This migration seeds the pilot data
+-- but keeps both maps DISABLED until the conditional gate in
+-- characters/006_enable_pilot_after_audit.sql succeeds.
 
 USE `characters`;
 
@@ -29,8 +30,8 @@ INSERT INTO `keystone_dungeon_config`
      `max_keystone_level`, `two_upgrade_remaining_percent`,
      `three_upgrade_remaining_percent`)
 VALUES
-    (645, 1, 1800, 140, 1.0800, 2, 30, 40, 60),
-    (725, 1, 1800, 223, 1.0800, 2, 30, 40, 60)
+    (645, 0, 1800, 140, 1.0800, 2, 30, 40, 60),
+    (725, 0, 1800, 223, 1.0800, 2, 30, 40, 60)
 ON DUPLICATE KEY UPDATE
     `enabled` = VALUES(`enabled`),
     `time_limit_seconds` = VALUES(`time_limit_seconds`),
@@ -121,6 +122,8 @@ VALUES
 
 COMMIT;
 
+-- Both maps intentionally remain disabled here. Run the read-only World DB audit,
+-- then execute 006_enable_pilot_after_audit.sql to enable only if all gates pass.
 -- Post-import verification. Expected force rows: 16 BRC, 12 Stonecore Normal,
 -- and 12 Stonecore Heroic; the dungeon config contains exactly two rows.
 SELECT map_id, enabled, time_limit_seconds, required_forces,
@@ -129,8 +132,11 @@ FROM keystone_dungeon_config
 WHERE map_id IN (645, 725)
 ORDER BY map_id;
 
+-- This sum is only the configured per-entry weights. It is NOT the total live
+-- Enemy Forces pool; the latter is calculated from world.creature spawn rows
+-- by world/005_pilot_readiness_audit.sql.
 SELECT map_id, difficulty_mask, COUNT(*) AS force_entries,
-       SUM(forces_value) AS force_pool
+       SUM(forces_value) AS configured_entry_weight_sum
 FROM keystone_creature_forces
 WHERE map_id IN (645, 725)
 GROUP BY map_id, difficulty_mask

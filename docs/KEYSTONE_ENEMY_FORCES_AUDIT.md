@@ -10,7 +10,7 @@ The first staging seed was built from the maintainer-supplied exports:
 - `123.zip` / `1.csv`: individual creature spawn GUIDs and template metadata.
 - `2.csv`: confirms the two instance scripts and map IDs.
 
-The read-only query `sql/keystone/world/001_pilot_creature_inventory.sql` remains the way to refresh this inventory from the live `world` schema. The supplied DB schema archive does not contain the full live creature rows, so the CSV spawn export is the source for this initial pilot list.
+The read-only queries `sql/keystone/world/001_pilot_creature_inventory.sql` and `sql/keystone/world/005_pilot_readiness_audit.sql` refresh/check this inventory against the live `world` schema. The supplied DB schema archive does not contain the full live creature rows, so the CSV spawn export is the source for this initial pilot list.
 
 ## Staging force policy
 
@@ -63,4 +63,4 @@ The controller does not award forces for a creature that is absent from the forc
 
 These are initial weights, not a claim that the route is finally balanced. Validate that all included entries are attackable and that no excluded actor is incorrectly credited. Adjust the 80% target or per-entry weights only after measuring actual route completion time and observed spawn behavior.
 
-The seed is in `sql/keystone/characters/002_pilot_enemy_forces_and_config.sql`. It enables only the two pilot maps and only the initial core-run test; affix mechanics remain a separate unfinished milestone.
+The seed is in `sql/keystone/characters/002_pilot_enemy_forces_and_config.sql`. It keeps both maps disabled by default. Run `sql/keystone/world/005_pilot_readiness_audit.sql` against the live World/Character databases, then `sql/keystone/characters/006_enable_pilot_after_audit.sql`; the gate enables only maps whose item, NPC, boss templates, configured force entries and both difficulty pools pass. Raging is now implemented as the first runtime affix; the remaining affixes are still unfinished.

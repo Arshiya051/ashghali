@@ -136,3 +136,82 @@ jobs:
 
           LEGACY_FORCE_ROWS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password keystone_legacy_test -Nse "SELECT COUNT(*) FROM keystone_creature_forces")
           test "$LEGACY_FORCE_ROWS" = "0"
+
+      - name: Validate pilot seed, World bindings, live audit and activation gate
+        env:
+          MYSQL_CONTAINER: ${{ steps.mysql.outputs.container }}
+        run: |
+          set -euo pipefail
+          docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -e "CREATE DATABASE characters; CREATE DATABASE world"
+
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password characters < sql/keystone/characters/001_keystone_schema.sql
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password < sql/keystone/characters/002_pilot_enemy_forces_and_config.sql
+
+          docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password world -e "
+            CREATE TABLE item_template (
+              entry INT UNSIGNED NOT NULL PRIMARY KEY,
+              name VARCHAR(255) NOT NULL,
+              class TINYINT UNSIGNED NOT NULL,
+              subclass TINYINT UNSIGNED NOT NULL,
+              bonding TINYINT UNSIGNED NOT NULL,
+              flags INT UNSIGNED NOT NULL,
+              spellid_1 INT NOT NULL DEFAULT 0,
+              spellid_2 INT NOT NULL DEFAULT 0,
+              spellid_3 INT NOT NULL DEFAULT 0,
+              spellid_4 INT NOT NULL DEFAULT 0,
+              spellid_5 INT NOT NULL DEFAULT 0
+            );
+            CREATE TABLE item_script_names (
+              Id INT UNSIGNED NOT NULL PRIMARY KEY,
+              ScriptName VARCHAR(128) NOT NULL
+            );
+            CREATE TABLE creature_template (
+              entry INT UNSIGNED NOT NULL PRIMARY KEY,
+              name VARCHAR(255) NOT NULL,
+              subname VARCHAR(255) NOT NULL DEFAULT '',
+              npcflag INT UNSIGNED NOT NULL DEFAULT 0,
+              AIName VARCHAR(64) NOT NULL DEFAULT '',
+              ScriptName VARCHAR(128) NOT NULL DEFAULT ''
+            );
+            CREATE TABLE creature (
+              guid INT UNSIGNED NOT NULL PRIMARY KEY,
+              id INT UNSIGNED NOT NULL,
+              map SMALLINT UNSIGNED NOT NULL,
+              spawnMask TINYINT UNSIGNED NOT NULL
+            );
+            INSERT INTO item_template
+              (entry, name, class, subclass, bonding, flags, spellid_1)
+              VALUES (28769, 'The Keystone', 12, 0, 1, 0, 8599);
+            INSERT INTO creature_template
+              (entry, name, subname, npcflag, AIName, ScriptName)
+              VALUES (50048, 'Earthwarden Yrsa', '', 1, '', '');
+          "
+
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password world < sql/keystone/world/003_bind_existing_keystone_item.sql
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password world < sql/keystone/world/004_keystone_steward_npc.sql
+
+          docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password world -e "
+            INSERT IGNORE INTO creature_template
+              (entry, name, subname, npcflag, AIName, ScriptName)
+            SELECT DISTINCT creature_entry, CONCAT('Pilot creature ', creature_entry), '', 0, '', ''
+            FROM characters.keystone_boss_data;
+            INSERT IGNORE INTO creature_template
+              (entry, name, subname, npcflag, AIName, ScriptName)
+            SELECT DISTINCT creature_entry, CONCAT('Pilot creature ', creature_entry), '', 0, '', ''
+            FROM characters.keystone_creature_forces;
+            CREATE TEMPORARY TABLE pilot_numbers (n INT UNSIGNED NOT NULL PRIMARY KEY);
+            INSERT INTO pilot_numbers (n) VALUES
+              (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),
+              (11),(12),(13),(14),(15),(16),(17),(18),(19),(20);
+            INSERT INTO creature (guid, id, map, spawnMask)
+            SELECT (f.map_id * 1000000 + f.creature_entry * 100 + n.n),
+                   f.creature_entry, f.map_id, f.difficulty_mask
+            FROM characters.keystone_creature_forces f
+            CROSS JOIN pilot_numbers n;
+          "
+
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password world < sql/keystone/world/005_pilot_readiness_audit.sql
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password < sql/keystone/characters/006_enable_pilot_after_audit.sql
+
+          ENABLED_MAPS=$(docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password characters -Nse "SELECT COUNT(*) FROM keystone_dungeon_config WHERE map_id IN (645,725) AND enabled = 1")
+          test "$ENABLED_MAPS" = "2"

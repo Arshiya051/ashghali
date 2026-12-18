@@ -33,7 +33,13 @@ local function Render()
     frame.forces:SetText(string.format("Enemy Forces: %d%%", state.forces))
     frame.bosses:SetText(string.format("Bosses: %d/%d", state.bossesCompleted, state.bossesRequired))
     frame.deaths:SetText("Deaths: " .. state.deaths)
-    frame.affixes:SetText(state.affixTier > 0 and ("Affix tier: " .. state.affixTier) or "Affixes: none")
+    if state.affixTier >= 2 then
+        frame.affixes:SetText("Affixes: Raging")
+    elseif state.affixTier == 1 then
+        frame.affixes:SetText("Affix tier: 1")
+    else
+        frame.affixes:SetText("Affixes: none")
+    end
     frame:Show()
 end
 

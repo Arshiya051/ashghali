@@ -1187,7 +1187,35 @@ void Creature::SelectLevel(const CreatureTemplate* cinfo)
 
 void Creature::ApplyKeystoneScaling(float multiplier)
 {
-    if (multiplier <= 1.0f || multiplier <= m_keystoneScalingMultiplier)
+    if (multiplier <= 1.0f)
+    {
+        if (m_keystoneScalingMultiplier <= 1.0f)
+            return;
+
+        float const scale = 1.0f / m_keystoneScalingMultiplier;
+        uint32 const oldMaxHealth = GetMaxHealth();
+        uint32 const oldHealth = GetHealth();
+        double const scaledCreateHealth = double(GetCreateHealth()) * scale;
+        double const scaledMaxHealth = double(oldMaxHealth) * scale;
+        uint32 const newCreateHealth = scaledCreateHealth >= double(std::numeric_limits<uint32>::max()) ?
+            std::numeric_limits<uint32>::max() : uint32(scaledCreateHealth);
+        uint32 const newMaxHealth = scaledMaxHealth >= double(std::numeric_limits<uint32>::max()) ?
+            std::numeric_limits<uint32>::max() : uint32(scaledMaxHealth);
+        uint32 newHealth = oldMaxHealth ?
+            uint32((uint64(oldHealth) * newMaxHealth) / oldMaxHealth) : newMaxHealth;
+
+        if (newHealth > newMaxHealth)
+            newHealth = newMaxHealth;
+
+        SetCreateHealth(newCreateHealth);
+        SetMaxHealth(newMaxHealth);
+        SetModifierValue(UNIT_MOD_HEALTH, BASE_VALUE, float(newMaxHealth));
+        SetHealth(newHealth);
+        m_keystoneScalingMultiplier = 1.0f;
+        return;
+    }
+
+    if (multiplier <= m_keystoneScalingMultiplier)
         return;
 
     float const scale = multiplier / m_keystoneScalingMultiplier;
@@ -1212,6 +1240,10 @@ void Creature::ApplyKeystoneScaling(float multiplier)
     SetModifierValue(UNIT_MOD_HEALTH, BASE_VALUE, float(newMaxHealth));
     SetHealth(newHealth);
     m_keystoneScalingMultiplier = multiplier;
+
+    if (InstanceScript* instanceScript = GetInstanceScript())
+        if (KeystoneRunController* controller = instanceScript->GetKeystoneRunController())
+            controller->TrackScaledCreature(this);
 }
 
 float Creature::_GetHealthMod(int32 Rank)

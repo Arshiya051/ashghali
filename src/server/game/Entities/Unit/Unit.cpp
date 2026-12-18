@@ -593,7 +593,7 @@ static KeystoneRunController* GetInstanceKeystoneController(Unit* unit)
         return NULL;
 
     KeystoneRunController* controller = instanceScript->GetKeystoneRunController();
-    return controller && controller->IsScalingActive() ? controller : NULL;
+    return controller && controller->IsRosterLocked() ? controller : NULL;
 }
 
 uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDamage, DamageEffectType damagetype, SpellSchoolMask damageSchoolMask, SpellInfo const* spellProto, bool durabilityLoss, bool splitted)
@@ -642,6 +642,10 @@ uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDam
 
     if (IsAIEnabled)
         GetAI()->DamageDealt(victim, damage, damagetype);
+
+    if (victimRun)
+        if (Creature* victimCreature = victim->ToCreature())
+            victimRun->TryApplyRagingAffix(victimCreature, damage);
 
     if (victim->GetTypeId() == TYPEID_PLAYER && this != victim)
     {

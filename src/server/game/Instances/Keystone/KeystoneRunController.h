@@ -15,6 +15,8 @@
 #include "KeystoneRunRoster.h"
 #include "KeystoneRunState.h"
 
+#include <set>
+
 class Creature;
 class Player;
 class InstanceScript;
@@ -41,7 +43,9 @@ public:
 
     bool IsActive() const { return _started && _state.IsActive(); }
     bool IsRosterLocked() const { return _started && _state.GetStatus() != KEYSTONE_RUN_FAILED && _state.GetStatus() != KEYSTONE_RUN_INTERRUPTED; }
-    bool IsScalingActive() const { return IsRosterLocked(); }
+    bool IsScalingActive() const { return _started && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME); }
+    void TrackScaledCreature(Creature* creature);
+    void TryApplyRagingAffix(Creature* creature, uint32 incomingDamage);
     KeystoneRunStatus GetStatus() const { return _state.GetStatus(); }
     uint64 GetRunId() const { return _runId; }
     uint32 GetElapsedMs() const { return _state.GetElapsedMs(); }
@@ -53,6 +57,9 @@ public:
 private:
     void Checkpoint();
     bool TryComplete();
+    void UpdateRagingAffix(uint32 diff);
+    void ClearRagingAffix();
+    void ClearScaling();
 
     KeystoneRunState _state;
     KeystoneRunRoster _roster;
@@ -72,6 +79,9 @@ private:
     uint32 _lastReportedSecond;
     uint32 _completionRetryTimer;
     bool _completionAttemptPending;
+    uint32 _ragingAffixTimer;
+    std::set<uint64> _ragingAffectedCreatures;
+    std::set<uint64> _scaledCreatures;
 };
 
 #endif

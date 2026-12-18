@@ -80,4 +80,17 @@ The selected Keystone tiers remain +4, +7, and +10. Affix mechanics must be expl
 
 ## Current status
 
-All seven uploaded DBC tables have been parsed against the Core's 4.3.4 layouts. Duration, radius, cast-time, range and visual references are now resolved for the candidate shortlist. This is still a data audit, not a client visual test or a live server behavior test. No affix spell IDs or affix rows are seeded or activated by this branch yet. The implementation must remain disabled until the run-owned mechanics are implemented and validated on the user's VS2013 build and staging server.
+All seven uploaded DBC tables have been parsed against the Core's 4.3.4 layouts. Duration, radius, cast-time, range and visual references are now resolved for the candidate shortlist. This is still a data audit, not a client visual test or a live server behavior test. At the time of this initial audit, no affix runtime had been implemented. The Raging follow-up below adds the first runtime affix; the remaining mechanics still require implementation and staging validation.
+
+
+## Follow-up source implementation — Raging
+
+After the initial DBC audit, the first runtime affix was implemented in the Keystone run controller:
+
+- Spell 8599 is applied to eligible, configured, database-spawned trash creatures at 30% health or below.
+- It runs at tier 2 (+7) and tier 3 (+10), on a one-second controller cadence.
+- Summons, pets, totems, triggers, critters, spirit-service NPCs, guards and boss entries are excluded.
+- The controller tracks affected creature GUIDs and removes the aura on completion, failure or interruption.
+- Missing SpellInfo causes the affix to fail closed.
+
+The implementation reuses the audited 8599 aura record, not 52461. Its actual client presentation and combat behavior remain unverified until the maintainer runs the VS2013 build and tests the pilot in game. This does not imply the other affixes are implemented.
