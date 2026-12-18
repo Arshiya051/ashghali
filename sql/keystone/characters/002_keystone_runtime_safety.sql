@@ -71,7 +71,7 @@ SET @ddl = IF(
   'ALTER TABLE `keystone_creature_forces` ADD COLUMN `difficulty_mask` TINYINT UNSIGNED NOT NULL DEFAULT 1 AFTER `map_id`',
   'SELECT ''forces difficulty_mask already present'' AS migration_note'
 );
-PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCLOCATE PREPARE stmt;
+PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @pk = (
   SELECT GROUP_CONCAT(column_name ORDER BY seq_in_index SEPARATOR ',')
