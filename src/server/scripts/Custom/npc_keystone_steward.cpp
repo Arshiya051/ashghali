@@ -5,8 +5,6 @@
 #include "Player.h"
 #include "WorldSession.h"
 
-#include <stdio.h>
-
 namespace
 {
     uint32 const KEYSTONE_ITEM_ENTRY = 28769;
@@ -29,13 +27,10 @@ namespace
                 return false;
             }
 
-            char existingQuery[256];
-            snprintf(existingQuery, sizeof(existingQuery),
+            QueryResult existingRecord = CharacterDatabase.PQuery(
                 "SELECT is_depleted, active_run_id FROM character_keystone "
                 "WHERE guid = %u AND item_guid = %u",
                 player->GetGUIDLow(), existingKey->GetGUIDLow());
-
-            QueryResult existingRecord = CharacterDatabase.Query(existingQuery);
             if (!existingRecord)
             {
                 player->GetSession()->SendNotification("Your Keystone item is not registered. Please contact a Game Master.");
@@ -60,14 +55,13 @@ namespace
                 "WHERE guid = %u AND item_guid = %u AND is_depleted = 1 AND active_run_id IS NULL",
                 uint32(mapId), player->GetGUIDLow(), existingKey->GetGUIDLow());
 
-            char verifyResetQuery[256];
-            snprintf(verifyResetQuery, sizeof(verifyResetQuery),
+            QueryResult verifyReset = CharacterDatabase.PQuery(
                 "SELECT item_guid FROM character_keystone "
                 "WHERE guid = %u AND item_guid = %u AND map_id = %u "
                 "AND keystone_level = 2 AND is_depleted = 0 AND active_run_id IS NULL",
                 player->GetGUIDLow(), existingKey->GetGUIDLow(), uint32(mapId));
 
-            if (!CharacterDatabase.Query(verifyResetQuery))
+            if (!verifyReset)
             {
                 player->GetSession()->SendNotification("The depleted Keystone could not be reforged. Please contact a Game Master.");
                 return false;
@@ -112,13 +106,12 @@ namespace
             "is_depleted = IF(active_run_id IS NULL, 0, is_depleted)",
             player->GetGUIDLow(), keyItem->GetGUIDLow(), uint32(mapId));
 
-        char verifyQuery[256];
-        snprintf(verifyQuery, sizeof(verifyQuery),
+        QueryResult verifyRecord = CharacterDatabase.PQuery(
             "SELECT item_guid FROM character_keystone "
             "WHERE guid = %u AND item_guid = %u AND map_id = %u AND active_run_id IS NULL",
             player->GetGUIDLow(), keyItem->GetGUIDLow(), uint32(mapId));
 
-        if (!CharacterDatabase.Query(verifyQuery))
+        if (!verifyRecord)
         {
             player->DestroyItemCount(KEYSTONE_ITEM_ENTRY, 1, true);
             player->SaveToDB();
