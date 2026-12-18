@@ -33,8 +33,48 @@ namespace
                 player->GetGUIDLow(), existingKey->GetGUIDLow());
             if (!existingRecord)
             {
-                player->GetSession()->SendNotification("Your Keystone item is not registered. Please contact a Game Master.");
-                return false;
+                // A physical Keystone may already exist from a GM grant, an earlier
+                // test, or a previous script version. Adopt it only when its item GUID
+                // is not registered to another character, and never overwrite an
+                // active run reservation.
+                QueryResult itemOwnerRecord = CharacterDatabase.PQuery(
+                    "SELECT guid FROM character_keystone WHERE item_guid = %u",
+                    existingKey->GetGUIDLow());
+
+                if (itemOwnerRecord)
+                {
+                    player->GetSession()->SendNotification("This Keystone item GUID is already registered to another character record. Please contact a Game Master.");
+                    return false;
+                }
+
+                CharacterDatabase.DirectPExecute(
+                    "INSERT INTO character_keystone "
+                    "(guid, item_guid, map_id, keystone_level, is_depleted, active_run_id) "
+                    "VALUES (%u, %u, %u, 2, 0, NULL) "
+                    "ON DUPLICATE KEY UPDATE "
+                    "item_guid = IF(active_run_id IS NULL, VALUES(item_guid), item_guid), "
+                    "map_id = IF(active_run_id IS NULL, VALUES(map_id), map_id), "
+                    "keystone_level = IF(active_run_id IS NULL, 2, keystone_level), "
+                    "is_depleted = IF(active_run_id IS NULL, 0, is_depleted)",
+                    player->GetGUIDLow(), existingKey->GetGUIDLow(), uint32(mapId));
+
+                QueryResult adoptedRecord = CharacterDatabase.PQuery(
+                    "SELECT item_guid FROM character_keystone "
+                    "WHERE guid = %u AND item_guid = %u AND map_id = %u "
+                    "AND keystone_level = 2 AND is_depleted = 0 AND active_run_id IS NULL",
+                    player->GetGUIDLow(), existingKey->GetGUIDLow(), uint32(mapId));
+
+                if (!adoptedRecord)
+                {
+                    player->GetSession()->SendNotification("The existing Keystone could not be safely registered. Please contact a Game Master.");
+                    return false;
+                }
+
+                player->GetSession()->SendNotification(
+                    mapId == 645
+                        ? "Your existing Keystone has been registered as +2 for Blackrock Caverns."
+                        : "Your existing Keystone has been registered as +2 for The Stonecore.");
+                return true;
             }
 
             Field* existingFields = existingRecord->Fetch();
