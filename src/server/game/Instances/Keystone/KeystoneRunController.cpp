@@ -17,12 +17,13 @@ namespace
 
     struct KeystoneRagingCreatureCheck
     {
-        explicit KeystoneRagingCreatureCheck(KeystoneDungeonObjectives const& objectives)
-            : _objectives(objectives) { }
+        KeystoneRagingCreatureCheck(WorldObject const* searcher, KeystoneDungeonObjectives const& objectives)
+            : _searcher(searcher), _objectives(objectives) { }
 
         bool operator()(Creature* creature) const
         {
-            if (!creature || !creature->isAlive() || !creature->GetDBTableGUIDLow() ||
+            if (!_searcher || !creature || !_searcher->IsWithinDistInMap(creature, 100.0f) ||
+                !creature->isAlive() || !creature->GetDBTableGUIDLow() ||
                 creature->isSummon() || creature->isTrigger() || creature->isTotem() ||
                 creature->isPet() || creature->GetCreatureType() == CREATURE_TYPE_CRITTER ||
                 creature->isSpiritService() || creature->isGuard())
@@ -34,6 +35,7 @@ namespace
         }
 
     private:
+        WorldObject const* _searcher;
         KeystoneDungeonObjectives const& _objectives;
     };
 }
@@ -377,7 +379,7 @@ void KeystoneRunController::UpdateRagingAffix(uint32 diff)
             continue;
 
         std::list<Creature*> creatures;
-        KeystoneRagingCreatureCheck check(_objectives);
+        KeystoneRagingCreatureCheck check(player, _objectives);
         Trinity::CreatureListSearcher<KeystoneRagingCreatureCheck> searcher(player, creatures, check);
         _instance->instance->VisitAll(player->GetPositionX(), player->GetPositionY(), 100.0f, searcher);
 
