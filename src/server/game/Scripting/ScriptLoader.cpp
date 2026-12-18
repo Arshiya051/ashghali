@@ -1615,6 +1615,7 @@ void AddCustomScripts()
 {
 #ifdef SCRIPTS
      AddSC_keystone_pilot();
+     AddSC_keystone_steward();
      AddSC_quest_autocomplete();
 	 AddSC_park_commandscript();
 	 AddSC_DuelReset();
