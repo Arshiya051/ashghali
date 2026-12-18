@@ -38,11 +38,11 @@ The two Character DB scripts must be run against the **characters** database. Th
 
 ## Current Enemy Forces baseline
 
-The first pass uses one force per eligible database spawn, except optional named elite Raz the Crazed (entry 39670), worth five. The required threshold is 80% of the audited available pool, rounded up:
+The first pass uses one force per eligible database spawn, except optional named elite Raz the Crazed (entry 39670), worth five. It includes the hostile Incendiary Sparks and Bellows Slaves; it excludes Beauty's pets and non-combat/encounter helper actors. The required threshold is 80% of the audited available pool, rounded up:
 
 | Dungeon | Heroic force pool | Required | Target |
 |---|---:|---:|---:|
-| Blackrock Caverns | 141 | 113 | 80.14% |
+| Blackrock Caverns | 175 | 140 | 80.00% |
 | The Stonecore | 278 | 223 | 80.22% |
 
 These are initial staging weights derived from the supplied spawn inventory. Tune them after observing actual route pacing and whether scripted follower/elite spawns behave as expected.
