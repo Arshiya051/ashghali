@@ -53,6 +53,13 @@ The seed now keeps both maps disabled by default. This is intentional.
 
 Configured target values remain 140 for Blackrock Caverns and 223 for The Stonecore. The audit computes available forces from actual live `world.creature` spawns multiplied by the per-entry force value; it does not assume the CSV export still matches the live realm.
 
+## Scaling lifecycle
+
+- Creature health scaling is applied lazily when a creature participates in combat, and outgoing creature damage uses the same run multiplier.
+- Countdown damage remains blocked, but the scaling multiplier is active only in RUNNING/OVERTIME.
+- Creatures whose health was scaled are tracked by GUID. On completion, failure, interruption, or controller shutdown, their health values are returned to the unscaled baseline where the creature is still loaded.
+- The scaling controller no longer treats COMPLETED as an active scaling state.
+
 ## Reward and restart/recovery path
 
 The source contains:
@@ -75,11 +82,12 @@ After the VS2013 build succeeds and the SQL gate reports both maps enabled:
 3. Reforge a depleted key and verify the exact item GUID remains registered.
 4. Enter Heroic Blackrock Caverns with exactly five eligible players; reject four-player, six-player, raid, outsider and wrong-dungeon cases.
 5. Start the key; verify 10-second countdown, roster lock, timer and UI messages.
-6. On a +7 key, take an eligible trash mob below 30% health and verify Raging spell 8599 applies once. Confirm a boss, summon, pet and unconfigured creature do not receive it.
-7. Complete the objectives in time and verify the upgraded key, one reward claim, best-run rows and released instance lock.
-8. Complete in overtime and verify the key is depleted and cannot be reused until reforged.
-9. Restart worldserver with a deliberately active staging run. Verify startup marks it INTERRUPTED, unlocks the key and removes the active-instance reservation without awarding a completion reward.
-10. Repeat the objective and reward checks for The Stonecore.
+6. On a +7 key, verify creature health/damage scaling while RUNNING, and verify no scaling during COUNTDOWN. Take an eligible trash mob below 30% health and verify Raging spell 8599 applies once. Confirm a boss, summon, pet and unconfigured creature do not receive it.
+7. Complete/fail/interrupt the run and verify tracked creature scaling and Raging aura are removed.
+8. Complete the objectives in time and verify the upgraded key, one reward claim, best-run rows and released instance lock.
+9. Complete in overtime and verify the key is depleted and cannot be reused until reforged.
+10. Restart worldserver with a deliberately active staging run. Verify startup marks it INTERRUPTED, unlocks the key and removes the active-instance reservation without awarding a completion reward.
+11. Repeat the objective and reward checks for The Stonecore.
 
 ## Explicit validation boundary
 
