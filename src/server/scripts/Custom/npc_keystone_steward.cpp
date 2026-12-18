@@ -5,6 +5,8 @@
 #include "Player.h"
 #include "WorldSession.h"
 
+#include <stdio.h>
+
 namespace
 {
     uint32 const KEYSTONE_ITEM_ENTRY = 28769;
