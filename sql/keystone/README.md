@@ -17,14 +17,14 @@ The item and NPC scripts are registered in the source. The item script validates
 
 ## Upgrade from an earlier Keystone schema
 
-If the original schema has already been installed and lacks the newer safety columns/tables, back up **characters1** and run these legacy schema upgrades in order:
+If the original schema has already been installed and lacks newer safety columns/tables, back up **characters1** first. The legacy schema upgrades below now check `information_schema` before each column/index change, so they can be re-run safely after a partial earlier execution:
 
 1. `characters/002_keystone_runtime_safety.sql`
 2. `characters/003_keystone_item_run_lock.sql`
 3. `characters/004_keystone_active_instance_guard.sql`
 4. `characters/005_keystone_pilot_bosses.sql`
 
-These legacy upgrade files are distinct from `characters/002_pilot_enemy_forces_and_config.sql`. Do not run legacy upgrade migrations against a fresh database already created from the current `001_keystone_schema.sql`.
+These legacy upgrade files are distinct from `characters/002_pilot_enemy_forces_and_config.sql`. Do not rerun `characters/001_keystone_schema.sql` as an upgrade and do not drop/recreate existing Keystone tables. After pulling this branch, a partially upgraded legacy database may run 002 then 003, followed by 004 and 005. The World-side item/NPC files target `world1`; the read-only audit targets `world1` and reads Character tables through explicit `characters1` references.
 
 ## Live Enemy Forces verification
 
