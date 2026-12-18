@@ -36,7 +36,7 @@ External historical item references also identify entry 28769 as “The Keystone
 - Candidate server binding: item entry **28769**.
 - Existing script name: `item_keystone_pilot`.
 - Bind only through `world.item_script_names`; do not overwrite unrelated item templates or invent a new DB2 row.
-- The item is a Quest-class item in the client data. Before production distribution, test right-click activation and inventory behavior on the actual 4.3.4 client.
+- The item is a Quest-class item in the client data. The live readiness audit checks the matching World DB template for bind-on-pickup and at least one client use spell, because the item script intercepts the item-use request. Before production distribution, test right-click activation and inventory behavior on the actual 4.3.4 client. If the readiness gate fails this check, do not enable the pilot with entry 28769.
 - The server-side per-character `character_keystone` record remains mandatory. Possessing item 28769 alone must not authorize a run.
 - A grant flow must create the physical item first, then register its actual item GUID and selected map in `character_keystone`. If either step fails, roll back/remove the item; never leave an unregistered key in inventory.
 
@@ -46,4 +46,4 @@ The Item DB2 files do not contain the live World database's creature spawn inven
 
 Likewise, Item DB2 does not provide NPC spawn coordinates or a live NPC template. The NPC grant script and its World DB spawn are separate server-side deliverables.
 
-No dungeon is enabled by this audit. No force values, affix rows, NPC spawns, or item grants are inserted by this document.
+No dungeon is enabled by this audit. The pilot seed keeps maps disabled until the live readiness audit and activation gate pass. No NPC world spawn is created automatically.
