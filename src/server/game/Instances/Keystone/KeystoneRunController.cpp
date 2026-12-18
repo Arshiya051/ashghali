@@ -185,8 +185,8 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
     // are not valid force targets, even when their entry matches an approved
     // creature template. This prevents encounter adds and utility NPCs from
     // inflating progress through the central kill-event bridge.
-    if (!creature->GetDBTableGUIDLow() || creature->isTrigger() ||
-        creature->isTotem() || creature->isPet() ||
+    if (!creature->GetDBTableGUIDLow() || creature->isSummon() ||
+        creature->isTrigger() || creature->isTotem() || creature->isPet() ||
         creature->GetCreatureType() == CREATURE_TYPE_CRITTER ||
         creature->isSpiritService() || creature->isGuard())
         return false;
