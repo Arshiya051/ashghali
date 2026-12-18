@@ -49,6 +49,9 @@ WHERE cfg.map_id IN (645, 725)
       INNER JOIN world.item_script_names s ON s.Id = i.entry
       WHERE i.entry = 28769
         AND i.bonding = 1
+        AND (COALESCE(i.spellid_1, 0) <> 0 OR COALESCE(i.spellid_2, 0) <> 0
+          OR COALESCE(i.spellid_3, 0) <> 0 OR COALESCE(i.spellid_4, 0) <> 0
+          OR COALESCE(i.spellid_5, 0) <> 0)
         AND s.ScriptName = 'item_keystone_pilot'
   )
   AND EXISTS
