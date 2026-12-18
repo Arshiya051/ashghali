@@ -358,3 +358,14 @@ Objective completion callbacks are recorded during the map update, but the first
 - Timed +1/+2/+3 upgrades, configurable health/damage scaling, and +4/+7/+10 affix tier selection/UI are implemented. Individual affix effects remain deferred.
 - The addon now receives boss progress as well as Enemy Forces, deaths, timer, run state, and affix tier.
 - A depleted key remains reusable at its current level; reserving it for a new attempt clears the depleted marker. An overtime completion marks it depleted again.
+
+
+## Post-foundation hardening after DBC upload
+
+The Enemy Forces event path now rejects creatures unless they are database-spawned and are not temporary summons, triggers, totems, pets, critters, spirit-service units, or guards. The exact creature entry must still exist in the per-map/per-difficulty force configuration, and the credited character must belong to the frozen roster. Per-run creature GUID deduplication remains in place.
+
+The read-only inventory SQL now targets the user's `world` schema and includes individual spawn GUIDs as well as template-level metadata. It deliberately does not seed force values or required-force totals; these must come from the live World database and a staging route audit.
+
+Keystone reads and reward claims now verify that the physical item still exists in `item_instance` and is still owned by the registered character. The reward-claim SQL only permits RUNNING/OVERTIME runs, not COUNTDOWN. The key record is updated only in the same transaction as the successful reward claim.
+
+The DBC files are tracked with Git LFS. Affix implementation remains gated on a reviewed list of actual 4.3.4 spell/effect IDs; the source exposes `sSpellMgr->GetSpellInfo(uint32)` for runtime existence validation, but existence alone is not sufficient. Effect type, aura, target selectors, duration, and trigger behavior must also be checked before an affix is enabled.
