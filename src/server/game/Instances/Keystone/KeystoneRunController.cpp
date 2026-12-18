@@ -5,6 +5,38 @@
 #include "Map.h"
 #include "InstanceScript.h"
 #include "KeystoneRunRules.h"
+#include "GridNotifiers.h"
+
+
+namespace
+{
+    uint32 const KEYSTONE_RAGING_SPELL = 8599;
+    uint32 const KEYSTONE_RAGING_UPDATE_INTERVAL = 1000;
+    float const KEYSTONE_RAGING_HEALTH_THRESHOLD = 30.0f;
+
+    struct KeystoneRagingCreatureCheck
+    {
+        explicit KeystoneRagingCreatureCheck(KeystoneDungeonObjectives const& objectives)
+            : _objectives(objectives) { }
+
+        bool operator()(Creature* creature) const
+        {
+            if (!creature || !creature->isAlive() || !creature->GetDBTableGUIDLow() ||
+                creature->isSummon() || creature->isTrigger() || creature->isTotem() ||
+                creature->isPet() || creature->GetCreatureType() == CREATURE_TYPE_CRITTER ||
+                creature->isSpiritService() || creature->isGuard())
+                return false;
+
+            std::map<uint32, KeystoneCreatureForceData>::const_iterator itr =
+                _objectives.CreatureForces.find(creature->GetEntry());
+            return itr != _objectives.CreatureForces.end() && !itr->second.IsBoss;
+        }
+
+    private:
+        KeystoneDungeonObjectives const& _objectives;
+    };
+}
+
 
 KeystoneRunController::KeystoneRunController(InstanceScript* instance)
     : _runId(0),
@@ -18,7 +50,8 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _instance(instance),
       _lastReportedSecond(0),
       _completionRetryTimer(0),
-      _completionAttemptPending(false)
+      _completionAttemptPending(false),
+      _ragingAffixTimer(0)
 {
 }
 
@@ -119,6 +152,9 @@ bool KeystoneRunController::Update(uint32 diff)
 
     if (stateChanged || checkpointDue)
         Checkpoint();
+
+    if (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME)
+        UpdateRagingAffix(diff);
 
     if (_instance && stateChanged)
     {
@@ -273,6 +309,9 @@ bool KeystoneRunController::Fail()
         return false;
 
     bool const failed = _state.Fail();
+    if (failed)
+        ClearRagingAffix();
+
     if (failed && _instance)
     {
         _instance->DoSendKeystoneMessage("[Keystone] STATE FAILED");
@@ -289,12 +328,73 @@ bool KeystoneRunController::Interrupt()
         return false;
 
     bool const interrupted = _state.Interrupt();
+    if (interrupted)
+        ClearRagingAffix();
+
     if (interrupted && _instance)
     {
         _instance->DoSendKeystoneMessage("[Keystone] STATE INTERRUPTED");
         _instance->DoSendKeystoneMessage("[Keystone] END %u INTERRUPTED", _keystoneLevel);
     }
     return interrupted;
+}
+
+
+void KeystoneRunController::UpdateRagingAffix(uint32 diff)
+{
+    // Raging is the tier-two pilot affix (+7 and above). It is deliberately
+    // limited to audited, database-spawned trash entries for this dungeon.
+    if (!_instance || !_instance->instance || KeystoneGetAffixTier(_keystoneLevel) < 2)
+        return;
+
+    if (diff < KEYSTONE_RAGING_UPDATE_INTERVAL - _ragingAffixTimer)
+    {
+        _ragingAffixTimer += diff;
+        return;
+    }
+
+    _ragingAffixTimer = 0;
+
+    Map::PlayerList const& players = _instance->instance->GetPlayers();
+    for (Map::PlayerList::const_iterator playerItr = players.begin(); playerItr != players.end(); ++playerItr)
+    {
+        Player* player = playerItr->getSource();
+        if (!player || !_roster.CanEnter(player->GetGUIDLow()))
+            continue;
+
+        std::list<Creature*> creatures;
+        KeystoneRagingCreatureCheck check(_objectives);
+        Trinity::CreatureListSearcher<KeystoneRagingCreatureCheck> searcher(player, creatures, check);
+        _instance->instance->VisitAll(player->GetPositionX(), player->GetPositionY(), 100.0f, searcher);
+
+        for (std::list<Creature*>::const_iterator creatureItr = creatures.begin();
+            creatureItr != creatures.end(); ++creatureItr)
+        {
+            Creature* creature = *creatureItr;
+            if (!creature || creature->GetHealthPct() > KEYSTONE_RAGING_HEALTH_THRESHOLD ||
+                creature->HasAura(KEYSTONE_RAGING_SPELL))
+                continue;
+
+            if (creature->AddAura(KEYSTONE_RAGING_SPELL, creature))
+                _ragingAffectedCreatures.insert(creature->GetGUID());
+        }
+    }
+}
+
+void KeystoneRunController::ClearRagingAffix()
+{
+    if (_instance && _instance->instance)
+    {
+        for (std::set<uint64>::const_iterator itr = _ragingAffectedCreatures.begin();
+            itr != _ragingAffectedCreatures.end(); ++itr)
+        {
+            if (Creature* creature = _instance->instance->GetCreature(*itr))
+                creature->RemoveAurasDueToSpell(KEYSTONE_RAGING_SPELL);
+        }
+    }
+
+    _ragingAffectedCreatures.clear();
+    _ragingAffixTimer = 0;
 }
 
 void KeystoneRunController::Checkpoint()
@@ -332,6 +432,9 @@ bool KeystoneRunController::TryComplete()
     _keystoneLevel = resultLevel;
     _depleted = !inTime;
     bool const completed = _state.Complete();
+    if (completed)
+        ClearRagingAffix();
+
     if (completed && _instance)
     {
         _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
