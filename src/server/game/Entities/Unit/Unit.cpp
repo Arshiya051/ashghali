@@ -593,7 +593,7 @@ static KeystoneRunController* GetInstanceKeystoneController(Unit* unit)
         return NULL;
 
     KeystoneRunController* controller = instanceScript->GetKeystoneRunController();
-    return controller && controller->IsScalingActive() ? controller : NULL;
+    return controller && controller->IsRosterLocked() ? controller : NULL;
 }
 
 uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDamage, DamageEffectType damagetype, SpellSchoolMask damageSchoolMask, SpellInfo const* spellProto, bool durabilityLoss, bool splitted)
