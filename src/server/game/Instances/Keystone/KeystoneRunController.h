@@ -43,7 +43,8 @@ public:
 
     bool IsActive() const { return _started && _state.IsActive(); }
     bool IsRosterLocked() const { return _started && _state.GetStatus() != KEYSTONE_RUN_FAILED && _state.GetStatus() != KEYSTONE_RUN_INTERRUPTED; }
-    bool IsScalingActive() const { return IsRosterLocked(); }
+    bool IsScalingActive() const { return _started && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME); }
+    void TrackScaledCreature(Creature* creature);
     KeystoneRunStatus GetStatus() const { return _state.GetStatus(); }
     uint64 GetRunId() const { return _runId; }
     uint32 GetElapsedMs() const { return _state.GetElapsedMs(); }
@@ -57,6 +58,7 @@ private:
     bool TryComplete();
     void UpdateRagingAffix(uint32 diff);
     void ClearRagingAffix();
+    void ClearScaling();
 
     KeystoneRunState _state;
     KeystoneRunRoster _roster;
@@ -78,6 +80,7 @@ private:
     bool _completionAttemptPending;
     uint32 _ragingAffixTimer;
     std::set<uint64> _ragingAffectedCreatures;
+    std::set<uint64> _scaledCreatures;
 };
 
 #endif
