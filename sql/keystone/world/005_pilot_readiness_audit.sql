@@ -24,7 +24,7 @@ SELECT
         WHEN s.ScriptName <> 'item_keystone_pilot' THEN 'SCRIPT_BINDING_CONFLICT'
         ELSE 'OK'
     END AS readiness
-FROM (SELECT 28769 AS item_entry) expected
+FROM (SELECT 1007000 AS item_entry) expected
 LEFT JOIN item_template i ON i.entry = expected.item_entry
 LEFT JOIN item_script_names s ON s.Id = expected.item_entry;
 
@@ -125,6 +125,6 @@ ORDER BY b.map_id, b.difficulty_mask, b.boss_id;
 
 -- 6) Final script/template count summary.
 SELECT
-    (SELECT COUNT(*) FROM item_script_names WHERE Id = 28769 AND ScriptName = 'item_keystone_pilot') AS item_binding_ok,
+    (SELECT COUNT(*) FROM item_script_names WHERE Id = 1007000 AND ScriptName = 'item_keystone_pilot') AS item_binding_ok,
     (SELECT COUNT(*) FROM creature_template WHERE entry = 900001 AND ScriptName = 'npc_keystone_steward' AND (npcflag & 1) <> 0) AS steward_ok,
     (SELECT COUNT(*) FROM characters1.keystone_dungeon_config WHERE map_id IN (645, 725)) AS pilot_config_rows;
