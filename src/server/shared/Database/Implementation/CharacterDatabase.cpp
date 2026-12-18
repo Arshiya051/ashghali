@@ -724,11 +724,13 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
 
     PrepareStatement(CHAR_SEL_KEYSTONE_ITEM,
-        "SELECT map_id, keystone_level, is_depleted, active_run_id FROM character_keystone "
-        "WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
+        "SELECT ck.map_id, ck.keystone_level, ck.is_depleted, ck.active_run_id FROM character_keystone ck "
+        "INNER JOIN item_instance ii ON ii.guid = ck.item_guid AND ii.owner_guid = ck.guid "
+        "WHERE ck.guid = ? AND ck.item_guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_LOCK,
-        "UPDATE character_keystone SET active_run_id = ?, is_depleted = 0 WHERE guid = ? AND item_guid = ? "
-        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL "
+        "UPDATE character_keystone ck SET active_run_id = ?, is_depleted = 0 WHERE ck.guid = ? AND ck.item_guid = ? "
+        "AND ck.map_id = ? AND ck.keystone_level = ? AND ck.active_run_id IS NULL "
+        "AND EXISTS (SELECT 1 FROM item_instance ii WHERE ii.guid = ck.item_guid AND ii.owner_guid = ck.guid) "
         "AND NOT EXISTS (SELECT 1 FROM keystone_runs WHERE map_id = ? AND instance_id = ? "
         "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME'))", CONNECTION_BOTH);
     PrepareStatement(CHAR_SEL_KEYSTONE_LOCK,
@@ -751,8 +753,9 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_UPD_KEYSTONE_COMPLETE_REWARD,
         "UPDATE keystone_runs SET state = 'COMPLETED', finished_at = NOW(), result_level = ?, "
         "elapsed_ms = ?, forces_current = ?, deaths = ?, reward_claimed = 1 "
-        "WHERE run_id = ? AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME', 'COMPLETED') AND reward_claimed = 0 "
-        "AND EXISTS (SELECT 1 FROM character_keystone WHERE guid = ? AND item_guid = ? AND active_run_id = ?)", CONNECTION_BOTH);
+        "WHERE run_id = ? AND state IN ('RUNNING', 'OVERTIME') AND reward_claimed = 0 "
+        "AND EXISTS (SELECT 1 FROM character_keystone ck INNER JOIN item_instance ii ON ii.guid = ck.item_guid AND ii.owner_guid = ck.guid "
+        "WHERE ck.guid = ? AND ck.item_guid = ? AND ck.active_run_id = ?)", CONNECTION_BOTH);
     PrepareStatement(CHAR_UPD_KEYSTONE_COMPLETE_KEY,
         "UPDATE character_keystone SET keystone_level = ?, is_depleted = ?, active_run_id = NULL "
         "WHERE guid = ? AND item_guid = ? AND active_run_id = ? "
@@ -789,8 +792,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "SELECT run_id FROM keystone_active_instances WHERE map_id = ? AND instance_id = ? LIMIT 1", CONNECTION_SYNCH);
     PrepareStatement(CHAR_INS_KEYSTONE_ACTIVE_INSTANCE,
         "INSERT INTO keystone_active_instances (map_id, instance_id, run_id, key_owner_guid, key_item_guid) "
-        "SELECT ?, ?, ?, ?, ? FROM character_keystone WHERE guid = ? AND item_guid = ? "
-        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL "
+        "SELECT ?, ?, ?, ?, ? FROM character_keystone ck INNER JOIN item_instance ii ON ii.guid = ck.item_guid AND ii.owner_guid = ck.guid "
+        "WHERE ck.guid = ? AND ck.item_guid = ? AND ck.map_id = ? AND ck.keystone_level = ? AND ck.active_run_id IS NULL "
         "AND NOT EXISTS (SELECT 1 FROM keystone_runs WHERE map_id = ? AND instance_id = ? "
         "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME'))", CONNECTION_BOTH);
     PrepareStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCE,
