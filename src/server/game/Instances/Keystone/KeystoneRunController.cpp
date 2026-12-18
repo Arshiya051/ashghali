@@ -6,6 +6,7 @@
 #include "InstanceScript.h"
 #include "KeystoneRunRules.h"
 #include "GridNotifiers.h"
+#include "SpellMgr.h"
 
 
 namespace
@@ -344,7 +345,8 @@ void KeystoneRunController::UpdateRagingAffix(uint32 diff)
 {
     // Raging is the tier-two pilot affix (+7 and above). It is deliberately
     // limited to audited, database-spawned trash entries for this dungeon.
-    if (!_instance || !_instance->instance || KeystoneGetAffixTier(_keystoneLevel) < 2)
+    if (!_instance || !_instance->instance || KeystoneGetAffixTier(_keystoneLevel) < 2 ||
+        !sSpellMgr->GetSpellInfo(KEYSTONE_RAGING_SPELL))
         return;
 
     if (diff < KEYSTONE_RAGING_UPDATE_INTERVAL - _ragingAffixTimer)
