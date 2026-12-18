@@ -45,7 +45,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     KeystoneItemRecord keyRecord;
     if (!KeystoneRunRepository::LoadKeystoneForItem(keyOwnerGuid, keyItemGuid, keyRecord) ||
         keyRecord.MapId != mapId || keyRecord.Level != keystoneLevel ||
-        keyRecord.ActiveRunId)
+        keyRecord.IsDepleted || keyRecord.ActiveRunId)
         return false;
 
     if (!KeystoneRunRepository::LoadDungeonObjectives(mapId, difficultyMask, _objectives))
