@@ -78,7 +78,7 @@ public:
             if (!member || member->GetGroup() != group ||
                 member->GetMap() != instanceMap ||
                 member->GetInstanceId() != instanceMap->GetInstanceId() ||
-                !member->GetSession() || !member->IsAlive() || member->IsInCombat() ||
+                !member->GetSession() || !member->isAlive() || member->isInCombat() ||
                 member->GetSession()->GetSecurity() > SEC_PLAYER ||
                 !roster.AddMember(member->GetGUIDLow()))
             {
