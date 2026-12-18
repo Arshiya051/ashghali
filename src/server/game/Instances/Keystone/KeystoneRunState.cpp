@@ -1,0 +1,119 @@
+#include "KeystoneRunState.h"
+
+#include <limits>
+
+KeystoneRunState::KeystoneRunState()
+    : _status(KEYSTONE_RUN_IDLE),
+      _countdownRemainingMs(0),
+      _timeLimitMs(0),
+      _elapsedMs(0)
+{
+}
+
+bool KeystoneRunState::StartCountdown(uint32 countdownMs, uint32 timeLimitMs)
+{
+    if (_status != KEYSTONE_RUN_IDLE || !timeLimitMs)
+        return false;
+
+    _countdownRemainingMs = countdownMs;
+    _timeLimitMs = timeLimitMs;
+    _elapsedMs = 0;
+
+    if (!_countdownRemainingMs)
+        _status = KEYSTONE_RUN_RUNNING;
+    else
+        _status = KEYSTONE_RUN_COUNTDOWN;
+
+    return true;
+}
+
+bool KeystoneRunState::Update(uint32 diff)
+{
+    if (!diff)
+        return false;
+
+    if (_status == KEYSTONE_RUN_COUNTDOWN)
+    {
+        if (diff < _countdownRemainingMs)
+        {
+            _countdownRemainingMs -= diff;
+            return false;
+        }
+
+        uint32 overflow = diff - _countdownRemainingMs;
+        _countdownRemainingMs = 0;
+        _status = KEYSTONE_RUN_RUNNING;
+        AdvanceTimer(overflow);
+        return true;
+    }
+
+    if (_status == KEYSTONE_RUN_RUNNING || _status == KEYSTONE_RUN_OVERTIME)
+    {
+        KeystoneRunStatus previousStatus = _status;
+        AdvanceTimer(diff);
+        return previousStatus != _status;
+    }
+
+    return false;
+}
+
+void KeystoneRunState::AdvanceTimer(uint32 diff)
+{
+    uint32 maxValue = std::numeric_limits<uint32>::max();
+    if (diff > maxValue - _elapsedMs)
+        _elapsedMs = maxValue;
+    else
+        _elapsedMs += diff;
+
+    if (_status == KEYSTONE_RUN_RUNNING && _elapsedMs >= _timeLimitMs)
+        _status = KEYSTONE_RUN_OVERTIME;
+}
+
+bool KeystoneRunState::Complete()
+{
+    if (_status != KEYSTONE_RUN_RUNNING && _status != KEYSTONE_RUN_OVERTIME)
+        return false;
+
+    _status = KEYSTONE_RUN_COMPLETED;
+    return true;
+}
+
+bool KeystoneRunState::Fail()
+{
+    if (!IsActive())
+        return false;
+
+    _status = KEYSTONE_RUN_FAILED;
+    return true;
+}
+
+bool KeystoneRunState::Interrupt()
+{
+    if (!IsActive())
+        return false;
+
+    _status = KEYSTONE_RUN_INTERRUPTED;
+    return true;
+}
+
+uint32 KeystoneRunState::GetTimeRemainingMs() const
+{
+    if (_status != KEYSTONE_RUN_RUNNING || _elapsedMs >= _timeLimitMs)
+        return 0;
+
+    return _timeLimitMs - _elapsedMs;
+}
+
+bool KeystoneRunState::IsActive() const
+{
+    return _status == KEYSTONE_RUN_COUNTDOWN ||
+           _status == KEYSTONE_RUN_RUNNING ||
+           _status == KEYSTONE_RUN_OVERTIME;
+}
+
+bool KeystoneRunState::IsTerminal() const
+{
+    return _status == KEYSTONE_RUN_COMPLETED ||
+           _status == KEYSTONE_RUN_FAILED ||
+           _status == KEYSTONE_RUN_INTERRUPTED;
+}

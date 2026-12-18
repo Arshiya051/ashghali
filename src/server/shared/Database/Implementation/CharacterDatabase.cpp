@@ -674,4 +674,130 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 	PrepareStatement(CHAR_UPD_QUEST_TRACK_COMPLETE_TIME, "UPDATE quest_tracker SET quest_complete_time = NOW() WHERE id = ? AND character_guid = ? ORDER BY quest_accept_time DESC LIMIT 1", CONNECTION_ASYNC);
 	PrepareStatement(CHAR_UPD_QUEST_TRACK_ABANDON_TIME, "UPDATE quest_tracker SET quest_abandon_time = NOW() WHERE id = ? AND character_guid = ? ORDER BY quest_accept_time DESC LIMIT 1", CONNECTION_ASYNC);
  
+
+    // Keystone Pilot - synchronous config read and durable run safety writes.
+    PrepareStatement(CHAR_SEL_KEYSTONE_DUNGEON_CONFIG,
+        "SELECT enabled, time_limit_seconds, required_forces, CAST(health_damage_multiplier_per_level AS DOUBLE), min_keystone_level, max_keystone_level, "
+        "two_upgrade_remaining_percent, three_upgrade_remaining_percent "
+        "FROM keystone_dungeon_config WHERE map_id = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_RUN_SNAPSHOT,
+        "UPDATE keystone_runs SET "
+        "started_at = IF(started_at IS NULL AND ? IN ('RUNNING', 'OVERTIME'), NOW(), started_at), "
+        "state = CASE WHEN state = 'OVERTIME' OR ? = 'OVERTIME' THEN 'OVERTIME' "
+        "WHEN state = 'RUNNING' OR ? = 'RUNNING' THEN 'RUNNING' ELSE 'COUNTDOWN' END, "
+        "elapsed_ms = GREATEST(elapsed_ms, ?), forces_current = GREATEST(forces_current, ?), "
+        "deaths = GREATEST(deaths, ?) WHERE run_id = ? "
+        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
+
+
+    PrepareStatement(CHAR_SEL_KEYSTONE_NEW_RUN_ID,
+        "SELECT UUID_SHORT()", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_RUN_EXISTS,
+        "SELECT run_id FROM keystone_runs WHERE run_id = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_INS_KEYSTONE_RUN,
+        "INSERT INTO keystone_runs (run_id, map_id, instance_id, difficulty, keystone_level, key_owner_guid, key_item_guid, state, time_limit_ms, forces_required) "
+        "SELECT ?, ?, ?, ?, ?, ?, ?, 'COUNTDOWN', ?, ? FROM character_keystone "
+        "WHERE guid = ? AND item_guid = ? AND map_id = ? AND keystone_level = ? "
+        "AND is_depleted = 0 AND active_run_id = ? "
+        "AND EXISTS (SELECT 1 FROM keystone_active_instances WHERE run_id = ? AND map_id = ? AND instance_id = ?)", CONNECTION_BOTH);
+    PrepareStatement(CHAR_INS_KEYSTONE_RUN_MEMBER,
+        "INSERT INTO keystone_run_members (run_id, character_guid, role) "
+        "SELECT ?, ?, ? FROM keystone_runs WHERE run_id = ?", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_RUN_MEMBER_COUNT,
+        "SELECT COUNT(*) FROM keystone_run_members WHERE run_id = ?", CONNECTION_SYNCH);
+
+
+    PrepareStatement(CHAR_SEL_KEYSTONE_BOSSES,
+        "SELECT boss_id, creature_entry FROM keystone_boss_data "
+        "WHERE map_id = ? AND (difficulty_mask & ?) <> 0 ORDER BY boss_id", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_FORCES,
+        "SELECT creature_entry, forces_value, is_boss FROM keystone_creature_forces "
+        "WHERE map_id = ? AND (difficulty_mask & ?) <> 0 ORDER BY creature_entry", CONNECTION_SYNCH);
+
+
+    PrepareStatement(CHAR_UPD_KEYSTONE_RUN_TERMINAL,
+        "UPDATE keystone_runs SET state = ?, finished_at = NOW(), result_level = ?, "
+        "elapsed_ms = ?, forces_current = ?, deaths = ? "
+        "WHERE run_id = ? AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_RUN_STATE,
+        "SELECT state FROM keystone_runs WHERE run_id = ?", CONNECTION_SYNCH);
+
+
+    PrepareStatement(CHAR_SEL_KEYSTONE_ITEM,
+        "SELECT map_id, keystone_level, is_depleted, active_run_id FROM character_keystone "
+        "WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_LOCK,
+        "UPDATE character_keystone SET active_run_id = ?, is_depleted = 0 WHERE guid = ? AND item_guid = ? "
+        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL "
+        "AND NOT EXISTS (SELECT 1 FROM keystone_runs WHERE map_id = ? AND instance_id = ? "
+        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME'))", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_LOCK,
+        "SELECT active_run_id FROM character_keystone WHERE guid = ? AND item_guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_ITEM,
+        "UPDATE character_keystone SET active_run_id = NULL WHERE guid = ? AND item_guid = ? AND active_run_id = ?", CONNECTION_BOTH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_STALE_KEYS,
+        "UPDATE character_keystone ck LEFT JOIN keystone_runs kr ON ck.active_run_id = kr.run_id "
+        "SET ck.active_run_id = NULL WHERE kr.run_id IS NULL OR kr.state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_INTERRUPT_ACTIVE,
+        "UPDATE keystone_runs SET state = 'INTERRUPTED', finished_at = NOW() "
+        "WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_BOTH);
+
+
+    PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_TERMINAL,
+        "UPDATE character_keystone ck INNER JOIN keystone_runs kr ON ck.active_run_id = kr.run_id "
+        "SET ck.active_run_id = NULL WHERE kr.run_id = ? AND kr.state IN ('FAILED', 'INTERRUPTED')", CONNECTION_BOTH);
+
+
+    PrepareStatement(CHAR_UPD_KEYSTONE_COMPLETE_REWARD,
+        "UPDATE keystone_runs SET state = 'COMPLETED', finished_at = NOW(), result_level = ?, "
+        "elapsed_ms = ?, forces_current = ?, deaths = ?, reward_claimed = 1 "
+        "WHERE run_id = ? AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME', 'COMPLETED') AND reward_claimed = 0 "
+        "AND EXISTS (SELECT 1 FROM character_keystone WHERE guid = ? AND item_guid = ? AND active_run_id = ?)", CONNECTION_BOTH);
+    PrepareStatement(CHAR_UPD_KEYSTONE_COMPLETE_KEY,
+        "UPDATE character_keystone SET keystone_level = ?, is_depleted = ?, active_run_id = NULL "
+        "WHERE guid = ? AND item_guid = ? AND active_run_id = ? "
+        "AND EXISTS (SELECT 1 FROM keystone_runs WHERE run_id = ? AND state = 'COMPLETED' AND reward_claimed = 1)", CONNECTION_BOTH);
+    PrepareStatement(CHAR_INS_KEYSTONE_BEST_RUN,
+        "INSERT INTO keystone_best_runs (character_guid, map_id, best_level, best_time_ms, completed_at) "
+        "SELECT m.character_guid, r.map_id, ?, ?, NOW() FROM keystone_run_members m "
+        "INNER JOIN keystone_runs r ON r.run_id = m.run_id "
+        "WHERE m.run_id = ? AND r.state = 'COMPLETED' AND r.reward_claimed = 1 "
+        "ON DUPLICATE KEY UPDATE "
+        "completed_at = IF(VALUES(best_level) > best_level OR (VALUES(best_level) = best_level AND VALUES(best_time_ms) < best_time_ms), VALUES(completed_at), completed_at), "
+        "best_time_ms = IF(VALUES(best_level) > best_level, VALUES(best_time_ms), IF(VALUES(best_level) = best_level, LEAST(best_time_ms, VALUES(best_time_ms)), best_time_ms)), "
+        "best_level = GREATEST(best_level, VALUES(best_level))", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_REWARD_VERIFY,
+        "SELECT state, reward_claimed FROM keystone_runs WHERE run_id = ?", CONNECTION_SYNCH);
+
+
+    PrepareStatement(CHAR_SEL_KEYSTONE_SCHEMA_READY,
+        "SELECT "
+        "(SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() "
+        "AND table_name IN ('character_keystone', 'keystone_runs', 'keystone_run_members', "
+        "'keystone_dungeon_config', 'keystone_boss_data', 'keystone_creature_forces', 'keystone_best_runs', 'keystone_active_instances')) = 8 "
+        "AND "
+        "(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND "
+        "((table_name = 'character_keystone' AND column_name = 'active_run_id') OR "
+        "(table_name = 'keystone_runs' AND column_name IN ('key_owner_guid', 'key_item_guid', 'reward_claimed')) OR "
+        "(table_name = 'keystone_dungeon_config' AND column_name IN ('two_upgrade_remaining_percent', 'three_upgrade_remaining_percent')) OR "
+        "(table_name IN ('keystone_boss_data', 'keystone_creature_forces') AND column_name = 'difficulty_mask'))) = 8", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_ACTIVE_RUN_COUNT,
+        "SELECT COUNT(*) FROM keystone_runs WHERE state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME')", CONNECTION_SYNCH);
+
+
+    PrepareStatement(CHAR_SEL_KEYSTONE_ACTIVE_INSTANCE,
+        "SELECT run_id FROM keystone_active_instances WHERE map_id = ? AND instance_id = ? LIMIT 1", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_INS_KEYSTONE_ACTIVE_INSTANCE,
+        "INSERT INTO keystone_active_instances (map_id, instance_id, run_id, key_owner_guid, key_item_guid) "
+        "SELECT ?, ?, ?, ?, ? FROM character_keystone WHERE guid = ? AND item_guid = ? "
+        "AND map_id = ? AND keystone_level = ? AND active_run_id IS NULL "
+        "AND NOT EXISTS (SELECT 1 FROM keystone_runs WHERE map_id = ? AND instance_id = ? "
+        "AND state IN ('COUNTDOWN', 'RUNNING', 'OVERTIME'))", CONNECTION_BOTH);
+    PrepareStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCE,
+        "DELETE FROM keystone_active_instances WHERE run_id = ?", CONNECTION_BOTH);
+    PrepareStatement(CHAR_DEL_KEYSTONE_ACTIVE_INSTANCES,
+        "DELETE FROM keystone_active_instances", CONNECTION_BOTH);
+    PrepareStatement(CHAR_SEL_KEYSTONE_ACTIVE_INSTANCE_COUNT,
+        "SELECT COUNT(*) FROM keystone_active_instances", CONNECTION_SYNCH);
+
 }

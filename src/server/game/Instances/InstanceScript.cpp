@@ -17,11 +17,13 @@
  */
 
 #include "Creature.h"
+#include "Chat.h"
 #include "CreatureAI.h"
 #include "DatabaseEnv.h"
 #include "GameObject.h"
 #include "Group.h"
 #include "InstanceScript.h"
+#include "Keystone/KeystoneRunController.h"
 #include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
@@ -32,6 +34,68 @@
 #include "Guild.h"
 
 class Guild;
+
+
+InstanceScript::InstanceScript(Map* map)
+    : instance(map), completedEncounters(0), keystoneController(new KeystoneRunController(this))
+{
+}
+
+InstanceScript::~InstanceScript()
+{
+    if (keystoneController && keystoneController->IsActive())
+        keystoneController->Interrupt();
+
+    delete keystoneController;
+}
+
+void InstanceScript::DoSendKeystoneMessage(char const* format, ...)
+{
+    Map::PlayerList const& players = instance->GetPlayers();
+    if (players.isEmpty())
+        return;
+
+    va_list ap;
+    va_start(ap, format);
+    char buffer[1024];
+    vsnprintf(buffer, sizeof(buffer), format, ap);
+    va_end(ap);
+
+    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+        if (Player* player = itr->getSource())
+            if (player->GetSession())
+                ChatHandler(player->GetSession()).SendSysMessage(buffer);
+}
+
+void InstanceScript::UpdateKeystone(uint32 diff)
+{
+    if (keystoneController)
+        keystoneController->Update(diff);
+}
+
+void InstanceScript::OnKeystoneCreatureKill(Creature* creature, Unit* /*killer*/, Player* creditedPlayer)
+{
+    if (keystoneController)
+        keystoneController->OnCreatureKill(creature, creditedPlayer);
+}
+
+void InstanceScript::OnKeystoneBossStateChange(uint32 bossId, EncounterState state)
+{
+    if (keystoneController)
+        keystoneController->OnBossStateChange(bossId, state == DONE);
+}
+
+void InstanceScript::OnKeystonePlayerDeath(Player* deadPlayer)
+{
+    if (keystoneController)
+        keystoneController->OnPlayerDeath(deadPlayer);
+}
+
+void InstanceScript::OnKeystonePlayerEnter(Player* player)
+{
+    if (keystoneController)
+        keystoneController->OnPlayerEnter(player);
+}
 
 void InstanceScript::SaveToDB()
 {
@@ -239,6 +303,8 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
 
             bossInfo->state = state;
             SaveToDB();
+            if (state == DONE)
+                OnKeystoneBossStateChange(id, state);
         }
 
         for (uint32 type = 0; type < MAX_DOOR_TYPES; ++type)

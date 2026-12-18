@@ -24,6 +24,7 @@
 #include "Common.h"
 #include "Memory.h"
 #include "DatabaseEnv.h"
+#include "Keystone/KeystoneRunRepository.h"
 #include "Config.h"
 #include "SystemConfig.h"
 #include "Log.h"
@@ -1439,6 +1440,14 @@ void World::SetInitialWorldSettings()
     PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_OLD_CORPSES);
     stmt->setUInt32(0, 3 * DAY);
     CharacterDatabase.Execute(stmt);
+
+    // Mark any run left active by a previous process as interrupted before
+    // instances are created. The repository first checks for the additive
+    // Keystone schema, so realms that have not installed it remain unaffected.
+    if (KeystoneRunRepository::InterruptStaleActiveRuns())
+        sLog->outInfo(LOG_FILTER_SERVER_LOADING, "Keystone startup recovery completed.");
+    else
+        sLog->outInfo(LOG_FILTER_SERVER_LOADING, "Keystone schema is not installed or startup recovery could not be verified; Keystone activation will remain unavailable.");
 
     ///- Load the DBC files
     sLog->outInfo(LOG_FILTER_SERVER_LOADING, "Initialize data stores...");

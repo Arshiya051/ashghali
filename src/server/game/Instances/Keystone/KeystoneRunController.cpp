@@ -1,0 +1,331 @@
+#include "KeystoneRunController.h"
+
+#include "Creature.h"
+#include "Player.h"
+#include "Map.h"
+#include "InstanceScript.h"
+#include "KeystoneRunRules.h"
+
+KeystoneRunController::KeystoneRunController(InstanceScript* instance)
+    : _runId(0),
+      _checkpointTimer(0),
+      _keystoneLevel(0),
+      _scalingMultiplier(1.0f),
+      _keyOwnerGuid(0),
+      _keyItemGuid(0),
+      _started(false),
+      _depleted(false),
+      _instance(instance),
+      _lastReportedSecond(0),
+      _completionRetryTimer(0),
+      _completionAttemptPending(false)
+{
+}
+
+float KeystoneRunController::GetScalingMultiplier() const
+{
+    return IsScalingActive() ? _scalingMultiplier : 1.0f;
+}
+
+bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
+    uint8 difficultyMask, uint8 keystoneLevel, uint32 keyOwnerGuid, uint32 keyItemGuid,
+    KeystoneRunRoster const& roster)
+{
+    if (_started || _state.GetStatus() != KEYSTONE_RUN_IDLE ||
+        (mapId != 645 && mapId != 725) ||
+        !roster.IsFrozen() || roster.GetMemberCount() != KeystoneRunRoster::MAX_MEMBERS)
+        return false;
+
+    if (!KeystoneRunRepository::LoadDungeonConfig(mapId, _config) ||
+        !_config.Enabled ||
+        keystoneLevel < _config.MinKeystoneLevel ||
+        keystoneLevel > _config.MaxKeystoneLevel)
+        return false;
+
+    KeystoneItemRecord keyRecord;
+    if (!KeystoneRunRepository::LoadKeystoneForItem(keyOwnerGuid, keyItemGuid, keyRecord) ||
+        keyRecord.MapId != mapId || keyRecord.Level != keystoneLevel ||
+        keyRecord.ActiveRunId)
+        return false;
+
+    if (!KeystoneRunRepository::LoadDungeonObjectives(mapId, difficultyMask, _objectives))
+        return false;
+
+    if (!_instance || _instance->IsKeystoneEncounterInProgress())
+        return false;
+
+    for (std::map<uint8, uint32>::const_iterator itr = _objectives.BossEntries.begin();
+        itr != _objectives.BossEntries.end(); ++itr)
+        if (_instance->IsKeystoneBossCompleted(itr->first))
+            return false;
+
+    uint8 const bossCount = uint8(_objectives.BossEntries.size());
+    _progress = KeystoneRunProgress(bossCount, _config.RequiredForces);
+    if (!_progress.IsValid())
+        return false;
+
+    uint32 const timeLimitMs = uint32(_config.TimeLimitSeconds) * 1000;
+
+    uint64 createdRunId = 0;
+    if (!KeystoneRunRepository::CreateRun(mapId, instanceId, difficulty,
+        keystoneLevel, timeLimitMs, _config.RequiredForces,
+        keyOwnerGuid, keyItemGuid, roster, createdRunId))
+        return false;
+
+    if (!_state.StartCountdown(10000, timeLimitMs))
+    {
+        KeystoneRunRepository::TerminalizeRun(createdRunId, KEYSTONE_RUN_INTERRUPTED, false, 0);
+        return false;
+    }
+
+    _roster = roster;
+    _runId = createdRunId;
+    _keystoneLevel = keystoneLevel;
+    _scalingMultiplier = KeystoneCalculateScalingMultiplier(
+        _config.HealthDamageMultiplierPerLevel, _keystoneLevel);
+    _keyOwnerGuid = keyOwnerGuid;
+    _keyItemGuid = keyItemGuid;
+    _checkpointTimer = 0;
+    _lastReportedSecond = 0;
+    _completionRetryTimer = 0;
+    _completionAttemptPending = false;
+    _started = true;
+
+    if (_instance && _instance->instance)
+    {
+        _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
+            _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
+        _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
+    }
+    return true;
+}
+
+bool KeystoneRunController::Update(uint32 diff)
+{
+    if (!IsActive() || !diff)
+        return false;
+
+    KeystoneRunStatus const previousStatus = _state.GetStatus();
+    bool const stateChanged = _state.Update(diff);
+    bool checkpointDue = false;
+
+    if (diff >= 5000 - _checkpointTimer)
+    {
+        _checkpointTimer = 0;
+        checkpointDue = true;
+    }
+    else
+        _checkpointTimer += diff;
+
+    if (stateChanged || checkpointDue)
+        Checkpoint();
+
+    if (_instance && stateChanged)
+    {
+        if (previousStatus == KEYSTONE_RUN_COUNTDOWN && _state.GetStatus() == KEYSTONE_RUN_RUNNING)
+            _instance->DoSendKeystoneMessage("[Keystone] STATE RUNNING");
+        else if (_state.GetStatus() == KEYSTONE_RUN_OVERTIME)
+            _instance->DoSendKeystoneMessage("[Keystone] STATE OVERTIME");
+    }
+
+    if (_instance && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME))
+    {
+        uint32 const elapsedSecond = _state.GetElapsedMs() / 1000;
+        if (elapsedSecond != _lastReportedSecond)
+        {
+            _lastReportedSecond = elapsedSecond;
+            uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
+            if (forcesPercent > 100)
+                forcesPercent = 100;
+            _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u %u %u",
+                elapsedSecond, uint32(forcesPercent), uint32(_progress.GetDeaths()),
+                uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()));
+        }
+    }
+
+    bool completionRetryDue = false;
+    if (_progress.IsComplete())
+    {
+        // Objective callbacks can occur during Map::Update. Defer the first
+        // completion decision until this controller tick has advanced the
+        // timer, so a kill on the timer boundary cannot be rewarded in-time
+        // using the previous tick's elapsed value.
+        if (_completionAttemptPending)
+        {
+            _completionAttemptPending = false;
+            _completionRetryTimer = 0;
+            completionRetryDue = true;
+        }
+        else if (diff >= 5000 - _completionRetryTimer)
+        {
+            _completionRetryTimer = 0;
+            completionRetryDue = true;
+        }
+        else
+            _completionRetryTimer += diff;
+    }
+    else
+    {
+        _completionRetryTimer = 0;
+        _completionAttemptPending = false;
+    }
+
+    return (completionRetryDue && TryComplete()) || stateChanged;
+}
+
+bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedPlayer)
+{
+    if (!IsActive() || !creature || !creditedPlayer ||
+        (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
+        !_roster.CanEnter(creditedPlayer->GetGUIDLow()))
+        return false;
+
+    std::map<uint32, KeystoneCreatureForceData>::const_iterator itr =
+        _objectives.CreatureForces.find(creature->GetEntry());
+    if (itr == _objectives.CreatureForces.end())
+        return false;
+
+    if (!_creatureCredit.Credit(creature->GetGUID(), itr->second.Value, _progress))
+        return false;
+
+    _completionAttemptPending = _progress.IsComplete();
+    _completionRetryTimer = 0;
+    Checkpoint();
+    return true;
+}
+
+bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
+{
+    if (!IsActive() || !isDone || bossId >= 32 ||
+        (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
+        _objectives.BossEntries.find(uint8(bossId)) == _objectives.BossEntries.end())
+        return false;
+
+    if (!_progress.MarkBossComplete(uint8(bossId)))
+        return false;
+
+    _completionAttemptPending = _progress.IsComplete();
+    _completionRetryTimer = 0;
+    Checkpoint();
+    return true;
+}
+
+
+
+void KeystoneRunController::OnPlayerEnter(Player* player)
+{
+    if (!IsActive() || !player || !_roster.CanEnter(player->GetGUIDLow()) || !_instance || !_instance->instance)
+        return;
+
+    _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
+        _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
+    _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
+
+    char const* stateName = "COUNTDOWN";
+    if (_state.GetStatus() == KEYSTONE_RUN_RUNNING)
+        stateName = "RUNNING";
+    else if (_state.GetStatus() == KEYSTONE_RUN_OVERTIME)
+        stateName = "OVERTIME";
+    else if (_state.GetStatus() == KEYSTONE_RUN_COMPLETED)
+        stateName = "COMPLETED";
+    _instance->DoSendKeystoneMessage("[Keystone] STATE %s", stateName);
+
+    uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
+    if (forcesPercent > 100)
+        forcesPercent = 100;
+    _lastReportedSecond = _state.GetElapsedMs() / 1000;
+    _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u %u %u",
+        _lastReportedSecond, uint32(forcesPercent), uint32(_progress.GetDeaths()),
+        uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()));
+
+    if (_state.GetStatus() == KEYSTONE_RUN_COMPLETED)
+        _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
+            _keystoneLevel, _depleted ? "DEPLETED" : "COMPLETED");
+}
+
+bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
+{
+    if (!IsActive() || !deadPlayer ||
+        (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
+        !_roster.CanEnter(deadPlayer->GetGUIDLow()) || !_progress.AddDeath())
+        return false;
+
+    Checkpoint();
+    return true;
+}
+
+bool KeystoneRunController::Fail()
+{
+    if (!IsActive() || !KeystoneRunRepository::TerminalizeRun(
+        _runId, KEYSTONE_RUN_FAILED, false, 0, _state.GetElapsedMs(),
+        _progress.GetCurrentForces(), _progress.GetDeaths()))
+        return false;
+
+    bool const failed = _state.Fail();
+    if (failed && _instance)
+    {
+        _instance->DoSendKeystoneMessage("[Keystone] STATE FAILED");
+        _instance->DoSendKeystoneMessage("[Keystone] END %u FAILED", _keystoneLevel);
+    }
+    return failed;
+}
+
+bool KeystoneRunController::Interrupt()
+{
+    if (!IsActive() || !KeystoneRunRepository::TerminalizeRun(
+        _runId, KEYSTONE_RUN_INTERRUPTED, false, 0, _state.GetElapsedMs(),
+        _progress.GetCurrentForces(), _progress.GetDeaths()))
+        return false;
+
+    bool const interrupted = _state.Interrupt();
+    if (interrupted && _instance)
+    {
+        _instance->DoSendKeystoneMessage("[Keystone] STATE INTERRUPTED");
+        _instance->DoSendKeystoneMessage("[Keystone] END %u INTERRUPTED", _keystoneLevel);
+    }
+    return interrupted;
+}
+
+void KeystoneRunController::Checkpoint()
+{
+    if (IsActive())
+        KeystoneRunRepository::SaveRunSnapshot(_runId, _state,
+            _progress.GetCurrentForces(), _progress.GetDeaths());
+}
+
+bool KeystoneRunController::TryComplete()
+{
+    if (!IsActive() || !_progress.IsComplete() ||
+        (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME))
+        return false;
+
+    bool const inTime = _state.GetStatus() == KEYSTONE_RUN_RUNNING;
+    uint8 resultLevel = _keystoneLevel;
+    uint8 bestLevel = 0;
+
+    if (inTime)
+    {
+        uint32 const timeLimitMs = uint32(_config.TimeLimitSeconds) * 1000;
+        resultLevel = KeystoneCalculateUpgradeLevel(_keystoneLevel,
+            _state.GetTimeRemainingMs(), timeLimitMs,
+            _config.TwoUpgradeRemainingPercent, _config.ThreeUpgradeRemainingPercent,
+            _config.MaxKeystoneLevel);
+        bestLevel = resultLevel;
+    }
+
+    if (!KeystoneRunRepository::CompleteRunWithReward(_runId, _keyOwnerGuid, _keyItemGuid,
+        resultLevel, !inTime, _state.GetElapsedMs(), _progress.GetCurrentForces(),
+        _progress.GetDeaths(), bestLevel))
+        return false;
+
+    _keystoneLevel = resultLevel;
+    _depleted = !inTime;
+    bool const completed = _state.Complete();
+    if (completed && _instance)
+    {
+        _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
+        _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
+            _keystoneLevel, _depleted ? "DEPLETED" : "COMPLETED");
+    }
+    return completed;
+}

@@ -26,6 +26,7 @@
 #include "GridStates.h"
 #include "Group.h"
 #include "InstanceScript.h"
+#include "Keystone/KeystoneRunController.h"
 #include "LFGMgr.h"
 #include "MapInstanced.h"
 #include "MapManager.h"
@@ -2366,7 +2367,19 @@ bool InstanceMap::CanEnter(Player* player)
         return false;
     }
 
-    // allow GM's to enter
+    // Active Keystone instances are locked to their immutable five-player roster.
+    // This check intentionally precedes the normal GM bypass.
+    bool const keystoneRosterLocked = i_data && i_data->GetKeystoneRunController() &&
+        i_data->GetKeystoneRunController()->IsRosterLocked();
+    bool const keystoneRosterMember = keystoneRosterLocked &&
+        i_data->GetKeystoneRunController()->GetRoster().CanEnter(player->GetGUIDLow());
+    if (keystoneRosterLocked && !keystoneRosterMember)
+    {
+        player->SendTransferAborted(GetId(), TRANSFER_ABORT_MAX_PLAYERS);
+        return false;
+    }
+
+    // allow GM's to enter only when no active Keystone roster lock rejects them
     if (player->isGameMaster())
         return Map::CanEnter(player);
 
@@ -2391,27 +2404,30 @@ bool InstanceMap::CanEnter(Player* player)
     // cannot enter if instance is in use by another party/soloer that have a
     // permanent save in the same instance id
 
-    PlayerList const &playerList = GetPlayers();
+    if (!keystoneRosterMember)
+    {
+        PlayerList const &playerList = GetPlayers();
 
-    if (!playerList.isEmpty())
-        for (PlayerList::const_iterator i = playerList.begin(); i != playerList.end(); ++i)
-            if (Player* iPlayer = i->getSource())
-            {
-                if (iPlayer->isGameMaster()) // bypass GMs
-                    continue;
-                if (!player->GetGroup()) // player has not group and there is someone inside, deny entry
+        if (!playerList.isEmpty())
+            for (PlayerList::const_iterator i = playerList.begin(); i != playerList.end(); ++i)
+                if (Player* iPlayer = i->getSource())
                 {
-                    player->SendTransferAborted(GetId(), TRANSFER_ABORT_MAX_PLAYERS);
-                    return false;
+                    if (iPlayer->isGameMaster()) // bypass GMs
+                        continue;
+                    if (!player->GetGroup()) // player has not group and there is someone inside, deny entry
+                    {
+                        player->SendTransferAborted(GetId(), TRANSFER_ABORT_MAX_PLAYERS);
+                        return false;
+                    }
+                    // player inside instance has no group or his groups is different to entering player's one, deny entry
+                    if (!iPlayer->GetGroup() || iPlayer->GetGroup() != player->GetGroup())
+                    {
+                        player->SendTransferAborted(GetId(), TRANSFER_ABORT_MAX_PLAYERS);
+                        return false;
+                    }
+                    break;
                 }
-                // player inside instance has no group or his groups is different to entering player's one, deny entry
-                if (!iPlayer->GetGroup() || iPlayer->GetGroup() != player->GetGroup())
-                {
-                    player->SendTransferAborted(GetId(), TRANSFER_ABORT_MAX_PLAYERS);
-                    return false;
-                }
-                break;
-            }
+    }
 
     return Map::CanEnter(player);
 }
@@ -2533,7 +2549,10 @@ bool InstanceMap::AddPlayerToMap(Player* player)
     Map::AddPlayerToMap(player);
 
     if (i_data)
+    {
         i_data->OnPlayerEnter(player);
+        i_data->OnKeystonePlayerEnter(player);
+    }
 
     return true;
 }
@@ -2543,7 +2562,10 @@ void InstanceMap::Update(const uint32 t_diff)
     Map::Update(t_diff);
 
     if (i_data)
+    {
         i_data->Update(t_diff);
+        i_data->UpdateKeystone(t_diff);
+    }
 }
 
 void InstanceMap::RemovePlayerFromMap(Player* player, bool remove)

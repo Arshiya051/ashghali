@@ -195,6 +195,20 @@ public:
             return false;
         }
 
+        bool IsKeystoneEncounterInProgress() const
+        {
+            for (uint8 i = 0; i < ENCOUNTERS; ++i)
+                if (uiEncounter[i] == IN_PROGRESS)
+                    return true;
+
+            return false;
+        }
+
+        bool IsKeystoneBossCompleted(uint32 bossId) const
+        {
+            return bossId < ENCOUNTERS && uiEncounter[bossId] == DONE;
+        }
+
         void OnCreatureCreate(Creature* creature)
         {
             switch (creature->GetEntry())
@@ -245,19 +259,44 @@ public:
             switch (type)
             {
                 case DATA_ROMOGG_BONECRUSHER_EVENT:
-                    uiEncounter[0] = data;
+                    {
+                        bool const completed = data == DONE && uiEncounter[0] != DONE;
+                        uiEncounter[0] = data;
+                        if (completed)
+                            OnKeystoneBossStateChange(0, DONE);
+                    }
                     break;
                 case DATA_CORLA_EVENT:
-                    uiEncounter[1] = data;
+                    {
+                        bool const completed = data == DONE && uiEncounter[1] != DONE;
+                        uiEncounter[1] = data;
+                        if (completed)
+                            OnKeystoneBossStateChange(1, DONE);
+                    }
                     break;
                 case DATA_KARSH_STEELBENDER_EVENT:
-                    uiEncounter[2] = data;
+                    {
+                        bool const completed = data == DONE && uiEncounter[2] != DONE;
+                        uiEncounter[2] = data;
+                        if (completed)
+                            OnKeystoneBossStateChange(2, DONE);
+                    }
                     break;
                 case DATA_BEAUTY_EVENT:
-                    uiEncounter[3] = data;
+                    {
+                        bool const completed = data == DONE && uiEncounter[3] != DONE;
+                        uiEncounter[3] = data;
+                        if (completed)
+                            OnKeystoneBossStateChange(3, DONE);
+                    }
                     break;
                 case DATA_ASCENDANT_LORD_OBSIDIUS_EVENT:
-                    uiEncounter[4] = data;
+                    {
+                        bool const completed = data == DONE && uiEncounter[4] != DONE;
+                        uiEncounter[4] = data;
+                        if (completed)
+                            OnKeystoneBossStateChange(4, DONE);
+                    }
                     break;
             }
             if (data == DONE)

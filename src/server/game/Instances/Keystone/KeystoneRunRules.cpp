@@ -1,0 +1,51 @@
+#include "KeystoneRunRules.h"
+
+float KeystoneCalculateScalingMultiplier(float multiplierPerLevel, uint8 keystoneLevel)
+{
+    if (multiplierPerLevel < 1.0f || keystoneLevel <= 2)
+        return 1.0f;
+
+    float multiplier = 1.0f;
+    for (uint8 level = 2; level < keystoneLevel; ++level)
+        multiplier *= multiplierPerLevel;
+
+    return multiplier;
+}
+
+uint8 KeystoneGetAffixTier(uint8 keystoneLevel)
+{
+    if (keystoneLevel >= 10)
+        return 3;
+    if (keystoneLevel >= 7)
+        return 2;
+    if (keystoneLevel >= 4)
+        return 1;
+    return 0;
+}
+
+uint8 KeystoneCalculateUpgradeLevel(uint8 keyLevel, uint32 remainingMs,
+    uint32 timeLimitMs, uint8 twoUpgradeRemainingPercent,
+    uint8 threeUpgradeRemainingPercent, uint8 maxLevel)
+{
+    if (!keyLevel || !timeLimitMs || maxLevel < keyLevel ||
+        !twoUpgradeRemainingPercent || twoUpgradeRemainingPercent > 100 ||
+        threeUpgradeRemainingPercent < twoUpgradeRemainingPercent ||
+        threeUpgradeRemainingPercent > 100)
+        return keyLevel;
+
+    uint64 remainingPercent = uint64(remainingMs) * 100 / timeLimitMs;
+    if (remainingPercent > 100)
+        remainingPercent = 100;
+
+    uint8 upgrades = 1;
+    if (remainingPercent >= threeUpgradeRemainingPercent)
+        upgrades = 3;
+    else if (remainingPercent >= twoUpgradeRemainingPercent)
+        upgrades = 2;
+
+    uint16 resultLevel = uint16(keyLevel) + upgrades;
+    if (resultLevel > maxLevel)
+        resultLevel = maxLevel;
+
+    return uint8(resultLevel);
+}

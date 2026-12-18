@@ -33,6 +33,7 @@
 #include "Group.h"
 #include "InstanceSaveMgr.h"
 #include "InstanceScript.h"
+#include "Keystone/KeystoneRunController.h"
 #include "Log.h"
 #include "MapManager.h"
 #include "MoveSpline.h"
@@ -61,6 +62,8 @@
 #include "World.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+
+#include <limits>
 #include "MovementStructures.h"
 #include "InfoMgr.h"
 
@@ -580,10 +583,51 @@ void Unit::DealDamageMods(Unit* victim, uint32 &damage, uint32* absorb)
     }
 }
 
+static KeystoneRunController* GetInstanceKeystoneController(Unit* unit)
+{
+    if (!unit)
+        return NULL;
+
+    InstanceScript* instanceScript = unit->GetInstanceScript();
+    if (!instanceScript)
+        return NULL;
+
+    KeystoneRunController* controller = instanceScript->GetKeystoneRunController();
+    return controller && controller->IsScalingActive() ? controller : NULL;
+}
+
 uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDamage, DamageEffectType damagetype, SpellSchoolMask damageSchoolMask, SpellInfo const* spellProto, bool durabilityLoss, bool splitted)
 {
     if (!victim)
         return 0;
+
+    KeystoneRunController* attackerRun = GetInstanceKeystoneController(this);
+    KeystoneRunController* victimRun = GetInstanceKeystoneController(victim);
+    if ((attackerRun && attackerRun->GetStatus() == KEYSTONE_RUN_COUNTDOWN) ||
+        (victimRun && victimRun->GetStatus() == KEYSTONE_RUN_COUNTDOWN))
+        return 0;
+
+    // Scale NPC creature health lazily for already-loaded mobs, and scale all
+    // creature outgoing damage centrally so melee and spell damage share a rule.
+    if (attackerRun)
+        if (Creature* attackerCreature = ToCreature())
+            if (!attackerCreature->GetCharmerOrOwnerPlayerOrPlayerItself())
+            {
+                float const multiplier = attackerRun->GetScalingMultiplier();
+                attackerCreature->ApplyKeystoneScaling(multiplier);
+
+                if (multiplier > 1.0f && damagetype != NODAMAGE && !splitted)
+                {
+                    double const scaledDamage = double(damage) * multiplier;
+                    uint64 const maxDamage = std::numeric_limits<uint32>::max();
+                    damage = scaledDamage >= double(maxDamage) ? uint32(maxDamage) : uint32(scaledDamage);
+                }
+            }
+
+    if (victimRun)
+        if (Creature* victimCreature = victim->ToCreature())
+            if (!victimCreature->GetCharmerOrOwnerPlayerOrPlayerItself())
+                victimCreature->ApplyKeystoneScaling(victimRun->GetScalingMultiplier());
 
     if (victim->IsAIEnabled && !victim->GetAI())
     {
@@ -16536,6 +16580,7 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
 		
     // find player: owner of controlled `this` or `this` itself maybe
     Player* player = GetCharmerOrOwnerPlayerOrPlayerItself();
+    Player* keystoneCreditedPlayer = player;
     Creature* creature = victim->ToCreature();
 
     bool isRewardAllowed = true;
@@ -16735,6 +16780,13 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
             if (InstanceScript* encounterInstance = creature->GetInstanceScript())
                 encounterInstance->UpdateEncounterState(ENCOUNTER_CREDIT_KILL_CREATURE, creature->GetEntry(), creature);
 
+        // Keystone kill event is routed through the owning InstanceScript for
+        // every responsible player, including controlled units and pets.
+        if (creature->GetInstanceId() && isRewardAllowed &&
+            keystoneCreditedPlayer && keystoneCreditedPlayer != victim)
+            if (InstanceScript* keystoneInstance = creature->GetInstanceScript())
+                keystoneInstance->OnKeystoneCreatureKill(creature, this, keystoneCreditedPlayer);
+
         // Dungeon specific stuff, only applies to players killing creatures
         if (creature->GetInstanceId())
         {
@@ -16810,6 +16862,14 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
         if (Player* killed = victim->ToPlayer())
             sScriptMgr->OnPlayerKilledByCreature(killerCre, killed);
     }
+
+    // Count deaths only through the owning instance and let its Keystone
+    // controller filter against the frozen roster and active run state.
+    if (!spiritOfRedemption)
+        if (Player* deadPlayer = victim->ToPlayer())
+            if (deadPlayer->GetInstanceId())
+                if (InstanceScript* keystoneInstance = deadPlayer->GetInstanceScript())
+                    keystoneInstance->OnKeystonePlayerDeath(deadPlayer);
 }
 
 void Unit::SetControlled(bool apply, UnitState state)

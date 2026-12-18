@@ -36,6 +36,7 @@ class Unit;
 class Player;
 class GameObject;
 class Creature;
+class KeystoneRunController;
 
 typedef std::set<GameObject*> DoorSet;
 typedef std::set<Creature*> MinionSet;
@@ -135,9 +136,9 @@ typedef std::map<uint32 /*entry*/, MinionInfo> MinionInfoMap;
 class InstanceScript : public ZoneScript
 {
     public:
-        explicit InstanceScript(Map* map) : instance(map), completedEncounters(0) {}
+        explicit InstanceScript(Map* map);
 
-        virtual ~InstanceScript() {}
+        virtual ~InstanceScript();
 
         Map* instance;
 
@@ -157,12 +158,25 @@ class InstanceScript : public ZoneScript
         //Used by the map's CanEnter function.
         //This is to prevent players from entering during boss encounters.
         virtual bool IsEncounterInProgress() const;
+        virtual bool IsKeystoneEncounterInProgress() const { return IsEncounterInProgress(); }
+        virtual bool IsKeystoneBossCompleted(uint32 bossId) const { return GetBossState(bossId) == DONE; }
 
         //Called when a player successfully enters the instance.
         virtual void OnPlayerEnter(Player* /*player*/) {}
 
         //Called when a player leaves the instance.
         virtual void OnPlayerLeave(Player* /*player*/) {}
+
+        // Called once for an instance creature death, including pet/owner kills.
+        virtual void OnKeystoneCreatureKill(Creature* creature, Unit* killer, Player* creditedPlayer);
+        // Called once when an instance encounter changes to DONE.
+        virtual void OnKeystoneBossStateChange(uint32 bossId, EncounterState state);
+        virtual void OnKeystonePlayerDeath(Player* deadPlayer);
+        void OnKeystonePlayerEnter(Player* player);
+
+        KeystoneRunController* GetKeystoneRunController() const { return keystoneController; }
+        void UpdateKeystone(uint32 diff);
+        void DoSendKeystoneMessage(char const* format, ...);
 
         //Handle open / close objects
         //use HandleGameObject(0, boolen, GO); in OnObjectCreate in instance scripts
@@ -253,6 +267,7 @@ class InstanceScript : public ZoneScript
         DoorInfoMap doors;
         MinionInfoMap minions;
         uint32 completedEncounters; // completed encounter mask, bit indexes are DungeonEncounter.dbc boss numbers, used for packets
+        KeystoneRunController* keystoneController;
 };
 
 template<class AI, class T>
