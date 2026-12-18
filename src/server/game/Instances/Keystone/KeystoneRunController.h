@@ -15,6 +15,8 @@
 #include "KeystoneRunRoster.h"
 #include "KeystoneRunState.h"
 
+#include <set>
+
 class Creature;
 class Player;
 class InstanceScript;
@@ -53,6 +55,8 @@ public:
 private:
     void Checkpoint();
     bool TryComplete();
+    void UpdateRagingAffix(uint32 diff);
+    void ClearRagingAffix();
 
     KeystoneRunState _state;
     KeystoneRunRoster _roster;
@@ -72,6 +76,8 @@ private:
     uint32 _lastReportedSecond;
     uint32 _completionRetryTimer;
     bool _completionAttemptPending;
+    uint32 _ragingAffixTimer;
+    std::set<uint64> _ragingAffectedCreatures;
 };
 
 #endif
