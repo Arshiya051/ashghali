@@ -118,8 +118,8 @@ VALUES
 
 COMMIT;
 
--- Post-import verification. Expected rows: 14 BRC, 12 Stonecore Normal,
--- 12 Stonecore Heroic, plus 2 BRC config rows and 1 Stonecore config row.
+-- Post-import verification. Expected force rows: 14 BRC, 12 Stonecore Normal,
+-- and 12 Stonecore Heroic; the dungeon config contains exactly two rows.
 SELECT map_id, enabled, time_limit_seconds, required_forces,
        health_damage_multiplier_per_level, min_keystone_level, max_keystone_level
 FROM keystone_dungeon_config
