@@ -54,8 +54,50 @@ public:
         if (!KeystoneRunRepository::LoadKeystoneForItem(
             player->GetGUIDLow(), item->GetGUIDLow(), keyRecord))
         {
-            player->GetSession()->SendNotification("This item is not registered as a Keystone.");
-            return true;
+            // A GM-granted or manually restored physical key may not yet have a
+            // character_keystone row. Adopt this exact item GUID once, but only
+            // when neither this character nor another character already owns a
+            // Keystone registration. The current supported Heroic map determines
+            // the key's destination; never rewrite an existing registration.
+            uint16 const mapId = uint16(instanceMap->GetId());
+            if (item->GetEntry() != 1007000 || (mapId != 645 && mapId != 725))
+            {
+                player->GetSession()->SendNotification("This item is not registered as a Keystone.");
+                return true;
+            }
+
+            QueryResult characterKey = CharacterDatabase.PQuery(
+                "SELECT item_guid FROM character_keystone WHERE guid = %u",
+                player->GetGUIDLow());
+            if (characterKey)
+            {
+                player->GetSession()->SendNotification("Your character already has a different Keystone registration. Visit the Keystone Steward.");
+                return true;
+            }
+
+            QueryResult itemKey = CharacterDatabase.PQuery(
+                "SELECT guid FROM character_keystone WHERE item_guid = %u",
+                item->GetGUIDLow());
+            if (itemKey)
+            {
+                player->GetSession()->SendNotification("This physical Keystone is already registered to another character.");
+                return true;
+            }
+
+            CharacterDatabase.DirectPExecute(
+                "INSERT INTO character_keystone "
+                "(guid, item_guid, map_id, keystone_level, is_depleted, active_run_id) "
+                "VALUES (%u, %u, %u, 2, 0, NULL)",
+                player->GetGUIDLow(), item->GetGUIDLow(), uint32(mapId));
+
+            if (!KeystoneRunRepository::LoadKeystoneForItem(
+                player->GetGUIDLow(), item->GetGUIDLow(), keyRecord))
+            {
+                player->GetSession()->SendNotification("The Keystone could not be registered. Please contact a Game Master.");
+                return true;
+            }
+
+            player->GetSession()->SendNotification("Unregistered Mythic Keystone adopted as a +2 key for this dungeon.");
         }
 
         if (keyRecord.IsDepleted)
