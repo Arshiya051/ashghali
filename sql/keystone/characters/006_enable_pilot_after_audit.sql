@@ -12,14 +12,16 @@ INNER JOIN
         map_id,
         MIN(available_forces) AS min_available_forces,
         COUNT(*) AS difficulty_count,
-        SUM(missing_template_count) AS missing_template_count
+        SUM(missing_template_count) AS missing_template_count,
+        SUM(missing_spawn_count) AS missing_spawn_count
     FROM
     (
         SELECT
             f.map_id,
             d.diff_mask,
             SUM(CASE WHEN c.guid IS NULL THEN 0 ELSE f.forces_value END) AS available_forces,
-            COUNT(DISTINCT CASE WHEN ct.entry IS NULL THEN f.creature_entry ELSE NULL END) AS missing_template_count
+            COUNT(DISTINCT CASE WHEN ct.entry IS NULL THEN f.creature_entry ELSE NULL END) AS missing_template_count,
+            COUNT(DISTINCT CASE WHEN c.guid IS NULL THEN f.creature_entry ELSE NULL END) AS missing_spawn_count
         FROM keystone_creature_forces f
         INNER JOIN
         (
@@ -43,6 +45,7 @@ WHERE cfg.map_id IN (645, 725)
   AND readiness.difficulty_count = 2
   AND readiness.min_available_forces >= cfg.required_forces
   AND readiness.missing_template_count = 0
+  AND readiness.missing_spawn_count = 0
   AND EXISTS
   (
       SELECT 1 FROM world.item_template i
