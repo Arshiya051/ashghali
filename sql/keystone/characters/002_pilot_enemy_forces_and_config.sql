@@ -132,8 +132,11 @@ FROM keystone_dungeon_config
 WHERE map_id IN (645, 725)
 ORDER BY map_id;
 
+-- This sum is only the configured per-entry weights. It is NOT the total live
+-- Enemy Forces pool; the latter is calculated from world.creature spawn rows
+-- by world/005_pilot_readiness_audit.sql.
 SELECT map_id, difficulty_mask, COUNT(*) AS force_entries,
-       SUM(forces_value) AS force_pool
+       SUM(forces_value) AS configured_entry_weight_sum
 FROM keystone_creature_forces
 WHERE map_id IN (645, 725)
 GROUP BY map_id, difficulty_mask
