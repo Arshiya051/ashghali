@@ -144,7 +144,7 @@ jobs:
           set -euo pipefail
           docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password -e "CREATE DATABASE characters; CREATE DATABASE world"
 
-          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password < sql/keystone/characters/001_keystone_schema.sql
+          docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password characters < sql/keystone/characters/001_keystone_schema.sql
           docker exec -i "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password < sql/keystone/characters/002_pilot_enemy_forces_and_config.sql
 
           docker exec "$MYSQL_CONTAINER" mysql -uroot -pkeystone_ci_password world -e "
