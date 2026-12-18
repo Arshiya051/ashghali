@@ -38,8 +38,15 @@ SELECT
     ct.rank,
     ct.minlevel,
     ct.maxlevel,
+    ct.type,
+    ct.type_flags,
     ct.npcflag,
-    ct.flags_extra
+    ct.unit_flags,
+    ct.flags_extra,
+    ct.VehicleId,
+    ct.AIName,
+    ct.ScriptName,
+    ct.InhabitType
 FROM creature c
 INNER JOIN creature_template ct ON ct.entry = c.id
 WHERE c.map IN (645, 725)
