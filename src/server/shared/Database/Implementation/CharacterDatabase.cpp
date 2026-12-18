@@ -728,7 +728,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "INNER JOIN item_instance ii ON ii.guid = ck.item_guid AND ii.owner_guid = ck.guid "
         "WHERE ck.guid = ? AND ck.item_guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_LOCK,
-        "UPDATE character_keystone ck SET ck.active_run_id = ?, ck.is_depleted = 0 WHERE ck.guid = ? AND ck.item_guid = ? "
+        "UPDATE character_keystone ck SET active_run_id = ?, is_depleted = 0 WHERE ck.guid = ? AND ck.item_guid = ? "
         "AND ck.map_id = ? AND ck.keystone_level = ? AND ck.active_run_id IS NULL "
         "AND EXISTS (SELECT 1 FROM item_instance ii WHERE ii.guid = ck.item_guid AND ii.owner_guid = ck.guid) "
         "AND NOT EXISTS (SELECT 1 FROM keystone_runs WHERE map_id = ? AND instance_id = ? "
