@@ -18,11 +18,66 @@ namespace
         if (!player || (mapId != 645 && mapId != 725))
             return false;
 
-        // One physical key per character. Do not duplicate keys through gossip.
+        // One physical key per character. A depleted, unlocked key can be
+        // reforged by the steward; an active or healthy key cannot be replaced.
         if (player->GetItemCount(KEYSTONE_ITEM_ENTRY, true))
         {
-            player->GetSession()->SendNotification("You already carry a Keystone. Complete or deplete it before requesting another.");
-            return false;
+            Item* existingKey = player->GetItemByEntry(KEYSTONE_ITEM_ENTRY);
+            if (!existingKey)
+            {
+                player->GetSession()->SendNotification("Move your Keystone from the bank into your inventory before requesting a replacement.");
+                return false;
+            }
+
+            char existingQuery[256];
+            snprintf(existingQuery, sizeof(existingQuery),
+                "SELECT is_depleted, active_run_id FROM character_keystone "
+                "WHERE guid = %u AND item_guid = %u",
+                player->GetGUIDLow(), existingKey->GetGUIDLow());
+
+            QueryResult existingRecord = CharacterDatabase.Query(existingQuery);
+            if (!existingRecord)
+            {
+                player->GetSession()->SendNotification("Your Keystone item is not registered. Please contact a Game Master.");
+                return false;
+            }
+
+            Field* existingFields = existingRecord->Fetch();
+            if (!existingFields[1].IsNull())
+            {
+                player->GetSession()->SendNotification("Your Keystone is reserved by an active run and cannot be replaced.");
+                return false;
+            }
+
+            if (!existingFields[0].GetUInt8())
+            {
+                player->GetSession()->SendNotification("Your current Keystone is still valid. Complete or deplete it before requesting a new +2 key.");
+                return false;
+            }
+
+            CharacterDatabase.DirectPExecute(
+                "UPDATE character_keystone SET map_id = %u, keystone_level = 2, is_depleted = 0 "
+                "WHERE guid = %u AND item_guid = %u AND is_depleted = 1 AND active_run_id IS NULL",
+                uint32(mapId), player->GetGUIDLow(), existingKey->GetGUIDLow());
+
+            char verifyResetQuery[256];
+            snprintf(verifyResetQuery, sizeof(verifyResetQuery),
+                "SELECT item_guid FROM character_keystone "
+                "WHERE guid = %u AND item_guid = %u AND map_id = %u "
+                "AND keystone_level = 2 AND is_depleted = 0 AND active_run_id IS NULL",
+                player->GetGUIDLow(), existingKey->GetGUIDLow(), uint32(mapId));
+
+            if (!CharacterDatabase.Query(verifyResetQuery))
+            {
+                player->GetSession()->SendNotification("The depleted Keystone could not be reforged. Please contact a Game Master.");
+                return false;
+            }
+
+            player->GetSession()->SendNotification(
+                mapId == 645
+                    ? "Your depleted Keystone has been reforged to +2 for Blackrock Caverns."
+                    : "Your depleted Keystone has been reforged to +2 for The Stonecore.");
+            return true;
         }
 
         if (!player->AddItem(KEYSTONE_ITEM_ENTRY, 1))
