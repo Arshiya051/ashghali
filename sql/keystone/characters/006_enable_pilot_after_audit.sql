@@ -3,7 +3,7 @@
 -- This migration is idempotent. It never enables only one difficulty of a map.
 -- MySQL 5.7 compatible; requires access to both world and characters schemas.
 
-USE `characters`;
+USE `characters1`;
 
 UPDATE keystone_dungeon_config cfg
 INNER JOIN
@@ -28,11 +28,11 @@ INNER JOIN
             SELECT 1 AS diff_mask
             UNION ALL SELECT 2
         ) d ON (f.difficulty_mask & d.diff_mask) <> 0
-        LEFT JOIN world.creature c
+        LEFT JOIN world1.creature c
             ON c.map = f.map_id
             AND c.id = f.creature_entry
             AND (c.spawnMask & d.diff_mask) <> 0
-        LEFT JOIN world.creature_template ct
+        LEFT JOIN world1.creature_template ct
             ON ct.entry = f.creature_entry
         WHERE f.map_id IN (645, 725)
         GROUP BY f.map_id, d.diff_mask
@@ -48,8 +48,8 @@ WHERE cfg.map_id IN (645, 725)
   AND readiness.missing_spawn_count = 0
   AND EXISTS
   (
-      SELECT 1 FROM world.item_template i
-      INNER JOIN world.item_script_names s ON s.Id = i.entry
+      SELECT 1 FROM world1.item_template i
+      INNER JOIN world1.item_script_names s ON s.Id = i.entry
       WHERE i.entry = 28769
         AND i.bonding = 1
         AND (COALESCE(i.spellid_1, 0) <> 0 OR COALESCE(i.spellid_2, 0) <> 0
@@ -59,7 +59,7 @@ WHERE cfg.map_id IN (645, 725)
   )
   AND EXISTS
   (
-      SELECT 1 FROM world.creature_template
+      SELECT 1 FROM world1.creature_template
       WHERE entry = 900001
         AND ScriptName = 'npc_keystone_steward'
         AND (npcflag & 1) <> 0
@@ -68,7 +68,7 @@ WHERE cfg.map_id IN (645, 725)
   (
       SELECT 1
       FROM keystone_boss_data b
-      LEFT JOIN world.creature_template ct ON ct.entry = b.creature_entry
+      LEFT JOIN world1.creature_template ct ON ct.entry = b.creature_entry
       WHERE b.map_id = cfg.map_id
         AND ct.entry IS NULL
   );
