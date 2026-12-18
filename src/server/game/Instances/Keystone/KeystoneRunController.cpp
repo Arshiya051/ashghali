@@ -83,7 +83,9 @@ void KeystoneRunController::TryApplyRagingAffix(Creature* creature, uint32 incom
         !sSpellMgr->GetSpellInfo(KEYSTONE_RAGING_SPELL) ||
         !IsKeystoneRagingEligible(creature, _objectives) ||
         incomingDamage >= creature->GetHealth() ||
-        !creature->HealthBelowPctDamaged(30, incomingDamage) ||
+        !creature->GetMaxHealth() ||
+        uint64(creature->GetHealth() - incomingDamage) * 100 >
+            uint64(creature->GetMaxHealth()) * 30 ||
         creature->HasAura(KEYSTONE_RAGING_SPELL))
         return;
 
