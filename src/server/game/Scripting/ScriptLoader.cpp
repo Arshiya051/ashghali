@@ -1608,6 +1608,7 @@ void AddBattlegroundScripts()
 #ifdef SCRIPTS
 /* This is where custom scripts' loading functions should be declared. */
 void AddSC_keystone_pilot();
+void AddSC_keystone_steward();
 #endif
 
 void AddCustomScripts()
