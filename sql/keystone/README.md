@@ -1,64 +1,44 @@
 # Keystone Pilot SQL
 
-This folder contains additive migrations for the Keystone Pilot.
+This folder prepares the Cataclysm 4.3.4 Keystone pilot for Blackrock Caverns (645) and The Stonecore (725). Back up both databases before applying migrations.
 
-## Fresh installation
+## Fresh installation order
 
-1. Back up the character database.
-2. Select the character database in your MySQL client.
-3. Execute `characters/001_keystone_schema.sql`.
-4. Verify that all eight Keystone tables exist and that `character_keystone.active_run_id` is present.
+1. Run `characters/001_keystone_schema.sql` against the **characters** database. It creates the eight Keystone tables and the initial nine boss slots. It does not enable a dungeon.
+2. Run `world/003_bind_existing_keystone_item.sql` against the **world** database. It binds item 28769 to `item_keystone_pilot` without overwriting an existing script binding.
+3. Run `world/004_keystone_steward_npc.sql` against the **world** database. It creates template 900001 from template 50048; it does not spawn the NPC. A GM can place it with `.npc add 900001`.
+4. Run `characters/002_pilot_enemy_forces_and_config.sql` against **characters**. It seeds the two pilot configs and the current audited entry/value lists. Both maps are intentionally inserted with `enabled = 0`.
+5. Run `world/005_pilot_readiness_audit.sql` against **world**. It is read-only and checks item usability/binding, Steward script, boss templates, per-entry spawn matches, and the actual spawn-weighted Enemy Forces pool by difficulty.
+6. Review every audit result. Then run `characters/006_enable_pilot_after_audit.sql` against **characters**. This conditional gate enables a map only if both Normal/Heroic force pools meet the configured target, every configured force entry has a live spawn and template, the item is bind-on-pickup and has a client use spell, the item script is bound, the Steward is correctly scripted, and all boss templates exist.
+7. Confirm both rows in `characters.keystone_dungeon_config` show `enabled = 1`. If either map remains disabled, fix the reported database mismatch; do not force-enable it manually.
+8. Run `characters/keystone_integrity_audit.sql` after the first grant/run.
 
-Fresh installations must not run migrations 002, 003, 004, or 005; the current schema and nine verified boss slots are already included in corrected 001. No dungeon is enabled and no Enemy Forces values are seeded.
+The item and NPC scripts are registered in the source. The item script validates the physical item GUID and ownership; the Steward issues +2 keys for either pilot map.
 
 ## Upgrade from an earlier Keystone schema
 
-If the original 001 schema has already been installed, back up the character database and execute these migrations in order. Run 002 and 003 once; 004 and 005 are safe to re-run:
+If the original schema has already been installed and lacks the newer safety columns/tables, back up **characters** and run these legacy schema upgrades in order:
 
 1. `characters/002_keystone_runtime_safety.sql`
 2. `characters/003_keystone_item_run_lock.sql`
 3. `characters/004_keystone_active_instance_guard.sql`
 4. `characters/005_keystone_pilot_bosses.sql`
-4. `characters/005_keystone_pilot_bosses.sql`
 
-Migration 002:
-- Removes the unique constraint on `(map_id, instance_id)`, because instance IDs can be reused after unload/reset.
-- Adds difficulty-aware keys for boss and creature-force data.
-- Adds the durable `reward_claimed` guard used by exactly-once reward processing.
+These legacy upgrade files are distinct from `characters/002_pilot_enemy_forces_and_config.sql`. Do not run legacy upgrade migrations against a fresh database already created from the current `001_keystone_schema.sql`.
 
-Migration 003 adds `character_keystone.active_run_id` and its index, plus `key_owner_guid` and `key_item_guid` on `keystone_runs` (with zero defaults for legacy rows). These columns reserve and durably associate one Keystone item with one run until terminal reward or startup-recovery processing releases it.
+## Live Enemy Forces verification
 
-Migration 004 creates `keystone_active_instances`, a short-lived uniqueness guard that prevents two simultaneous runs from reserving the same map/instance or physical Keystone item. Rows are removed when a run is terminalized or during startup recovery; historical run records remain intact.
+The pilot seed was prepared from the spawn exports supplied during development. That does not prove that the live World database still has the same spawns.
 
-Migration 005 seeds the nine boss-slot mappings from the checked-in Blackrock Caverns and The Stonecore instance-script constants. It uses `INSERT IGNORE` and is safe to re-run. It does not seed trash entries, Enemy Forces values, or enable either dungeon.
+- `world/001_pilot_creature_inventory.sql` is a broader read-only inventory for maps 645 and 725.
+- `world/005_pilot_readiness_audit.sql` checks the exact seeded entries and calculates available forces as the sum of each live spawn's configured per-entry value.
+- The configured thresholds are 140 for Blackrock Caverns and 223 for The Stonecore.
+- Spawn count is never copied directly as an entry's force value. The runtime credits a configured value once per eligible database spawn GUID per run.
 
-Migration 005 seeds the nine boss slots verified against the checked-in Blackrock Caverns and The Stonecore instance scripts. It is repeatable with `INSERT IGNORE`. Enemy Forces rows remain intentionally unseeded until the eligible trash entries and per-entry values are verified against the live World database. If an installation already has the current schema but predates these boss rows, execute migration 005 alone.
+## Runtime recovery and reward safety
 
-Do not run 002, 003, 004, or 005 on a fresh database created from the corrected 001 file. Migrations 002 and 003 are one-time upgrades; 004 is safe to re-run and 005 uses INSERT IGNORE.
-
-## Database separation
-
-All initial Keystone state and configuration tables are placed in the character database. No migration inserts active dungeon rows or guessed Enemy Forces values.
-
-## Pilot maps
-
-- Blackrock Caverns: map 645
-- The Stonecore: map 725
-
-The runtime hooks are present, but both maps remain disabled until validated boss/creature entries and force values are loaded from the live World database and the full flow is staged.
+Startup recovery runs from `World.cpp` before instances are created. It marks stale COUNTDOWN/RUNNING/OVERTIME runs INTERRUPTED, releases physical key reservations, and clears active-instance guards. INTERRUPTED and FAILED runs do not receive completion rewards. Completion, key upgrade/depletion, best-run rows and active-instance release are handled through the repository's transactional completion path.
 
 ## Automated validation
 
-The pull request includes a GitHub Actions workflow at `.github/workflows/keystone-sql.yml`. It applies the fresh-install migration twice against a disposable MySQL 5.7 service and checks all eight tables, runtime-safety columns, item run-lock column, run-to-item identity columns, all three active-instance uniqueness indexes, migration 004 idempotency, nine verified boss rows, and the absence of seeded dungeon configurations or Enemy Forces values.
-
-This validates SQL migrations against MySQL 5.7; it does not compile the C++ core or test the live realm database. The legacy upgrade migrations 002, 003, 004, and 005 are intentionally not run by the fresh-install path; the workflow separately reconstructs and tests the legacy upgrade path.
-
-
-## World database data audit
-
-Before enabling either pilot map, run the read-only query at `world/001_pilot_creature_inventory.sql` against the live `world4` database. It lists creature templates spawned on maps 645 and 725 and checks the nine seeded boss entries against `creature_template`.
-
-The reported `spawn_count` is informational only; it is **not** an Enemy Forces value. Review the entries in-game, decide which trash creatures are eligible, assign force values, then populate `characters.keystone_creature_forces` for the appropriate Heroic difficulty mask. Keep `keystone_dungeon_config.enabled = 0` until the configuration is reviewed and staging-tested.
-
-
-The selected item template should be Bind on Pickup (`bonding = 1`) and configured as non-vendable/non-tradeable. The read-only World DB audit query also checks whether `item_keystone_pilot` is bound and reports the template's bonding/flags. Do not bind the script to a generic tradable item.
+The workflow `.github/workflows/keystone-sql.yml` validates the base Character DB schema and legacy upgrade chain on a disposable MySQL 5.7 service. It does not connect to the maintainer's live databases, validate the World DB seed against actual spawns, compile the C++ core, or test the client. The live audit/gate and VS2013 staging pass remain mandatory.
