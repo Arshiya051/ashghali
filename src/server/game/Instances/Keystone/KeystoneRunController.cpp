@@ -15,6 +15,19 @@ namespace
     uint32 const KEYSTONE_RAGING_UPDATE_INTERVAL = 1000;
     float const KEYSTONE_RAGING_HEALTH_THRESHOLD = 30.0f;
 
+    bool IsKeystoneRagingEligible(Creature* creature, KeystoneDungeonObjectives const& objectives)
+    {
+        if (!creature || !creature->isAlive() || !creature->GetDBTableGUIDLow() ||
+            creature->isSummon() || creature->isTrigger() || creature->isTotem() ||
+            creature->isPet() || creature->GetCreatureType() == CREATURE_TYPE_CRITTER ||
+            creature->isSpiritService() || creature->isGuard())
+            return false;
+
+        std::map<uint32, KeystoneCreatureForceData>::const_iterator itr =
+            objectives.CreatureForces.find(creature->GetEntry());
+        return itr != objectives.CreatureForces.end() && !itr->second.IsBoss;
+    }
+
     struct KeystoneRagingCreatureCheck
     {
         KeystoneRagingCreatureCheck(WorldObject const* searcher, KeystoneDungeonObjectives const& objectives)
@@ -22,16 +35,9 @@ namespace
 
         bool operator()(Creature* creature) const
         {
-            if (!_searcher || !creature || !_searcher->IsWithinDistInMap(creature, 100.0f) ||
-                !creature->isAlive() || !creature->GetDBTableGUIDLow() ||
-                creature->isSummon() || creature->isTrigger() || creature->isTotem() ||
-                creature->isPet() || creature->GetCreatureType() == CREATURE_TYPE_CRITTER ||
-                creature->isSpiritService() || creature->isGuard())
-                return false;
-
-            std::map<uint32, KeystoneCreatureForceData>::const_iterator itr =
-                _objectives.CreatureForces.find(creature->GetEntry());
-            return itr != _objectives.CreatureForces.end() && !itr->second.IsBoss;
+            return _searcher && creature &&
+                _searcher->IsWithinDistInMap(creature, 100.0f) &&
+                IsKeystoneRagingEligible(creature, _objectives);
         }
 
     private:
@@ -67,6 +73,22 @@ void KeystoneRunController::TrackScaledCreature(Creature* creature)
 {
     if (IsScalingActive() && creature)
         _scaledCreatures.insert(creature->GetGUID());
+}
+
+void KeystoneRunController::TryApplyRagingAffix(Creature* creature, uint32 incomingDamage)
+{
+    if (!IsActive() || !incomingDamage ||
+        (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
+        KeystoneGetAffixTier(_keystoneLevel) < 2 ||
+        !sSpellMgr->GetSpellInfo(KEYSTONE_RAGING_SPELL) ||
+        !IsKeystoneRagingEligible(creature, _objectives) ||
+        incomingDamage >= creature->GetHealth() ||
+        !creature->HealthBelowPctDamaged(30, incomingDamage) ||
+        creature->HasAura(KEYSTONE_RAGING_SPELL))
+        return;
+
+    if (creature->AddAura(KEYSTONE_RAGING_SPELL, creature))
+        _ragingAffectedCreatures.insert(creature->GetGUID());
 }
 
 bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
