@@ -21,6 +21,35 @@ WHERE c.map IN (645, 725)
 GROUP BY c.map, c.id, ct.name, ct.rank, ct.minlevel, ct.maxlevel, ct.flags_extra
 ORDER BY c.map, ct.rank DESC, ct.name, c.id;
 
+
+-- Per-spawn audit for manual Enemy Forces eligibility review.
+-- The GUID is the spawn identity used to reason about duplicate deaths and
+-- respawns. Do not copy every row into keystone_creature_forces: that table is
+-- keyed by creature_entry and only audited, eligible entries should be seeded.
+SELECT
+    c.guid AS spawn_guid,
+    c.id AS creature_entry,
+    ct.name,
+    c.map AS map_id,
+    c.zone,
+    c.area,
+    c.spawnMask,
+    c.phaseMask,
+    ct.rank,
+    ct.minlevel,
+    ct.maxlevel,
+    ct.npcflag,
+    ct.flags_extra
+FROM creature c
+INNER JOIN creature_template ct ON ct.entry = c.id
+WHERE c.map IN (645, 725)
+ORDER BY c.map, ct.rank DESC, ct.name, c.id, c.guid;
+
+-- Reminder: this inventory cannot discover temporary summons that have no
+-- creature spawn row. Review instance scripts and in-game encounter adds
+-- separately. The runtime must reject summon/trigger/guardian entries unless
+-- they are explicitly approved in the force table.
+
 -- Verify the nine boss-slot mappings seeded in the Character database
 -- against the live World creature_template table.
 SELECT
