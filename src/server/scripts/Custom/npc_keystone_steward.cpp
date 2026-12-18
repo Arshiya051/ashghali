@@ -1,0 +1,118 @@
+#include "ScriptPCH.h"
+
+#include "DatabaseEnv.h"
+#include "Item.h"
+#include "Player.h"
+#include "WorldSession.h"
+
+namespace
+{
+    uint32 const KEYSTONE_ITEM_ENTRY = 28769;
+    uint32 const KEYSTONE_NPC_ACTION_BRC = GOSSIP_ACTION_INFO_DEF + 1;
+    uint32 const KEYSTONE_NPC_ACTION_STONECORE = GOSSIP_ACTION_INFO_DEF + 2;
+
+    bool GrantPilotKeystone(Player* player, uint16 mapId)
+    {
+        if (!player || (mapId != 645 && mapId != 725))
+            return false;
+
+        // One physical key per character. Do not duplicate keys through gossip.
+        if (player->GetItemCount(KEYSTONE_ITEM_ENTRY, true))
+        {
+            player->GetSession()->SendNotification("You already carry a Keystone. Complete or deplete it before requesting another.");
+            return false;
+        }
+
+        if (!player->AddItem(KEYSTONE_ITEM_ENTRY, 1))
+        {
+            player->GetSession()->SendNotification("Your inventory cannot hold the Keystone, or the client item data is unavailable.");
+            return false;
+        }
+
+        Item* keyItem = player->GetItemByEntry(KEYSTONE_ITEM_ENTRY);
+        if (!keyItem || keyItem->GetOwnerGUID() != player->GetGUID())
+        {
+            player->DestroyItemCount(KEYSTONE_ITEM_ENTRY, 1, true);
+            player->GetSession()->SendNotification("The Keystone item could not be created. Please contact a Game Master.");
+            return false;
+        }
+
+        // Register the exact physical item GUID. A stale, unlocked character row
+        // may be refreshed; an active-run reservation is never overwritten.
+        CharacterDatabase.DirectPExecute(
+            "INSERT INTO character_keystone "
+            "(guid, item_guid, map_id, keystone_level, is_depleted, active_run_id) "
+            "VALUES (%u, %u, %u, 2, 0, NULL) "
+            "ON DUPLICATE KEY UPDATE "
+            "item_guid = IF(active_run_id IS NULL, VALUES(item_guid), item_guid), "
+            "map_id = IF(active_run_id IS NULL, VALUES(map_id), map_id), "
+            "keystone_level = IF(active_run_id IS NULL, 2, keystone_level), "
+            "is_depleted = IF(active_run_id IS NULL, 0, is_depleted)",
+            player->GetGUIDLow(), keyItem->GetGUIDLow(), uint32(mapId));
+
+        char verifyQuery[256];
+        snprintf(verifyQuery, sizeof(verifyQuery),
+            "SELECT item_guid FROM character_keystone "
+            "WHERE guid = %u AND item_guid = %u AND map_id = %u AND active_run_id IS NULL",
+            player->GetGUIDLow(), keyItem->GetGUIDLow(), uint32(mapId));
+
+        if (!CharacterDatabase.Query(verifyQuery))
+        {
+            player->DestroyItemCount(KEYSTONE_ITEM_ENTRY, 1, true);
+            player->GetSession()->SendNotification("The Keystone could not be registered in the character database. No key was issued.");
+            return false;
+        }
+
+        player->GetSession()->SendNotification(
+            mapId == 645
+                ? "Keystone +2 for Blackrock Caverns received. Enter Heroic Blackrock Caverns with a party of five and use the item."
+                : "Keystone +2 for The Stonecore received. Enter Heroic The Stonecore with a party of five and use the item.");
+
+        return true;
+    }
+}
+
+class npc_keystone_steward : public CreatureScript
+{
+public:
+    npc_keystone_steward() : CreatureScript("npc_keystone_steward") { }
+
+    bool OnGossipHello(Player* player, Creature* creature)
+    {
+        if (!player || !creature)
+            return false;
+
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+            "Receive a Keystone +2 for Blackrock Caverns",
+            GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_BRC);
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+            "Receive a Keystone +2 for The Stonecore",
+            GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_STONECORE);
+        player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+        return true;
+    }
+
+    bool OnGossipSelect(Player* player, Creature* creature, uint32 sender, uint32 action)
+    {
+        if (!player || !creature)
+            return false;
+
+        player->PlayerTalkClass->ClearMenus();
+        player->CLOSE_GOSSIP_MENU();
+
+        if (sender != GOSSIP_SENDER_MAIN)
+            return true;
+
+        if (action == KEYSTONE_NPC_ACTION_BRC)
+            GrantPilotKeystone(player, 645);
+        else if (action == KEYSTONE_NPC_ACTION_STONECORE)
+            GrantPilotKeystone(player, 725);
+
+        return true;
+    }
+};
+
+void AddSC_keystone_steward()
+{
+    new npc_keystone_steward();
+}
