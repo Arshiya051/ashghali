@@ -19,7 +19,7 @@ This document distinguishes source/database preparation from tests that require 
 The first runtime affix is implemented in `KeystoneRunController`.
 
 - Active at Keystone level +7 and above (tier 2 and tier 3).
-- Evaluated once per second while the run is RUNNING or OVERTIME.
+- Triggered immediately in the central damage path when a non-lethal hit crosses the 30% health threshold; a one-second instance scan is retained as a fallback for scripted health changes.
 - Only creatures in the run's audited `keystone_creature_forces` entry set are candidates.
 - Requires a live, database-spawned creature; summons, pets, totems, triggers, critters, spirit-service NPCs and guards are excluded.
 - Boss entries are not eligible.
