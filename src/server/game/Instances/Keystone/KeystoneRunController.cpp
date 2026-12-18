@@ -61,6 +61,12 @@ float KeystoneRunController::GetScalingMultiplier() const
     return IsScalingActive() ? _scalingMultiplier : 1.0f;
 }
 
+void KeystoneRunController::TrackScaledCreature(Creature* creature)
+{
+    if (IsScalingActive() && creature)
+        _scaledCreatures.insert(creature->GetGUID());
+}
+
 bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
     uint8 difficultyMask, uint8 keystoneLevel, uint32 keyOwnerGuid, uint32 keyItemGuid,
     KeystoneRunRoster const& roster)
@@ -311,7 +317,10 @@ bool KeystoneRunController::Fail()
 
     bool const failed = _state.Fail();
     if (failed)
+    {
         ClearRagingAffix();
+        ClearScaling();
+    }
 
     if (failed && _instance)
     {
@@ -330,7 +339,10 @@ bool KeystoneRunController::Interrupt()
 
     bool const interrupted = _state.Interrupt();
     if (interrupted)
+    {
         ClearRagingAffix();
+        ClearScaling();
+    }
 
     if (interrupted && _instance)
     {
@@ -399,6 +411,21 @@ void KeystoneRunController::ClearRagingAffix()
     _ragingAffixTimer = 0;
 }
 
+void KeystoneRunController::ClearScaling()
+{
+    if (_instance && _instance->instance)
+    {
+        for (std::set<uint64>::const_iterator itr = _scaledCreatures.begin();
+            itr != _scaledCreatures.end(); ++itr)
+        {
+            if (Creature* creature = _instance->instance->GetCreature(*itr))
+                creature->ApplyKeystoneScaling(1.0f);
+        }
+    }
+
+    _scaledCreatures.clear();
+}
+
 void KeystoneRunController::Checkpoint()
 {
     if (IsActive())
@@ -435,7 +462,10 @@ bool KeystoneRunController::TryComplete()
     _depleted = !inTime;
     bool const completed = _state.Complete();
     if (completed)
+    {
         ClearRagingAffix();
+        ClearScaling();
+    }
 
     if (completed && _instance)
     {
