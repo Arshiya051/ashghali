@@ -51,6 +51,7 @@
 #include "GuildMgr.h"
 #include "InstanceSaveMgr.h"
 #include "InstanceScript.h"
+#include "LootMgr.h"
 #include "Language.h"
 #include "QuestAutoComplete.h"
 #include "LFGMgr.h"
@@ -9353,7 +9354,15 @@ void Player::SendLoot(uint64 guid, LootType loot_type)
                             return;
                         }
 
-            if (lootid)
+            if (go->GetEntry() == 900002)
+            {
+                loot->clear();
+                InstanceScript* keystoneInstance = go->GetInstanceScript();
+                uint32 rewardLootId = keystoneInstance ? keystoneInstance->GetKeystoneRewardLootId() : 0;
+                if (rewardLootId && loot->FillLoot(rewardLootId, LootTemplates_Creature, this, false, false, go->GetLootMode()))
+                    loot->LimitItems(uint8(urand(1, 2)));
+            }
+            else if (lootid)
             {
                 loot->clear();
 
