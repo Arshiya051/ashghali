@@ -229,19 +229,23 @@ bool KeystoneRunController::Update(uint32 diff)
     if (!IsActive() || !diff)
         return false;
 
-    // The original five members must remain inside this instance and in the
-    // same party for the lifetime of the run. Leaving or disbanding depletes
-    // the physical key and interrupts the run.
+    // Tolerate one or two original members leaving, disconnecting, or
+    // changing groups. Deplete only when fewer than three original members
+    // remain together in this dungeon. A fully disbanded party has no
+    // qualifying group and therefore depletes the run.
     if (!_instance || !_instance->instance)
         return Interrupt(true);
 
-    Group* runGroup = NULL;
+    uint8 const memberCount = _roster.GetMemberCount();
+    Group* rosterGroups[5] = { NULL, NULL, NULL, NULL, NULL };
+    uint8 groupCounts[5] = { 0, 0, 0, 0, 0 };
     Map::PlayerList const& currentPlayers = _instance->instance->GetPlayers();
-    for (uint8 memberIndex = 0; memberIndex < _roster.GetMemberCount(); ++memberIndex)
+
+    for (uint8 memberIndex = 0; memberIndex < memberCount && memberIndex < 5; ++memberIndex)
     {
         uint32 memberGuid = 0;
         if (!_roster.GetMemberGuid(memberIndex, memberGuid))
-            return Interrupt(true);
+            continue;
 
         Player* member = NULL;
         for (Map::PlayerList::const_iterator playerItr = currentPlayers.begin();
@@ -255,19 +259,45 @@ bool KeystoneRunController::Update(uint32 diff)
             }
         }
 
+        // A missing player (including a disconnect) or a player without
+        // their original party does not count toward the remaining group.
         if (!member || !member->GetGroup())
-        {
-            KeystoneDebugLog("controller", "Run abandoned: roster member missing or party disbanded guid=%u", memberGuid);
-            return Interrupt(true);
-        }
+            continue;
 
-        if (!runGroup)
-            runGroup = member->GetGroup();
-        else if (runGroup != member->GetGroup())
+        Group* memberGroup = member->GetGroup();
+        for (uint8 groupIndex = 0; groupIndex < memberCount && groupIndex < 5; ++groupIndex)
         {
-            KeystoneDebugLog("controller", "Run abandoned: roster members no longer share one group guid=%u", memberGuid);
-            return Interrupt(true);
+            if (rosterGroups[groupIndex] == memberGroup)
+            {
+                ++groupCounts[groupIndex];
+                break;
+            }
+
+            if (!rosterGroups[groupIndex])
+            {
+                rosterGroups[groupIndex] = memberGroup;
+                groupCounts[groupIndex] = 1;
+                break;
+            }
         }
+    }
+
+    uint8 largestGroupCount = 0;
+    for (uint8 groupIndex = 0; groupIndex < memberCount && groupIndex < 5; ++groupIndex)
+        if (groupCounts[groupIndex] > largestGroupCount)
+            largestGroupCount = groupCounts[groupIndex];
+
+    uint8 const missingOrSeparated = memberCount > largestGroupCount ?
+        memberCount - largestGroupCount : 0;
+
+    KeystoneDebugLog("controller", "Roster presence run=%llu total=%u largestParty=%u missingOrSeparated=%u",
+        (unsigned long long)_runId, memberCount, largestGroupCount, missingOrSeparated);
+
+    if (missingOrSeparated >= 3)
+    {
+        KeystoneDebugLog("controller", "Run depleted: %u of %u original members left/disconnected or split from party",
+            missingOrSeparated, memberCount);
+        return Interrupt(true);
     }
 
     KeystoneRunStatus const previousStatus = _state.GetStatus();
@@ -473,7 +503,7 @@ bool KeystoneRunController::Interrupt(bool depleteKey)
     {
         if (depleteKey)
         {
-            _instance->DoSendKeystoneMessage("[Keystone] Run depleted: the party was disbanded or a member left the dungeon.");
+            _instance->DoSendKeystoneMessage("[Keystone] Run depleted: at least three original party members left, disconnected, or split from the group.");
             _instance->DoSendKeystoneMessage("[Keystone] RUN_DEPLETED");
         }
         else
