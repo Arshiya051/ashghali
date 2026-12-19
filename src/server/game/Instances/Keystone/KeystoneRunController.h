@@ -42,6 +42,7 @@ public:
     bool Interrupt();
 
     bool IsActive() const { return _started && _state.IsActive(); }
+    uint32 GetRewardLootId() const { return _rewardLootId; }
     bool IsRosterLocked() const { return _started && _state.GetStatus() != KEYSTONE_RUN_FAILED && _state.GetStatus() != KEYSTONE_RUN_INTERRUPTED; }
     bool IsScalingActive() const { return _started && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME); }
     void TrackScaledCreature(Creature* creature);
@@ -74,6 +75,8 @@ private:
     float _scalingMultiplier;
     uint32 _keyOwnerGuid;
     uint32 _keyItemGuid;
+    uint32 _rewardLootId;
+    bool _rewardChestSpawned;
     bool _started;
     bool _depleted;
     InstanceScript* _instance;
