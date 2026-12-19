@@ -2367,8 +2367,12 @@ bool InstanceMap::CanEnter(Player* player)
         return false;
     }
 
+    // Game Masters must always be able to enter an instance for moderation
+    // and anti-cheat investigation, including during an active Keystone run.
+    if (player->isGameMaster())
+        return Map::CanEnter(player);
+
     // Active Keystone instances are locked to their immutable five-player roster.
-    // This check intentionally precedes the normal GM bypass.
     bool const keystoneRosterLocked = i_data && i_data->GetKeystoneRunController() &&
         i_data->GetKeystoneRunController()->IsRosterLocked();
     bool const keystoneRosterMember = keystoneRosterLocked &&
@@ -2379,9 +2383,6 @@ bool InstanceMap::CanEnter(Player* player)
         return false;
     }
 
-    // allow GM's to enter only when no active Keystone roster lock rejects them
-    if (player->isGameMaster())
-        return Map::CanEnter(player);
 
     // cannot enter if the instance is full (player cap), GMs don't count
     uint32 maxPlayers = GetMaxPlayers();
