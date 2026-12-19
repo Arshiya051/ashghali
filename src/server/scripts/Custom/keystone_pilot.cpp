@@ -28,6 +28,7 @@ public:
         if (item->GetOwnerGUID() != player->GetGUID())
         {
             player->GetSession()->SendNotification("This Keystone does not belong to you.");
+            KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
             return true;
         }
 
@@ -35,6 +36,7 @@ public:
         if (!instanceMap || !instanceMap->IsDungeon() || !instanceMap->IsHeroic())
         {
             player->GetSession()->SendNotification("Keystones can only be activated inside a supported Heroic dungeon.");
+            KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
             return true;
         }
 
@@ -43,6 +45,7 @@ public:
             instanceScript->GetKeystoneRunController()->IsActive())
         {
             player->GetSession()->SendNotification("A Keystone run is already active here, or this instance is not supported.");
+            KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
             return true;
         }
 
@@ -50,6 +53,7 @@ public:
         if (!group || group->isRaidGroup() || group->GetMembersCount() != KeystoneRunRoster::MAX_MEMBERS)
         {
             player->GetSession()->SendNotification("A Keystone run requires a party of exactly five players.");
+            KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
             return true;
         }
 
@@ -66,7 +70,8 @@ public:
             if (item->GetEntry() != 1007000 || (mapId != 645 && mapId != 725))
             {
                 player->GetSession()->SendNotification("This item is not registered as a Keystone.");
-                return true;
+                KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
+            return true;
             }
 
             QueryResult characterKey = CharacterDatabase.PQuery(
@@ -75,7 +80,8 @@ public:
             if (characterKey)
             {
                 player->GetSession()->SendNotification("Your character already has a different Keystone registration. Visit the Keystone Steward.");
-                return true;
+                KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
+            return true;
             }
 
             QueryResult itemKey = CharacterDatabase.PQuery(
@@ -84,7 +90,8 @@ public:
             if (itemKey)
             {
                 player->GetSession()->SendNotification("This physical Keystone is already registered to another character.");
-                return true;
+                KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
+            return true;
             }
 
             CharacterDatabase.DirectPExecute(
@@ -97,7 +104,8 @@ public:
                 player->GetGUIDLow(), item->GetGUIDLow(), keyRecord))
             {
                 player->GetSession()->SendNotification("The Keystone could not be registered. Please contact a Game Master.");
-                return true;
+                KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
+            return true;
             }
 
             player->GetSession()->SendNotification("Unregistered Mythic Keystone adopted as a +2 key for this dungeon.");
@@ -106,18 +114,21 @@ public:
         if (keyRecord.IsDepleted)
         {
             player->GetSession()->SendNotification("This Keystone is depleted. Visit the Keystone Steward to reforge it.");
+            KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
             return true;
         }
 
         if (keyRecord.MapId != instanceMap->GetId())
         {
             player->GetSession()->SendNotification("This Keystone belongs to a different dungeon.");
+            KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
             return true;
         }
 
         if (keyRecord.ActiveRunId)
         {
             player->GetSession()->SendNotification("This Keystone is already reserved by another run.");
+            KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
             return true;
         }
 
@@ -134,13 +145,15 @@ public:
                 !roster.AddMember(member->GetGUIDLow()))
             {
                 player->GetSession()->SendNotification("All five party members must be online, alive, out of combat, and inside this exact dungeon instance. Game Masters cannot join the reward roster.");
-                return true;
+                KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
+            return true;
             }
         }
 
         if (!roster.Freeze())
         {
             player->GetSession()->SendNotification("The Keystone party roster could not be locked.");
+            KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
             return true;
         }
 
@@ -151,7 +164,8 @@ public:
                 if (!roster.CanEnter(instancePlayer->GetGUIDLow()))
                 {
                     player->GetSession()->SendNotification("Only the five registered party members may be present when the Keystone starts.");
-                    return true;
+                    KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
+            return true;
                 }
 
         uint8 const difficultyMask = instanceMap->IsHeroic() ? 2 : 1;
@@ -162,10 +176,12 @@ public:
         {
             KeystoneDebugLog("item", "Controller Start returned false player=%u item=%u map=%u instance=%u level=%u partyMembers=%u", player->GetGUIDLow(), item->GetGUIDLow(), instanceMap->GetId(), instanceMap->GetInstanceId(), keyRecord.Level, uint32(group->GetMembersCount()));
             player->GetSession()->SendNotification("Keystone activation failed. Check the dungeon configuration and try again.");
+            KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
             return true;
         }
 
-        return true;
+        KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
+            return true;
     }
 };
 
