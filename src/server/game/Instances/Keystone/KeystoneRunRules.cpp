@@ -17,7 +17,6 @@ float KeystoneCalculateScalingMultiplier(float multiplierPerLevel, uint8 keyston
 
 uint8 KeystoneGetAffixTier(uint8 keystoneLevel)
 {
-    KeystoneDebugLog("rules", "GetAffixTier level=%u", keystoneLevel);
 
     if (keystoneLevel >= 10)
         return 3;
