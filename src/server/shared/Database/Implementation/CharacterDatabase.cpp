@@ -677,7 +677,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
     // Keystone Pilot - synchronous config read and durable run safety writes.
     PrepareStatement(CHAR_SEL_KEYSTONE_DUNGEON_CONFIG,
-        "SELECT enabled, time_limit_seconds, required_forces, CAST(health_damage_multiplier_per_level AS DECIMAL(10,4)), min_keystone_level, max_keystone_level, "
+        "SELECT enabled, time_limit_seconds, required_forces, CAST(health_damage_multiplier_per_level AS CHAR), min_keystone_level, max_keystone_level, "
         "two_upgrade_remaining_percent, three_upgrade_remaining_percent "
         "FROM keystone_dungeon_config WHERE map_id = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_RUN_SNAPSHOT,
