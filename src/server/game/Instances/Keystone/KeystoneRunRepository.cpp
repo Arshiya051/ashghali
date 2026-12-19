@@ -57,7 +57,10 @@ bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfi
 
     PreparedQueryResult result = CharacterDatabase.Query(stmt);
     if (!result)
+    {
+        KeystoneDebugLog("repository", "LoadDungeonConfig failed: no row returned map=%u", mapId);
         return false;
+    }
 
     Field* fields = result->Fetch();
     config.Enabled = fields[0].GetUInt8() != 0;
@@ -70,6 +73,12 @@ bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfi
     config.TwoUpgradeRemainingPercent = fields[6].GetUInt8();
     config.ThreeUpgradeRemainingPercent = fields[7].GetUInt8();
 
+    KeystoneDebugLog("repository", "DungeonConfig values map=%u enabled=%u timer=%u forces=%u multiplier=%.4f min=%u max=%u two=%u three=%u",
+        mapId, config.Enabled ? 1 : 0, config.TimeLimitSeconds, config.RequiredForces,
+        config.HealthDamageMultiplierPerLevel, config.MinKeystoneLevel,
+        config.MaxKeystoneLevel, config.TwoUpgradeRemainingPercent,
+        config.ThreeUpgradeRemainingPercent);
+
     if (!config.TimeLimitSeconds || !config.RequiredForces ||
         !config.MinKeystoneLevel || config.MaxKeystoneLevel < config.MinKeystoneLevel ||
         config.MaxKeystoneLevel > 60 ||
@@ -78,14 +87,20 @@ bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfi
         !config.TwoUpgradeRemainingPercent || config.TwoUpgradeRemainingPercent > 100 ||
         config.ThreeUpgradeRemainingPercent < config.TwoUpgradeRemainingPercent ||
         config.ThreeUpgradeRemainingPercent > 100)
+    {
+        KeystoneDebugLog("repository", "DungeonConfig rejected by validation map=%u", mapId);
         return false;
+    }
 
     float maxScalingMultiplier = 1.0f;
     for (uint8 level = 2; level < config.MaxKeystoneLevel; ++level)
     {
         maxScalingMultiplier *= config.HealthDamageMultiplierPerLevel;
         if (maxScalingMultiplier > 100.0f)
+        {
+            KeystoneDebugLog("repository", "DungeonConfig rejected: scaling exceeds 100 map=%u level=%u multiplier=%.4f", mapId, level, maxScalingMultiplier);
             return false;
+        }
     }
 
     return true;
