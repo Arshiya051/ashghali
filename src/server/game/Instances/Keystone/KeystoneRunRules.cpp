@@ -1,7 +1,10 @@
 #include "KeystoneRunRules.h"
+#include "KeystoneDebugLog.h"
 
 float KeystoneCalculateScalingMultiplier(float multiplierPerLevel, uint8 keystoneLevel)
 {
+    KeystoneDebugLog("rules", "CalculateScaling multiplierPerLevel=%.4f level=%u", multiplierPerLevel, keystoneLevel);
+
     if (multiplierPerLevel < 1.0f || keystoneLevel <= 2)
         return 1.0f;
 
@@ -14,6 +17,8 @@ float KeystoneCalculateScalingMultiplier(float multiplierPerLevel, uint8 keyston
 
 uint8 KeystoneGetAffixTier(uint8 keystoneLevel)
 {
+    KeystoneDebugLog("rules", "GetAffixTier level=%u", keystoneLevel);
+
     if (keystoneLevel >= 10)
         return 3;
     if (keystoneLevel >= 7)
@@ -27,6 +32,8 @@ uint8 KeystoneCalculateUpgradeLevel(uint8 keyLevel, uint32 remainingMs,
     uint32 timeLimitMs, uint8 twoUpgradeRemainingPercent,
     uint8 threeUpgradeRemainingPercent, uint8 maxLevel)
 {
+    KeystoneDebugLog("rules", "CalculateUpgradeLevel keyLevel=%u remainingMs=%u timeLimitMs=%u two=%u three=%u max=%u", keyLevel, remainingMs, timeLimitMs, twoUpgradeRemainingPercent, threeUpgradeRemainingPercent, maxLevel);
+
     if (!keyLevel || !timeLimitMs || maxLevel < keyLevel ||
         !twoUpgradeRemainingPercent || twoUpgradeRemainingPercent > 100 ||
         threeUpgradeRemainingPercent < twoUpgradeRemainingPercent ||
