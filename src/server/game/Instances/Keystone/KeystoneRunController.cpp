@@ -12,6 +12,7 @@
 #include "CellImpl.h"
 #include "SpellMgr.h"
 #include "ObjectMgr.h"
+#include "LootMgr.h"
 
 
 namespace
@@ -579,7 +580,11 @@ bool KeystoneRunController::TryComplete()
             bossItr != _objectives.BossEntries.rend() && !_rewardLootId; ++bossItr)
         {
             if (CreatureTemplate const* bossTemplate = sObjectMgr->GetCreatureTemplate(bossItr->second))
-                _rewardLootId = bossTemplate->lootid;
+            {
+                uint32 candidateLootId = bossTemplate->lootid ? bossTemplate->lootid : bossItr->second;
+                if (LootTemplates_Creature.HaveLootFor(candidateLootId))
+                    _rewardLootId = candidateLootId;
+            }
         }
 
         if (_rewardLootId && !_rewardChestSpawned && _instance->instance)
