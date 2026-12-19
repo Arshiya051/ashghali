@@ -1,4 +1,5 @@
 #include "ScriptPCH.h"
+#include "Keystone/KeystoneDebugLog.h"
 
 #include "DatabaseEnv.h"
 #include "Group.h"
@@ -19,6 +20,8 @@ public:
 
     bool OnUse(Player* player, Item* item, SpellCastTargets const& /*targets*/)
     {
+    KeystoneDebugLog("item", "OnUse player=%u itemGuid=%u entry=%u map=%u instance=%u", player ? player->GetGUIDLow() : 0, item ? item->GetGUIDLow() : 0, item ? item->GetEntry() : 0, player && player->GetMap() ? player->GetMap()->GetId() : 0, player ? player->GetInstanceId() : 0);
+
         if (!player || !item)
             return false;
 
@@ -157,6 +160,7 @@ public:
             uint8(instanceMap->GetDifficulty()), difficultyMask,
             keyRecord.Level, player->GetGUIDLow(), item->GetGUIDLow(), roster))
         {
+            KeystoneDebugLog("item", "Controller Start returned false player=%u item=%u map=%u instance=%u level=%u partyMembers=%u", player->GetGUIDLow(), item->GetGUIDLow(), instanceMap->GetId(), instanceMap->GetInstanceId(), keyRecord.Level, uint32(group->GetMembersCount()));
             player->GetSession()->SendNotification("Keystone activation failed. Check the dungeon configuration and try again.");
             return true;
         }
@@ -167,5 +171,6 @@ public:
 
 void AddSC_keystone_pilot()
 {
+    KeystoneDebugLog("item", "Registering item_keystone_pilot script");
     new item_keystone_pilot();
 }
