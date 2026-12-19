@@ -141,10 +141,9 @@ public:
                 member->GetMap() != instanceMap ||
                 member->GetInstanceId() != instanceMap->GetInstanceId() ||
                 !member->GetSession() || !member->isAlive() || member->isInCombat() ||
-                member->GetSession()->GetSecurity() > SEC_PLAYER ||
                 !roster.AddMember(member->GetGUIDLow()))
             {
-                player->GetSession()->SendNotification("All five party members must be online, alive, out of combat, and inside this exact dungeon instance. Game Masters cannot join the reward roster.");
+                player->GetSession()->SendNotification("All five party members, including Game Masters, must be online, alive, out of combat, and inside this exact dungeon instance.");
                 KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
             return true;
             }
