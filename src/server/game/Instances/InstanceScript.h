@@ -177,6 +177,7 @@ class InstanceScript : public ZoneScript
         KeystoneRunController* GetKeystoneRunController() const { return keystoneController; }
         void UpdateKeystone(uint32 diff);
         bool IsKeystoneRunActive() const;
+        bool ShouldSuppressKeystoneLoot() const;
         uint32 GetKeystoneRewardLootId() const;
         void DoSendKeystoneMessage(char const* format, ...);
 
