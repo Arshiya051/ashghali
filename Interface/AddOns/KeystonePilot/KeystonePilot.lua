@@ -46,7 +46,7 @@ end
 local function ParseMessage(message)
     -- Wire format (server system messages):
     -- [Keystone] START mapName level timeLimitSeconds
-    -- [Keystone] TICK elapsedSeconds forcesPercent deaths bossesDone bossesTotal
+    -- [Keystone] PROGRESS elapsedSeconds forcesPercent deaths bossesDone bossesTotal
     -- [Keystone] AFFIX_TIER 0|1|2|3
     -- [Keystone] STATE RUNNING|OVERTIME|COMPLETED|FAILED|INTERRUPTED|DEPLETED
     -- [Keystone] END resultLevel status
@@ -69,7 +69,7 @@ local function ParseMessage(message)
             state.status = "COUNTDOWN"
             state.affixTier = 0
         end
-    elseif command == "TICK" then
+    elseif command == "PROGRESS" then
         local elapsed, forces, deaths, bossesDone, bossesTotal = rest:match("^(%d+)%s+(%d+)%s+(%d+)%s+(%d+)%s+(%d+)$")
         if elapsed then
             state.elapsed = tonumber(elapsed)
@@ -137,6 +137,21 @@ events:SetScript("OnEvent", function(_, event, ...)
         if loaded == ADDON_NAME then CreateWindow() end
     elseif event == "CHAT_MSG_SYSTEM" then
         ParseMessage(...)
+    end
+end)
+
+local renderAccumulator = 0
+events:SetScript("OnUpdate", function(_, elapsed)
+    if not frame or not state.active or
+        (state.status ~= "RUNNING" and state.status ~= "OVERTIME") then
+        return
+    end
+
+    state.elapsed = state.elapsed + elapsed
+    renderAccumulator = renderAccumulator + elapsed
+    if renderAccumulator >= 0.25 then
+        renderAccumulator = 0
+        Render()
     end
 end)
 
