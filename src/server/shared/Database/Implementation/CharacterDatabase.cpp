@@ -715,12 +715,12 @@ void CharacterDatabaseConnection::DoPrepareStatements()
         "AND exactBoss.boss_id = boss.boss_id AND exactBoss.difficulty_mask = ?))) "
         "ORDER BY boss.boss_id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_KEYSTONE_FORCES,
-        "SELECT force.creature_entry, force.forces_value, force.is_boss FROM keystone_creature_forces force "
-        "WHERE force.map_id = ? AND (force.difficulty_mask = ? OR "
-        "(force.difficulty_mask = 3 AND NOT EXISTS ("
-        "SELECT 1 FROM keystone_creature_forces exactForce WHERE exactForce.map_id = force.map_id "
-        "AND exactForce.creature_entry = force.creature_entry AND exactForce.difficulty_mask = ?))) "
-        "ORDER BY force.creature_entry", CONNECTION_SYNCH);
+        "SELECT cf.creature_entry, cf.forces_value, cf.is_boss FROM keystone_creature_forces AS cf "
+        "WHERE cf.map_id = ? AND (cf.difficulty_mask = ? OR "
+        "(cf.difficulty_mask = 3 AND NOT EXISTS ("
+        "SELECT 1 FROM keystone_creature_forces AS exactForce WHERE exactForce.map_id = cf.map_id "
+        "AND exactForce.creature_entry = cf.creature_entry AND exactForce.difficulty_mask = ?))) "
+        "ORDER BY cf.creature_entry", CONNECTION_SYNCH);
 
 
     PrepareStatement(CHAR_UPD_KEYSTONE_RUN_TERMINAL,
