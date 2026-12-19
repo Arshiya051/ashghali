@@ -389,8 +389,13 @@ bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 dif
 
     bool membersInserted = membersResult &&
         membersResult->Fetch()[0].GetUInt64() == KeystoneRunRoster::MAX_MEMBERS;
-    bool keyLocked = lockResult && !lockResult->Fetch()[0].IsNull() &&
-        lockResult->Fetch()[0].GetUInt64() == candidateRunId;
+    bool keyLocked = false;
+    if (lockResult)
+    {
+        Field* lockFields = lockResult->Fetch();
+        keyLocked = !lockFields[0].IsNull() &&
+            lockFields[0].GetUInt64() == candidateRunId;
+    }
     bool instanceLocked = activeResult &&
         activeResult->Fetch()[0].GetUInt64() == candidateRunId;
 
