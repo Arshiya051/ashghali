@@ -5,14 +5,11 @@
 #include <stdarg.h>
 #include <time.h>
 #include <string.h>
-#include <mutex>
 
 // Temporary per-component diagnostics. Uses logs/ when available and falls
 // back to the worldserver working directory if the logs folder is absent.
 inline void KeystoneDebugLog(char const* component, char const* format, ...)
 {
-    static std::mutex logMutex;
-    std::lock_guard<std::mutex> guard(logMutex);
     if (!component || !format)
         return;
 
