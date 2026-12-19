@@ -4,6 +4,7 @@
 #include "Creature.h"
 #include "GameObject.h"
 #include "Player.h"
+#include "Group.h"
 #include "Map.h"
 #include "InstanceScript.h"
 #include "KeystoneRunRules.h"
@@ -228,6 +229,47 @@ bool KeystoneRunController::Update(uint32 diff)
     if (!IsActive() || !diff)
         return false;
 
+    // The original five members must remain inside this instance and in the
+    // same party for the lifetime of the run. Leaving or disbanding depletes
+    // the physical key and interrupts the run.
+    if (!_instance || !_instance->instance)
+        return Interrupt(true);
+
+    Group* runGroup = NULL;
+    Map::PlayerList const& currentPlayers = _instance->instance->GetPlayers();
+    for (uint8 memberIndex = 0; memberIndex < _roster.GetMemberCount(); ++memberIndex)
+    {
+        uint32 memberGuid = 0;
+        if (!_roster.GetMemberGuid(memberIndex, memberGuid))
+            return Interrupt(true);
+
+        Player* member = NULL;
+        for (Map::PlayerList::const_iterator playerItr = currentPlayers.begin();
+            playerItr != currentPlayers.end(); ++playerItr)
+        {
+            Player* candidate = playerItr->getSource();
+            if (candidate && candidate->GetGUIDLow() == memberGuid)
+            {
+                member = candidate;
+                break;
+            }
+        }
+
+        if (!member || !member->GetGroup())
+        {
+            KeystoneDebugLog("controller", "Run abandoned: roster member missing or party disbanded guid=%u", memberGuid);
+            return Interrupt(true);
+        }
+
+        if (!runGroup)
+            runGroup = member->GetGroup();
+        else if (runGroup != member->GetGroup())
+        {
+            KeystoneDebugLog("controller", "Run abandoned: roster members no longer share one group guid=%u", memberGuid);
+            return Interrupt(true);
+        }
+    }
+
     KeystoneRunStatus const previousStatus = _state.GetStatus();
     bool const stateChanged = _state.Update(diff);
     bool checkpointDue = false;
@@ -409,14 +451,16 @@ bool KeystoneRunController::Fail()
     return failed;
 }
 
-bool KeystoneRunController::Interrupt()
+bool KeystoneRunController::Interrupt(bool depleteKey)
 {
-    KeystoneDebugLog("controller", "Interrupt requested run=%llu status=%u", (unsigned long long)_runId, uint32(_state.GetStatus()));
+    KeystoneDebugLog("controller", "Interrupt requested run=%llu status=%u depleteKey=%u", (unsigned long long)_runId, uint32(_state.GetStatus()), depleteKey ? 1 : 0);
 
     if (!IsActive() || !KeystoneRunRepository::TerminalizeRun(
         _runId, KEYSTONE_RUN_INTERRUPTED, false, 0, _state.GetElapsedMs(),
-        _progress.GetCurrentForces(), _progress.GetDeaths()))
+        _progress.GetCurrentForces(), _progress.GetDeaths(), depleteKey))
         return false;
+
+    _depleted = depleteKey;
 
     bool const interrupted = _state.Interrupt();
     if (interrupted)
@@ -427,8 +471,16 @@ bool KeystoneRunController::Interrupt()
 
     if (interrupted && _instance)
     {
-        _instance->DoSendKeystoneMessage("[Keystone] STATE INTERRUPTED");
-        _instance->DoSendKeystoneMessage("[Keystone] END %u INTERRUPTED", _keystoneLevel);
+        if (depleteKey)
+        {
+            _instance->DoSendKeystoneMessage("[Keystone] Run depleted: the party was disbanded or a member left the dungeon.");
+            _instance->DoSendKeystoneMessage("[Keystone] RUN_DEPLETED");
+        }
+        else
+        {
+            _instance->DoSendKeystoneMessage("[Keystone] STATE INTERRUPTED");
+            _instance->DoSendKeystoneMessage("[Keystone] END %u INTERRUPTED", _keystoneLevel);
+        }
     }
     return interrupted;
 }
