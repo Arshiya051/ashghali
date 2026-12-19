@@ -593,7 +593,7 @@ bool KeystoneRunController::TryComplete()
             for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
             {
                 Player* player = itr->getSource();
-                if (!player || player->isGameMaster() || !_roster.CanEnter(player->GetGUIDLow()))
+                if (!player || !_roster.CanEnter(player->GetGUIDLow()))
                     continue;
 
                 GameObject* chest = player->SummonGameObject(900002, 0.0f, 0.0f, 0.0f,
