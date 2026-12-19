@@ -5,7 +5,8 @@ This folder prepares the Cataclysm 4.3.4 Keystone pilot for Blackrock Caverns (6
 ## Fresh installation order
 
 1. Run `characters/001_keystone_schema.sql` against the **characters1** database. It creates the eight Keystone tables and the initial nine boss slots. It does not enable a dungeon.
-2. Run `world/006_mythic_keystone_item.sql` against the **world1** database. It creates the dedicated clickable item 1007000 (`Mythic Keystone`) from the existing 28769 display/template data, adds a valid on-use spell trigger, and binds it to `item_keystone_pilot`.
+2. Run `world/006_mythic_keystone_item.sql` against the **world1** database.
+3. Run `world/007_keystone_reward_cache.sql` against **world1**. It creates gameobject template 900002 by cloning a valid chest template; the core fills it from the final configured Heroic boss creature loot table and limits it to one or two items. It creates the dedicated clickable item 1007000 (`Mythic Keystone`) from the existing 28769 display/template data, adds a valid on-use spell trigger, and binds it to `item_keystone_pilot`.
 3. Run `world/004_keystone_steward_npc.sql` against the **world1** database. It creates template 900001 from template 50048; it does not spawn the NPC. A GM can place it with `.npc add 900001`.
 4. Run `characters/002_pilot_enemy_forces_and_config.sql` against **characters1**. It seeds the two pilot configs and the current audited entry/value lists. Both maps are intentionally inserted with `enabled = 0`.
 5. Run `world/005_pilot_readiness_audit.sql` against **world1**. It is read-only and checks item usability/binding, Steward script, boss templates, per-entry spawn matches, and the actual spawn-weighted Enemy Forces pool by difficulty.
