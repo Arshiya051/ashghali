@@ -67,7 +67,7 @@ bool KeystoneRunRepository::LoadDungeonConfig(uint16 mapId, KeystoneDungeonConfi
     config.TimeLimitSeconds = fields[1].GetUInt16();
     config.RequiredForces = fields[2].GetUInt32();
     // The prepared query casts DECIMAL to DOUBLE for this fork's typed Field accessor.
-    config.HealthDamageMultiplierPerLevel = float(fields[3].GetDouble());
+    config.HealthDamageMultiplierPerLevel = float(atof(fields[3].GetString().c_str()));
     config.MinKeystoneLevel = fields[4].GetUInt8();
     config.MaxKeystoneLevel = fields[5].GetUInt8();
     config.TwoUpgradeRemainingPercent = fields[6].GetUInt8();
