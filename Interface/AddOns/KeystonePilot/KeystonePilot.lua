@@ -50,6 +50,7 @@ local function ParseMessage(message)
     -- [Keystone] AFFIX_TIER 0|1|2|3
     -- [Keystone] STATE RUNNING|OVERTIME|COMPLETED|FAILED|INTERRUPTED|DEPLETED
     -- [Keystone] END resultLevel status
+    message = message:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
     local payload = message:match("%[Keystone%]%s*(.*)")
     if not payload then return end
 
@@ -69,7 +70,7 @@ local function ParseMessage(message)
             state.status = "COUNTDOWN"
             state.affixTier = 0
         end
-    elseif command == "PROGRESS" then
+    elseif command == "PROGRESS" or command == "TICK" then
         local elapsed, forces, deaths, bossesDone, bossesTotal = rest:match("^(%d+)%s+(%d+)%s+(%d+)%s+(%d+)%s+(%d+)$")
         if elapsed then
             state.elapsed = tonumber(elapsed)
@@ -139,6 +140,18 @@ events:SetScript("OnEvent", function(_, event, ...)
         ParseMessage(...)
     end
 end)
+
+-- Keystone protocol messages are UI transport, not player chat.
+-- Parse them here as a fallback and suppress their display in chat frames.
+if ChatFrame_AddMessageEventFilter then
+    ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, message, ...)
+        if message and message:find("%[Keystone%]") then
+            ParseMessage(message)
+            return true
+        end
+        return false, message, ...
+    end)
+end
 
 local renderAccumulator = 0
 events:SetScript("OnUpdate", function(_, elapsed)
