@@ -18,7 +18,8 @@ local state = {
     bossesRequired = 0,
     status = "IDLE",
     affixTier = 0,
-    countdown = 0
+    countdown = 0,
+    countdownActive = false
 }
 
 local function FormatTime(seconds)
@@ -41,7 +42,7 @@ local function Render()
     else
         frame.affixes:SetText("Affixes: none")
     end
-    if state.countdown > 0 then
+    if state.countdownActive then
         frame.countdown:SetText("PULL " .. tostring(math.ceil(state.countdown)))
         frame.countdown:Show()
     else
@@ -78,6 +79,7 @@ local function ParseMessage(message)
             state.status = "COUNTDOWN"
             state.affixTier = 0
             state.countdown = 10
+            state.countdownActive = true
         end
     elseif command == "PROGRESS" or command == "TICK" then
         local elapsed, forces, deaths, bossesDone, bossesTotal = rest:match("^(%d+)%s+(%d+)%s+(%d+)%s+(%d+)%s+(%d+)$")
@@ -93,9 +95,10 @@ local function ParseMessage(message)
         if tier then state.affixTier = tonumber(tier) or 0 end
     elseif command == "STATE" then
         state.status = rest
-        if rest == "RUNNING" then state.countdown = 0 end
+        if rest == "RUNNING" then state.countdown = 0; state.countdownActive = false end
     elseif command == "END" then
         state.countdown = 0
+        state.countdownActive = false
         local resultLevel, status = rest:match("^(%d+)%s+(%S+)$")
         if resultLevel then state.level = tonumber(resultLevel) end
         state.status = status or "COMPLETED"
@@ -175,7 +178,7 @@ local renderAccumulator = 0
 events:SetScript("OnUpdate", function(_, elapsed)
     if not frame or not state.active then return end
 
-    if state.countdown > 0 then
+    if state.countdownActive then
         state.countdown = math.max(0, state.countdown - elapsed)
         renderAccumulator = renderAccumulator + elapsed
         if renderAccumulator >= 0.05 then
