@@ -708,11 +708,19 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
 
     PrepareStatement(CHAR_SEL_KEYSTONE_BOSSES,
-        "SELECT boss_id, creature_entry FROM keystone_boss_data "
-        "WHERE map_id = ? AND (difficulty_mask & ?) <> 0 ORDER BY boss_id", CONNECTION_SYNCH);
+        "SELECT boss.boss_id, boss.creature_entry FROM keystone_boss_data boss "
+        "WHERE boss.map_id = ? AND (boss.difficulty_mask = ? OR "
+        "(boss.difficulty_mask = 3 AND NOT EXISTS ("
+        "SELECT 1 FROM keystone_boss_data exactBoss WHERE exactBoss.map_id = boss.map_id "
+        "AND exactBoss.boss_id = boss.boss_id AND exactBoss.difficulty_mask = ?))) "
+        "ORDER BY boss.boss_id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_KEYSTONE_FORCES,
-        "SELECT creature_entry, forces_value, is_boss FROM keystone_creature_forces "
-        "WHERE map_id = ? AND (difficulty_mask & ?) <> 0 ORDER BY creature_entry", CONNECTION_SYNCH);
+        "SELECT force.creature_entry, force.forces_value, force.is_boss FROM keystone_creature_forces force "
+        "WHERE force.map_id = ? AND (force.difficulty_mask = ? OR "
+        "(force.difficulty_mask = 3 AND NOT EXISTS ("
+        "SELECT 1 FROM keystone_creature_forces exactForce WHERE exactForce.map_id = force.map_id "
+        "AND exactForce.creature_entry = force.creature_entry AND exactForce.difficulty_mask = ?))) "
+        "ORDER BY force.creature_entry", CONNECTION_SYNCH);
 
 
     PrepareStatement(CHAR_UPD_KEYSTONE_RUN_TERMINAL,
