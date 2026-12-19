@@ -115,15 +115,25 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
         return false;
         }
 
-    if (!KeystoneRunRepository::LoadDungeonConfig(mapId, _config) ||
-        !_config.Enabled ||
-        keystoneLevel < _config.MinKeystoneLevel ||
-        keystoneLevel > _config.MaxKeystoneLevel)
-        {
-
-        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
+    if (!KeystoneRunRepository::LoadDungeonConfig(mapId, _config))
+    {
+        KeystoneDebugLog("controller", "Start rejected: LoadDungeonConfig failed map=%u", mapId);
         return false;
-        }
+    }
+
+    if (!_config.Enabled)
+    {
+        KeystoneDebugLog("controller", "Start rejected: dungeon disabled map=%u", mapId);
+        return false;
+    }
+
+    if (keystoneLevel < _config.MinKeystoneLevel ||
+        keystoneLevel > _config.MaxKeystoneLevel)
+    {
+        KeystoneDebugLog("controller", "Start rejected: level out of range keyLevel=%u min=%u max=%u map=%u",
+            keystoneLevel, _config.MinKeystoneLevel, _config.MaxKeystoneLevel, mapId);
+        return false;
+    }
 
     KeystoneItemRecord keyRecord;
     if (!KeystoneRunRepository::LoadKeystoneForItem(keyOwnerGuid, keyItemGuid, keyRecord) ||
