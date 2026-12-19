@@ -161,7 +161,7 @@ public:
         Map::PlayerList const& instancePlayers = instanceMap->GetPlayers();
         for (Map::PlayerList::const_iterator itr = instancePlayers.begin(); itr != instancePlayers.end(); ++itr)
             if (Player* instancePlayer = itr->getSource())
-                if (!roster.CanEnter(instancePlayer->GetGUIDLow()))
+                if (!instancePlayer->isGameMaster() && !roster.CanEnter(instancePlayer->GetGUIDLow()))
                 {
                     player->GetSession()->SendNotification("Only the five registered party members may be present when the Keystone starts.");
                     KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
