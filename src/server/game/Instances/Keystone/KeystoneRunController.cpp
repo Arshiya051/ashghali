@@ -10,6 +10,7 @@
 #include "GridNotifiersImpl.h"
 #include "CellImpl.h"
 #include "SpellMgr.h"
+#include "ObjectMgr.h"
 
 
 namespace
@@ -57,6 +58,8 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _scalingMultiplier(1.0f),
       _keyOwnerGuid(0),
       _keyItemGuid(0),
+      _rewardLootId(0),
+      _rewardChestSpawned(false),
       _started(false),
       _depleted(false),
       _instance(instance),
@@ -569,6 +572,37 @@ bool KeystoneRunController::TryComplete()
 
     if (completed && _instance)
     {
+        // Use the last configured boss's heroic creature loot table as the
+        // source for the shared Keystone reward cache.
+        if (!_objectives.BossEntries.empty())
+        {
+            uint32 finalBossEntry = _objectives.BossEntries.rbegin()->second;
+            if (CreatureTemplate const* bossTemplate = sObjectMgr->GetCreatureTemplate(finalBossEntry))
+                _rewardLootId = bossTemplate->lootid;
+        }
+
+        if (_rewardLootId && !_rewardChestSpawned && _instance->instance)
+        {
+            Map::PlayerList const& players = _instance->instance->GetPlayers();
+            for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+            {
+                Player* player = itr->getSource();
+                if (!player || player->isGameMaster() || !_roster.CanEnter(player->GetGUIDLow()))
+                    continue;
+
+                GameObject* chest = player->SummonGameObject(900002, 0.0f, 0.0f, 0.0f,
+                    player->GetOrientation(), 0.0f, 0.0f, 0.0f, 0.0f, 0);
+                if (chest)
+                {
+                    chest->SetLootRecipient(player);
+                    _rewardChestSpawned = true;
+                    KeystoneDebugLog("controller", "Reward chest spawned entry=%u lootId=%u owner=%u",
+                        chest->GetEntry(), _rewardLootId, player->GetGUIDLow());
+                    break;
+                }
+            }
+        }
+
         _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
         _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
             _keystoneLevel, _depleted ? "DEPLETED" : "COMPLETED");
