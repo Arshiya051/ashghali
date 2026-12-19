@@ -575,10 +575,10 @@ bool KeystoneRunController::TryComplete()
     {
         // Use the last configured boss's heroic creature loot table as the
         // source for the shared Keystone reward cache.
-        if (!_objectives.BossEntries.empty())
+        for (std::map<uint8, uint32>::const_reverse_iterator bossItr = _objectives.BossEntries.rbegin();
+            bossItr != _objectives.BossEntries.rend() && !_rewardLootId; ++bossItr)
         {
-            uint32 finalBossEntry = _objectives.BossEntries.rbegin()->second;
-            if (CreatureTemplate const* bossTemplate = sObjectMgr->GetCreatureTemplate(finalBossEntry))
+            if (CreatureTemplate const* bossTemplate = sObjectMgr->GetCreatureTemplate(bossItr->second))
                 _rewardLootId = bossTemplate->lootid;
         }
 
