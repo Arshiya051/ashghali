@@ -152,6 +152,7 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
     PreparedStatement* bossStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_BOSSES);
     bossStmt->setUInt16(0, mapId);
     bossStmt->setUInt8(1, difficultyMask);
+    bossStmt->setUInt8(2, difficultyMask);
     PreparedQueryResult bossResult = CharacterDatabase.Query(bossStmt);
     if (!bossResult)
     {
@@ -201,6 +202,7 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
     PreparedStatement* forceStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_FORCES);
     forceStmt->setUInt16(0, mapId);
     forceStmt->setUInt8(1, difficultyMask);
+    forceStmt->setUInt8(2, difficultyMask);
     PreparedQueryResult forceResult = CharacterDatabase.Query(forceStmt);
     if (!forceResult)
     {
