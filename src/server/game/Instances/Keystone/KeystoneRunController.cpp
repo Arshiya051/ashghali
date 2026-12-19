@@ -60,7 +60,6 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _started(false),
       _depleted(false),
       _instance(instance),
-      _lastReportedSecond(0),
       _completionRetryTimer(0),
       _completionAttemptPending(false),
       _ragingAffixTimer(0)
@@ -204,7 +203,6 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _keyOwnerGuid = keyOwnerGuid;
     _keyItemGuid = keyItemGuid;
     _checkpointTimer = 0;
-    _lastReportedSecond = 0;
     _completionRetryTimer = 0;
     _completionAttemptPending = false;
     _started = true;
@@ -214,6 +212,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
         _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
             _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
         _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
+        SendProgress();
     }
     KeystoneDebugLog("controller", "Start succeeded runId=%llu map=%u instance=%u level=%u", (unsigned long long)_runId, mapId, instanceId, keystoneLevel);
     return true;
@@ -250,20 +249,6 @@ bool KeystoneRunController::Update(uint32 diff)
             _instance->DoSendKeystoneMessage("[Keystone] STATE OVERTIME");
     }
 
-    if (_instance && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME))
-    {
-        uint32 const elapsedSecond = _state.GetElapsedMs() / 1000;
-        if (elapsedSecond != _lastReportedSecond)
-        {
-            _lastReportedSecond = elapsedSecond;
-            uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
-            if (forcesPercent > 100)
-                forcesPercent = 100;
-            _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u %u %u",
-                elapsedSecond, uint32(forcesPercent), uint32(_progress.GetDeaths()),
-                uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()));
-        }
-    }
 
     bool completionRetryDue = false;
     if (_progress.IsComplete())
@@ -327,6 +312,7 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
     KeystoneDebugLog("controller", "Creature credited entry=%u force=%u total=%u/%u complete=%u", creature->GetEntry(), uint32(itr->second.Value), _progress.GetCurrentForces(), _progress.GetRequiredForces(), _completionAttemptPending ? 1 : 0);
+    SendProgress();
     Checkpoint();
     return true;
 }
@@ -347,6 +333,7 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
     KeystoneDebugLog("controller", "Boss completed slot=%u progress=%u/%u complete=%u", bossId, uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()), _completionAttemptPending ? 1 : 0);
+    SendProgress();
     Checkpoint();
     return true;
 }
@@ -371,13 +358,7 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
         stateName = "COMPLETED";
     _instance->DoSendKeystoneMessage("[Keystone] STATE %s", stateName);
 
-    uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
-    if (forcesPercent > 100)
-        forcesPercent = 100;
-    _lastReportedSecond = _state.GetElapsedMs() / 1000;
-    _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u %u %u",
-        _lastReportedSecond, uint32(forcesPercent), uint32(_progress.GetDeaths()),
-        uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()));
+    SendProgress();
 
     if (_state.GetStatus() == KEYSTONE_RUN_COMPLETED)
         _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
@@ -394,6 +375,7 @@ bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
         !_roster.CanEnter(deadPlayer->GetGUIDLow()) || !_progress.AddDeath())
         return false;
 
+    SendProgress();
     Checkpoint();
     return true;
 }
@@ -525,6 +507,23 @@ void KeystoneRunController::ClearScaling()
     }
 
     _scaledCreatures.clear();
+}
+
+void KeystoneRunController::SendProgress()
+{
+    if (!_instance)
+        return;
+
+    uint64 forcesPercent = _progress.GetRequiredForces()
+        ? uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces()
+        : 0;
+    if (forcesPercent > 100)
+        forcesPercent = 100;
+
+    _instance->DoSendKeystoneMessage("[Keystone] PROGRESS %u %u %u %u %u",
+        _state.GetElapsedMs() / 1000, uint32(forcesPercent),
+        uint32(_progress.GetDeaths()), uint32(_progress.GetCompletedBossCount()),
+        uint32(_progress.GetBossCount()));
 }
 
 void KeystoneRunController::Checkpoint()
