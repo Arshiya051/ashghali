@@ -214,8 +214,8 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
 
     if (_instance && _instance->instance)
     {
-        _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
-            _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
+        _instance->DoSendKeystoneMessage("[Keystone] %s +%u has started!",
+            _instance->instance->GetMapName(), _keystoneLevel);
         _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
         SendProgress();
     }
