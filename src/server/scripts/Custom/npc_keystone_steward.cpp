@@ -17,8 +17,10 @@ namespace
     KeystoneDebugLog("steward", "GrantPilotKeystone player=%u map=%u", player ? player->GetGUIDLow() : 0, mapId);
 
         if (!player || (mapId != 645 && mapId != 725))
+        {
             KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
             return false;
+        }
 
         // One physical key per character. A depleted, unlocked key can be
         // reforged by the steward; an active or healthy key cannot be replaced.
