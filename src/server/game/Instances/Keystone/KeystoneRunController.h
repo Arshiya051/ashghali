@@ -42,6 +42,7 @@ public:
     bool Interrupt();
 
     bool IsActive() const { return _started && _state.IsActive(); }
+    bool ShouldSuppressLoot() const { return _started; }
     uint32 GetRewardLootId() const { return _rewardLootId; }
     bool IsRosterLocked() const { return _started && _state.GetStatus() != KEYSTONE_RUN_FAILED && _state.GetStatus() != KEYSTONE_RUN_INTERRUPTED; }
     bool IsScalingActive() const { return _started && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME); }
