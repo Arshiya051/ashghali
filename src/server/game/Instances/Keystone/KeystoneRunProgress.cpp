@@ -1,4 +1,5 @@
 #include "KeystoneRunProgress.h"
+#include "KeystoneDebugLog.h"
 
 #include <limits>
 
@@ -15,6 +16,8 @@ KeystoneRunProgress::KeystoneRunProgress(uint8 bossCount, uint32 requiredForces)
 
 bool KeystoneRunProgress::MarkBossComplete(uint8 bossSlot)
 {
+    KeystoneDebugLog("progress", "MarkBossComplete slot=%u valid=%u completed=%u/%u", bossSlot, _valid ? 1 : 0, uint32(_completedBossCount), uint32(_bossCount));
+
     if (!_valid || bossSlot >= _bossCount)
         return false;
 
@@ -29,6 +32,8 @@ bool KeystoneRunProgress::MarkBossComplete(uint8 bossSlot)
 
 bool KeystoneRunProgress::AddForces(uint32 value)
 {
+    KeystoneDebugLog("progress", "AddForces value=%u current=%u required=%u", value, _currentForces, _requiredForces);
+
     if (!_valid || !value)
         return false;
 
@@ -43,6 +48,8 @@ bool KeystoneRunProgress::AddForces(uint32 value)
 
 bool KeystoneRunProgress::AddDeath()
 {
+    KeystoneDebugLog("progress", "AddDeath current=%u", uint32(_deaths));
+
     if (!_valid || _deaths == std::numeric_limits<uint16>::max())
         return false;
 
