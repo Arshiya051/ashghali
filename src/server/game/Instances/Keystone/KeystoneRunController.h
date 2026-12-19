@@ -56,6 +56,7 @@ public:
 
 private:
     void Checkpoint();
+    void SendProgress();
     bool TryComplete();
     void UpdateRagingAffix(uint32 diff);
     void ClearRagingAffix();
@@ -76,7 +77,6 @@ private:
     bool _started;
     bool _depleted;
     InstanceScript* _instance;
-    uint32 _lastReportedSecond;
     uint32 _completionRetryTimer;
     bool _completionAttemptPending;
     uint32 _ragingAffixTimer;
