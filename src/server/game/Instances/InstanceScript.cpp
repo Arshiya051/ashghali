@@ -83,6 +83,11 @@ bool InstanceScript::IsKeystoneRunActive() const
     return keystoneController && keystoneController->IsActive();
 }
 
+bool InstanceScript::ShouldSuppressKeystoneLoot() const
+{
+    return keystoneController && keystoneController->ShouldSuppressLoot();
+}
+
 uint32 InstanceScript::GetKeystoneRewardLootId() const
 {
     return keystoneController ? keystoneController->GetRewardLootId() : 0;
