@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <time.h>
+#include <string.h>
 #include <mutex>
 
 // Temporary per-component diagnostics. Uses logs/ when available and falls
@@ -16,11 +17,17 @@ inline void KeystoneDebugLog(char const* component, char const* format, ...)
         return;
 
     char fileName[128];
-    snprintf(fileName, sizeof(fileName), "logs/keystone_%s.log", component);
+    fileName[0] = 0;
+    strncat(fileName, "logs/keystone_", sizeof(fileName) - 1);
+    strncat(fileName, component, sizeof(fileName) - strlen(fileName) - 1);
+    strncat(fileName, ".log", sizeof(fileName) - strlen(fileName) - 1);
     FILE* file = fopen(fileName, "ab");
     if (!file)
     {
-        snprintf(fileName, sizeof(fileName), "keystone_%s.log", component);
+        fileName[0] = 0;
+        strncat(fileName, "keystone_", sizeof(fileName) - 1);
+        strncat(fileName, component, sizeof(fileName) - strlen(fileName) - 1);
+        strncat(fileName, ".log", sizeof(fileName) - strlen(fileName) - 1);
         file = fopen(fileName, "ab");
     }
     if (!file)
