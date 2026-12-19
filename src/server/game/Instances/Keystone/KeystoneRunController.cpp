@@ -1,4 +1,5 @@
 #include "KeystoneRunController.h"
+#include "KeystoneDebugLog.h"
 
 #include "Creature.h"
 #include "Player.h"
@@ -99,37 +100,46 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     uint8 difficultyMask, uint8 keystoneLevel, uint32 keyOwnerGuid, uint32 keyItemGuid,
     KeystoneRunRoster const& roster)
 {
+    KeystoneDebugLog("controller", "Start requested map=%u instance=%u difficulty=%u mask=%u level=%u owner=%u item=%u members=%u frozen=%u", mapId, instanceId, difficulty, difficultyMask, keystoneLevel, keyOwnerGuid, keyItemGuid, uint32(roster.GetMemberCount()), roster.IsFrozen() ? 1 : 0);
+
     if (_started || _state.GetStatus() != KEYSTONE_RUN_IDLE ||
         (mapId != 645 && mapId != 725) ||
         !roster.IsFrozen() || roster.GetMemberCount() != KeystoneRunRoster::MAX_MEMBERS)
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
 
     if (!KeystoneRunRepository::LoadDungeonConfig(mapId, _config) ||
         !_config.Enabled ||
         keystoneLevel < _config.MinKeystoneLevel ||
         keystoneLevel > _config.MaxKeystoneLevel)
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
 
     KeystoneItemRecord keyRecord;
     if (!KeystoneRunRepository::LoadKeystoneForItem(keyOwnerGuid, keyItemGuid, keyRecord) ||
         keyRecord.MapId != mapId || keyRecord.Level != keystoneLevel ||
         keyRecord.IsDepleted || keyRecord.ActiveRunId)
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
 
     if (!KeystoneRunRepository::LoadDungeonObjectives(mapId, difficultyMask, _objectives))
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
 
     if (!_instance || _instance->IsKeystoneEncounterInProgress())
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
 
     for (std::map<uint8, uint32>::const_iterator itr = _objectives.BossEntries.begin();
         itr != _objectives.BossEntries.end(); ++itr)
         if (_instance->IsKeystoneBossCompleted(itr->first))
-            return false;
+            KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
+        return false;
 
     uint8 const bossCount = uint8(_objectives.BossEntries.size());
     _progress = KeystoneRunProgress(bossCount, _config.RequiredForces);
     if (!_progress.IsValid())
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
 
     uint32 const timeLimitMs = uint32(_config.TimeLimitSeconds) * 1000;
@@ -138,11 +148,13 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     if (!KeystoneRunRepository::CreateRun(mapId, instanceId, difficulty,
         keystoneLevel, timeLimitMs, _config.RequiredForces,
         keyOwnerGuid, keyItemGuid, roster, createdRunId))
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
 
     if (!_state.StartCountdown(10000, timeLimitMs))
     {
         KeystoneRunRepository::TerminalizeRun(createdRunId, KEYSTONE_RUN_INTERRUPTED, false, 0);
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
     }
 
@@ -165,6 +177,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
             _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
         _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
     }
+    KeystoneDebugLog("controller", "Start succeeded runId=%llu map=%u instance=%u level=%u", (unsigned long long)_runId, mapId, instanceId, keystoneLevel);
     return true;
 }
 
@@ -338,6 +351,8 @@ bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
 
 bool KeystoneRunController::Fail()
 {
+    KeystoneDebugLog("controller", "Fail requested run=%llu status=%u", (unsigned long long)_runId, uint32(_state.GetStatus()));
+
     if (!IsActive() || !KeystoneRunRepository::TerminalizeRun(
         _runId, KEYSTONE_RUN_FAILED, false, 0, _state.GetElapsedMs(),
         _progress.GetCurrentForces(), _progress.GetDeaths()))
@@ -360,6 +375,8 @@ bool KeystoneRunController::Fail()
 
 bool KeystoneRunController::Interrupt()
 {
+    KeystoneDebugLog("controller", "Interrupt requested run=%llu status=%u", (unsigned long long)_runId, uint32(_state.GetStatus()));
+
     if (!IsActive() || !KeystoneRunRepository::TerminalizeRun(
         _runId, KEYSTONE_RUN_INTERRUPTED, false, 0, _state.GetElapsedMs(),
         _progress.GetCurrentForces(), _progress.GetDeaths()))
