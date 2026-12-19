@@ -2,6 +2,7 @@
 #include "KeystoneDebugLog.h"
 
 #include "Creature.h"
+#include "GameObject.h"
 #include "Player.h"
 #include "Map.h"
 #include "InstanceScript.h"
