@@ -46,6 +46,7 @@ bool KeystoneRunState::Update(uint32 diff)
         uint32 overflow = diff - _countdownRemainingMs;
         _countdownRemainingMs = 0;
         _status = KEYSTONE_RUN_RUNNING;
+        KeystoneDebugLog("state", "Countdown finished; RUNNING elapsed=%u timeLimit=%u", _elapsedMs, _timeLimitMs);
         AdvanceTimer(overflow);
         return true;
     }
@@ -83,6 +84,7 @@ bool KeystoneRunState::Complete()
         return false;
 
     _status = KEYSTONE_RUN_COMPLETED;
+    KeystoneDebugLog("state", "Run state changed to COMPLETED elapsed=%u", _elapsedMs);
     return true;
 }
 
@@ -94,6 +96,7 @@ bool KeystoneRunState::Fail()
         return false;
 
     _status = KEYSTONE_RUN_FAILED;
+    KeystoneDebugLog("state", "Run state changed to FAILED elapsed=%u", _elapsedMs);
     return true;
 }
 
@@ -105,6 +108,7 @@ bool KeystoneRunState::Interrupt()
         return false;
 
     _status = KEYSTONE_RUN_INTERRUPTED;
+    KeystoneDebugLog("state", "Run state changed to INTERRUPTED elapsed=%u", _elapsedMs);
     return true;
 }
 
