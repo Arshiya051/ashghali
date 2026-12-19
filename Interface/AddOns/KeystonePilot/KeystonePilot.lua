@@ -17,7 +17,8 @@ local state = {
     bossesCompleted = 0,
     bossesRequired = 0,
     status = "IDLE",
-    affixTier = 0
+    affixTier = 0,
+    countdown = 0
 }
 
 local function FormatTime(seconds)
@@ -40,6 +41,13 @@ local function Render()
     else
         frame.affixes:SetText("Affixes: none")
     end
+    if state.countdown > 0 then
+        frame.countdown:SetText("PULL " .. tostring(math.ceil(state.countdown)))
+        frame.countdown:Show()
+    else
+        frame.countdown:SetText("")
+        frame.countdown:Hide()
+    end
     frame:Show()
 end
 
@@ -56,12 +64,12 @@ local function ParseMessage(message)
 
     local command, rest = payload:match("^(%S+)%s*(.*)$")
     if command == "START" then
-        local name, level, limit = rest:match("^(.-)%s+(%d+)%s+(%d+)$")
+        local name, level = rest:match("^(.-)%s+%+(%d+)%s+has started!$")
         if name then
             state.active = true
             state.dungeon = name
             state.level = tonumber(level) or 2
-            state.timeLimit = tonumber(limit) or 0
+            state.timeLimit = 1800
             state.elapsed = 0
             state.forces = 0
             state.deaths = 0
@@ -69,6 +77,7 @@ local function ParseMessage(message)
             state.bossesRequired = 0
             state.status = "COUNTDOWN"
             state.affixTier = 0
+            state.countdown = 10
         end
     elseif command == "PROGRESS" or command == "TICK" then
         local elapsed, forces, deaths, bossesDone, bossesTotal = rest:match("^(%d+)%s+(%d+)%s+(%d+)%s+(%d+)%s+(%d+)$")
@@ -84,7 +93,9 @@ local function ParseMessage(message)
         if tier then state.affixTier = tonumber(tier) or 0 end
     elseif command == "STATE" then
         state.status = rest
+        if rest == "RUNNING" then state.countdown = 0 end
     elseif command == "END" then
+        state.countdown = 0
         local resultLevel, status = rest:match("^(%d+)%s+(%S+)$")
         if resultLevel then state.level = tonumber(resultLevel) end
         state.status = status or "COMPLETED"
@@ -114,6 +125,9 @@ local function CreateWindow()
     frame.title:SetPoint("TOP", 0, -12)
     frame.status = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.status:SetPoint("TOP", frame.title, "BOTTOM", 0, -8)
+    frame.countdown = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+    frame.countdown:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
+    frame.countdown:SetTextColor(1, 0.75, 0.15)
     frame.timer = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     frame.timer:SetPoint("TOP", frame.status, "BOTTOM", 0, -8)
     frame.forces = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -147,6 +161,10 @@ if ChatFrame_AddMessageEventFilter then
     ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", function(_, _, message, ...)
         if message and message:find("%[Keystone%]") then
             ParseMessage(message)
+            -- Keep the single human-readable start announcement in chat.
+            if message:find("has started!") then
+                return false, message, ...
+            end
             return true
         end
         return false, message, ...
@@ -155,11 +173,19 @@ end
 
 local renderAccumulator = 0
 events:SetScript("OnUpdate", function(_, elapsed)
-    if not frame or not state.active or
-        (state.status ~= "RUNNING" and state.status ~= "OVERTIME") then
+    if not frame or not state.active then return end
+
+    if state.countdown > 0 then
+        state.countdown = math.max(0, state.countdown - elapsed)
+        renderAccumulator = renderAccumulator + elapsed
+        if renderAccumulator >= 0.05 then
+            renderAccumulator = 0
+            Render()
+        end
         return
     end
 
+    if state.status ~= "RUNNING" and state.status ~= "OVERTIME" then return end
     state.elapsed = state.elapsed + elapsed
     renderAccumulator = renderAccumulator + elapsed
     if renderAccumulator >= 0.25 then
