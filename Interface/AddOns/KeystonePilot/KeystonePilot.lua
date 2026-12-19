@@ -29,6 +29,10 @@ end
 
 local function Render()
     if not frame then return end
+    if state.status == "IDLE" then
+        frame:Hide()
+        return
+    end
     frame.title:SetText(state.dungeon .. (state.level > 0 and ("  +" .. state.level) or ""))
     frame.status:SetText(state.status)
     frame.timer:SetText(FormatTime(state.elapsed) .. " / " .. FormatTime(state.timeLimit))
@@ -96,6 +100,20 @@ local function ParseMessage(message)
     elseif command == "STATE" then
         state.status = rest
         if rest == "RUNNING" then state.countdown = 0; state.countdownActive = false end
+    elseif command == "RUN_DEPLETED" then
+        state.active = false
+        state.dungeon = "Waiting for run"
+        state.level = 0
+        state.elapsed = 0
+        state.timeLimit = 0
+        state.forces = 0
+        state.deaths = 0
+        state.bossesCompleted = 0
+        state.bossesRequired = 0
+        state.status = "IDLE"
+        state.affixTier = 0
+        state.countdown = 0
+        state.countdownActive = false
     elseif command == "END" then
         state.countdown = 0
         state.countdownActive = false
@@ -165,7 +183,7 @@ if ChatFrame_AddMessageEventFilter then
         if message and message:find("%[Keystone%]") then
             ParseMessage(message)
             -- Keep the single human-readable start announcement in chat.
-            if message:find("has started!") then
+            if message:find("has started!") or message:find("Run depleted:") then
                 return false, message, ...
             end
             return true
