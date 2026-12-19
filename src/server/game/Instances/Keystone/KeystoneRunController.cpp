@@ -80,6 +80,8 @@ void KeystoneRunController::TrackScaledCreature(Creature* creature)
 
 void KeystoneRunController::TryApplyRagingAffix(Creature* creature, uint32 incomingDamage)
 {
+    KeystoneDebugLog("affix", "TryApplyRagingAffix creature=%u damage=%u level=%u", creature ? creature->GetEntry() : 0, incomingDamage, _keystoneLevel);
+
     if (!IsActive() || !incomingDamage ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
         KeystoneGetAffixTier(_keystoneLevel) < 2 ||
@@ -93,7 +95,10 @@ void KeystoneRunController::TryApplyRagingAffix(Creature* creature, uint32 incom
         return;
 
     if (creature->AddAura(KEYSTONE_RAGING_SPELL, creature))
+    {
         _ragingAffectedCreatures.insert(creature->GetGUID());
+        KeystoneDebugLog("affix", "Raging aura applied by damage hook entry=%u guid=%llu health=%u max=%u", creature->GetEntry(), (unsigned long long)creature->GetGUID(), creature->GetHealth(), creature->GetMaxHealth());
+    }
 }
 
 bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
@@ -259,6 +264,8 @@ bool KeystoneRunController::Update(uint32 diff)
 
 bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedPlayer)
 {
+    KeystoneDebugLog("controller", "OnCreatureKill entry=%u guid=%llu creditedPlayer=%u status=%u", creature ? creature->GetEntry() : 0, (unsigned long long)(creature ? creature->GetGUID() : 0), creditedPlayer ? creditedPlayer->GetGUIDLow() : 0, uint32(_state.GetStatus()));
+
     if (!IsActive() || !creature || !creditedPlayer ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
         !_roster.CanEnter(creditedPlayer->GetGUIDLow()))
@@ -285,12 +292,15 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
 
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
+    KeystoneDebugLog("controller", "Creature credited entry=%u force=%u total=%u/%u complete=%u", creature->GetEntry(), uint32(itr->second.Value), _progress.GetCurrentForces(), _progress.GetRequiredForces(), _completionAttemptPending ? 1 : 0);
     Checkpoint();
     return true;
 }
 
 bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 {
+    KeystoneDebugLog("controller", "OnBossStateChange bossId=%u isDone=%u status=%u", bossId, isDone ? 1 : 0, uint32(_state.GetStatus()));
+
     if (!IsActive() || !isDone || bossId >= 32 ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
         _objectives.BossEntries.find(uint8(bossId)) == _objectives.BossEntries.end())
@@ -301,6 +311,7 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
+    KeystoneDebugLog("controller", "Boss completed slot=%u progress=%u/%u complete=%u", bossId, uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()), _completionAttemptPending ? 1 : 0);
     Checkpoint();
     return true;
 }
@@ -340,6 +351,8 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
 
 bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
 {
+    KeystoneDebugLog("controller", "OnPlayerDeath player=%u status=%u", deadPlayer ? deadPlayer->GetGUIDLow() : 0, uint32(_state.GetStatus()));
+
     if (!IsActive() || !deadPlayer ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
         !_roster.CanEnter(deadPlayer->GetGUIDLow()) || !_progress.AddDeath())
@@ -435,13 +448,18 @@ void KeystoneRunController::UpdateRagingAffix(uint32 diff)
                 continue;
 
             if (creature->AddAura(KEYSTONE_RAGING_SPELL, creature))
+            {
                 _ragingAffectedCreatures.insert(creature->GetGUID());
+                KeystoneDebugLog("affix", "Raging aura applied by scan entry=%u guid=%llu healthPct=%.2f", creature->GetEntry(), (unsigned long long)creature->GetGUID(), creature->GetHealthPct());
+            }
         }
     }
 }
 
 void KeystoneRunController::ClearRagingAffix()
 {
+    KeystoneDebugLog("affix", "ClearRagingAffix affected=%u", uint32(_ragingAffectedCreatures.size()));
+
     if (_instance && _instance->instance)
     {
         for (std::set<uint64>::const_iterator itr = _ragingAffectedCreatures.begin();
@@ -458,6 +476,8 @@ void KeystoneRunController::ClearRagingAffix()
 
 void KeystoneRunController::ClearScaling()
 {
+    KeystoneDebugLog("affix", "ClearScaling trackedCreatures=%u", uint32(_scaledCreatures.size()));
+
     if (_instance && _instance->instance)
     {
         for (std::set<uint64>::const_iterator itr = _scaledCreatures.begin();
