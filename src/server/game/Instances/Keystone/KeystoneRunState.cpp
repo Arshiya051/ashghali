@@ -1,4 +1,5 @@
 #include "KeystoneRunState.h"
+#include "KeystoneDebugLog.h"
 
 #include <limits>
 
@@ -12,6 +13,8 @@ KeystoneRunState::KeystoneRunState()
 
 bool KeystoneRunState::StartCountdown(uint32 countdownMs, uint32 timeLimitMs)
 {
+    KeystoneDebugLog("state", "StartCountdown status=%u countdownMs=%u timeLimitMs=%u", uint32(_status), countdownMs, timeLimitMs);
+
     if (_status != KEYSTONE_RUN_IDLE || !timeLimitMs)
         return false;
 
@@ -66,11 +69,16 @@ void KeystoneRunState::AdvanceTimer(uint32 diff)
         _elapsedMs += diff;
 
     if (_status == KEYSTONE_RUN_RUNNING && _elapsedMs >= _timeLimitMs)
+    {
         _status = KEYSTONE_RUN_OVERTIME;
+        KeystoneDebugLog("state", "Timer entered OVERTIME elapsed=%u limit=%u", _elapsedMs, _timeLimitMs);
+    }
 }
 
 bool KeystoneRunState::Complete()
 {
+    KeystoneDebugLog("state", "Complete status=%u elapsed=%u", uint32(_status), _elapsedMs);
+
     if (_status != KEYSTONE_RUN_RUNNING && _status != KEYSTONE_RUN_OVERTIME)
         return false;
 
@@ -80,6 +88,8 @@ bool KeystoneRunState::Complete()
 
 bool KeystoneRunState::Fail()
 {
+    KeystoneDebugLog("state", "Fail status=%u elapsed=%u", uint32(_status), _elapsedMs);
+
     if (!IsActive())
         return false;
 
@@ -89,6 +99,8 @@ bool KeystoneRunState::Fail()
 
 bool KeystoneRunState::Interrupt()
 {
+    KeystoneDebugLog("state", "Interrupt status=%u elapsed=%u", uint32(_status), _elapsedMs);
+
     if (!IsActive())
         return false;
 
