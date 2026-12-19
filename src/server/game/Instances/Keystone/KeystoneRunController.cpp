@@ -80,7 +80,6 @@ void KeystoneRunController::TrackScaledCreature(Creature* creature)
 
 void KeystoneRunController::TryApplyRagingAffix(Creature* creature, uint32 incomingDamage)
 {
-    KeystoneDebugLog("affix", "TryApplyRagingAffix creature=%u damage=%u level=%u", creature ? creature->GetEntry() : 0, incomingDamage, _keystoneLevel);
 
     if (!IsActive() || !incomingDamage ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
@@ -264,7 +263,8 @@ bool KeystoneRunController::Update(uint32 diff)
 
 bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedPlayer)
 {
-    KeystoneDebugLog("controller", "OnCreatureKill entry=%u guid=%llu creditedPlayer=%u status=%u", creature ? creature->GetEntry() : 0, (unsigned long long)(creature ? creature->GetGUID() : 0), creditedPlayer ? creditedPlayer->GetGUIDLow() : 0, uint32(_state.GetStatus()));
+    if (IsActive())
+        KeystoneDebugLog("controller", "OnCreatureKill entry=%u guid=%llu creditedPlayer=%u status=%u", creature ? creature->GetEntry() : 0, (unsigned long long)(creature ? creature->GetGUID() : 0), creditedPlayer ? creditedPlayer->GetGUIDLow() : 0, uint32(_state.GetStatus()));
 
     if (!IsActive() || !creature || !creditedPlayer ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
@@ -299,7 +299,8 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
 
 bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 {
-    KeystoneDebugLog("controller", "OnBossStateChange bossId=%u isDone=%u status=%u", bossId, isDone ? 1 : 0, uint32(_state.GetStatus()));
+    if (IsActive())
+        KeystoneDebugLog("controller", "OnBossStateChange bossId=%u isDone=%u status=%u", bossId, isDone ? 1 : 0, uint32(_state.GetStatus()));
 
     if (!IsActive() || !isDone || bossId >= 32 ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
@@ -351,7 +352,8 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
 
 bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
 {
-    KeystoneDebugLog("controller", "OnPlayerDeath player=%u status=%u", deadPlayer ? deadPlayer->GetGUIDLow() : 0, uint32(_state.GetStatus()));
+    if (IsActive())
+        KeystoneDebugLog("controller", "OnPlayerDeath player=%u status=%u", deadPlayer ? deadPlayer->GetGUIDLow() : 0, uint32(_state.GetStatus()));
 
     if (!IsActive() || !deadPlayer ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
