@@ -39,7 +39,7 @@ public:
     bool OnPlayerDeath(Player* deadPlayer);
     void OnPlayerEnter(Player* player);
     bool Fail();
-    bool Interrupt();
+    bool Interrupt(bool depleteKey = false);
 
     bool IsActive() const { return _started && _state.IsActive(); }
     bool ShouldSuppressLoot() const { return _started; }
