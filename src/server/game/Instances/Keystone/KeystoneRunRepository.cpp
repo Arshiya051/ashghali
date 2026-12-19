@@ -522,9 +522,9 @@ bool KeystoneRunRepository::CompleteRunWithReward(uint64 runId, uint32 ownerGuid
 
 bool KeystoneRunRepository::TerminalizeRun(uint64 runId, KeystoneRunStatus terminalState,
     bool hasResultLevel, uint8 resultLevel, uint32 elapsedMs,
-    uint32 forcesCurrent, uint16 deaths)
+    uint32 forcesCurrent, uint16 deaths, bool depleteKey)
 {
-    KeystoneDebugLog("repository", "TerminalizeRun run=%llu state=%u", (unsigned long long)runId, uint32(terminalState));
+    KeystoneDebugLog("repository", "TerminalizeRun run=%llu state=%u depleteKey=%u", (unsigned long long)runId, uint32(terminalState), depleteKey ? 1 : 0);
 
     char const* persistedState = GetPersistedTerminalState(terminalState);
     if (!runId || !persistedState)
@@ -543,7 +543,8 @@ bool KeystoneRunRepository::TerminalizeRun(uint64 runId, KeystoneRunStatus termi
     updateStmt->setUInt64(5, runId);
     transaction->Append(updateStmt);
 
-    PreparedStatement* unlockStmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_KEYSTONE_UNLOCK_TERMINAL);
+    PreparedStatement* unlockStmt = CharacterDatabase.GetPreparedStatement(
+        depleteKey ? CHAR_UPD_KEYSTONE_DEPL_TERMINAL : CHAR_UPD_KEYSTONE_UNLOCK_TERMINAL);
     unlockStmt->setUInt64(0, runId);
     transaction->Append(unlockStmt);
 
