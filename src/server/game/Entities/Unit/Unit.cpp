@@ -16587,7 +16587,7 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
     Player* keystoneCreditedPlayer = player;
     Creature* creature = victim->ToCreature();
     InstanceScript* keystoneInstance = creature ? creature->GetInstanceScript() : NULL;
-    bool const suppressKeystoneLoot = keystoneInstance && keystoneInstance->IsKeystoneRunActive();
+    bool const suppressKeystoneLoot = keystoneInstance && keystoneInstance->ShouldSuppressKeystoneLoot();
 
     bool isRewardAllowed = true;
     if (creature)
