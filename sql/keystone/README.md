@@ -4,15 +4,15 @@ This folder prepares the Cataclysm 4.3.4 Keystone pilot for Blackrock Caverns (6
 
 ## Fresh installation order
 
-1. Run `characters/001_keystone_schema.sql` against the **characters1** database. It creates the eight Keystone tables and the initial nine boss slots. It does not enable a dungeon.
-2. Run `world/006_mythic_keystone_item.sql` against the **world1** database.
-3. Run `world/007_keystone_reward_cache.sql` against **world1**. It creates gameobject template 900002 by cloning a valid chest template; the core fills it from the final configured Heroic boss creature loot table and limits it to one or two items. It creates the dedicated clickable item 1007000 (`Mythic Keystone`) from the existing 28769 display/template data, adds a valid on-use spell trigger, and binds it to `item_keystone_pilot`.
-3. Run `world/004_keystone_steward_npc.sql` against the **world1** database. It creates template 900001 from template 50048; it does not spawn the NPC. A GM can place it with `.npc add 900001`.
-4. Run `characters/002_pilot_enemy_forces_and_config.sql` against **characters1**. It seeds the two pilot configs and the current audited entry/value lists. Both maps are intentionally inserted with `enabled = 0`.
-5. Run `world/005_pilot_readiness_audit.sql` against **world1**. It is read-only and checks item usability/binding, Steward script, boss templates, per-entry spawn matches, and the actual spawn-weighted Enemy Forces pool by difficulty.
-6. Review every audit result. Then run `characters/006_enable_pilot_after_audit.sql` against **characters1**. This conditional gate enables a map only if both Normal/Heroic force pools meet the configured target, every configured force entry has a live spawn and template, the item is bind-on-pickup and has a client use spell, the item script is bound, the Steward is correctly scripted, and all boss templates exist.
-7. Confirm both rows in `characters1.keystone_dungeon_config` show `enabled = 1`. If either map remains disabled, fix the reported database mismatch; do not force-enable it manually.
-8. Run `characters/keystone_integrity_audit.sql` after the first grant/run.
+1. Run `characters/001_keystone_schema.sql` against the **characters1** database. It creates the Keystone tables and initial boss slots; it does not enable a dungeon.
+2. Run `world/006_mythic_keystone_item.sql` against **world1**. It creates the clickable item 1007000 (`Mythic Keystone`) and binds it to `item_keystone_pilot`.
+3. Run `world/007_keystone_reward_cache.sql` against **world1**. It creates gameobject template 900002 by cloning a valid chest template. The core fills it from a configured Heroic boss creature loot table and limits the cache to one or two items.
+4. Run `world/004_keystone_steward_npc.sql` against **world1**. It creates template 900001 from template 50048; it does not spawn the NPC. A GM can place it with `.npc add 900001`.
+5. Run `characters/002_pilot_enemy_forces_and_config.sql` against **characters1**. It seeds the two pilot configs and the audited entry/value lists. Both maps are intentionally inserted with `enabled = 0`.
+6. Run `world/005_pilot_readiness_audit.sql` against **world1**. It is read-only and checks item usability/binding, Steward script, boss templates, per-entry spawn matches, and the actual spawn-weighted Enemy Forces pool by difficulty.
+7. Review every audit result. Then run `characters/006_enable_pilot_after_audit.sql` against **characters1**. This conditional gate enables a map only if its force pools, creature templates/spawns, item, script, Steward, and boss templates pass validation.
+8. Confirm both rows in `characters1.keystone_dungeon_config` show `enabled = 1`. If either map remains disabled, fix the reported mismatch; do not force-enable it manually.
+9. Run `characters/keystone_integrity_audit.sql` after the first grant/run.
 
 The item and NPC scripts are registered in the source. The Steward issues item 1007000. The item script validates the physical item GUID and ownership; the Steward issues +2 keys for either pilot map.
 
