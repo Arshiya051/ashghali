@@ -78,6 +78,16 @@ void InstanceScript::UpdateKeystone(uint32 diff)
         keystoneController->Update(diff);
 }
 
+bool InstanceScript::IsKeystoneRunActive() const
+{
+    return keystoneController && keystoneController->IsActive();
+}
+
+uint32 InstanceScript::GetKeystoneRewardLootId() const
+{
+    return keystoneController ? keystoneController->GetRewardLootId() : 0;
+}
+
 void InstanceScript::OnKeystoneCreatureKill(Creature* creature, Unit* /*killer*/, Player* creditedPlayer)
 {
     if (keystoneController && keystoneController->IsActive())
