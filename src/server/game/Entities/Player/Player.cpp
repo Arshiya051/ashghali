@@ -9359,8 +9359,20 @@ void Player::SendLoot(uint64 guid, LootType loot_type)
                 loot->clear();
                 InstanceScript* keystoneInstance = go->GetInstanceScript();
                 uint32 rewardLootId = keystoneInstance ? keystoneInstance->GetKeystoneRewardLootId() : 0;
-                if (rewardLootId && loot->FillLoot(rewardLootId, LootTemplates_Creature, this, false, false, go->GetLootMode()))
-                    loot->LimitItems(uint8(urand(1, 2)));
+                if (rewardLootId)
+                {
+                    // Boss tables use chance-based drops; retry a few times so
+                    // the reward cache is not empty when the table has valid loot.
+                    for (uint8 attempt = 0; attempt < 10 && loot->items.empty(); ++attempt)
+                    {
+                        if (attempt)
+                            loot->clear();
+                        loot->FillLoot(rewardLootId, LootTemplates_Creature, this, false, false, go->GetLootMode());
+                    }
+
+                    if (!loot->items.empty())
+                        loot->LimitItems(uint8(urand(1, 2)));
+                }
             }
             else if (lootid)
             {
