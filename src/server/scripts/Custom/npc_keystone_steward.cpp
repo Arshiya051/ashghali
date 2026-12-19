@@ -17,6 +17,7 @@ namespace
     KeystoneDebugLog("steward", "GrantPilotKeystone player=%u map=%u", player ? player->GetGUIDLow() : 0, mapId);
 
         if (!player || (mapId != 645 && mapId != 725))
+            KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
             return false;
 
         // One physical key per character. A depleted, unlocked key can be
@@ -27,7 +28,8 @@ namespace
             if (!existingKey)
             {
                 player->GetSession()->SendNotification("Move your Keystone from the bank into your inventory before requesting a replacement.");
-                return false;
+                KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
+            return false;
             }
 
             QueryResult existingRecord = CharacterDatabase.PQuery(
@@ -47,7 +49,8 @@ namespace
                 if (itemOwnerRecord)
                 {
                     player->GetSession()->SendNotification("This Keystone item GUID is already registered to another character record. Please contact a Game Master.");
-                    return false;
+                    KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
+            return false;
                 }
 
                 CharacterDatabase.DirectPExecute(
@@ -70,13 +73,15 @@ namespace
                 if (!adoptedRecord)
                 {
                     player->GetSession()->SendNotification("The existing Keystone could not be safely registered. Please contact a Game Master.");
-                    return false;
+                    KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
+            return false;
                 }
 
                 player->GetSession()->SendNotification(
                     mapId == 645
                         ? "Your existing Keystone has been registered as +2 for Blackrock Caverns."
                         : "Your existing Keystone has been registered as +2 for The Stonecore.");
+                KeystoneDebugLog("steward", "GrantPilotKeystone succeeded at line %d", __LINE__);
                 return true;
             }
 
@@ -84,13 +89,15 @@ namespace
             if (!existingFields[1].IsNull())
             {
                 player->GetSession()->SendNotification("Your Keystone is reserved by an active run and cannot be replaced.");
-                return false;
+                KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
+            return false;
             }
 
             if (!existingFields[0].GetUInt8())
             {
                 player->GetSession()->SendNotification("Your current Keystone is still valid. Complete or deplete it before requesting a new +2 key.");
-                return false;
+                KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
+            return false;
             }
 
             CharacterDatabase.DirectPExecute(
@@ -107,19 +114,22 @@ namespace
             if (!verifyReset)
             {
                 player->GetSession()->SendNotification("The depleted Keystone could not be reforged. Please contact a Game Master.");
-                return false;
+                KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
+            return false;
             }
 
             player->GetSession()->SendNotification(
                 mapId == 645
                     ? "Your depleted Keystone has been reforged to +2 for Blackrock Caverns."
                     : "Your depleted Keystone has been reforged to +2 for The Stonecore.");
-            return true;
+            KeystoneDebugLog("steward", "GrantPilotKeystone succeeded at line %d", __LINE__);
+                return true;
         }
 
         if (!player->AddItem(KEYSTONE_ITEM_ENTRY, 1))
         {
             player->GetSession()->SendNotification("Your inventory cannot hold the Keystone, or the client item data is unavailable.");
+            KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
             return false;
         }
 
@@ -129,6 +139,7 @@ namespace
             player->DestroyItemCount(KEYSTONE_ITEM_ENTRY, 1, true);
             player->SaveToDB();
             player->GetSession()->SendNotification("The Keystone item could not be created. Please contact a Game Master.");
+            KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
             return false;
         }
 
@@ -159,6 +170,7 @@ namespace
             player->DestroyItemCount(KEYSTONE_ITEM_ENTRY, 1, true);
             player->SaveToDB();
             player->GetSession()->SendNotification("The Keystone could not be registered in the character database. No key was issued.");
+            KeystoneDebugLog("steward", "GrantPilotKeystone rejected at line %d", __LINE__);
             return false;
         }
 
@@ -167,7 +179,8 @@ namespace
                 ? "Keystone +2 for Blackrock Caverns received. Enter Heroic Blackrock Caverns with a party of five and use the item."
                 : "Keystone +2 for The Stonecore received. Enter Heroic The Stonecore with a party of five and use the item.");
 
-        return true;
+        KeystoneDebugLog("steward", "GrantPilotKeystone succeeded at line %d", __LINE__);
+                return true;
     }
 }
 
