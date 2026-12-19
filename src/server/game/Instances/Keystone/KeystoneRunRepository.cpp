@@ -144,24 +144,34 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
 
     // Pilot instances use one concrete difficulty at a time: 1=Normal, 2=Heroic.
     if (!mapId || (difficultyMask != 1 && difficultyMask != 2))
+    {
+        KeystoneDebugLog("repository", "Objectives rejected: invalid map or difficulty map=%u mask=%u", mapId, difficultyMask);
         return false;
+    }
 
     PreparedStatement* bossStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_BOSSES);
     bossStmt->setUInt16(0, mapId);
     bossStmt->setUInt8(1, difficultyMask);
     PreparedQueryResult bossResult = CharacterDatabase.Query(bossStmt);
     if (!bossResult)
+    {
+        KeystoneDebugLog("repository", "Objectives rejected: no boss rows map=%u mask=%u", mapId, difficultyMask);
         return false;
+    }
 
+    uint32 bossRows = 0;
     do
     {
         Field* fields = bossResult->Fetch();
         uint8 bossId = fields[0].GetUInt8();
         uint32 creatureEntry = fields[1].GetUInt32();
+        ++bossRows;
         if (bossId >= 32 || !creatureEntry ||
             !objectives.BossEntries.insert(std::make_pair(bossId, creatureEntry)).second ||
             !objectives.BossCreatureEntries.insert(creatureEntry).second)
         {
+            KeystoneDebugLog("repository", "Objectives rejected: invalid/duplicate boss row map=%u mask=%u bossId=%u entry=%u rows=%u",
+                mapId, difficultyMask, bossId, creatureEntry, bossRows);
             objectives.BossEntries.clear();
             objectives.BossCreatureEntries.clear();
             return false;
@@ -172,6 +182,7 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
     // primitive uses a compact slot range.
     if (objectives.BossEntries.size() > 32)
     {
+        KeystoneDebugLog("repository", "Objectives rejected: too many bosses map=%u count=%u", mapId, uint32(objectives.BossEntries.size()));
         objectives.BossEntries.clear();
         objectives.BossCreatureEntries.clear();
         return false;
@@ -180,6 +191,8 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
     for (uint8 bossSlot = 0; bossSlot < objectives.BossEntries.size(); ++bossSlot)
         if (objectives.BossEntries.find(bossSlot) == objectives.BossEntries.end())
         {
+            KeystoneDebugLog("repository", "Objectives rejected: non-contiguous boss slots map=%u missingSlot=%u count=%u",
+                mapId, bossSlot, uint32(objectives.BossEntries.size()));
             objectives.BossEntries.clear();
             objectives.BossCreatureEntries.clear();
             return false;
@@ -191,20 +204,26 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
     PreparedQueryResult forceResult = CharacterDatabase.Query(forceStmt);
     if (!forceResult)
     {
+        KeystoneDebugLog("repository", "Objectives rejected: no enemy-force rows map=%u mask=%u bossRows=%u",
+            mapId, difficultyMask, bossRows);
         objectives.BossEntries.clear();
         objectives.BossCreatureEntries.clear();
         return false;
     }
 
+    uint32 forceRows = 0;
     do
     {
         Field* fields = forceResult->Fetch();
         uint32 creatureEntry = fields[0].GetUInt32();
         uint16 forceValue = fields[1].GetUInt16();
         bool isBoss = fields[2].GetUInt8() != 0;
+        ++forceRows;
         if (!creatureEntry || !forceValue ||
             !objectives.CreatureForces.insert(std::make_pair(creatureEntry, KeystoneCreatureForceData())).second)
         {
+            KeystoneDebugLog("repository", "Objectives rejected: invalid/duplicate force row map=%u mask=%u entry=%u value=%u rows=%u",
+                mapId, difficultyMask, creatureEntry, forceValue, forceRows);
             objectives.BossEntries.clear();
             objectives.CreatureForces.clear();
             objectives.BossCreatureEntries.clear();
@@ -218,15 +237,18 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
 
     if (objectives.BossEntries.empty() || objectives.CreatureForces.empty())
     {
+        KeystoneDebugLog("repository", "Objectives rejected: empty final objectives map=%u mask=%u bossRows=%u bossCount=%u forceRows=%u forceCount=%u",
+            mapId, difficultyMask, bossRows, uint32(objectives.BossEntries.size()), forceRows, uint32(objectives.CreatureForces.size()));
         objectives.BossEntries.clear();
         objectives.CreatureForces.clear();
         objectives.BossCreatureEntries.clear();
         return false;
     }
 
+    KeystoneDebugLog("repository", "Objectives loaded map=%u mask=%u bossRows=%u bossCount=%u forceRows=%u forceCount=%u",
+        mapId, difficultyMask, bossRows, uint32(objectives.BossEntries.size()), forceRows, uint32(objectives.CreatureForces.size()));
     return true;
 }
-
 
 bool KeystoneRunRepository::CreateRun(uint16 mapId, uint32 instanceId, uint8 difficulty,
     uint8 keystoneLevel, uint32 timeLimitMs, uint32 requiredForces,
