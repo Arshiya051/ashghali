@@ -1,4 +1,5 @@
 #include "ScriptPCH.h"
+#include "Keystone/KeystoneDebugLog.h"
 
 #include "DatabaseEnv.h"
 #include "Item.h"
@@ -13,6 +14,8 @@ namespace
 
     bool GrantPilotKeystone(Player* player, uint16 mapId)
     {
+    KeystoneDebugLog("steward", "GrantPilotKeystone player=%u map=%u", player ? player->GetGUIDLow() : 0, mapId);
+
         if (!player || (mapId != 645 && mapId != 725))
             return false;
 
@@ -175,6 +178,8 @@ public:
 
     bool OnGossipHello(Player* player, Creature* creature)
     {
+    KeystoneDebugLog("steward", "OnGossipHello player=%u npc=%u", player ? player->GetGUIDLow() : 0, creature ? creature->GetEntry() : 0);
+
         if (!player || !creature)
             return false;
 
@@ -190,6 +195,8 @@ public:
 
     bool OnGossipSelect(Player* player, Creature* creature, uint32 sender, uint32 action)
     {
+    KeystoneDebugLog("steward", "OnGossipSelect player=%u npc=%u sender=%u action=%u", player ? player->GetGUIDLow() : 0, creature ? creature->GetEntry() : 0, sender, action);
+
         if (!player || !creature)
             return false;
 
@@ -210,5 +217,6 @@ public:
 
 void AddSC_keystone_steward()
 {
+    KeystoneDebugLog("steward", "Registering npc_keystone_steward script");
     new npc_keystone_steward();
 }
