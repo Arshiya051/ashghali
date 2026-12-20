@@ -801,17 +801,20 @@ bool KeystoneRunController::TryComplete()
     _keystoneLevel = resultLevel;
     _depleted = !inTime;
 
-    // A timed completion rerolls the next destination for the key owner.
-    // The pilot currently enables Blackrock Caverns and The Stonecore only.
+    // A timed completion rerolls the next destination only from dungeons
+    // that are currently enabled in the Character DB. This prevents a key
+    // from pointing to a dungeon whose live spawn audit has not passed yet.
     uint16 nextMapId = _instance && _instance->instance
         ? uint16(_instance->instance->GetId()) : 0;
     if (inTime)
-        switch (urand(0, 2))
-        {
-            case 0: nextMapId = KEYSTONE_MAP_BLACKROCK_CAVERNS; break;
-            case 1: nextMapId = KEYSTONE_MAP_STONECORE; break;
-            default: nextMapId = KEYSTONE_MAP_VORTEX_PINNACLE; break;
-        }
+    {
+        QueryResult nextDungeon = CharacterDatabase.Query(
+            "SELECT map_id FROM keystone_dungeon_config "
+            "WHERE enabled = 1 AND map_id IN (645, 725, 657) "
+            "ORDER BY RAND() LIMIT 1");
+        if (nextDungeon)
+            nextMapId = nextDungeon->Fetch()[0].GetUInt16();
+    }
 
 
     bool const completed = _state.Complete();
