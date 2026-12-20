@@ -455,32 +455,86 @@ bool KeystoneRunController::Update(uint32 diff)
 
 bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedPlayer)
 {
-    if (IsActive())
-        KeystoneDebugLog("controller", "OnCreatureKill entry=%u guid=%llu creditedPlayer=%u status=%u", creature ? creature->GetEntry() : 0, (unsigned long long)(creature ? creature->GetGUID() : 0), creditedPlayer ? creditedPlayer->GetGUIDLow() : 0, uint32(_state.GetStatus()));
-
-    if (!IsActive() || !creature || !creditedPlayer ||
-        (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
-        !_roster.CanEnter(creditedPlayer->GetGUIDLow()))
+    if (!IsActive())
         return false;
+
+    KeystoneDebugLog("controller", "OnCreatureKill entry=%u guid=%llu spawnGuid=%u creditedPlayer=%u status=%u rewardCandidate=1",
+        creature ? creature->GetEntry() : 0,
+        (unsigned long long)(creature ? creature->GetGUID() : 0),
+        creature ? creature->GetDBTableGUIDLow() : 0,
+        creditedPlayer ? creditedPlayer->GetGUIDLow() : 0,
+        uint32(_state.GetStatus()));
+
+    if (!creature)
+    {
+        KeystoneDebugLog("forces", "Rejected kill: null creature");
+        return false;
+    }
+
+    if (!creditedPlayer)
+    {
+        KeystoneDebugLog("forces", "Rejected kill entry=%u guid=%llu reason=no_credited_player",
+            creature->GetEntry(), (unsigned long long)creature->GetGUID());
+        return false;
+    }
+
+    if (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME)
+    {
+        KeystoneDebugLog("forces", "Rejected kill entry=%u guid=%llu reason=run_not_counting status=%u",
+            creature->GetEntry(), (unsigned long long)creature->GetGUID(), uint32(_state.GetStatus()));
+        return false;
+    }
+
+    if (!_roster.CanEnter(creditedPlayer->GetGUIDLow()))
+    {
+        KeystoneDebugLog("forces", "Rejected kill entry=%u guid=%llu reason=player_not_in_roster player=%u",
+            creature->GetEntry(), (unsigned long long)creature->GetGUID(), creditedPlayer->GetGUIDLow());
+        return false;
+    }
 
     // Enemy Forces only count audited, database-spawned dungeon creatures.
     // Temporary summons, pets, totems, critters, guards and trigger helpers
     // are not valid force targets, even when their entry matches an approved
-    // creature template. This prevents encounter adds and utility NPCs from
-    // inflating progress through the central kill-event bridge.
-    if (!creature->GetDBTableGUIDLow() || creature->isSummon() ||
-        creature->isTrigger() || creature->isTotem() || creature->isPet() ||
-        creature->GetCreatureType() == CREATURE_TYPE_CRITTER ||
-        creature->isSpiritService() || creature->isGuard())
+    // creature template. Each rejection is logged so a live run can identify
+    // the exact missing source of Enemy Forces credit.
+    if (!creature->GetDBTableGUIDLow())
+    {
+        KeystoneDebugLog("forces", "Rejected kill entry=%u guid=%llu reason=not_database_spawn",
+            creature->GetEntry(), (unsigned long long)creature->GetGUID());
         return false;
+    }
+
+    if (creature->isSummon() || creature->isTrigger() || creature->isTotem() ||
+        creature->isPet() || creature->GetCreatureType() == CREATURE_TYPE_CRITTER ||
+        creature->isSpiritService() || creature->isGuard())
+    {
+        KeystoneDebugLog("forces", "Rejected kill entry=%u guid=%llu spawnGuid=%u reason=excluded_creature_type summon=%u trigger=%u totem=%u pet=%u creatureType=%u spiritService=%u guard=%u",
+            creature->GetEntry(), (unsigned long long)creature->GetGUID(),
+            creature->GetDBTableGUIDLow(), creature->isSummon() ? 1 : 0,
+            creature->isTrigger() ? 1 : 0, creature->isTotem() ? 1 : 0,
+            creature->isPet() ? 1 : 0, uint32(creature->GetCreatureType()),
+            creature->isSpiritService() ? 1 : 0, creature->isGuard() ? 1 : 0);
+        return false;
+    }
 
     std::map<uint32, KeystoneCreatureForceData>::const_iterator itr =
         _objectives.CreatureForces.find(creature->GetEntry());
     if (itr == _objectives.CreatureForces.end())
+    {
+        KeystoneDebugLog("forces", "Rejected kill entry=%u guid=%llu spawnGuid=%u reason=entry_not_configured",
+            creature->GetEntry(), (unsigned long long)creature->GetGUID(),
+            creature->GetDBTableGUIDLow());
         return false;
+    }
 
     if (!_creatureCredit.Credit(creature->GetGUID(), itr->second.Value, _progress))
+    {
+        KeystoneDebugLog("forces", "Rejected duplicate/invalid credit entry=%u guid=%llu spawnGuid=%u value=%u current=%u required=%u",
+            creature->GetEntry(), (unsigned long long)creature->GetGUID(),
+            creature->GetDBTableGUIDLow(), uint32(itr->second.Value),
+            _progress.GetCurrentForces(), _progress.GetRequiredForces());
         return false;
+    }
 
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
