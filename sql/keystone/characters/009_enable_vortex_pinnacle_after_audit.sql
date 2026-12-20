@@ -14,7 +14,7 @@ WHERE cfg.`map_id` = 657
   -- database spawns must exist.
   AND
   (
-      SELECT COUNT(*)
+      SELECT COUNT(DISTINCT b.boss_id)
       FROM `keystone_boss_data` b
       INNER JOIN world1.`creature_template` ct
           ON ct.entry = b.creature_entry
