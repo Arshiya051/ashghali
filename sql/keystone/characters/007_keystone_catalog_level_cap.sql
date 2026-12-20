@@ -3,6 +3,16 @@
 
 USE `characters1`;
 
+CREATE TABLE IF NOT EXISTS `keystone_pending_rewards` (
+  `character_guid` INT UNSIGNED NOT NULL,
+  `map_id` SMALLINT UNSIGNED NOT NULL,
+  `keystone_level` TINYINT UNSIGNED NOT NULL,
+  `is_depleted` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`character_guid`),
+  KEY `idx_keystone_pending_map_level` (`map_id`, `keystone_level`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 UPDATE `keystone_dungeon_config`
 SET `max_keystone_level` = 20
 WHERE `map_id` IN (645, 725);
