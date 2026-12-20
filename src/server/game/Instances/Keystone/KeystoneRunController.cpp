@@ -73,12 +73,13 @@ namespace
             characterGuid, uint32(mapId), uint32(level), depleted ? 1 : 0);
     }
 
-    // Every eligible party member receives their own next key. Existing key
-    // item GUIDs are retained where possible; deleted items are recreated and
-    // the character row is repaired to point at the new physical item.
-    void UpdateMemberKeystone(Player* player, uint16 mapId, uint8 level, bool depleted)
+    // Only the player who activated this run may have their Keystone changed.
+    // Keep that player's physical item GUID when possible; recreate a deleted
+    // key and repair only the owner's character_keystone row.
+    void UpdateOwnerKeystone(Player* player, uint32 keyOwnerGuid,
+        uint16 mapId, uint8 level, bool depleted)
     {
-        if (!player)
+        if (!player || !keyOwnerGuid || player->GetGUIDLow() != keyOwnerGuid)
             return;
 
         uint32 const entry = KeystoneGetItemEntry(mapId, level);
@@ -793,25 +794,20 @@ bool KeystoneRunController::TryComplete()
                 "WHERE guid = %u AND item_guid = %u AND active_run_id IS NULL",
                 uint32(nextMapId), uint32(resultLevel), _keyOwnerGuid, _keyItemGuid);
 
-        // Grant/upgrade a personal key for every frozen member, not only
-        // the player who supplied the activation item.
-        for (uint8 memberIndex = 0; memberIndex < KeystoneRunRoster::MAX_MEMBERS; ++memberIndex)
+        // Keystone progression belongs exclusively to the player whose item
+        // activated this run. The other four roster members keep their own
+        // dungeon, level, item and depleted state unchanged.
+        Player* keyOwner = ObjectAccessor::FindPlayer(
+            MAKE_NEW_GUID(_keyOwnerGuid, 0, HIGHGUID_PLAYER));
+        if (keyOwner)
+            UpdateOwnerKeystone(keyOwner, _keyOwnerGuid,
+                nextMapId, resultLevel, _depleted);
+        else
         {
-            uint32 memberGuid = 0;
-            if (! _roster.GetMemberGuid(memberIndex, memberGuid) || !memberGuid)
-                continue;
-
-            Player* member = ObjectAccessor::FindPlayer(
-                MAKE_NEW_GUID(memberGuid, 0, HIGHGUID_PLAYER));
-            if (member)
-                UpdateMemberKeystone(member, nextMapId, resultLevel, _depleted);
-            else
-            {
-                QueuePendingKeystoneReward(memberGuid, nextMapId, resultLevel, _depleted);
-                KeystoneDebugLog("controller",
-                    "Keystone reward queued for offline member=%u run=%llu",
-                    memberGuid, (unsigned long long)_runId);
-            }
+            QueuePendingKeystoneReward(_keyOwnerGuid, nextMapId, resultLevel, _depleted);
+            KeystoneDebugLog("controller",
+                "Keystone reward queued for offline key owner=%u run=%llu",
+                _keyOwnerGuid, (unsigned long long)_runId);
         }
 
         ClearRagingAffix();
