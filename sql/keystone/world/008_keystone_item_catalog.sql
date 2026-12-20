@@ -1354,3 +1354,15 @@ SELECT `entry`, `name`, `displayid`, `Quality`, `spellid_1`
 FROM `item_template`
 WHERE `entry` BETWEEN 1007001 AND 1007038
 ORDER BY `entry`;
+
+-- Expected verification: 38 item templates and 38 matching item-script bindings.
+SELECT
+    COUNT(*) AS catalog_items,
+    SUM(`name` LIKE '%(Pars-WoW)') AS pars_wow_named_items
+FROM `item_template`
+WHERE `entry` BETWEEN 1007001 AND 1007038;
+
+SELECT COUNT(*) AS bound_keystone_items
+FROM `item_script_names`
+WHERE `Id` BETWEEN 1007001 AND 1007038
+  AND `ScriptName` = 'item_keystone_pilot';
