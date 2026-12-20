@@ -1,22 +1,34 @@
 # Keystone Pilot SQL
 
-This folder prepares the Cataclysm 4.3.4 Keystone pilot for Blackrock Caverns (645) and The Stonecore (725). Back up both databases before applying migrations.
+This folder prepares the Cataclysm 4.3.4 Keystone system for Blackrock Caverns (645), The Stonecore (725), and The Vortex Pinnacle (657). Back up both databases before applying migrations.
 
 ## Fresh installation order
 
 1. Run `characters/001_keystone_schema.sql` against the **characters1** database. It creates the Keystone tables and initial boss slots; it does not enable a dungeon.
 2. Run `world/006_mythic_keystone_item.sql` against **world1**. It creates the clickable item 1007000 (`Mythic Keystone`) and binds it to `item_keystone_pilot`.
 3. Run `world/007_keystone_reward_cache.sql` against **world1**. It creates gameobject template 900002 by cloning a valid chest template. The core fills it from a configured Heroic boss creature loot table and limits the cache to one or two items.
-4. Run `world/008_keystone_item_catalog.sql` against **world1**. It clones the existing server-side Keystone appearance into 38 entries: two pilot dungeons × levels +2 through +20. No Item.db2 / Item-sparse.db2 patch is required; every entry is bound to the existing item script.
+4. Run `world/008_keystone_item_catalog.sql` against **world1**. It clones the existing server-side Keystone appearance into 38 entries for Blackrock Caverns and The Stonecore. No Item.db2 / Item-sparse.db2 patch is required; every entry is bound to the existing item script.
 5. Run `world/004_keystone_steward_npc.sql` against **world1**. It creates template 900001 from template 50048; it does not spawn the NPC. A GM can place it with `.npc add 900001`.
 6. Run `characters/002_pilot_enemy_forces_and_config.sql` against **characters1**. It seeds the two pilot configs and audited Enemy Forces lists; both maps remain disabled pending the live audit.
-7. Run `characters/007_keystone_catalog_level_cap.sql` against **characters1**. It caps the two pilot maps at +20 and creates the pending-reward queue used when the Keystone owner is offline or has a full inventory.
+7. Run `characters/007_keystone_catalog_level_cap.sql` against **characters1**. It caps the all configured maps at +20 and creates the pending-reward queue used when the Keystone owner is offline or has a full inventory.
 8. Run `world/005_pilot_readiness_audit.sql` against **world1**. It is read-only and checks item usability/binding, Steward script, boss templates, per-entry spawn matches, and the actual spawn-weighted Enemy Forces pool by difficulty.
 9. Review every audit result. Then run `characters/006_enable_pilot_after_audit.sql` against **characters1**. This conditional gate enables a map only if its force pools, creature templates/spawns, item, script, Steward, and boss templates pass validation.
 10. Confirm both rows in `characters1.keystone_dungeon_config` show `enabled = 1` and `max_keystone_level = 20`. If either map remains disabled, fix the reported mismatch; do not force-enable it manually.
 11. Run `characters/keystone_integrity_audit.sql` after the first grant/run.
 
-The item and NPC scripts are registered in the source. Legacy item 1007000 remains supported for migration. New keys use entries 1007001–1007019 for Blackrock Caverns and 1007020–1007038 for The Stonecore, with one entry per level (+2..+20). Every entry reuses the same model/display fields cloned from item 28769 and carries a dungeon/level-specific server name ending in (Pars-WoW). The item script decodes the entry and validates it against the saved physical item GUID and character record. The Steward issues initial +2 keys, displays the current personal key, restores deleted keys, reforges depleted keys without resetting their level, and lets the owner claim a pending reward after returning online or freeing an inventory slot. Only the player who activates a Keystone receives progression: that player's key is upgraded or depleted, with a persistent claim queue if the owner is offline or has no free inventory slot. The other four players' keys are never changed by the run.
+## Add The Vortex Pinnacle (Map 657)
+
+For an existing Keystone installation, deploy the source branch first, then:
+
+1. Run `world/012_vortex_pinnacle_keystone_items.sql` on **world1**. It adds only the 19 Vortex Pinnacle activation keys (+2 through +20), reusing the existing Keystone appearance. These are not dungeon gear items.
+2. Run `characters/008_vortex_pinnacle_keystone.sql` on **characters1**. It seeds the three boss slots and the 11 trash entries named in `the_vortex_pinnacle.h`, calculates the 80% Heroic Enemy Forces target from live spawn rows, sets the level cap to +20, and leaves map 657 disabled.
+3. Run `world/013_vortex_pinnacle_readiness_audit.sql` on **world1**. Review all Heroic spawns, difficulty-entry variants, configured forces, boss templates, and pool totals. If the live database uses different Heroic variant entries, add those runtime entries to the Character force/boss mappings before enabling.
+4. Only after the audit is clean, run `characters/009_enable_vortex_pinnacle_after_audit.sql` on **characters1**. This conditional gate enables map 657 only if all three bosses, all configured force templates/spawns, the target pool, and all 19 key item/script bindings pass.
+5. Restart worldserver after importing the World item templates and script bindings. The Keystone Steward will then offer an initial Vortex Pinnacle +2 key to characters that do not already have a saved key.
+
+The run controller is shared by all three maps. Boss completion is read from the Vortex Pinnacle instance script's existing three encounter slots; the final boss loot table is used as the reward-cache source. The Vortex Pinnacle is not enabled by the seed migration alone.
+
+The item and NPC scripts are registered in the source. Legacy item 1007000 remains supported for migration. New keys use entries 1007001–1007019 for Blackrock Caverns, 1007020–1007038 for The Stonecore, and 1007039–1007057 for The Vortex Pinnacle, with one entry per level (+2..+20). Every entry reuses the same model/display fields cloned from item 28769 and carries a dungeon/level-specific server name ending in (Pars-WoW). The item script decodes the entry and validates it against the saved physical item GUID and character record. The Steward issues initial +2 keys, displays the current personal key, restores deleted keys, reforges depleted keys without resetting their level, and lets the owner claim a pending reward after returning online or freeing an inventory slot. Only the player who activates a Keystone receives progression: that player's key is upgraded or depleted, with a persistent claim queue if the owner is offline or has no free inventory slot. The other four players' keys are never changed by the run.
 
 ## Upgrade from an earlier Keystone schema
 
