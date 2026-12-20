@@ -12,6 +12,7 @@ namespace
     uint32 const KEYSTONE_NPC_ACTION_BRC = GOSSIP_ACTION_INFO_DEF + 1;
     uint32 const KEYSTONE_NPC_ACTION_STONECORE = GOSSIP_ACTION_INFO_DEF + 2;
     uint32 const KEYSTONE_NPC_ACTION_RESTORE = GOSSIP_ACTION_INFO_DEF + 3;
+    uint32 const KEYSTONE_NPC_ACTION_CLAIM = GOSSIP_ACTION_INFO_DEF + 4;
 
     Item* FindRegisteredKeystoneItem(Player* player, uint32 itemGuid)
     {
@@ -198,6 +199,26 @@ public:
         if (!player || !creature)
             return false;
 
+        QueryResult pendingReward = CharacterDatabase.PQuery(
+            "SELECT map_id, keystone_level, is_depleted "
+            "FROM keystone_pending_rewards WHERE character_guid = %u",
+            player->GetGUIDLow());
+
+        if (pendingReward)
+        {
+            Field* pendingFields = pendingReward->Fetch();
+            uint16 pendingMap = pendingFields[0].GetUInt16();
+            uint8 pendingLevel = pendingFields[1].GetUInt8();
+            player->GetSession()->SendNotification(
+                "You have a pending Keystone reward: %s +%u.",
+                pendingMap == KEYSTONE_MAP_BLACKROCK_CAVERNS
+                    ? "Blackrock Caverns" : "The Stonecore",
+                uint32(pendingLevel));
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+                "Claim my pending Keystone reward",
+                GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_CLAIM);
+        }
+
         QueryResult currentKey = CharacterDatabase.PQuery(
             "SELECT item_guid, map_id, keystone_level, is_depleted, active_run_id "
             "FROM character_keystone WHERE guid = %u", player->GetGUIDLow());
@@ -224,7 +245,7 @@ public:
                     depleted ? "Reforge my depleted Keystone" : "Restore my saved Keystone",
                     GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_RESTORE);
         }
-        else
+        else if (!pendingReward)
         {
             player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
                 "Receive a Keystone +2 for Blackrock Caverns",
@@ -257,6 +278,88 @@ public:
             GrantInitialKeystone(player, KEYSTONE_MAP_BLACKROCK_CAVERNS);
         else if (action == KEYSTONE_NPC_ACTION_STONECORE)
             GrantInitialKeystone(player, KEYSTONE_MAP_STONECORE);
+        else if (action == KEYSTONE_NPC_ACTION_CLAIM)
+        {
+            QueryResult pending = CharacterDatabase.PQuery(
+                "SELECT map_id, keystone_level, is_depleted "
+                "FROM keystone_pending_rewards WHERE character_guid = %u",
+                player->GetGUIDLow());
+            if (!pending)
+            {
+                player->GetSession()->SendNotification("You have no pending Keystone reward.");
+                return true;
+            }
+
+            Field* pendingFields = pending->Fetch();
+            uint16 mapId = pendingFields[0].GetUInt16();
+            uint8 level = pendingFields[1].GetUInt8();
+            bool depleted = pendingFields[2].GetUInt8() != 0;
+            uint32 entry = KeystoneGetItemEntry(mapId, level);
+            if (!entry)
+            {
+                player->GetSession()->SendNotification("Your pending Keystone reward has invalid data.");
+                return true;
+            }
+
+            QueryResult current = CharacterDatabase.PQuery(
+                "SELECT item_guid, active_run_id FROM character_keystone WHERE guid = %u",
+                player->GetGUIDLow());
+            bool claimed = false;
+            if (current)
+            {
+                Field* currentFields = current->Fetch();
+                uint32 oldItemGuid = currentFields[0].GetUInt32();
+                if (!currentFields[1].IsNull())
+                {
+                    player->GetSession()->SendNotification("Your current Keystone is reserved by an active run.");
+                    return true;
+                }
+
+                CharacterDatabase.DirectPExecute(
+                    "UPDATE character_keystone SET map_id = %u, keystone_level = %u, "
+                    "is_depleted = %u WHERE guid = %u AND active_run_id IS NULL",
+                    uint32(mapId), uint32(level), depleted ? 1 : 0, player->GetGUIDLow());
+                claimed = CreateOrRestoreKeystone(player, mapId, level, oldItemGuid, depleted);
+            }
+            else
+            {
+                if (player->AddItem(entry, 1))
+                {
+                    Item* rewardItem = player->GetItemByEntry(entry);
+                    if (rewardItem && rewardItem->GetOwnerGUID() == player->GetGUID())
+                    {
+                        player->SaveToDB();
+                        CharacterDatabase.DirectPExecute(
+                            "INSERT INTO character_keystone "
+                            "(guid, item_guid, map_id, keystone_level, is_depleted, active_run_id) "
+                            "VALUES (%u, %u, %u, %u, %u, NULL)",
+                            player->GetGUIDLow(), rewardItem->GetGUIDLow(),
+                            uint32(mapId), uint32(level), depleted ? 1 : 0);
+                        QueryResult verify = CharacterDatabase.PQuery(
+                            "SELECT item_guid FROM character_keystone "
+                            "WHERE guid = %u AND item_guid = %u AND map_id = %u "
+                            "AND keystone_level = %u AND is_depleted = %u",
+                            player->GetGUIDLow(), rewardItem->GetGUIDLow(),
+                            uint32(mapId), uint32(level), depleted ? 1 : 0);
+                        claimed = verify != NULL;
+                    }
+                }
+            }
+
+            if (claimed)
+            {
+                CharacterDatabase.DirectPExecute(
+                    "DELETE FROM keystone_pending_rewards WHERE character_guid = %u",
+                    player->GetGUIDLow());
+                player->GetSession()->SendNotification(
+                    "Keystone reward claimed: %s +%u (Pars-WoW).",
+                    mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
+                        ? "Blackrock Caverns" : "The Stonecore",
+                    uint32(level));
+            }
+            else
+                player->GetSession()->SendNotification("The Keystone reward is still pending. Make room in your bags and try again.");
+        }
         else if (action == KEYSTONE_NPC_ACTION_RESTORE)
         {
             QueryResult stored = CharacterDatabase.PQuery(
