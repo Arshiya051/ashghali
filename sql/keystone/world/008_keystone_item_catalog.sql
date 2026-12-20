@@ -11,8 +11,6 @@ CREATE TEMPORARY TABLE `tmp_keystone_catalog_item` LIKE `item_template`;
 INSERT INTO `tmp_keystone_catalog_item`
 SELECT * FROM `item_template` WHERE `entry` = 28769;
 
-DELETE FROM `item_script_names` WHERE `Id` BETWEEN 1007001 AND 1007038;
-
 -- Blackrock Caverns Keystone +2 (Pars-WoW) (map 645, item 1007001)
 UPDATE `tmp_keystone_catalog_item`
 SET `entry` = 1007001,
