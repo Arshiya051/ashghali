@@ -218,9 +218,10 @@ public:
                 uint32(level), depleted ? " (Depleted)" : "");
 
             Item* item = FindRegisteredKeystoneItem(player, itemGuid);
-            if (!active && (!item || item->GetEntry() != KeystoneGetItemEntry(mapId, level)))
+            if (!active && (depleted || !item ||
+                item->GetEntry() != KeystoneGetItemEntry(mapId, level)))
                 player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-                    "Restore my saved Keystone",
+                    depleted ? "Reforge my depleted Keystone" : "Restore my saved Keystone",
                     GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_RESTORE);
         }
         else
@@ -288,9 +289,29 @@ public:
                 return true;
             }
 
-            if (CreateOrRestoreKeystone(player, mapId, level, itemGuid, depleted))
+            if (depleted)
+            {
+                CharacterDatabase.DirectPExecute(
+                    "UPDATE character_keystone SET is_depleted = 0 "
+                    "WHERE guid = %u AND item_guid = %u AND is_depleted = 1 "
+                    "AND active_run_id IS NULL",
+                    player->GetGUIDLow(), itemGuid);
+
+                QueryResult reforged = CharacterDatabase.PQuery(
+                    "SELECT item_guid FROM character_keystone "
+                    "WHERE guid = %u AND item_guid = %u AND is_depleted = 0 "
+                    "AND active_run_id IS NULL",
+                    player->GetGUIDLow(), itemGuid);
+                if (!reforged)
+                {
+                    player->GetSession()->SendNotification("The depleted Keystone could not be reforged.");
+                    return true;
+                }
+            }
+
+            if (CreateOrRestoreKeystone(player, mapId, level, itemGuid, false))
                 player->GetSession()->SendNotification(
-                    "Your saved Keystone +%u for %s has been restored.",
+                    "Your Keystone +%u for %s is ready again.",
                     uint32(level), mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
                         ? "Blackrock Caverns" : "The Stonecore");
         }
