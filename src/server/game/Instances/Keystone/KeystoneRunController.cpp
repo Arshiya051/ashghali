@@ -4,6 +4,7 @@
 #include "Creature.h"
 #include "GameObject.h"
 #include "Player.h"
+#include "WorldSession.h"
 #include "Item.h"
 #include "ObjectAccessor.h"
 #include "KeystoneItemCatalog.h"
