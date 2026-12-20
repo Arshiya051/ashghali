@@ -654,17 +654,17 @@ bool KeystoneRunController::TryComplete()
     // The pilot currently enables Blackrock Caverns and The Stonecore only.
     uint16 nextMapId = 0;
     if (inTime)
-    {
         nextMapId = urand(0, 1) ? 645 : 725;
-        CharacterDatabase.DirectPExecute(
-            "UPDATE character_keystone SET map_id = %u "
-            "WHERE guid = %u AND item_guid = %u AND active_run_id IS NULL",
-            uint32(nextMapId), _keyOwnerGuid, _keyItemGuid);
-    }
 
     bool const completed = _state.Complete();
     if (completed)
     {
+        if (inTime && nextMapId)
+            CharacterDatabase.DirectPExecute(
+                "UPDATE character_keystone SET map_id = %u "
+                "WHERE guid = %u AND item_guid = %u AND active_run_id IS NULL",
+                uint32(nextMapId), _keyOwnerGuid, _keyItemGuid);
+
         ClearRagingAffix();
         ClearScaling();
     }
