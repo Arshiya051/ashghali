@@ -82,9 +82,7 @@ public:
             // New catalogue entries carry their exact destination and level.
             uint16 const mapId = legacyItem ? uint16(instanceMap->GetId()) : itemMapId;
             uint8 const level = legacyItem ? 2 : itemLevel;
-            if ((mapId != KEYSTONE_MAP_BLACKROCK_CAVERNS &&
-                mapId != KEYSTONE_MAP_STONECORE) ||
-                KeystoneGetItemEntry(mapId, level) == 0)
+            if (KeystoneGetItemEntry(mapId, level) == 0)
             {
                 player->GetSession()->SendNotification("This item is not registered as a Keystone for this dungeon.");
                 return true;
