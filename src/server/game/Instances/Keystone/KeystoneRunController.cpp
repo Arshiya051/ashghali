@@ -4,6 +4,9 @@
 #include "Creature.h"
 #include "GameObject.h"
 #include "Player.h"
+#include "Item.h"
+#include "ObjectAccessor.h"
+#include "KeystoneItemCatalog.h"
 #include "Group.h"
 #include "Map.h"
 #include "InstanceScript.h"
@@ -652,18 +655,51 @@ bool KeystoneRunController::TryComplete()
 
     // A timed completion rerolls the next destination for the key owner.
     // The pilot currently enables Blackrock Caverns and The Stonecore only.
-    uint16 nextMapId = 0;
+    uint16 nextMapId = _instance && _instance->instance
+        ? uint16(_instance->instance->GetId()) : 0;
     if (inTime)
-        nextMapId = urand(0, 1) ? 645 : 725;
+        nextMapId = urand(0, 1) ? KEYSTONE_MAP_BLACKROCK_CAVERNS : KEYSTONE_MAP_STONECORE;
+
+    // The client-visible item entry encodes both dungeon and level. Keep the
+    // level bounded by the 38-item catalogue (+2..+20).
+    if (resultLevel > KEYSTONE_LEVEL_MAX)
+        resultLevel = KEYSTONE_LEVEL_MAX;
 
     bool const completed = _state.Complete();
     if (completed)
     {
-        if (inTime && nextMapId)
+        if (nextMapId)
             CharacterDatabase.DirectPExecute(
-                "UPDATE character_keystone SET map_id = %u "
+                "UPDATE character_keystone SET map_id = %u, keystone_level = %u "
                 "WHERE guid = %u AND item_guid = %u AND active_run_id IS NULL",
-                uint32(nextMapId), _keyOwnerGuid, _keyItemGuid);
+                uint32(nextMapId), uint32(resultLevel), _keyOwnerGuid, _keyItemGuid);
+
+        // Update the actual carried item in-place so its GUID remains the one
+        // reserved by the run, while its entry/name now show the new key.
+        uint32 const upgradedEntry = KeystoneGetItemEntry(nextMapId, resultLevel);
+        if (upgradedEntry)
+        {
+            Player* keyOwner = ObjectAccessor::FindPlayer(
+                MAKE_NEW_GUID(_keyOwnerGuid, 0, HIGHGUID_PLAYER));
+            Item* keyItem = keyOwner
+                ? keyOwner->GetItemByGuid(MAKE_NEW_GUID(_keyItemGuid, 0, HIGHGUID_ITEM))
+                : NULL;
+            if (keyOwner && keyItem)
+            {
+                keyItem->SetEntry(upgradedEntry);
+                keyItem->SetState(ITEM_CHANGED, keyOwner);
+                keyOwner->SaveToDB();
+                keyOwner->GetSession()->SendNotification(
+                    "Your new Keystone is %s +%u (Pars-WoW).",
+                    nextMapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
+                        ? "Blackrock Caverns" : "The Stonecore",
+                    uint32(resultLevel));
+            }
+            else
+                KeystoneDebugLog("controller",
+                    "Could not update physical Keystone item owner=%u item=%u newEntry=%u; Steward restore will repair it",
+                    _keyOwnerGuid, _keyItemGuid, upgradedEntry);
+        }
 
         ClearRagingAffix();
         ClearScaling();
