@@ -90,8 +90,16 @@ SELECT
     f.creature_entry AS runtime_entry,
     rt.name AS runtime_name,
     f.forces_value,
-    COUNT(DISTINCT c.guid) AS matching_heroic_spawn_count,
-    COUNT(DISTINCT c.guid) * f.forces_value AS available_force_points,
+    COUNT(DISTINCT CASE
+        WHEN f.creature_entry IN
+            (c.id, base_ct.difficulty_entry_1,
+             base_ct.difficulty_entry_2, base_ct.difficulty_entry_3)
+        THEN c.guid ELSE NULL END) AS matching_heroic_spawn_count,
+    COUNT(DISTINCT CASE
+        WHEN f.creature_entry IN
+            (c.id, base_ct.difficulty_entry_1,
+             base_ct.difficulty_entry_2, base_ct.difficulty_entry_3)
+        THEN c.guid ELSE NULL END) * f.forces_value AS available_force_points,
     CASE
         WHEN rt.entry IS NULL THEN 'MISSING_RUNTIME_TEMPLATE'
         WHEN COUNT(DISTINCT c.guid) = 0 THEN 'NO_MATCHING_HEROIC_SPAWN'
@@ -102,9 +110,6 @@ LEFT JOIN creature_template rt ON rt.entry = f.creature_entry
 LEFT JOIN creature c
     ON c.map = f.map_id AND (c.spawnMask & 2) <> 0
 LEFT JOIN creature_template base_ct ON base_ct.entry = c.id
-    AND f.creature_entry IN
-        (c.id, base_ct.difficulty_entry_1,
-         base_ct.difficulty_entry_2, base_ct.difficulty_entry_3)
 WHERE f.map_id IN (645, 657)
   AND (f.difficulty_mask & 2) <> 0
 GROUP BY f.map_id, f.creature_entry, rt.entry, rt.name, f.forces_value
@@ -118,10 +123,18 @@ SELECT
     b.boss_id AS encounter_slot,
     b.creature_entry AS configured_runtime_entry,
     rt.name AS boss_name,
-    COUNT(DISTINCT c.guid) AS matching_heroic_spawn_count,
+    COUNT(DISTINCT CASE
+        WHEN b.creature_entry IN
+            (c.id, base_ct.difficulty_entry_1,
+             base_ct.difficulty_entry_2, base_ct.difficulty_entry_3)
+        THEN c.guid ELSE NULL END) AS matching_heroic_spawn_count,
     CASE
         WHEN rt.entry IS NULL THEN 'MISSING_BOSS_TEMPLATE'
-        WHEN COUNT(DISTINCT c.guid) = 0 THEN 'NO_MATCHING_HEROIC_SPAWN'
+        WHEN COUNT(DISTINCT CASE
+            WHEN b.creature_entry IN
+                (c.id, base_ct.difficulty_entry_1,
+                 base_ct.difficulty_entry_2, base_ct.difficulty_entry_3)
+            THEN c.guid ELSE NULL END) = 0 THEN 'NO_MATCHING_HEROIC_SPAWN'
         ELSE 'OK'
     END AS audit_status
 FROM characters1.keystone_boss_data b
@@ -129,9 +142,6 @@ LEFT JOIN creature_template rt ON rt.entry = b.creature_entry
 LEFT JOIN creature c
     ON c.map = b.map_id AND (c.spawnMask & 2) <> 0
 LEFT JOIN creature_template base_ct ON base_ct.entry = c.id
-    AND b.creature_entry IN
-        (c.id, base_ct.difficulty_entry_1,
-         base_ct.difficulty_entry_2, base_ct.difficulty_entry_3)
 WHERE b.map_id IN (645, 657)
   AND (b.difficulty_mask & 2) <> 0
 GROUP BY b.map_id, b.boss_id, b.creature_entry, rt.entry, rt.name
