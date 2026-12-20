@@ -110,7 +110,7 @@ namespace
         if (!keyItem)
         {
             for (uint32 candidate = KEYSTONE_FIRST_CATALOG_ITEM_ENTRY;
-                candidate < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 38 && !keyItem; ++candidate)
+                candidate < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 57 && !keyItem; ++candidate)
                 if (player->GetItemCount(candidate, true))
                     keyItem = player->GetItemByEntry(candidate);
 
@@ -169,8 +169,7 @@ namespace
                 player->GetGUIDLow());
             player->GetSession()->SendNotification(
                 "Your new Keystone: %s +%u (Pars-WoW)%s.",
-                mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
-                    ? "Blackrock Caverns" : "The Stonecore",
+                KeystoneGetDungeonName(mapId),
                 uint32(level), depleted ? " (Depleted)" : "");
         }
         else
@@ -237,7 +236,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     KeystoneDebugLog("controller", "Start requested map=%u instance=%u difficulty=%u mask=%u level=%u owner=%u item=%u members=%u frozen=%u", mapId, instanceId, difficulty, difficultyMask, keystoneLevel, keyOwnerGuid, keyItemGuid, uint32(roster.GetMemberCount()), roster.IsFrozen() ? 1 : 0);
 
     if (_started || _state.GetStatus() != KEYSTONE_RUN_IDLE ||
-        (mapId != 645 && mapId != 725) ||
+        (mapId != KEYSTONE_MAP_BLACKROCK_CAVERNS && mapId != KEYSTONE_MAP_STONECORE && mapId != KEYSTONE_MAP_VORTEX_PINNACLE) ||
         !roster.IsFrozen() || roster.GetMemberCount() != KeystoneRunRoster::MAX_MEMBERS)
         {
 
@@ -802,12 +801,20 @@ bool KeystoneRunController::TryComplete()
     _keystoneLevel = resultLevel;
     _depleted = !inTime;
 
-    // A timed completion rerolls the next destination for the key owner.
-    // The pilot currently enables Blackrock Caverns and The Stonecore only.
+    // A timed completion rerolls the next destination only from dungeons
+    // that are currently enabled in the Character DB. This prevents a key
+    // from pointing to a dungeon whose live spawn audit has not passed yet.
     uint16 nextMapId = _instance && _instance->instance
         ? uint16(_instance->instance->GetId()) : 0;
     if (inTime)
-        nextMapId = urand(0, 1) ? KEYSTONE_MAP_BLACKROCK_CAVERNS : KEYSTONE_MAP_STONECORE;
+    {
+        QueryResult nextDungeon = CharacterDatabase.Query(
+            "SELECT map_id FROM keystone_dungeon_config "
+            "WHERE enabled = 1 AND map_id IN (645, 725, 657) "
+            "ORDER BY RAND() LIMIT 1");
+        if (nextDungeon)
+            nextMapId = nextDungeon->Fetch()[0].GetUInt16();
+    }
 
 
     bool const completed = _state.Complete();
@@ -891,8 +898,7 @@ bool KeystoneRunController::TryComplete()
         if (inTime && nextMapId)
             _instance->DoSendNotifyToInstance(
                 "Your next Keystone destination is %s.",
-                nextMapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
-                    ? "Blackrock Caverns" : "The Stonecore");
+                KeystoneGetDungeonName(nextMapId));
     }
     return completed;
 }
