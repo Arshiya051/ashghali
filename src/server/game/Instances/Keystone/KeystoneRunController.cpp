@@ -58,6 +58,21 @@ namespace
         KeystoneDungeonObjectives const& _objectives;
     };
 
+    void QueuePendingKeystoneReward(uint32 characterGuid, uint16 mapId,
+        uint8 level, bool depleted)
+    {
+        if (!characterGuid || !KeystoneGetItemEntry(mapId, level))
+            return;
+
+        CharacterDatabase.DirectPExecute(
+            "INSERT INTO keystone_pending_rewards "
+            "(character_guid, map_id, keystone_level, is_depleted) "
+            "VALUES (%u, %u, %u, %u) "
+            "ON DUPLICATE KEY UPDATE map_id = VALUES(map_id), "
+            "keystone_level = VALUES(keystone_level), is_depleted = VALUES(is_depleted)",
+            characterGuid, uint32(mapId), uint32(level), depleted ? 1 : 0);
+    }
+
     // Every eligible party member receives their own next key. Existing key
     // item GUIDs are retained where possible; deleted items are recreated and
     // the character row is repaired to point at the new physical item.
@@ -80,8 +95,9 @@ namespace
             oldItemGuid = fields[0].GetUInt32();
             if (!fields[1].IsNull())
             {
+                QueuePendingKeystoneReward(player->GetGUIDLow(), mapId, level, depleted);
                 player->GetSession()->SendNotification(
-                    "Your previous Keystone is still reserved by another active run; your reward was not overwritten.");
+                    "Your new Keystone reward is saved and can be claimed from the Keystone Steward after your other run ends.");
                 return;
             }
         }
@@ -105,8 +121,9 @@ namespace
         {
             if (!player->AddItem(entry, 1))
             {
+                QueuePendingKeystoneReward(player->GetGUIDLow(), mapId, level, depleted);
                 player->GetSession()->SendNotification(
-                    "Your Keystone reward could not fit in your inventory. Visit the Keystone Steward to restore it.");
+                    "Your Keystone reward is saved. Free a bag slot and claim it from the Keystone Steward.");
                 return;
             }
             keyItem = player->GetItemByEntry(entry);
@@ -142,11 +159,18 @@ namespace
             uint32(level), depleted ? 1 : 0);
 
         if (verify)
+        {
+            CharacterDatabase.DirectPExecute(
+                "DELETE FROM keystone_pending_rewards WHERE character_guid = %u",
+                player->GetGUIDLow());
             player->GetSession()->SendNotification(
                 "Your new Keystone: %s +%u (Pars-WoW)%s.",
                 mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
                     ? "Blackrock Caverns" : "The Stonecore",
                 uint32(level), depleted ? " (Depleted)" : "");
+        }
+        else
+            QueuePendingKeystoneReward(player->GetGUIDLow(), mapId, level, depleted);
     }
 }
 
@@ -779,9 +803,12 @@ bool KeystoneRunController::TryComplete()
             if (member)
                 UpdateMemberKeystone(member, nextMapId, resultLevel, _depleted);
             else
+            {
+                QueuePendingKeystoneReward(memberGuid, nextMapId, resultLevel, _depleted);
                 KeystoneDebugLog("controller",
-                    "Keystone reward deferred for offline member=%u run=%llu",
+                    "Keystone reward queued for offline member=%u run=%llu",
                     memberGuid, (unsigned long long)_runId);
+            }
         }
 
         ClearRagingAffix();
