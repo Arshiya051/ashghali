@@ -326,6 +326,8 @@ public:
                 uint16 orphanMap = 0;
                 uint8 orphanLevel = 0;
                 Item* rewardItem = FindAnyKeystoneItem(player, orphanMap, orphanLevel);
+                (void)orphanMap;
+                (void)orphanLevel;
                 if (!rewardItem && player->AddItem(entry, 1))
                     rewardItem = player->GetItemByEntry(entry);
 
