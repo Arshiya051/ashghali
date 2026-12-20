@@ -642,8 +642,12 @@ bool KeystoneRunController::TryComplete()
             _state.GetTimeRemainingMs(), timeLimitMs,
             _config.TwoUpgradeRemainingPercent, _config.ThreeUpgradeRemainingPercent,
             _config.MaxKeystoneLevel);
-        bestLevel = resultLevel;
     }
+
+    if (resultLevel > KEYSTONE_LEVEL_MAX)
+        resultLevel = KEYSTONE_LEVEL_MAX;
+    if (inTime)
+        bestLevel = resultLevel;
 
     if (!KeystoneRunRepository::CompleteRunWithReward(_runId, _keyOwnerGuid, _keyItemGuid,
         resultLevel, !inTime, _state.GetElapsedMs(), _progress.GetCurrentForces(),
@@ -660,10 +664,6 @@ bool KeystoneRunController::TryComplete()
     if (inTime)
         nextMapId = urand(0, 1) ? KEYSTONE_MAP_BLACKROCK_CAVERNS : KEYSTONE_MAP_STONECORE;
 
-    // The client-visible item entry encodes both dungeon and level. Keep the
-    // level bounded by the 38-item catalogue (+2..+20).
-    if (resultLevel > KEYSTONE_LEVEL_MAX)
-        resultLevel = KEYSTONE_LEVEL_MAX;
 
     bool const completed = _state.Complete();
     if (completed)
