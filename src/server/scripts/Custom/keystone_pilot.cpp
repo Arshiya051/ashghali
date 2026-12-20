@@ -1,5 +1,6 @@
 #include "ScriptPCH.h"
 #include "Keystone/KeystoneDebugLog.h"
+#include "Keystone/KeystoneItemCatalog.h"
 
 #include "DatabaseEnv.h"
 #include "Group.h"
@@ -58,20 +59,35 @@ public:
         }
 
         KeystoneItemRecord keyRecord;
+        uint16 itemMapId = 0;
+        uint8 itemLevel = 0;
+        bool const legacyItem = item->GetEntry() == KEYSTONE_LEGACY_ITEM_ENTRY;
+
+        if (!legacyItem && !KeystoneDecodeItemEntry(item->GetEntry(), itemMapId, itemLevel))
+        {
+            player->GetSession()->SendNotification("This item is not a registered Keystone.");
+            return true;
+        }
+
+        if (!legacyItem && itemMapId != instanceMap->GetId())
+        {
+            player->GetSession()->SendNotification("This Keystone belongs to a different dungeon.");
+            return true;
+        }
+
         if (!KeystoneRunRepository::LoadKeystoneForItem(
             player->GetGUIDLow(), item->GetGUIDLow(), keyRecord))
         {
-            // A GM-granted or manually restored physical key may not yet have a
-            // character_keystone row. Adopt this exact item GUID once, but only
-            // when neither this character nor another character already owns a
-            // Keystone registration. The current supported Heroic map determines
-            // the key's destination; never rewrite an existing registration.
-            uint16 const mapId = uint16(instanceMap->GetId());
-            if (item->GetEntry() != 1007000 || (mapId != 645 && mapId != 725))
+            // Legacy keys are adopted as +2 for the current supported dungeon.
+            // New catalogue entries carry their exact destination and level.
+            uint16 const mapId = legacyItem ? uint16(instanceMap->GetId()) : itemMapId;
+            uint8 const level = legacyItem ? 2 : itemLevel;
+            if ((mapId != KEYSTONE_MAP_BLACKROCK_CAVERNS &&
+                mapId != KEYSTONE_MAP_STONECORE) ||
+                KeystoneGetItemEntry(mapId, level) == 0)
             {
-                player->GetSession()->SendNotification("This item is not registered as a Keystone.");
-                KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
-            return true;
+                player->GetSession()->SendNotification("This item is not registered as a Keystone for this dungeon.");
+                return true;
             }
 
             QueryResult characterKey = CharacterDatabase.PQuery(
@@ -80,8 +96,7 @@ public:
             if (characterKey)
             {
                 player->GetSession()->SendNotification("Your character already has a different Keystone registration. Visit the Keystone Steward.");
-                KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
-            return true;
+                return true;
             }
 
             QueryResult itemKey = CharacterDatabase.PQuery(
@@ -90,25 +105,43 @@ public:
             if (itemKey)
             {
                 player->GetSession()->SendNotification("This physical Keystone is already registered to another character.");
-                KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
-            return true;
+                return true;
             }
 
             CharacterDatabase.DirectPExecute(
                 "INSERT INTO character_keystone "
                 "(guid, item_guid, map_id, keystone_level, is_depleted, active_run_id) "
-                "VALUES (%u, %u, %u, 2, 0, NULL)",
-                player->GetGUIDLow(), item->GetGUIDLow(), uint32(mapId));
+                "VALUES (%u, %u, %u, %u, 0, NULL)",
+                player->GetGUIDLow(), item->GetGUIDLow(), uint32(mapId), uint32(level));
 
             if (!KeystoneRunRepository::LoadKeystoneForItem(
                 player->GetGUIDLow(), item->GetGUIDLow(), keyRecord))
             {
                 player->GetSession()->SendNotification("The Keystone could not be registered. Please contact a Game Master.");
-                KeystoneDebugLog("item", "OnUse handled/aborted at line %d", __LINE__);
-            return true;
+                return true;
             }
+        }
 
-            player->GetSession()->SendNotification("Unregistered Mythic Keystone adopted as a +2 key for this dungeon.");
+        if (keyRecord.MapId != instanceMap->GetId() ||
+            (!legacyItem && (keyRecord.MapId != itemMapId || keyRecord.Level != itemLevel)))
+        {
+            player->GetSession()->SendNotification("The Keystone item does not match its saved dungeon and level.");
+            return true;
+        }
+
+        // Migrate old generic keys to their exact catalogue entry without
+        // changing their physical item GUID or the character_keystone link.
+        if (legacyItem)
+        {
+            uint32 const migratedEntry = KeystoneGetItemEntry(keyRecord.MapId, keyRecord.Level);
+            if (!migratedEntry)
+            {
+                player->GetSession()->SendNotification("Your saved Keystone has an unsupported dungeon or level.");
+                return true;
+            }
+            item->SetEntry(migratedEntry);
+            item->SetState(ITEM_CHANGED, player);
+            player->SaveToDB();
         }
 
         if (keyRecord.IsDepleted)
