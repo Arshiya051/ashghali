@@ -16791,12 +16791,25 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
             if (InstanceScript* encounterInstance = creature->GetInstanceScript())
                 encounterInstance->UpdateEncounterState(ENCOUNTER_CREDIT_KILL_CREATURE, creature->GetEntry(), creature);
 
-        // Keystone kill event is routed through the owning InstanceScript for
-        // every responsible player, including controlled units and pets.
-        if (creature->GetInstanceId() && isRewardAllowed &&
-            keystoneCreditedPlayer && keystoneCreditedPlayer != victim)
+        // Keystone Enemy Forces credit is independent of normal loot eligibility.
+        // IsDamageEnoughForLootingAndReward() may reject loot for a creature,
+        // but a valid Keystone roster player's kill must still count.
+        // The controller validates the immutable roster, audited entry and
+        // database spawn GUID, and deduplicates by creature GUID.
+        if (creature->GetInstanceId())
             if (InstanceScript* keystoneInstance = creature->GetInstanceScript())
-                keystoneInstance->OnKeystoneCreatureKill(creature, this, keystoneCreditedPlayer);
+            {
+                if (keystoneCreditedPlayer && keystoneCreditedPlayer != victim)
+                    keystoneInstance->OnKeystoneCreatureKill(creature, this, keystoneCreditedPlayer);
+
+                // If the killing blow came from outside the roster, also try
+                // the valid loot recipient. A duplicate attempt is harmless:
+                // KeystoneCreatureCredit accepts a spawn GUID only once.
+                Player* lootRecipient = isRewardAllowed ? creature->GetLootRecipient() : NULL;
+                if (lootRecipient && lootRecipient != victim &&
+                    lootRecipient != keystoneCreditedPlayer)
+                    keystoneInstance->OnKeystoneCreatureKill(creature, this, lootRecipient);
+            }
 
         // Dungeon specific stuff, only applies to players killing creatures
         if (creature->GetInstanceId())
