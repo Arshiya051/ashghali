@@ -152,6 +152,8 @@ class boss_majordomus: public CreatureScript
                 uint32 specialLock;   // never two specials within this time (ms)
                 void Reset()
                 {
+                    FirelandsApplyBossHealth(me); // retail HP for 10N/25N/10H/25H (table in firelands.h)
+
                     if (instance)
                     {
                         instance->SetData(DATA_MAJORDOMUS, NOT_STARTED);

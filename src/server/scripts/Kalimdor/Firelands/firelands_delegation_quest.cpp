@@ -27,6 +27,9 @@
 #include "ScriptPCH.h"
 #include "firelands.h"
 #include "Group.h"
+#include "Chat.h"
+#include <vector>
+#include <algorithm>
 
 // ---------------------------------------------------------------------------
 // IDs taken from the Wowhead guide to Dragonwrath, Tarecgosa's Rest
@@ -713,6 +716,283 @@ class spell_firelands_open_fire_portal: public SpellScriptLoader
         }
 };
 
+
+// ===========================================================================
+//  THE WHOLE QUEST CHAIN, STEP BY STEP  (Dragonwrath, Tarecgosa's Rest - 14 quests)
+// ---------------------------------------------------------------------------
+//   0  (Your Time Has Come)        kill a Molten Lord in Firelands -> auto quest (firelands.cpp)  [optional start]
+//   1  A Legendary Engagement      Coridormi (Stormwind) / Ziradormi (Orgrimmar) -> Anachronos, Caverns of Time
+//   2  A Wrinkle in Time           Anachronos gossip "witness a vision of the future" -> cutscene, quest done
+//   3  All-Seeing Eye              25 Eternal Ember (Firelands bosses, 25-man up to 3) + 3 Sands of Time
+//                                  reward: Timeless Eye
+//   4  On a Wing and a Prayer      bring the Timeless Eye to Tarecgosa in Coldarra
+//   5  Through a Glass, Darkly     Nexus (phased) - kill Thyrinar with the Timeless Eye
+//   6  Actionable Intelligence     -> Kalecgos, Mount Hyjal
+//   7  Delegation                  4 Charged Foci (Shannox, Beth'tilac, Alysrazor, Rhyolith) -> portal ->
+//                                  Anvil of Conflagration -> Volcanus -> Branch of Nordrassil (quest item)
+//   8  Nordrassil's Bough          Kalecgos (Coldarra): reward Branch of Nordrassil (ilvl 378)
+//   9  Emergency Extraction        cutscene
+//  10  At One                      Kalecgos binds Tarecgosa's essence to the player
+//  11  Time Grows Short            1000 Seething Cinder (all Firelands bosses except Ragnaros)
+//  12  Alignment                   reward: Runestaff of Nordrassil (ilvl 391)
+//  13  Heart of Flame              250 Smouldering Essences (Siphon Essence on boss corpses) + Heart of Flame
+//                                  from Ragnaros (Rage of Ragnaros on normal)
+//  14  The Stuff of Legends        reward: Dragonwrath, Tarecgosa's Rest (ilvl 397)
+//
+//  Everything that happens INSIDE Firelands is scripted in this file / firelands.cpp / the boss scripts.
+//  The order of the chain is enforced by npc_legendary_chain_questgiver below (it is bound to every
+//  quest giver / quest ender of the chain by firelands_legendary_chain.sql).
+//  Quest and item ids are resolved from the world database by their NAME at first use, so they always
+//  match your quest_template / item_template, whatever ids your DB uses.
+// ===========================================================================
+struct LegendaryChainStep
+{
+    const char* title;
+    const char* alt; // second title some DBs use (can be NULL)
+};
+
+enum LegendaryChainIndex
+{
+    CHAIN_ENGAGEMENT = 0,
+    CHAIN_WRINKLE,
+    CHAIN_ALL_SEEING_EYE,
+    CHAIN_WING_AND_PRAYER,
+    CHAIN_GLASS_DARKLY,
+    CHAIN_ACTIONABLE_INTEL,
+    CHAIN_DELEGATION,
+    CHAIN_NORDRASSILS_BOUGH,
+    CHAIN_EMERGENCY_EXTRACTION,
+    CHAIN_AT_ONE,
+    CHAIN_TIME_GROWS_SHORT,
+    CHAIN_ALIGNMENT,
+    CHAIN_HEART_OF_FLAME,
+    CHAIN_STUFF_OF_LEGENDS,
+    CHAIN_STEPS
+};
+
+static LegendaryChainStep const ChainSteps[CHAIN_STEPS] =
+{
+    { "A Legendary Engagement",    NULL },
+    { "A Wrinkle in Time",         NULL },
+    { "All-Seeing Eye",            NULL },
+    { "On a Wing and a Prayer",    NULL },
+    { "Through a Glass, Darkly",   NULL },
+    { "Actionable Intelligence",   NULL },
+    { "Delegation",                NULL },
+    { "Nordrassil's Bough",        NULL },
+    { "Emergency Extraction",      NULL },
+    { "At One",                    NULL },
+    { "Time Grows Short",          NULL },
+    { "Alignment",                 NULL },
+    { "Heart of Flame",            NULL },
+    { "The Stuff of Legends",      NULL },
+};
+
+static std::string EscapeForSql(const char* text)
+{
+    std::string out(text);
+    WorldDatabase.EscapeString(out);
+    return out;
+}
+
+// All quest ids (Alliance / Horde variants) of a chain step. Known ids from the constants are always included.
+static std::vector<uint32> const& GetChainQuestIds(uint8 step)
+{
+    static bool loaded[CHAIN_STEPS] = { false };
+    static std::vector<uint32> ids[CHAIN_STEPS];
+
+    if (step >= CHAIN_STEPS)
+    {
+        static std::vector<uint32> none;
+        return none;
+    }
+
+    if (!loaded[step])
+    {
+        loaded[step] = true;
+
+        switch (step)
+        {
+            case CHAIN_ALL_SEEING_EYE:   ids[step].push_back(QUEST_ALL_SEEING_EYE); break;
+            case CHAIN_DELEGATION:       ids[step].push_back(QUEST_DELEGATION); break;
+            case CHAIN_TIME_GROWS_SHORT: ids[step].push_back(QUEST_TIME_GROWS_SHORT); break;
+            case CHAIN_HEART_OF_FLAME:
+                ids[step].push_back(QUEST_HEART_OF_FLAME_1);
+                ids[step].push_back(QUEST_HEART_OF_FLAME_2);
+                break;
+            default: break;
+        }
+
+        QueryResult result = WorldDatabase.PQuery("SELECT Id FROM quest_template WHERE Title = '%s'",
+                EscapeForSql(ChainSteps[step].title).c_str());
+        if (result)
+        {
+            do
+            {
+                uint32 id = result->Fetch()[0].GetUInt32();
+                if (std::find(ids[step].begin(), ids[step].end(), id) == ids[step].end())
+                    ids[step].push_back(id);
+            }
+            while (result->NextRow());
+        }
+    }
+
+    return ids[step];
+}
+
+static int32 GetChainStepOfQuest(uint32 questId)
+{
+    for (uint8 i = 0; i < CHAIN_STEPS; ++i)
+    {
+        std::vector<uint32> const& ids = GetChainQuestIds(i);
+        if (std::find(ids.begin(), ids.end(), questId) != ids.end())
+            return i;
+    }
+    return -1;
+}
+
+static bool ChainStepRewarded(Player* player, uint8 step)
+{
+    std::vector<uint32> const& ids = GetChainQuestIds(step);
+    for (size_t i = 0; i < ids.size(); ++i)
+        if (player->GetQuestRewardStatus(ids[i]))
+            return true;
+    return false;
+}
+
+static bool ChainStepActive(Player* player, uint8 step)
+{
+    std::vector<uint32> const& ids = GetChainQuestIds(step);
+    for (size_t i = 0; i < ids.size(); ++i)
+        if (player->GetQuestStatus(ids[i]) == QUEST_STATUS_INCOMPLETE)
+            return true;
+    return false;
+}
+
+// A step can be taken only when the one before it has been handed in (the first one is free).
+static bool ChainStepAllowed(Player* player, uint8 step)
+{
+    return step == 0 || ChainStepRewarded(player, step - 1);
+}
+
+// Item ids by name (Timeless Eye, Branch of Nordrassil ...), the highest item level wins.
+static uint32 GetItemByName(const char* name, uint32 minItemLevel = 0)
+{
+    QueryResult result = WorldDatabase.PQuery(
+            "SELECT entry FROM item_template WHERE name = '%s' AND ItemLevel >= %u ORDER BY ItemLevel DESC, entry DESC LIMIT 1",
+            EscapeForSql(name).c_str(), minItemLevel);
+    return result ? result->Fetch()[0].GetUInt32() : 0;
+}
+
+static void GiveChainItem(Player* player, uint32 itemId)
+{
+    if (itemId && player->GetItemCount(itemId, true) == 0)
+        player->AddItem(itemId, 1);
+}
+
+static void TakeChainItem(Player* player, uint32 itemId)
+{
+    if (itemId && player->GetItemCount(itemId, true) > 0)
+        player->DestroyItemCount(itemId, 1, true, false);
+}
+
+enum ChainGossip
+{
+    GOSSIP_ACTION_WITNESS_VISION = GOSSIP_ACTION_INFO_DEF + 1,
+};
+
+// ---------------------------------------------------------------------------
+// Quest giver / quest ender of the chain. firelands_legendary_chain.sql sets this script on every creature
+// that starts or ends one of the 14 quests (and only on those that have no script yet).
+//   - keeps the order of the chain (a step cannot be kept before the previous one was handed in)
+//   - step 2 "A Wrinkle in Time": Anachronos gossip option completes the quest
+//   - hands out Timeless Eye / Branch of Nordrassil / Runestaff of Nordrassil / Dragonwrath
+// ---------------------------------------------------------------------------
+class npc_legendary_chain_questgiver: public CreatureScript
+{
+    public:
+        npc_legendary_chain_questgiver() : CreatureScript("npc_legendary_chain_questgiver") { }
+
+        bool OnGossipHello(Player* player, Creature* creature)
+        {
+            if (creature->isQuestGiver())
+                player->PrepareQuestMenu(creature->GetGUID());
+
+            if (ChainStepActive(player, CHAIN_WRINKLE))
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "I am ready to witness a vision of the future.",
+                        GOSSIP_SENDER_MAIN, GOSSIP_ACTION_WITNESS_VISION);
+
+            player->SEND_GOSSIP_MENU(player->GetGossipTextId(creature), creature->GetGUID());
+            return true;
+        }
+
+        bool OnGossipSelect(Player* player, Creature* /*creature*/, uint32 /*sender*/, uint32 action)
+        {
+            player->PlayerTalkClass->ClearMenus();
+            if (action == GOSSIP_ACTION_WITNESS_VISION)
+            {
+                player->CLOSE_GOSSIP_MENU();
+                std::vector<uint32> const& ids = GetChainQuestIds(CHAIN_WRINKLE);
+                for (size_t i = 0; i < ids.size(); ++i)
+                    if (player->GetQuestStatus(ids[i]) == QUEST_STATUS_INCOMPLETE)
+                    {
+                        player->CompleteQuest(ids[i]); // the cutscene itself is client side
+                        break;
+                    }
+            }
+            return true;
+        }
+
+        bool OnQuestAccept(Player* player, Creature* /*creature*/, Quest const* quest)
+        {
+            int32 step = GetChainStepOfQuest(quest->GetQuestId());
+            if (step < 0 || ChainStepAllowed(player, uint8(step)))
+                return false;
+
+            // out of order: take it back
+            player->AbandonQuest(quest->GetQuestId());
+            ChatHandler(player).PSendSysMessage("|cffff8000[Dragonwrath]|r You are not ready for this step yet: finish \"%s\" first.",
+                    ChainSteps[step - 1].title);
+            return true;
+        }
+
+        bool OnQuestReward(Player* player, Creature* /*creature*/, Quest const* quest, uint32 /*opt*/)
+        {
+            int32 step = GetChainStepOfQuest(quest->GetQuestId());
+            if (step < 0)
+                return false;
+
+            switch (step)
+            {
+                case CHAIN_ALL_SEEING_EYE:
+                    // Anachronos breathes on the orb: the Timeless Eye
+                    GiveChainItem(player, GetItemByName("Timeless Eye"));
+                    break;
+
+                case CHAIN_NORDRASSILS_BOUGH:
+                    // first version of the staff (item level 378)
+                    GiveChainItem(player, GetItemByName("Branch of Nordrassil", 378));
+                    break;
+
+                case CHAIN_ALIGNMENT:
+                    // Branch -> Runestaff of Nordrassil (item level 391)
+                    GiveChainItem(player, GetItemByName("Runestaff of Nordrassil"));
+                    TakeChainItem(player, GetItemByName("Branch of Nordrassil", 378));
+                    break;
+
+                case CHAIN_STUFF_OF_LEGENDS:
+                    // Runestaff -> Dragonwrath, Tarecgosa's Rest (item level 397)
+                    GiveChainItem(player, GetItemByName("Dragonwrath, Tarecgosa's Rest"));
+                    TakeChainItem(player, GetItemByName("Runestaff of Nordrassil"));
+                    break;
+
+                default:
+                    break;
+            }
+            return false;
+        }
+};
+
 void AddSC_firelands_delegation_quest()
 {
     // This function is reachable from AddSC_firelands() and may also be listed in ScriptLoader.cpp:
@@ -726,4 +1006,5 @@ void AddSC_firelands_delegation_quest()
     new npc_volcanus_legendary();
     new spell_firelands_open_fire_portal();
     new spell_firelands_siphon_essence();
+    new npc_legendary_chain_questgiver();
 }

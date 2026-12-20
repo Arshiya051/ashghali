@@ -176,9 +176,11 @@ const float speedRateNormal = 1.0f;
 // phase 1
 const int timerConcussiveStomp = 30000;
 const int timerSuperheated = 10000;       // Superheated stack interval
-const int timerThermalIgnition = 20000;   // Fragment wave interval
-const int timerThermalIgnition2 = 20000;  // Spark wave interval
-const int timerSuperheatedInitial = 300000; // 5-minute soft enrage
+const int timerThermalIgnition = 23000;   // Fragment wave interval (retail: 20-25 sec between Thermal Ignitions)
+const int timerThermalIgnition2 = 23000;  // Spark wave interval
+const int timerSuperheatedInitial = 300000; // soft enrage: 5 minutes on heroic, 6 on normal (see EnterCombat)
+const uint32 timerDrinkMagmaLock = 20000;   // after he has drunk, he cannot drink again for this long
+const uint8 SPEW_TICKS = 4;                 // Drink Magma lasts 4 seconds
 
 // Phase 2 timers are randomized per encounter, not at server startup.
 
@@ -223,7 +225,7 @@ enum FootData
     FOOT_DATA_BOSS_PHASE = 3    // GetData(): the phase of the boss
 };
 
-const uint32 timerStompPhase1 = 20000;   // Concussive Stomp (slam) in phase 1
+const uint32 timerStompPhase1 = 30000;   // Concussive Stomp in phase 1: every 30 seconds (retail). It used to be 20.
 const uint32 timerStompPhase2 = 10000;   // in phase 2 he slams every 10 seconds
 const float PHASE2_DAMAGE_PCT = 30.0f;   // phase 2: he rages: +30% damage ...
 const float PHASE2_HASTE_PCT = 25.0f;    // ... and attacks 25% faster
@@ -265,6 +267,8 @@ class boss_lord_rhyolith: public CreatureScript
                     footTimer = 0;
                     barTimer = 0;
                     spewTimer = 0;
+                    spewTicks = 0;
+                    edgeLock = 0;
                     Reset();
                 }
 
@@ -289,6 +293,8 @@ class boss_lord_rhyolith: public CreatureScript
                 uint32 footTimer;
                 uint32 barTimer;
                 uint32 spewTimer;
+                uint8 spewTicks;      // Molten Spew ticks left of the current Drink Magma
+                uint32 edgeLock;      // cooldown before he may drink magma again
 
                 // ----------------------------------------------------------------- feet
                 // The feet (Left Foot 52577 / Right Foot 53087) are placed in the vehicle seats of the body
@@ -520,6 +526,8 @@ class boss_lord_rhyolith: public CreatureScript
                 // ----------------------------------------------------------------- lifecycle
                 void Reset()
                 {
+                    FirelandsApplyBossHealth(me); // retail HP for 10N/25N/10H/25H (table in firelands.h)
+
                     events.Reset();
                     Phase = PHASE_0;
                     me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE);
@@ -534,6 +542,8 @@ class boss_lord_rhyolith: public CreatureScript
                     footTimer = 0;
                     barTimer = 0;
                     spewTimer = 0;
+                    spewTicks = 0;
+                    edgeLock = 0;
                     if (raged)
                     {
                         me->HandleStatModifier(UNIT_MOD_DAMAGE_MAINHAND, TOTAL_PCT, PHASE2_DAMAGE_PCT, false);
@@ -598,8 +608,8 @@ class boss_lord_rhyolith: public CreatureScript
                     Phase = PHASE_1;
                     events.ScheduleEvent(EVENT_CONCUSSIVE_STOMP, 10000);
                     events.ScheduleEvent(EVENT_THERMAL_IGNITION, 15000);
-                    events.ScheduleEvent(EVENT_HEATED_VOLCANO, 25000);
-                    events.ScheduleEvent(EVENT_SUPERHEATED, timerSuperheatedInitial); // 5-minute soft enrage.
+                    events.ScheduleEvent(EVENT_HEATED_VOLCANO, 28000);
+                    events.ScheduleEvent(EVENT_SUPERHEATED, me->GetMap()->IsHeroic() ? timerSuperheatedInitial : timerSuperheatedInitial + 60000); // 5 min heroic / 6 min normal
                     events.ScheduleEvent(EVENT_ZONE_COMBAT, 1000);
                     _EnterCombat();
                 }
@@ -715,13 +725,9 @@ class boss_lord_rhyolith: public CreatureScript
                         me->MonsterTextEmote(EMOTE_PHASE2, 0, true);
                         events.CancelEvent(EVENT_SUPERHEATED);
                         events.ScheduleEvent(EVENT_SUPERHEATED, 1000);
-                        events.CancelEvent(EVENT_CONCUSSIVE_STOMP);
-                        events.ScheduleEvent(EVENT_CONCUSSIVE_STOMP, 3000);
-                        events.CancelEvent(EVENT_THERMAL_IGNITION);
-                        events.CancelEvent(EVENT_THERMAL_IGNITION2);
-                        events.ScheduleEvent(EVENT_THERMAL_IGNITION, 2000);
+                        // (his normal spell cycle is NOT changed any more: he only gets the stacking Superheated)
                         if (me->GetMap()->IsHeroic())
-                            events.ScheduleEvent(EVENT_UNLEASHED_FLAME, 6000);
+                            events.ScheduleEvent(EVENT_UNLEASHED_FLAME, urand(12000, 16000));
                     }
 
                     // The fight starts when a player gets close (the body cannot be attacked in phase 1)
@@ -779,6 +785,14 @@ class boss_lord_rhyolith: public CreatureScript
                                 events.ScheduleEvent(EVENT_UNLEASHED_FLAME, urand(15000, 20000));
                             events.ScheduleEvent(EVENT_IMMOLATION, 100);
                             events.ScheduleEvent(EVENT_CONCUSSIVE_STOMP2, 6000);
+
+                            // LOOT: in phase 1 all damage went through the feet into the shared pool, so the core never
+                            // counted it as player damage (the 60% rule) and no player was loot recipient: the kill gave
+                            // no loot and no credit. Make the kill count now.
+                            me->LowerPlayerDamageReq(me->GetMaxHealth());
+                            if (!me->GetLootRecipient())
+                                if (Player* looter = me->SelectNearestPlayer(200.0f))
+                                    me->SetLootRecipient(looter);
                             return;
                         }
 
@@ -811,16 +825,20 @@ class boss_lord_rhyolith: public CreatureScript
                         else
                             barTimer -= diff;
 
-                        // ---- he keeps walking; at the edge of the platform he drinks the magma
-                        if (!lavaFlow && CenterPlatform[0].GetExactDist(me->GetPositionX(), me->GetPositionY(),
+                        // ---- he keeps walking; at the edge of the platform he drinks the magma (4 seconds, once)
+                        if (edgeLock)
+                            edgeLock = edgeLock > diff ? edgeLock - diff : 0;
+
+                        if (!lavaFlow && !edgeLock && CenterPlatform[0].GetExactDist(me->GetPositionX(), me->GetPositionY(),
                                 me->GetPositionZ()) >= PLATFORM_EDGE_DISTANCE)
                         {
                             lavaFlow = true;
+                            spewTicks = SPEW_TICKS;
                             me->MonsterTextEmote(EMOTE_MAGMA, 0, true);
                             me->StopMoving();
                             me->GetMotionMaster()->Clear();
                             DoCast(me, SPELL_DRINK_MAGMA);
-                            spewTimer = 2000;
+                            spewTimer = 1000;
                         }
 
                         if (lavaFlow)
@@ -828,7 +846,22 @@ class boss_lord_rhyolith: public CreatureScript
                             if (spewTimer <= diff)
                             {
                                 spewTimer = 1000;
-                                DoCast(me, SPELL_MOLTEN_SPEW);
+                                if (spewTicks)
+                                {
+                                    --spewTicks;
+                                    DoCast(me, SPELL_MOLTEN_SPEW);
+                                }
+                                else
+                                {
+                                    // done drinking (it used to spew every second for the rest of the fight): he
+                                    // turns around, walks back to the middle and cannot drink again for a while
+                                    lavaFlow = false;
+                                    edgeLock = timerDrinkMagmaLock;
+                                    heading = me->GetAngle(CenterPlatform[0].GetPositionX(), CenterPlatform[0].GetPositionY());
+                                    balance = 0.0f;
+                                    lastMoveCommand = 10000; // issue a new movement command right away
+                                    lastMoveHeading = heading + 3.0f;
+                                }
                             }
                             else
                                 spewTimer -= diff;
@@ -885,7 +918,7 @@ class boss_lord_rhyolith: public CreatureScript
 
                             case EVENT_HEATED_VOLCANO:
                                 ActivateClosestVolcano();
-                                events.ScheduleEvent(EVENT_HEATED_VOLCANO, urand(15000, 20000));
+                                events.ScheduleEvent(EVENT_HEATED_VOLCANO, urand(23000, 28000));
                                 break;
                             case EVENT_CONCUSSIVE_STOMP:
                                 me->RemoveAuraFromStack(SPELL_MOLTEN_ARMOR); // each stomp removes one Molten Armor stack
@@ -921,25 +954,24 @@ class boss_lord_rhyolith: public CreatureScript
                                     me->CastSpell(pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(),
                                             SPELL_VOLCANIC_BIRTH, true);
                                 }
-                                events.ScheduleEvent(EVENT_CONCUSSIVE_STOMP, armorGone ? timerStompPhase1 / 2 : timerStompPhase1);
+                                events.ScheduleEvent(EVENT_CONCUSSIVE_STOMP, timerStompPhase1);
                                 break;
 
                             case EVENT_THERMAL_IGNITION:
-                                for (int32 i = 0; i < RAID_MODE(5, 10, 10, 10); ++i)
+                                // 5 Fragments of Rhyolith on normal, 10 on heroic (retail)
+                                for (int32 i = 0; i < RAID_MODE(5, 5, 10, 10); ++i)
                                     me->CastSpell(me, SPELL_THERMAL_IGNITION, true);
-                                if (armorGone)
-                                    DoCast(me, SPELL_THERMAL_IGNITION2, true); // Fragments and a Spark together
-                                events.ScheduleEvent(EVENT_THERMAL_IGNITION2, armorGone ? timerThermalIgnition2 / 2 : timerThermalIgnition2);
+                                events.ScheduleEvent(EVENT_THERMAL_IGNITION2, timerThermalIgnition2);
                                 break;
 
                             case EVENT_THERMAL_IGNITION2:
                                 DoCast(me, SPELL_THERMAL_IGNITION2);
-                                events.ScheduleEvent(EVENT_THERMAL_IGNITION, armorGone ? timerThermalIgnition / 2 : timerThermalIgnition);
+                                events.ScheduleEvent(EVENT_THERMAL_IGNITION, timerThermalIgnition);
                                 break;
 
                             case EVENT_UNLEASHED_FLAME:
                                 DoCast(me, SPELL_UNLEASHED_FLAME);
-                                events.ScheduleEvent(EVENT_UNLEASHED_FLAME, armorGone && Phase == PHASE_1 ? urand(8000, 10000) : urand(15000, 20000));
+                                events.ScheduleEvent(EVENT_UNLEASHED_FLAME, urand(15000, 20000));
                                 break;
 
                             case EVENT_IMMOLATION:
@@ -1046,14 +1078,23 @@ struct npc_rhyolith_footAI: public ScriptedAI
 
         // The damage does not hurt the foot itself: it goes into the shared pool of Lord Rhyolith,
         // which also turns him (left foot = left, right foot = right).
-        void DamageTaken(Unit* /*who*/, uint32& damage)
+        void DamageTaken(Unit* who, uint32& damage)
         {
             if (!damage)
                 return;
 
             if (Creature* rhyolith = me->FindNearestCreature(NPC_RHYOLITH, 500.0f, true))
+            {
+                // the body must know that PLAYERS did this damage (loot recipient + 60% player damage rule)
+                if (who)
+                    if (Player* attacker = who->GetCharmerOrOwnerPlayerOrPlayerItself())
+                        if (!rhyolith->GetLootRecipient())
+                            rhyolith->SetLootRecipient(attacker);
+                rhyolith->LowerPlayerDamageReq(damage);
+
                 if (rhyolith->AI())
                     rhyolith->AI()->SetData(isLeft ? FOOT_DATA_LEFT_DAMAGE : FOOT_DATA_RIGHT_DAMAGE, damage);
+            }
 
             damage = 0;
         }

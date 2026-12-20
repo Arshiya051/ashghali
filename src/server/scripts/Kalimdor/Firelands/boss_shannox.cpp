@@ -268,6 +268,8 @@ class boss_shannox: public CreatureScript
 
                 void Reset()
                 {
+                    FirelandsApplyBossHealth(me); // retail HP for 10N/25N/10H/25H (table in firelands.h)
+
                     uiPhase = PHASE_NON;
                     introSpeechDone = false;
                     memset(areas, false, sizeof(areas));

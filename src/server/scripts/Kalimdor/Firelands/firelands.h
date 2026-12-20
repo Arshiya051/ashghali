@@ -231,6 +231,57 @@ void FirelandsSpawnFragments(WorldObject* source, uint32 goEntry, uint8 count, f
 // Same, but one fragment at an exact position (used by Rhyolith for the edge of the platform).
 void FirelandsSpawnFragmentAt(WorldObject* source, uint32 goEntry, float x, float y, float z);
 
+// ---------------------------------------------------------------------------
+// Retail boss health (Wowhead / Icy Veins, patch 4.3) - one table for the whole raid.
+// Order of every row: 10 Normal, 25 Normal, 10 Heroic, 25 Heroic.
+// The scripts call FirelandsApplyBossHealth(me) from Reset(), so the values below win
+// over whatever creature_template / difficulty_entry_X currently hold.
+// To rebalance a boss only this table has to be edited.
+// ---------------------------------------------------------------------------
+struct FirelandsBossHealthRow
+{
+	uint32 entry;
+	uint32 hp[4];
+};
+
+inline uint32 FirelandsGetBossHealth(uint32 entry, Map* map)
+{
+	static FirelandsBossHealthRow const table[] =
+	{
+		{ NPC_BETHTILAC,      {  17800000,  53100000,  27900000,  83700000 } },
+		{ NPC_RHYOLITH,       {  12700000,  39100000,  19500000,  59500000 } },
+		{ NPC_ALYSRAZOR,      {  38600000, 132000000,  65000000, 197000000 } },
+		{ NPC_SHANNOX,        {  20400000,  69400000,  28600000,  96900000 } },
+		{ NPC_BALOROC,        {  31500000, 113000000,  52500000, 165750000 } },
+		{ NPC_MAJORDOMUS,     {  38200000, 133000000, 105000000, 367000000 } },
+		{ NPC_RAGNAROS_CATA,  {  50000000, 151000000,  74000000, 246000000 } },
+	};
+
+	if (!map)
+		return 0;
+
+	uint8 idx = (map->IsHeroic() ? 2 : 0) + (map->Is25ManRaid() ? 1 : 0);
+	for (uint8 i = 0; i < sizeof(table) / sizeof(table[0]); ++i)
+		if (table[i].entry == entry)
+			return table[i].hp[idx];
+
+	return 0;
+}
+
+// Sets max and current health of a Firelands boss to the retail value for the current mode.
+inline void FirelandsApplyBossHealth(Creature* boss)
+{
+	if (!boss)
+		return;
+
+	uint32 hp = FirelandsGetBossHealth(boss->GetEntry(), boss->GetMap());
+	if (!hp)
+		return;
+
+	boss->SetMaxHealth(hp);
+	boss->SetHealth(hp);
+}
+
 class DelayedAttackStartEvent : public BasicEvent
 {
 public:

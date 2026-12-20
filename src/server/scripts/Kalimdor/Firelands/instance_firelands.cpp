@@ -48,6 +48,8 @@ class instance_firelands: public InstanceMapScript
                 }
 
                 uint32 uiEncounter[ENCOUNTERS];
+                uint32 wipeCheckTimer;   // wipe watcher: runs once a second while a boss is engaged
+                uint32 wipeGraceTimer;   // how long the whole raid has been dead
 
                 // Creatures
                 uint64 uiShannox;
@@ -100,6 +102,8 @@ class instance_firelands: public InstanceMapScript
 
                 void Initialize()
                 {
+                    wipeCheckTimer = 1000;
+                    wipeGraceTimer = 0;
                     for (uint8 i = 0; i < ENCOUNTERS; ++i)
                         uiEncounter[i] = NOT_STARTED;
 
@@ -120,6 +124,103 @@ class instance_firelands: public InstanceMapScript
                     AlysrazorVolcanoGUID = 0;
                     SulfuronWallGUID = 0;
                     RagnarosPlatformGUID = 0;
+                }
+
+                uint64 GetBossGuidByIndex(uint8 idx) const
+                {
+                    switch (idx)
+                    {
+                        case IDX_BETHTILAC:  return uiBethtilac;
+                        case IDX_RHYOLITH:   return uiRhyolith;
+                        case IDX_ALYSRAZOR:  return uiAlysrazor;
+                        case IDX_SHANNOX:    return uiShannox;
+                        case IDX_BALOROC:    return uiBaloroc;
+                        case IDX_MAJORDOMUS: return uiMajordomus;
+                        case IDX_RAGNAROS:   return uiRagnarosCata;
+                        default:             return 0;
+                    }
+                }
+
+                // Wipe watcher. When every player in the instance is dead while a boss is engaged, the boss
+                // is sent through its own EnterEvadeMode() (full reset: health, adds, auras, doors) and the
+                // encounter goes to FAIL, so the raid can simply run back and pull it again. Some of the
+                // scripts only noticed a wipe when a victim was selected, which never happened for bosses
+                // that are untargetable in some phase (Beth'tilac on her web, Alysrazor in the air,
+                // Ragnaros submerged) - they stayed "in combat" forever.
+                void Update(uint32 diff)
+                {
+                    if (wipeCheckTimer > diff)
+                    {
+                        wipeCheckTimer -= diff;
+                        return;
+                    }
+                    wipeCheckTimer = 1000;
+
+                    if (!IsEncounterInProgress())
+                    {
+                        wipeGraceTimer = 0;
+                        return;
+                    }
+
+                    Map::PlayerList const& players = instance->GetPlayers();
+                    bool anyAlive = false;
+                    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+                        if (Player* player = itr->getSource())
+                            if (player->isAlive())
+                            {
+                                anyAlive = true;
+                                break;
+                            }
+
+                    if (anyAlive)
+                    {
+                        wipeGraceTimer = 0;
+                        return;
+                    }
+
+                    // everybody is dead: give the scripts 2 seconds to reset on their own, then do it for them
+                    wipeGraceTimer += 1000;
+                    if (wipeGraceTimer < 2000)
+                        return;
+                    wipeGraceTimer = 0;
+
+                    for (uint8 i = 0; i < ENCOUNTERS; ++i)
+                    {
+                        if (uiEncounter[i] != IN_PROGRESS)
+                            continue;
+
+                        if (Creature* boss = instance->GetCreature(GetBossGuidByIndex(i)))
+                        {
+                            if (boss->isAlive() && boss->AI())
+                                boss->AI()->EnterEvadeMode();
+                        }
+
+                        // whatever the script did, an encounter that is no longer fought is not "in progress"
+                        if (uiEncounter[i] == IN_PROGRESS)
+                            SetData(i == IDX_BETHTILAC ? DATA_BETHTILAC : i == IDX_RHYOLITH ? DATA_LORD_RHYOLITH :
+                                    i == IDX_ALYSRAZOR ? DATA_ALYSRAZAR : i == IDX_SHANNOX ? DATA_SHANNOX :
+                                    i == IDX_BALOROC ? DATA_BALOROC : i == IDX_MAJORDOMUS ? DATA_MAJORDOMUS :
+                                    DATA_RAGNAROS, FAIL);
+                    }
+                }
+
+                // Raid save. A player is NOT locked to the raid by entering it or by pulling a boss: the lockout
+                // (permanent bind) is created here, when a boss really dies, for everybody that is inside the
+                // instance and for their group. 10N / 25N / 10H / 25H are four separate instance maps, so each
+                // mode keeps its own save and its own set of killed bosses.
+                void SaveRaidAfterKill()
+                {
+                    InstanceMap* map = instance->ToInstanceMap();
+                    if (!map)
+                        return;
+
+                    Map::PlayerList const& players = map->GetPlayers();
+                    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+                        if (Player* player = itr->getSource())
+                        {
+                            map->PermBindAllPlayers(player); // binds every player in the map and the group
+                            break;
+                        }
                 }
 
                 bool IsEncounterInProgress() const
@@ -300,6 +401,7 @@ class instance_firelands: public InstanceMapScript
                         if (idx != IDX_RAGNAROS)
                             FirelandsLegendaryBossKilled(instance);
 
+                        SaveRaidAfterKill();
                         SaveToDB();
                     }
                 }

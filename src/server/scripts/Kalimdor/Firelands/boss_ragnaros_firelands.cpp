@@ -362,11 +362,25 @@ class boss_ragnaros_firelands: public CreatureScript
                 Creature* smash;
                 Creature* splitting;
                 bool HeartCheck, introDone, intermission1, intermission2, phase3, inMeleeRange, heroicPhase, died;
+                uint32 globalCd;       // minimum pause between two big casts (ms)
+                uint32 magmaBlastTalk; // keeps the "Magma Blast" yell from being spammed
 
                 void Reset()
                 {
+                    FirelandsApplyBossHealth(me); // retail health: 10N 50M / 25N 151M / 10H 74M / 25H 246M
+
                     if (instance)
                         instance->SetData(DATA_RAGNAROS, NOT_STARTED);
+
+                    // a wipe in an intermission used to leave him passive / unattackable / submerged
+                    me->SetReactState(REACT_AGGRESSIVE);
+                    me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE
+                            | UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_IMMUNE_TO_NPC);
+                    me->RemoveAurasDueToSpell(SPELL_SUBMERGE);
+                    me->RemoveAurasDueToSpell(SPELL_DISABLE_ANIM);
+                    me->RemoveAurasDueToSpell(SPELL_SUPERHEATED);
+                    globalCd = 0;
+                    magmaBlastTalk = 0;
 
                     if (!me->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE))
                         me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE);
@@ -437,7 +451,7 @@ class boss_ragnaros_firelands: public CreatureScript
                     //  true, so all four caches were created on every kill)
                     me->SummonGameObject(RAID_MODE(GO_CACHE_OF_THE_FIRELORD_10N, GO_CACHE_OF_THE_FIRELORD_25N,
                             GO_CACHE_OF_THE_FIRELORD_10HC, GO_CACHE_OF_THE_FIRELORD_25HC),
-                            1016.043f, -57.436f, 55.333f, 3.151f, 0, 0, 0, 0, 30000);
+                            1016.043f, -57.436f, 55.333f, 3.151f, 0, 0, 0, 0, 2 * HOUR); // used to vanish after 30 seconds
 
                     // Legendary questline: Heart of Flame for the survivors with 250 essences
                     FirelandsLegendaryRagnarosKilled(me);
@@ -551,10 +565,63 @@ class boss_ragnaros_firelands: public CreatureScript
                     }
                 }
 
+                // Normal-mode ending: kill him through a player so the loot is generated.
+                void FinishNormalKill()
+                {
+                    Player* killer = me->GetLootRecipient();
+                    if (!killer || !killer->isAlive())
+                    {
+                        killer = NULL;
+                        Map::PlayerList const& players = me->GetMap()->GetPlayers();
+                        for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+                            if (Player* player = itr->getSource())
+                                if (player->isAlive() && me->getThreatManager().getThreat(player) > 0.0f)
+                                {
+                                    killer = player;
+                                    break;
+                                }
+                    }
+                    if (!killer)
+                    {
+                        Map::PlayerList const& players = me->GetMap()->GetPlayers();
+                        for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+                            if (Player* player = itr->getSource())
+                                if (player->isAlive())
+                                {
+                                    killer = player;
+                                    break;
+                                }
+                    }
+
+                    if (killer)
+                    {
+                        me->SetLootRecipient(killer);
+                        me->LowerPlayerDamageReq(me->GetMaxHealth()); // the 60% player-damage rule must not block the loot
+                        killer->Kill(me);
+                    }
+                    else
+                        me->Kill(me);
+                }
+
                 void UpdateAI(const uint32 diff)
                 {
+                    if (died)
+                    {
+                        // dying (normal mode): only the final kill is left
+                        events.Update(diff);
+                        if (events.ExecuteEvent() == EVENT_DIE)
+                            FinishNormalKill();
+                        return;
+                    }
+
                     if (!UpdateVictim())
                         return;
+
+                    if (globalCd)
+                        globalCd = globalCd > diff ? globalCd - diff : 0;
+                    if (magmaBlastTalk)
+                        magmaBlastTalk = magmaBlastTalk > diff ? magmaBlastTalk - diff : 0;
+
                     if (HealthBelowPct(71) && !intermission1)
                     {
                         Talk(SAY_INTERMISSION1);
@@ -571,23 +638,21 @@ class boss_ragnaros_firelands: public CreatureScript
 
                     if (HealthBelowPct(11) && !IsHeroic() && !died)
                     {
+                        // Normal mode: the encounter ends at 10%. The kill is done through a real kill (see
+                        // FinishNormalKill) so loot, kill credit, the chest and the raid save are all handled.
+                        died = true;
                         Talk(SAY_DEATH);
 
-                        me->AttackStop();
-                        me->CastStop();
-                        me->SetReactState(REACT_PASSIVE);
-                        me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
+                        events.Reset();
+                        summons.DespawnAll();
+                        me->InterruptNonMeleeSpells(false);
                         me->RemoveAllAuras();
-                        // (the Heart of Ragnaros is created once, in JustDied)
+                        me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE);
+                        me->HandleEmoteCommand(EMOTE_ONESHOT_SUBMERGE);
                         if (instance)
-                        {
-                            instance->SetData(DATA_RAGNAROS, DONE);
                             instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me); // Remove
-                        }
 
                         events.ScheduleEvent(EVENT_DIE, 2000);
-                        me->HandleEmoteCommand(EMOTE_ONESHOT_SUBMERGE);
-                        died = true;
 
                         if (GameObject* door = me->FindNearestGameObject(GO_RAGNAROS_DOOR, 200.0f))
                             door->SetGoState(GO_STATE_ACTIVE);
@@ -606,10 +671,19 @@ class boss_ragnaros_firelands: public CreatureScript
                         return;
                     while (uint32 eventId = events.ExecuteEvent())
                     {
+                        // Never stack two big casts: a cast event that comes up during the pause is pushed back.
+                        if (globalCd && (eventId == EVENT_WRATH_OF_RAGNAROS || eventId == EVENT_HAND_OF_RAGNAROS
+                                || eventId == EVENT_MAGMA_TRAP || eventId == EVENT_MAGMA_BLAST
+                                || eventId == EVENT_SULFURAS_SMASH || eventId == EVENT_METEORITE
+                                || eventId == EVENT_ENFULGING_FLAMES || eventId == EVENT_MOLTEN_SEED))
+                        {
+                            events.ScheduleEvent(eventId, globalCd + 250);
+                            continue;
+                        }
+
                         switch (eventId)
                         {
                             case EVENT_DIE:
-                                me->Kill(me);
                                 break;
 
                             case EVENT_ENRAGE:
@@ -622,10 +696,10 @@ class boss_ragnaros_firelands: public CreatureScript
                                 Talk(SAY_PURGE);
                                 DoCast(me, SPELL_BURNING_WOUND);
                                 events.ScheduleEvent(EVENT_SULFURAS_SMASH, 30000);
-                                events.ScheduleEvent(EVENT_WRATH_OF_RAGNAROS, urand(4500, 6000));
+                                events.ScheduleEvent(EVENT_WRATH_OF_RAGNAROS, urand(6000, 8000));
                                 events.ScheduleEvent(EVENT_HAND_OF_RAGNAROS, 24000);
                                 events.ScheduleEvent(EVENT_MAGMA_TRAP, 16000);
-                                events.ScheduleEvent(EVENT_MAGMA_BLAST, 5000);
+                                events.ScheduleEvent(EVENT_MAGMA_BLAST, 8000);
                                 events.ScheduleEvent(EVENT_RAGE_OF_RAGNAROS, 2500);
                                 break;
 
@@ -677,6 +751,7 @@ class boss_ragnaros_firelands: public CreatureScript
                             case EVENT_MAGMA_TRAP: // Not on tank!
                                 if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 0, 200.0f, true)) // SELECT_TARGET_RANDOM, 0, NonTankTargetSelector(me))
                                     me->CastSpell(target, SPELL_MAGMA_TRAP, true);
+                                globalCd = 1000;
                                 events.ScheduleEvent(EVENT_MAGMA_TRAP, urand(23000, 29000));
                                 break;
 
@@ -689,28 +764,47 @@ class boss_ragnaros_firelands: public CreatureScript
                                     for (std::list<Unit*>::iterator itr = targets.begin(); itr != targets.end(); ++itr)
                                         DoCast(*itr, SPELL_WRATH_OF_RAGNAROS);
                                 events.ScheduleEvent(EVENT_WRATH_OF_RAGNAROS, urand(27000, 33000));
+                                globalCd = 2000;
                             }
                                 break;
 
                             case EVENT_HAND_OF_RAGNAROS:
                                 DoCast(me, SPELL_HAND_OF_RAGNAROS);
+                                globalCd = 2500;
                                 events.ScheduleEvent(EVENT_HAND_OF_RAGNAROS, urand(23000, 28000));
                                 break;
 
                             case EVENT_MAGMA_BLAST:
-                                if (Unit* target = me->GetVictim())
+                            {
+                                // Magma Blast is only cast while NOBODY stands in melee range of him (retail).
+                                // (The old check measured 1 yard, so he blasted his own tank every 4-5 seconds.)
+                                bool meleeTarget = false;
+                                Map::PlayerList const& plist = me->GetMap()->GetPlayers();
+                                for (Map::PlayerList::const_iterator itr = plist.begin(); itr != plist.end(); ++itr)
+                                    if (Player* pl = itr->getSource())
+                                        if (pl->isAlive() && !pl->isGameMaster() && me->IsWithinMeleeRange(pl))
+                                        {
+                                            meleeTarget = true;
+                                            break;
+                                        }
+                                inMeleeRange = meleeTarget;
+
+                                if (!meleeTarget)
                                 {
-                                    if (target->IsWithinDistInMap(me, 1.0f)) // check if tank is in melee range.
-                                        inMeleeRange = true;
-                                    else // Killing tank softly with his song.
+                                    if (Unit* target = me->GetVictim())
                                     {
-                                        inMeleeRange = false;
-                                        Talk(SAY_ENRAGE);
+                                        if (!magmaBlastTalk)
+                                        {
+                                            Talk(SAY_ENRAGE);
+                                            magmaBlastTalk = 30000;
+                                        }
                                         DoCast(target, SPELL_MAGMA_BLAST);
+                                        globalCd = 1500;
                                     }
                                 }
-                                events.ScheduleEvent(EVENT_MAGMA_BLAST, urand(4000, 5000));
+                                events.ScheduleEvent(EVENT_MAGMA_BLAST, 2500);
                                 break;
+                            }
 
                                 // ====== INTERMISSION 1 : Minions of Fire! ====== //
 

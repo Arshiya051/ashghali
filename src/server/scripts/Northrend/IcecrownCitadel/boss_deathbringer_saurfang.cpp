@@ -22,6 +22,7 @@
 #include "SpellAuras.h"
 #include "icecrown_citadel.h"
 #include "Player.h"
+#include "SpellMgr.h"
 
 enum ScriptTexts
 {
@@ -148,6 +149,7 @@ enum EventTypes
     EVENT_BLOOD_NOVA            = 21,
     EVENT_RUNE_OF_BLOOD         = 22,
     EVENT_SCENT_OF_BLOOD        = 52,
+    EVENT_OUTRO_ALLIANCE_END    = 53,
 
     EVENT_OUTRO_ALLIANCE_1      = 23,
     EVENT_OUTRO_ALLIANCE_2      = 24,
@@ -196,10 +198,12 @@ enum Actions
     ACTION_START_OUTRO                  = -3781303,
     ACTION_DESPAWN                      = -3781304,
     ACTION_INTERRUPT_INTRO              = -3781305,
-    ACTION_MARK_OF_THE_FALLEN_CHAMPION  = -72293,
+    ACTION_EVENT_WIPE                   = -3781306,
 };
 
 #define DATA_MADE_A_MESS 45374613 // 4537, 4613 are achievement IDs
+#define DATA_BLOOD_POWER_GAIN 72202
+#define MAX_BLOOD_POWER 100
 
 enum MovePoints
 {
@@ -210,6 +214,7 @@ enum MovePoints
     POINT_CORPSE            = 3781304,
     POINT_FINAL             = 3781305,
     POINT_EXIT              = 5,        // waypoint id
+    POINT_ALLIANCE_OUTRO    = 3781306,
 };
 
 Position const deathbringerPos = {-496.3542f, 2211.33f, 541.1138f, 0.0f};
@@ -237,6 +242,10 @@ Position const chokePos[6] =
 
 Position const finalPos = {-563.7552f, 2211.328f, 538.7848f, 0.0f};
 
+// Alliance outro (approximate positions on Deathbringer's Rise, facing the boss)
+Position const varianPos = {-555.0f, 2208.0f, 539.29f, 0.0f};
+Position const jainaPos  = {-555.0f, 2215.0f, 539.29f, 0.0f};
+
 class boss_deathbringer_saurfang : public CreatureScript
 {
     public:
@@ -249,15 +258,35 @@ class boss_deathbringer_saurfang : public CreatureScript
                 ASSERT(creature->GetVehicleKit()); // we dont actually use it, just check if exists
                 _introDone = false;
                 _fallenChampionCastCount = 0;
+                _bloodPower = 0;
+                _frenzied = false;
+                _dead = false;
             }
 
             void Reset()
             {
+                // never reset a finished encounter back to NOT_STARTED (respawn, grid reload, restart)
+                if (instance->GetBossState(DATA_DEATHBRINGER_SAURFANG) == DONE)
+                {
+                    _dead = true;
+                    events.Reset();
+                    me->SetReactState(REACT_PASSIVE);
+                    me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_NOT_SELECTABLE);
+                    me->SetVisible(false);
+                    return;
+                }
+
                 _Reset();
                 me->SetReactState(REACT_DEFENSIVE);
                 events.SetPhase(PHASE_COMBAT);
                 _frenzied = false;
                 _dead = false;
+                // Blood Power uses the energy bar, which only exists for classes that have energy
+                me->SetByteValue(UNIT_FIELD_BYTES_0, 1, CLASS_ROGUE);
+                me->setPowerType(POWER_ENERGY);
+                me->SetMaxPower(POWER_ENERGY, MAX_BLOOD_POWER);
+                _bloodPower = 0;
+                _fallenChampionCastCount = 0;
                 me->SetPower(POWER_ENERGY, 0);
                 DoCast(me, SPELL_ZERO_POWER, true);
                 DoCast(me, SPELL_BLOOD_LINK, true);
@@ -266,6 +295,16 @@ class boss_deathbringer_saurfang : public CreatureScript
                 DoCast(me, SPELL_RUNE_OF_BLOOD_S, true);
                 me->RemoveAurasDueToSpell(SPELL_BERSERK);
                 me->RemoveAurasDueToSpell(SPELL_FRENZY);
+
+                if (_introDone)
+                    MakeAttackable();
+                else
+                    me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC);
+            }
+
+            void MakeAttackable()
+            {
+                me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
             }
 
             void EnterCombat(Unit* who)
@@ -273,7 +312,7 @@ class boss_deathbringer_saurfang : public CreatureScript
                 if (_dead)
                     return;
 
-                if (!instance->CheckRequiredBosses(DATA_DEATHBRINGER_SAURFANG, who->ToPlayer()))
+                if (!instance->CheckRequiredBosses(DATA_DEATHBRINGER_SAURFANG, who->GetCharmerOrOwnerPlayerOrPlayerItself()))
                 {
                     EnterEvadeMode();
                     instance->DoCastSpellOnPlayers(LIGHT_S_HAMMER_TELEPORT);
@@ -286,7 +325,7 @@ class boss_deathbringer_saurfang : public CreatureScript
 
                 events.Reset();
                 events.SetPhase(PHASE_COMBAT);
-                me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC);
+                MakeAttackable();
                 if (!_introDone)
                 {
                     DoCast(me, SPELL_GRIP_OF_AGONY);
@@ -322,14 +361,23 @@ class boss_deathbringer_saurfang : public CreatureScript
 
             void EnterEvadeMode()
             {
+                if (_dead)
+                    return;
+
                 ScriptedAI::EnterEvadeMode();
+                summons.DespawnAll();
                 if (_introDone)
-                    me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC);
+                    MakeAttackable();
             }
 
             void JustReachedHome()
             {
+                if (_dead)
+                    return;
+
                 _JustReachedHome();
+                if (Creature* creature = ObjectAccessor::GetCreature(*me, instance->GetData64(DATA_SAURFANG_EVENT_NPC)))
+                    creature->AI()->DoAction(ACTION_EVENT_WIPE);
                 instance->SetBossState(DATA_DEATHBRINGER_SAURFANG, FAIL);
                 instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_MARK_OF_THE_FALLEN_CHAMPION);
             }
@@ -342,19 +390,26 @@ class boss_deathbringer_saurfang : public CreatureScript
 
             void DamageTaken(Unit* /*attacker*/, uint32& damage)
             {
+                if (_dead)
+                {
+                    damage = 0;
+                    return;
+                }
+
                 if (damage >= me->GetHealth())
                     damage = me->GetHealth() - 1;
 
                 if (!_frenzied && HealthBelowPct(31)) // AT 30%, not below
                 {
                     _frenzied = true;
-                    DoCast(me, SPELL_FRENZY);
+                    DoCast(me, SPELL_FRENZY, true);
                     Talk(SAY_FRENZY);
                 }
 
-                if (!_dead && me->GetHealth() < FightWonValue)
+                if (me->GetHealth() - damage < FightWonValue)
                 {
                     _dead = true;
+                    damage = 0;
                     _JustDied();
                     _EnterEvadeMode();
                     me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_NOT_SELECTABLE);
@@ -372,7 +427,10 @@ class boss_deathbringer_saurfang : public CreatureScript
 
             void JustSummoned(Creature* summon)
             {
-                if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 1, 0.0f, true))
+                Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 1, 0.0f, true);
+                if (!target)
+                    target = SelectTarget(SELECT_TARGET_RANDOM, 0, 0.0f, true);
+                if (target)
                     summon->AI()->AttackStart(target);
 
                 summon->CastSpell(summon, SPELL_BLOOD_LINK_BEAST, true);
@@ -388,7 +446,7 @@ class boss_deathbringer_saurfang : public CreatureScript
 
             void MovementInform(uint32 type, uint32 id)
             {
-                if (type != POINT_MOTION_TYPE && id != POINT_SAURFANG)
+                if (type != POINT_MOTION_TYPE || id != POINT_SAURFANG)
                     return;
 
                 instance->HandleGameObject(instance->GetData64(GO_SAURFANG_S_DOOR), false);
@@ -413,22 +471,55 @@ class boss_deathbringer_saurfang : public CreatureScript
                 }
             }
 
-            void SpellHit(Unit* /*caster*/, SpellInfo const* spell)
+            void SetData(uint32 type, uint32 data)
             {
-                if (spell->Id == SPELL_BLOOD_LINK_POWER)
-                    if (Aura* bloodPower = me->GetAura(SPELL_BLOOD_POWER))
-                        bloodPower->RecalculateAmountOfEffects();
+                if (type != DATA_BLOOD_POWER_GAIN || _dead || !me->isInCombat())
+                    return;
+
+                SetBloodPower(std::min<uint32>(_bloodPower + data, MAX_BLOOD_POWER));
+            }
+
+            void SetBloodPower(uint32 value)
+            {
+                _bloodPower = value;
+                me->SetPower(POWER_ENERGY, value);
+                if (Aura* bloodPower = me->GetAura(SPELL_BLOOD_POWER))
+                    bloodPower->RecalculateAmountOfEffects();
+            }
+
+            void CastMarkOfTheFallenChampion()
+            {
+                uint32 markId = sSpellMgr->GetSpellIdForDifficulty(SPELL_MARK_OF_THE_FALLEN_CHAMPION, me);
+                // position 1: never the current tank. No valid target: stay at 100 and retry
+                if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 1, 0.0f, true, -int32(markId)))
+                {
+                    ++_fallenChampionCastCount;
+                    DoCast(target, SPELL_MARK_OF_THE_FALLEN_CHAMPION, true);
+                    SetBloodPower(0);
+                }
             }
 
             void UpdateAI(uint32 const diff)
             {
-                if (!UpdateVictim() && (!events.IsInPhase(PHASE_INTRO_A) || events.IsInPhase(PHASE_INTRO_H)))
+                if (_dead)
+                    return;
+
+                // the core regenerates creature energy by itself; Blood Power must only come from Blood Link
+                if (me->GetPower(POWER_ENERGY) != int32(_bloodPower))
+                    me->SetPower(POWER_ENERGY, _bloodPower);
+
+                // the intro runs out of combat for BOTH factions
+                bool const inIntro = events.IsInPhase(PHASE_INTRO_A) || events.IsInPhase(PHASE_INTRO_H);
+                if (!inIntro && !UpdateVictim())
                     return;
 
                 events.Update(diff);
 
                 if (me->HasUnitState(UNIT_STATE_CASTING))
                     return;
+
+                if (_bloodPower >= MAX_BLOOD_POWER)
+                    CastMarkOfTheFallenChampion();
 
                 while (uint32 eventId = events.ExecuteEvent())
                 {
@@ -458,7 +549,7 @@ class boss_deathbringer_saurfang : public CreatureScript
                         case EVENT_INTRO_FINISH:
                             events.SetPhase(PHASE_COMBAT);
                             _introDone = true;
-                            me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC);
+                            MakeAttackable();
                             break;
                         case EVENT_SUMMON_BLOOD_BEAST:
                             for (uint32 i10 = 0; i10 < 2; ++i10)
@@ -519,6 +610,9 @@ class boss_deathbringer_saurfang : public CreatureScript
                     case PHASE_INTRO_A:
                     case PHASE_INTRO_H:
                     {
+                        if (_introDone || _dead)
+                            return;
+
                         if (GameObject* teleporter = GameObject::GetGameObject(*me, instance->GetData64(GO_SCOURGE_TRANSPORTER_SAURFANG)))
                         {
                             instance->HandleGameObject(0, false, teleporter);
@@ -536,6 +630,9 @@ class boss_deathbringer_saurfang : public CreatureScript
                         events.ScheduleEvent(EVENT_INTRO_ALLIANCE_3, 20000, 0, PHASE_INTRO_A);
 
                         events.ScheduleEvent(EVENT_INTRO_HORDE_2, 5000, 0, PHASE_INTRO_H);
+
+                        // failsafe: the boss becomes attackable even if the event NPC never reaches its point
+                        events.ScheduleEvent(EVENT_INTRO_FINISH, action == PHASE_INTRO_A ? 100000 : 150000, 0, uint32(action));
                         break;
                     }
                     case ACTION_CONTINUE_INTRO:
@@ -543,24 +640,13 @@ class boss_deathbringer_saurfang : public CreatureScript
                         if (_introDone)
                             return;
 
+                        events.CancelEvent(EVENT_INTRO_FINISH);
                         events.ScheduleEvent(EVENT_INTRO_ALLIANCE_6, 6500+500, 0, PHASE_INTRO_A);
                         events.ScheduleEvent(EVENT_INTRO_FINISH, 8000, 0, PHASE_INTRO_A);
 
                         events.ScheduleEvent(EVENT_INTRO_HORDE_4, 6500, 0, PHASE_INTRO_H);
                         events.ScheduleEvent(EVENT_INTRO_HORDE_9, 46700+1000+500, 0, PHASE_INTRO_H);
                         events.ScheduleEvent(EVENT_INTRO_FINISH,  46700+1000+8000, 0, PHASE_INTRO_H);
-                        break;
-                    }
-                    case ACTION_MARK_OF_THE_FALLEN_CHAMPION:
-                    {
-                        if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 1, 0.0f, true, -SPELL_MARK_OF_THE_FALLEN_CHAMPION))
-                        {
-                            ++_fallenChampionCastCount;
-                            DoCast(target, SPELL_MARK_OF_THE_FALLEN_CHAMPION);
-                            me->SetPower(POWER_ENERGY, 0);
-                            if (Aura* bloodPower = me->GetAura(SPELL_BLOOD_POWER))
-                                bloodPower->RecalculateAmountOfEffects();
-                        }
                         break;
                     }
                     default:
@@ -572,6 +658,7 @@ class boss_deathbringer_saurfang : public CreatureScript
 
         private:
             uint32 _fallenChampionCastCount;
+            uint32 _bloodPower;
             bool _introDone;
             bool _frenzied;   // faster than iterating all auras to find Frenzy
             bool _dead;
@@ -603,21 +690,40 @@ class npc_high_overlord_saurfang_icc : public CreatureScript
                 _events.Reset();
             }
 
+            void DoGuardAction(int32 action)
+            {
+                for (std::list<uint64>::const_iterator itr = _guardList.begin(); itr != _guardList.end(); ++itr)
+                    if (Creature* guard = ObjectAccessor::GetCreature(*me, *itr))
+                        guard->AI()->DoAction(action);
+            }
+
             void DoAction(int32 const action)
             {
                 switch (action)
                 {
+                    case ACTION_EVENT_WIPE:
+                        _events.Reset();
+                        me->RemoveAurasDueToSpell(SPELL_GRIP_OF_AGONY);
+                        me->SetDisableGravity(false);
+                        me->SetWalk(false);
+                        me->GetMotionMaster()->MoveTargetedHome();
+                        break;
                     case ACTION_START_EVENT:
                     {
                         // Prevent crashes
                         if (_events.IsInPhase(PHASE_INTRO_A) || _events.IsInPhase(PHASE_INTRO_H))
                             return;
 
-                        GetCreatureListWithEntryInGrid(_guardList, me, NPC_SE_KOR_KRON_REAVER, 20.0f);
-                        _guardList.sort(Trinity::ObjectDistanceOrderPred(me));
+                        std::list<Creature*> nearby;
+                        GetCreatureListWithEntryInGrid(nearby, me, NPC_SE_KOR_KRON_REAVER, 20.0f);
+                        nearby.sort(Trinity::ObjectDistanceOrderPred(me));
+                        _guardList.clear();
                         uint32 x = 1;
-                        for (std::list<Creature*>::iterator itr = _guardList.begin(); itr != _guardList.end(); ++x, ++itr)
+                        for (std::list<Creature*>::iterator itr = nearby.begin(); itr != nearby.end() && x < 6; ++x, ++itr)
+                        {
                             (*itr)->AI()->SetData(0, x);
+                            _guardList.push_back((*itr)->GetGUID());
+                        }
 
                         me->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
                         Talk(SAY_INTRO_HORDE_1);
@@ -635,18 +741,16 @@ class npc_high_overlord_saurfang_icc : public CreatureScript
                         _events.ScheduleEvent(EVENT_OUTRO_HORDE_2, 10000);   // say
                         _events.ScheduleEvent(EVENT_OUTRO_HORDE_3, 18000);   // say
                         _events.ScheduleEvent(EVENT_OUTRO_HORDE_4, 24000);   // cast
-                        _events.ScheduleEvent(EVENT_OUTRO_HORDE_5, 30000);   // move
+                        _events.ScheduleEvent(EVENT_OUTRO_HORDE_5, 45000);   // failsafe move
                         me->SetDisableGravity(false);
                         me->GetMotionMaster()->MoveFall();
-                        for (std::list<Creature*>::iterator itr = _guardList.begin(); itr != _guardList.end(); ++itr)
-                            (*itr)->AI()->DoAction(ACTION_DESPAWN);
+                        DoGuardAction(ACTION_DESPAWN);
                         break;
                     }
                     case ACTION_INTERRUPT_INTRO:
                     {
                         _events.Reset();
-                        for (std::list<Creature*>::iterator itr = _guardList.begin(); itr != _guardList.end(); ++itr)
-                            (*itr)->AI()->DoAction(ACTION_DESPAWN);
+                        DoGuardAction(ACTION_DESPAWN);
                         break;
                     }
                     default:
@@ -686,7 +790,7 @@ class npc_high_overlord_saurfang_icc : public CreatureScript
                                 deathbringer->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                                 deathbringer->SetUInt32Value(UNIT_NPC_EMOTESTATE, EMOTE_STATE_DROWNED);
                             }
-                            _events.ScheduleEvent(EVENT_OUTRO_HORDE_5, 1000);    // move
+                            _events.RescheduleEvent(EVENT_OUTRO_HORDE_5, 6000);  // move
                             _events.ScheduleEvent(EVENT_OUTRO_HORDE_6, 4000);    // say
                             break;
                         case POINT_FINAL:
@@ -730,8 +834,7 @@ class npc_high_overlord_saurfang_icc : public CreatureScript
                             break;
                         case EVENT_INTRO_HORDE_8:
                             Talk(SAY_INTRO_HORDE_8);
-                            for (std::list<Creature*>::iterator itr = _guardList.begin(); itr != _guardList.end(); ++itr)
-                                (*itr)->AI()->DoAction(ACTION_CHARGE);
+                            DoGuardAction(ACTION_CHARGE);
                             me->GetMotionMaster()->MoveCharge(chargePos[0].GetPositionX(), chargePos[0].GetPositionY(), chargePos[0].GetPositionZ(), 8.5f, POINT_CHARGE);
                             break;
                         case EVENT_OUTRO_HORDE_2:   // say
@@ -764,7 +867,7 @@ class npc_high_overlord_saurfang_icc : public CreatureScript
         private:
             EventMap _events;
             InstanceScript* _instance;
-            std::list<Creature*> _guardList;
+            std::list<uint64> _guardList;
         };
 
         bool OnGossipHello(Player* player, Creature* creature)
@@ -805,6 +908,9 @@ class npc_muradin_bronzebeard_icc : public CreatureScript
             npc_muradin_bronzebeard_iccAI(Creature* creature) : ScriptedAI(creature)
             {
                 _instance = me->GetInstanceScript();
+                _saurfang = 0;
+                _varian = 0;
+                _jaina = 0;
             }
 
             void Reset()
@@ -812,10 +918,24 @@ class npc_muradin_bronzebeard_icc : public CreatureScript
                 _events.Reset();
             }
 
+            void DoGuardAction(int32 action)
+            {
+                for (std::list<uint64>::const_iterator itr = _guardList.begin(); itr != _guardList.end(); ++itr)
+                    if (Creature* guard = ObjectAccessor::GetCreature(*me, *itr))
+                        guard->AI()->DoAction(action);
+            }
+
             void DoAction(int32 const action)
             {
                 switch (action)
                 {
+                    case ACTION_EVENT_WIPE:
+                        _events.Reset();
+                        me->RemoveAurasDueToSpell(SPELL_GRIP_OF_AGONY);
+                        me->SetDisableGravity(false);
+                        me->SetWalk(false);
+                        me->GetMotionMaster()->MoveTargetedHome();
+                        break;
                     case ACTION_START_EVENT:
                     {
                         // Prevent crashes
@@ -823,11 +943,16 @@ class npc_muradin_bronzebeard_icc : public CreatureScript
                             return;
 
                         _events.SetPhase(PHASE_INTRO_A);
-                        GetCreatureListWithEntryInGrid(_guardList, me, NPC_SE_SKYBREAKER_MARINE, 20.0f);
-                        _guardList.sort(Trinity::ObjectDistanceOrderPred(me));
+                        std::list<Creature*> nearby;
+                        GetCreatureListWithEntryInGrid(nearby, me, NPC_SE_SKYBREAKER_MARINE, 20.0f);
+                        nearby.sort(Trinity::ObjectDistanceOrderPred(me));
+                        _guardList.clear();
                         uint32 x = 1;
-                        for (std::list<Creature*>::iterator itr = _guardList.begin(); itr != _guardList.end(); ++x, ++itr)
+                        for (std::list<Creature*>::iterator itr = nearby.begin(); itr != nearby.end() && x < 6; ++x, ++itr)
+                        {
                             (*itr)->AI()->SetData(0, x);
+                            _guardList.push_back((*itr)->GetGUID());
+                        }
 
                         me->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
                         Talk(SAY_INTRO_ALLIANCE_1);
@@ -843,18 +968,19 @@ class npc_muradin_bronzebeard_icc : public CreatureScript
                         Talk(SAY_OUTRO_ALLIANCE_1);
                         me->SetDisableGravity(false);
                         me->GetMotionMaster()->MoveFall();
-                        for (std::list<Creature*>::iterator itr = _guardList.begin(); itr != _guardList.end(); ++itr)
-                            (*itr)->AI()->DoAction(ACTION_DESPAWN);
+                        DoGuardAction(ACTION_DESPAWN);
 
-                        // temp until outro fully done - to put deathbringer on respawn timer (until next reset)
-                        if (Creature* deathbringer = ObjectAccessor::GetCreature(*me, _instance->GetData64(DATA_DEATHBRINGER_SAURFANG)))
-                            deathbringer->DespawnOrUnsummon(5000);
+                        {
+                            uint32 time = 0;
+                            for (uint32 eventId = EVENT_OUTRO_ALLIANCE_2; eventId <= EVENT_OUTRO_ALLIANCE_21; ++eventId)
+                                _events.ScheduleEvent(eventId, time += 6000);
+                            _events.ScheduleEvent(EVENT_OUTRO_ALLIANCE_END, time + 10000);
+                        }
                         break;
                     }
                     case ACTION_INTERRUPT_INTRO:
                         _events.Reset();
-                        for (std::list<Creature*>::iterator itr = _guardList.begin(); itr != _guardList.end(); ++itr)
-                            (*itr)->AI()->DoAction(ACTION_DESPAWN);
+                        DoGuardAction(ACTION_DESPAWN);
                         break;
                 }
             }
@@ -901,18 +1027,73 @@ class npc_muradin_bronzebeard_icc : public CreatureScript
                             break;
                         case EVENT_INTRO_ALLIANCE_5:
                             Talk(SAY_INTRO_ALLIANCE_5);
-                            for (std::list<Creature*>::iterator itr = _guardList.begin(); itr != _guardList.end(); ++itr)
-                                (*itr)->AI()->DoAction(ACTION_CHARGE);
+                            DoGuardAction(ACTION_CHARGE);
                             me->GetMotionMaster()->MoveCharge(chargePos[0].GetPositionX(), chargePos[0].GetPositionY(), chargePos[0].GetPositionZ(), 8.5f, POINT_CHARGE);
+                            break;
+                        case EVENT_OUTRO_ALLIANCE_2:  Talk(SAY_OUTRO_ALLIANCE_2);  break;
+                        case EVENT_OUTRO_ALLIANCE_3:  Talk(SAY_OUTRO_ALLIANCE_3);  break;
+                        case EVENT_OUTRO_ALLIANCE_4:  Talk(SAY_OUTRO_ALLIANCE_4);  break;
+                        case EVENT_OUTRO_ALLIANCE_5:  Talk(SAY_OUTRO_ALLIANCE_5);  break;
+                        case EVENT_OUTRO_ALLIANCE_6:  Talk(SAY_OUTRO_ALLIANCE_6);  break;
+                        case EVENT_OUTRO_ALLIANCE_7:
+                            Talk(SAY_OUTRO_ALLIANCE_7);
+                            if (Creature* saurfang = me->SummonCreature(NPC_SE_HIGH_OVERLORD_SAURFANG, finalPos, TEMPSUMMON_TIMED_DESPAWN, 150000))
+                            {
+                                _saurfang = saurfang->GetGUID();
+                                saurfang->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
+                                saurfang->SetWalk(true);
+                                if (Creature* body = ObjectAccessor::GetCreature(*me, _instance->GetData64(DATA_DEATHBRINGER_SAURFANG)))
+                                {
+                                    float x, y, z;
+                                    body->GetClosePoint(x, y, z, body->GetObjectSize());
+                                    saurfang->GetMotionMaster()->MovePoint(POINT_ALLIANCE_OUTRO, x, y, z);
+                                }
+                            }
+                            break;
+                        case EVENT_OUTRO_ALLIANCE_8:  ActorTalk(_saurfang, SAY_OUTRO_ALLIANCE_8); break;
+                        case EVENT_OUTRO_ALLIANCE_9:
+                            Talk(SAY_OUTRO_ALLIANCE_9);
+                            if (Creature* varian = me->SummonCreature(NPC_SE_KING_VARIAN_WRYNN, varianPos, TEMPSUMMON_TIMED_DESPAWN, 110000))
+                                _varian = varian->GetGUID();
+                            if (Creature* jaina = me->SummonCreature(NPC_SE_JAINA_PROUDMOORE, jainaPos, TEMPSUMMON_TIMED_DESPAWN, 110000))
+                                _jaina = jaina->GetGUID();
+                            break;
+                        case EVENT_OUTRO_ALLIANCE_10: Talk(SAY_OUTRO_ALLIANCE_10); break;
+                        case EVENT_OUTRO_ALLIANCE_11: ActorTalk(_varian, SAY_OUTRO_ALLIANCE_11); break;
+                        case EVENT_OUTRO_ALLIANCE_12: ActorTalk(_saurfang, SAY_OUTRO_ALLIANCE_12); break;
+                        case EVENT_OUTRO_ALLIANCE_13: ActorTalk(_saurfang, SAY_OUTRO_ALLIANCE_13); break;
+                        case EVENT_OUTRO_ALLIANCE_14: ActorTalk(_saurfang, SAY_OUTRO_ALLIANCE_14); break;
+                        case EVENT_OUTRO_ALLIANCE_15: ActorTalk(_saurfang, SAY_OUTRO_ALLIANCE_15); break;
+                        case EVENT_OUTRO_ALLIANCE_16: ActorTalk(_varian, SAY_OUTRO_ALLIANCE_16); break;
+                        case EVENT_OUTRO_ALLIANCE_17: ActorTalk(_jaina, SAY_OUTRO_ALLIANCE_17); break;
+                        case EVENT_OUTRO_ALLIANCE_18: ActorTalk(_varian, SAY_OUTRO_ALLIANCE_18); break;
+                        case EVENT_OUTRO_ALLIANCE_19: ActorTalk(_jaina, SAY_OUTRO_ALLIANCE_19); break;
+                        case EVENT_OUTRO_ALLIANCE_20: ActorTalk(_varian, SAY_OUTRO_ALLIANCE_20); break;
+                        case EVENT_OUTRO_ALLIANCE_21: Talk(SAY_OUTRO_ALLIANCE_21); break;
+                        case EVENT_OUTRO_ALLIANCE_END:
+                            if (Creature* saurfang = ObjectAccessor::GetCreature(*me, _saurfang))
+                                saurfang->DespawnOrUnsummon();
+                            if (Creature* body = ObjectAccessor::GetCreature(*me, _instance->GetData64(DATA_DEATHBRINGER_SAURFANG)))
+                                body->DespawnOrUnsummon();
+                            me->DespawnOrUnsummon();
                             break;
                     }
                 }
             }
 
+            void ActorTalk(uint64 guid, uint8 textId)
+            {
+                if (Creature* actor = ObjectAccessor::GetCreature(*me, guid))
+                    actor->AI()->Talk(textId);
+            }
+
         private:
             EventMap _events;
             InstanceScript* _instance;
-            std::list<Creature*> _guardList;
+            std::list<uint64> _guardList;
+            uint64 _saurfang;
+            uint64 _varian;
+            uint64 _jaina;
         };
 
         bool OnGossipHello(Player* player, Creature* creature)
@@ -1008,7 +1189,8 @@ class spell_deathbringer_blood_link : public SpellScriptLoader
 
             void HandleDummy(SpellEffIndex /*effIndex*/)
             {
-                GetHitUnit()->CastCustomSpell(SPELL_BLOOD_LINK_POWER, SPELLVALUE_BASE_POINT0, GetEffectValue(), GetHitUnit(), true);
+                if (Creature* saurfang = GetHitUnit()->ToCreature())
+                    saurfang->AI()->SetData(DATA_BLOOD_POWER_GAIN, GetEffectValue());
                 PreventHitDefaultEffect(EFFECT_0);
             }
 
@@ -1042,10 +1224,8 @@ class spell_deathbringer_blood_link_aura : public SpellScriptLoader
 
             void HandlePeriodicTick(AuraEffect const* /*aurEff*/)
             {
+                // Mark of the Fallen Champion is handled by the boss AI
                 PreventDefaultAction();
-                if (GetUnitOwner()->getPowerType() == POWER_ENERGY && GetUnitOwner()->GetPower(POWER_ENERGY) == GetUnitOwner()->GetMaxPower(POWER_ENERGY))
-                    if (Creature* saurfang = GetUnitOwner()->ToCreature())
-                        saurfang->AI()->DoAction(ACTION_MARK_OF_THE_FALLEN_CHAMPION);
             }
 
             void Register()
@@ -1212,16 +1392,10 @@ class spell_deathbringer_blood_nova_targeting : public SpellScriptLoader
 
                 // set the upper cap
                 if (targetsAtRange < minTargets)
-                    targetsAtRange = std::min<uint32>(targets.size() - 1, minTargets);
-
-                if (!targetsAtRange)
-                {
-                    targets.clear();
-                    return;
-                }
+                    targetsAtRange = std::min<uint32>(targets.size(), minTargets);
 
                 std::list<WorldObject*>::const_iterator itr = targets.begin();
-                std::advance(itr, urand(0, targetsAtRange));
+                std::advance(itr, urand(0, targetsAtRange - 1));
                 target = *itr;
                 targets.clear();
                 targets.push_back(target);

@@ -238,6 +238,8 @@ class boss_bethtilac: public CreatureScript
 
                 void Reset()
                 {
+                    FirelandsApplyBossHealth(me); // retail HP for 10N/25N/10H/25H (table in firelands.h)
+
                     if (_moveup)
                     {
                         me->GetMotionMaster()->Clear();

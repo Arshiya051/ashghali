@@ -218,6 +218,9 @@ class instance_icecrown_citadel : public InstanceMapScript
                         DeathbringerSaurfangGUID = creature->GetGUID();
                         break;
                     case NPC_SE_HIGH_OVERLORD_SAURFANG:
+                        // summoned one (Alliance outro) must stay Saurfang and must not replace the event NPC
+                        if (!creature->GetDBTableGUIDLow())
+                            break;
                         if (TeamInInstance == ALLIANCE)
                             creature->UpdateEntry(NPC_SE_MURADIN_BRONZEBEARD, ALLIANCE, creature->GetCreatureData());
                         // no break;

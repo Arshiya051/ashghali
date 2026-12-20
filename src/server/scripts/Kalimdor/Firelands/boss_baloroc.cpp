@@ -440,6 +440,8 @@ public:
 
 		void Reset()
 		{
+			FirelandsApplyBossHealth(me); // retail HP for 10N/25N/10H/25H (table in firelands.h)
+
 			events.Reset();
 			nextBladeIsInferno = true;
 			activeBlade = BLADE_NONE;
