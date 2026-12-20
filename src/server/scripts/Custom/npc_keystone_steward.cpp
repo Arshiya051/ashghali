@@ -281,8 +281,8 @@ public:
                 return true;
             }
 
-            if (mapId != KEYSTONE_MAP_BLACKROCK_CAVERNS &&
-                mapId != KEYSTONE_MAP_STONECORE ||
+            if ((mapId != KEYSTONE_MAP_BLACKROCK_CAVERNS &&
+                mapId != KEYSTONE_MAP_STONECORE) ||
                 level < KEYSTONE_LEVEL_MIN || level > KEYSTONE_LEVEL_MAX)
             {
                 player->GetSession()->SendNotification("Your saved Keystone data is invalid. Please contact a Game Master.");
