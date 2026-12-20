@@ -331,6 +331,27 @@ struct Loot
         i_LootValidatorRefManager.clearReferences();
     }
 
+    void LimitItems(uint8 maxItems)
+    {
+        for (QuestItemMap::const_iterator itr = PlayerQuestItems.begin(); itr != PlayerQuestItems.end(); ++itr)
+            delete itr->second;
+        PlayerQuestItems.clear();
+
+        for (QuestItemMap::const_iterator itr = PlayerFFAItems.begin(); itr != PlayerFFAItems.end(); ++itr)
+            delete itr->second;
+        PlayerFFAItems.clear();
+
+        for (QuestItemMap::const_iterator itr = PlayerNonQuestNonFFAConditionalItems.begin(); itr != PlayerNonQuestNonFFAConditionalItems.end(); ++itr)
+            delete itr->second;
+        PlayerNonQuestNonFFAConditionalItems.clear();
+
+        quest_items.clear();
+        if (items.size() > maxItems)
+            items.resize(maxItems);
+        gold = 0;
+        unlootedCount = uint8(items.size());
+    }
+
     bool empty() const { return items.empty() && gold == 0; }
     bool isLooted() const { return gold == 0 && unlootedCount == 0; }
 

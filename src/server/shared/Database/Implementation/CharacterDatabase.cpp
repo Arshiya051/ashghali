@@ -677,7 +677,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
     // Keystone Pilot - synchronous config read and durable run safety writes.
     PrepareStatement(CHAR_SEL_KEYSTONE_DUNGEON_CONFIG,
-        "SELECT enabled, time_limit_seconds, required_forces, CAST(health_damage_multiplier_per_level AS DOUBLE), min_keystone_level, max_keystone_level, "
+        "SELECT enabled, time_limit_seconds, required_forces, CAST(health_damage_multiplier_per_level AS CHAR), min_keystone_level, max_keystone_level, "
         "two_upgrade_remaining_percent, three_upgrade_remaining_percent "
         "FROM keystone_dungeon_config WHERE map_id = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_KEYSTONE_RUN_SNAPSHOT,
@@ -708,11 +708,19 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
 
     PrepareStatement(CHAR_SEL_KEYSTONE_BOSSES,
-        "SELECT boss_id, creature_entry FROM keystone_boss_data "
-        "WHERE map_id = ? AND (difficulty_mask & ?) <> 0 ORDER BY boss_id", CONNECTION_SYNCH);
+        "SELECT boss.boss_id, boss.creature_entry FROM keystone_boss_data boss "
+        "WHERE boss.map_id = ? AND (boss.difficulty_mask = ? OR "
+        "(boss.difficulty_mask = 3 AND NOT EXISTS ("
+        "SELECT 1 FROM keystone_boss_data exactBoss WHERE exactBoss.map_id = boss.map_id "
+        "AND exactBoss.boss_id = boss.boss_id AND exactBoss.difficulty_mask = ?))) "
+        "ORDER BY boss.boss_id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_KEYSTONE_FORCES,
-        "SELECT creature_entry, forces_value, is_boss FROM keystone_creature_forces "
-        "WHERE map_id = ? AND (difficulty_mask & ?) <> 0 ORDER BY creature_entry", CONNECTION_SYNCH);
+        "SELECT cf.creature_entry, cf.forces_value, cf.is_boss FROM keystone_creature_forces AS cf "
+        "WHERE cf.map_id = ? AND (cf.difficulty_mask = ? OR "
+        "(cf.difficulty_mask = 3 AND NOT EXISTS ("
+        "SELECT 1 FROM keystone_creature_forces AS exactForce WHERE exactForce.map_id = cf.map_id "
+        "AND exactForce.creature_entry = cf.creature_entry AND exactForce.difficulty_mask = ?))) "
+        "ORDER BY cf.creature_entry", CONNECTION_SYNCH);
 
 
     PrepareStatement(CHAR_UPD_KEYSTONE_RUN_TERMINAL,
@@ -748,6 +756,11 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_UPD_KEYSTONE_UNLOCK_TERMINAL,
         "UPDATE character_keystone ck INNER JOIN keystone_runs kr ON ck.active_run_id = kr.run_id "
         "SET ck.active_run_id = NULL WHERE kr.run_id = ? AND kr.state IN ('FAILED', 'INTERRUPTED')", CONNECTION_BOTH);
+
+    PrepareStatement(CHAR_UPD_KEYSTONE_DEPL_TERMINAL,
+        "UPDATE character_keystone ck INNER JOIN keystone_runs kr ON ck.active_run_id = kr.run_id "
+        "SET ck.is_depleted = 1, ck.active_run_id = NULL "
+        "WHERE kr.run_id = ? AND kr.state = 'INTERRUPTED'", CONNECTION_BOTH);
 
 
     PrepareStatement(CHAR_UPD_KEYSTONE_COMPLETE_REWARD,

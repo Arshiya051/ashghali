@@ -24,6 +24,7 @@
 #include "Group.h"
 #include "InstanceScript.h"
 #include "Keystone/KeystoneRunController.h"
+#include "Keystone/KeystoneDebugLog.h"
 #include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
@@ -39,10 +40,14 @@ class Guild;
 InstanceScript::InstanceScript(Map* map)
     : instance(map), completedEncounters(0), keystoneController(new KeystoneRunController(this))
 {
+    KeystoneDebugLog("instance", "InstanceScript created map=%u instance=%u", map ? map->GetId() : 0, map ? map->GetInstanceId() : 0);
+
 }
 
 InstanceScript::~InstanceScript()
 {
+    KeystoneDebugLog("instance", "InstanceScript destroyed map=%u instance=%u active=%u", instance ? instance->GetId() : 0, instance ? instance->GetInstanceId() : 0, keystoneController && keystoneController->IsActive() ? 1 : 0);
+
     if (keystoneController && keystoneController->IsActive())
         keystoneController->Interrupt();
 
@@ -73,32 +78,71 @@ void InstanceScript::UpdateKeystone(uint32 diff)
         keystoneController->Update(diff);
 }
 
+bool InstanceScript::IsKeystoneRunActive() const
+{
+    return keystoneController && keystoneController->IsActive();
+}
+
+bool InstanceScript::ShouldSuppressKeystoneLoot() const
+{
+    return keystoneController && keystoneController->ShouldSuppressLoot();
+}
+
+bool InstanceScript::ShouldSuppressInstanceSave() const
+{
+    // Once a Keystone is activated, boss progress is challenge-local and must
+    // never become a persistent Heroic encounter save for any roster member.
+    return keystoneController && keystoneController->ShouldSuppressLoot();
+}
+
+uint32 InstanceScript::GetKeystoneRewardLootId() const
+{
+    return keystoneController ? keystoneController->GetRewardLootId() : 0;
+}
+
 void InstanceScript::OnKeystoneCreatureKill(Creature* creature, Unit* /*killer*/, Player* creditedPlayer)
 {
+    if (keystoneController && keystoneController->IsActive())
+        KeystoneDebugLog("instance", "OnKeystoneCreatureKill map=%u instance=%u creature=%u guid=%llu creditedPlayer=%u", instance ? instance->GetId() : 0, instance ? instance->GetInstanceId() : 0, creature ? creature->GetEntry() : 0, (unsigned long long)(creature ? creature->GetGUID() : 0), creditedPlayer ? creditedPlayer->GetGUIDLow() : 0);
+
     if (keystoneController)
         keystoneController->OnCreatureKill(creature, creditedPlayer);
 }
 
 void InstanceScript::OnKeystoneBossStateChange(uint32 bossId, EncounterState state)
 {
+    if (keystoneController && keystoneController->IsActive())
+        KeystoneDebugLog("instance", "OnKeystoneBossStateChange map=%u instance=%u bossId=%u state=%u", instance ? instance->GetId() : 0, instance ? instance->GetInstanceId() : 0, bossId, uint32(state));
+
     if (keystoneController)
         keystoneController->OnBossStateChange(bossId, state == DONE);
 }
 
 void InstanceScript::OnKeystonePlayerDeath(Player* deadPlayer)
 {
+    if (keystoneController && keystoneController->IsActive())
+        KeystoneDebugLog("instance", "OnKeystonePlayerDeath player=%u map=%u instance=%u", deadPlayer ? deadPlayer->GetGUIDLow() : 0, instance ? instance->GetId() : 0, instance ? instance->GetInstanceId() : 0);
+
     if (keystoneController)
         keystoneController->OnPlayerDeath(deadPlayer);
 }
 
 void InstanceScript::OnKeystonePlayerEnter(Player* player)
 {
+    if (keystoneController && keystoneController->IsActive())
+        KeystoneDebugLog("instance", "OnKeystonePlayerEnter player=%u map=%u instance=%u", player ? player->GetGUIDLow() : 0, instance ? instance->GetId() : 0, instance ? instance->GetInstanceId() : 0);
+
     if (keystoneController)
         keystoneController->OnPlayerEnter(player);
 }
 
 void InstanceScript::SaveToDB()
 {
+    // Keystone runs are repeatable challenges. Do not persist boss states or
+    // completed encounter masks while a Keystone has been activated.
+    if (ShouldSuppressInstanceSave())
+        return;
+
     std::string data = GetSaveData();
     if (data.empty())
         return;

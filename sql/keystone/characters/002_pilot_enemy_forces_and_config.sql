@@ -20,7 +20,7 @@
 -- but keeps both maps DISABLED until the conditional gate in
 -- characters/006_enable_pilot_after_audit.sql succeeds.
 
-USE `characters`;
+USE `characters1`;
 
 START TRANSACTION;
 
@@ -133,7 +133,7 @@ WHERE map_id IN (645, 725)
 ORDER BY map_id;
 
 -- This sum is only the configured per-entry weights. It is NOT the total live
--- Enemy Forces pool; the latter is calculated from world.creature spawn rows
+-- Enemy Forces pool; the latter is calculated from world1.creature spawn rows
 -- by world/005_pilot_readiness_audit.sql.
 SELECT map_id, difficulty_mask, COUNT(*) AS force_entries,
        SUM(forces_value) AS configured_entry_weight_sum

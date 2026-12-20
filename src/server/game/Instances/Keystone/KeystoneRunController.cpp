@@ -1,12 +1,25 @@
 #include "KeystoneRunController.h"
+#include "KeystoneDebugLog.h"
 
 #include "Creature.h"
+#include "GameObject.h"
 #include "Player.h"
+#include "WorldSession.h"
+#include "Item.h"
+#include "ObjectAccessor.h"
+#include "KeystoneItemCatalog.h"
+#include "Group.h"
 #include "Map.h"
 #include "InstanceScript.h"
 #include "KeystoneRunRules.h"
 #include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
+#include "CellImpl.h"
 #include "SpellMgr.h"
+#include "ObjectMgr.h"
+#include "LootMgr.h"
+#include "DatabaseEnv.h"
+#include "Random.h"
 
 
 namespace
@@ -44,6 +57,125 @@ namespace
         WorldObject const* _searcher;
         KeystoneDungeonObjectives const& _objectives;
     };
+
+    void QueuePendingKeystoneReward(uint32 characterGuid, uint16 mapId,
+        uint8 level, bool depleted)
+    {
+        if (!characterGuid || !KeystoneGetItemEntry(mapId, level))
+            return;
+
+        CharacterDatabase.DirectPExecute(
+            "INSERT INTO keystone_pending_rewards "
+            "(character_guid, map_id, keystone_level, is_depleted) "
+            "VALUES (%u, %u, %u, %u) "
+            "ON DUPLICATE KEY UPDATE map_id = VALUES(map_id), "
+            "keystone_level = VALUES(keystone_level), is_depleted = VALUES(is_depleted)",
+            characterGuid, uint32(mapId), uint32(level), depleted ? 1 : 0);
+    }
+
+    // Only the player who activated this run may have their Keystone changed.
+    // Keep that player's physical item GUID when possible; recreate a deleted
+    // key and repair only the owner's character_keystone row.
+    void UpdateOwnerKeystone(Player* player, uint32 keyOwnerGuid,
+        uint16 mapId, uint8 level, bool depleted)
+    {
+        if (!player || !keyOwnerGuid || player->GetGUIDLow() != keyOwnerGuid)
+            return;
+
+        uint32 const entry = KeystoneGetItemEntry(mapId, level);
+        if (!entry)
+            return;
+
+        uint32 oldItemGuid = 0;
+        QueryResult stored = CharacterDatabase.PQuery(
+            "SELECT item_guid, active_run_id FROM character_keystone WHERE guid = %u",
+            player->GetGUIDLow());
+        if (stored)
+        {
+            Field* fields = stored->Fetch();
+            oldItemGuid = fields[0].GetUInt32();
+            if (!fields[1].IsNull())
+            {
+                QueuePendingKeystoneReward(player->GetGUIDLow(), mapId, level, depleted);
+                player->GetSession()->SendNotification(
+                    "Your new Keystone reward is saved and can be claimed from the Keystone Steward after your other run ends.");
+                return;
+            }
+        }
+
+        Item* keyItem = oldItemGuid
+            ? player->GetItemByGuid(MAKE_NEW_GUID(oldItemGuid, 0, HIGHGUID_ITEM))
+            : NULL;
+
+        if (!keyItem)
+        {
+            for (uint32 candidate = KEYSTONE_FIRST_CATALOG_ITEM_ENTRY;
+                candidate < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 38 && !keyItem; ++candidate)
+                if (player->GetItemCount(candidate, true))
+                    keyItem = player->GetItemByEntry(candidate);
+
+            if (!keyItem && player->GetItemCount(KEYSTONE_LEGACY_ITEM_ENTRY, true))
+                keyItem = player->GetItemByEntry(KEYSTONE_LEGACY_ITEM_ENTRY);
+        }
+
+        if (!keyItem)
+        {
+            if (!player->AddItem(entry, 1))
+            {
+                QueuePendingKeystoneReward(player->GetGUIDLow(), mapId, level, depleted);
+                player->GetSession()->SendNotification(
+                    "Your Keystone reward is saved. Free a bag slot and claim it from the Keystone Steward.");
+                return;
+            }
+            keyItem = player->GetItemByEntry(entry);
+        }
+
+        if (!keyItem || keyItem->GetOwnerGUID() != player->GetGUID())
+        {
+            QueuePendingKeystoneReward(player->GetGUIDLow(), mapId, level, depleted);
+            return;
+        }
+
+        keyItem->SetEntry(entry);
+        keyItem->SetState(ITEM_CHANGED, player);
+        player->SaveToDB();
+
+        if (stored)
+            CharacterDatabase.DirectPExecute(
+                "UPDATE character_keystone SET item_guid = %u, map_id = %u, "
+                "keystone_level = %u, is_depleted = %u "
+                "WHERE guid = %u AND active_run_id IS NULL",
+                keyItem->GetGUIDLow(), uint32(mapId), uint32(level),
+                depleted ? 1 : 0, player->GetGUIDLow());
+        else
+            CharacterDatabase.DirectPExecute(
+                "INSERT INTO character_keystone "
+                "(guid, item_guid, map_id, keystone_level, is_depleted, active_run_id) "
+                "VALUES (%u, %u, %u, %u, %u, NULL)",
+                player->GetGUIDLow(), keyItem->GetGUIDLow(), uint32(mapId),
+                uint32(level), depleted ? 1 : 0);
+
+        QueryResult verify = CharacterDatabase.PQuery(
+            "SELECT item_guid FROM character_keystone "
+            "WHERE guid = %u AND item_guid = %u AND map_id = %u "
+            "AND keystone_level = %u AND is_depleted = %u AND active_run_id IS NULL",
+            player->GetGUIDLow(), keyItem->GetGUIDLow(), uint32(mapId),
+            uint32(level), depleted ? 1 : 0);
+
+        if (verify)
+        {
+            CharacterDatabase.DirectPExecute(
+                "DELETE FROM keystone_pending_rewards WHERE character_guid = %u",
+                player->GetGUIDLow());
+            player->GetSession()->SendNotification(
+                "Your new Keystone: %s +%u (Pars-WoW)%s.",
+                mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
+                    ? "Blackrock Caverns" : "The Stonecore",
+                uint32(level), depleted ? " (Depleted)" : "");
+        }
+        else
+            QueuePendingKeystoneReward(player->GetGUIDLow(), mapId, level, depleted);
+    }
 }
 
 
@@ -54,10 +186,11 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _scalingMultiplier(1.0f),
       _keyOwnerGuid(0),
       _keyItemGuid(0),
+      _rewardLootId(0),
+      _rewardChestSpawned(false),
       _started(false),
       _depleted(false),
       _instance(instance),
-      _lastReportedSecond(0),
       _completionRetryTimer(0),
       _completionAttemptPending(false),
       _ragingAffixTimer(0)
@@ -77,6 +210,7 @@ void KeystoneRunController::TrackScaledCreature(Creature* creature)
 
 void KeystoneRunController::TryApplyRagingAffix(Creature* creature, uint32 incomingDamage)
 {
+
     if (!IsActive() || !incomingDamage ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
         KeystoneGetAffixTier(_keystoneLevel) < 2 ||
@@ -90,45 +224,88 @@ void KeystoneRunController::TryApplyRagingAffix(Creature* creature, uint32 incom
         return;
 
     if (creature->AddAura(KEYSTONE_RAGING_SPELL, creature))
+    {
         _ragingAffectedCreatures.insert(creature->GetGUID());
+        KeystoneDebugLog("affix", "Raging aura applied by damage hook entry=%u guid=%llu health=%u max=%u", creature->GetEntry(), (unsigned long long)creature->GetGUID(), creature->GetHealth(), creature->GetMaxHealth());
+    }
 }
 
 bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
     uint8 difficultyMask, uint8 keystoneLevel, uint32 keyOwnerGuid, uint32 keyItemGuid,
     KeystoneRunRoster const& roster)
 {
+    KeystoneDebugLog("controller", "Start requested map=%u instance=%u difficulty=%u mask=%u level=%u owner=%u item=%u members=%u frozen=%u", mapId, instanceId, difficulty, difficultyMask, keystoneLevel, keyOwnerGuid, keyItemGuid, uint32(roster.GetMemberCount()), roster.IsFrozen() ? 1 : 0);
+
     if (_started || _state.GetStatus() != KEYSTONE_RUN_IDLE ||
         (mapId != 645 && mapId != 725) ||
         !roster.IsFrozen() || roster.GetMemberCount() != KeystoneRunRoster::MAX_MEMBERS)
-        return false;
+        {
 
-    if (!KeystoneRunRepository::LoadDungeonConfig(mapId, _config) ||
-        !_config.Enabled ||
-        keystoneLevel < _config.MinKeystoneLevel ||
-        keystoneLevel > _config.MaxKeystoneLevel)
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
+        }
+
+    if (!KeystoneRunRepository::LoadDungeonConfig(mapId, _config))
+    {
+        KeystoneDebugLog("controller", "Start rejected: LoadDungeonConfig failed map=%u", mapId);
+        return false;
+    }
+
+    if (!_config.Enabled)
+    {
+        KeystoneDebugLog("controller", "Start rejected: dungeon disabled map=%u", mapId);
+        return false;
+    }
+
+    if (keystoneLevel < _config.MinKeystoneLevel ||
+        keystoneLevel > _config.MaxKeystoneLevel)
+    {
+        KeystoneDebugLog("controller", "Start rejected: level out of range keyLevel=%u min=%u max=%u map=%u",
+            keystoneLevel, _config.MinKeystoneLevel, _config.MaxKeystoneLevel, mapId);
+        return false;
+    }
 
     KeystoneItemRecord keyRecord;
     if (!KeystoneRunRepository::LoadKeystoneForItem(keyOwnerGuid, keyItemGuid, keyRecord) ||
         keyRecord.MapId != mapId || keyRecord.Level != keystoneLevel ||
         keyRecord.IsDepleted || keyRecord.ActiveRunId)
+        {
+
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
+        }
 
     if (!KeystoneRunRepository::LoadDungeonObjectives(mapId, difficultyMask, _objectives))
+        {
+
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
+        }
 
     if (!_instance || _instance->IsKeystoneEncounterInProgress())
+        {
+
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
+        }
 
     for (std::map<uint8, uint32>::const_iterator itr = _objectives.BossEntries.begin();
         itr != _objectives.BossEntries.end(); ++itr)
         if (_instance->IsKeystoneBossCompleted(itr->first))
-            return false;
+        {
+
+            KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
+        return false;
+        }
 
     uint8 const bossCount = uint8(_objectives.BossEntries.size());
     _progress = KeystoneRunProgress(bossCount, _config.RequiredForces);
     if (!_progress.IsValid())
+        {
+
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
+        }
 
     uint32 const timeLimitMs = uint32(_config.TimeLimitSeconds) * 1000;
 
@@ -136,11 +313,16 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     if (!KeystoneRunRepository::CreateRun(mapId, instanceId, difficulty,
         keystoneLevel, timeLimitMs, _config.RequiredForces,
         keyOwnerGuid, keyItemGuid, roster, createdRunId))
+        {
+
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
+        }
 
     if (!_state.StartCountdown(10000, timeLimitMs))
     {
         KeystoneRunRepository::TerminalizeRun(createdRunId, KEYSTONE_RUN_INTERRUPTED, false, 0);
+        KeystoneDebugLog("controller", "Start rejected at line %d", __LINE__);
         return false;
     }
 
@@ -152,17 +334,18 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _keyOwnerGuid = keyOwnerGuid;
     _keyItemGuid = keyItemGuid;
     _checkpointTimer = 0;
-    _lastReportedSecond = 0;
     _completionRetryTimer = 0;
     _completionAttemptPending = false;
     _started = true;
 
     if (_instance && _instance->instance)
     {
-        _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
-            _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
+        _instance->DoSendKeystoneMessage("[Keystone] %s +%u has started!",
+            _instance->instance->GetMapName(), _keystoneLevel);
         _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
+        SendProgress();
     }
+    KeystoneDebugLog("controller", "Start succeeded runId=%llu map=%u instance=%u level=%u", (unsigned long long)_runId, mapId, instanceId, keystoneLevel);
     return true;
 }
 
@@ -170,6 +353,77 @@ bool KeystoneRunController::Update(uint32 diff)
 {
     if (!IsActive() || !diff)
         return false;
+
+    // Tolerate one or two original members leaving, disconnecting, or
+    // changing groups. Deplete only when fewer than three original members
+    // remain together in this dungeon. A fully disbanded party has no
+    // qualifying group and therefore depletes the run.
+    if (!_instance || !_instance->instance)
+        return Interrupt(true);
+
+    uint8 const memberCount = _roster.GetMemberCount();
+    Group* rosterGroups[5] = { NULL, NULL, NULL, NULL, NULL };
+    uint8 groupCounts[5] = { 0, 0, 0, 0, 0 };
+    Map::PlayerList const& currentPlayers = _instance->instance->GetPlayers();
+
+    for (uint8 memberIndex = 0; memberIndex < memberCount && memberIndex < 5; ++memberIndex)
+    {
+        uint32 memberGuid = 0;
+        if (!_roster.GetMemberGuid(memberIndex, memberGuid))
+            continue;
+
+        Player* member = NULL;
+        for (Map::PlayerList::const_iterator playerItr = currentPlayers.begin();
+            playerItr != currentPlayers.end(); ++playerItr)
+        {
+            Player* candidate = playerItr->getSource();
+            if (candidate && candidate->GetGUIDLow() == memberGuid)
+            {
+                member = candidate;
+                break;
+            }
+        }
+
+        // A missing player (including a disconnect) or a player without
+        // their original party does not count toward the remaining group.
+        if (!member || !member->GetGroup())
+            continue;
+
+        Group* memberGroup = member->GetGroup();
+        for (uint8 groupIndex = 0; groupIndex < memberCount && groupIndex < 5; ++groupIndex)
+        {
+            if (rosterGroups[groupIndex] == memberGroup)
+            {
+                ++groupCounts[groupIndex];
+                break;
+            }
+
+            if (!rosterGroups[groupIndex])
+            {
+                rosterGroups[groupIndex] = memberGroup;
+                groupCounts[groupIndex] = 1;
+                break;
+            }
+        }
+    }
+
+    uint8 largestGroupCount = 0;
+    for (uint8 groupIndex = 0; groupIndex < memberCount && groupIndex < 5; ++groupIndex)
+        if (groupCounts[groupIndex] > largestGroupCount)
+            largestGroupCount = groupCounts[groupIndex];
+
+    uint8 const missingOrSeparated = memberCount > largestGroupCount ?
+        memberCount - largestGroupCount : 0;
+
+    KeystoneDebugLog("controller", "Roster presence run=%llu total=%u largestParty=%u missingOrSeparated=%u",
+        (unsigned long long)_runId, memberCount, largestGroupCount, missingOrSeparated);
+
+    if (missingOrSeparated >= 3)
+    {
+        KeystoneDebugLog("controller", "Run depleted: %u of %u original members left/disconnected or split from party",
+            missingOrSeparated, memberCount);
+        return Interrupt(true);
+    }
 
     KeystoneRunStatus const previousStatus = _state.GetStatus();
     bool const stateChanged = _state.Update(diff);
@@ -197,20 +451,6 @@ bool KeystoneRunController::Update(uint32 diff)
             _instance->DoSendKeystoneMessage("[Keystone] STATE OVERTIME");
     }
 
-    if (_instance && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME))
-    {
-        uint32 const elapsedSecond = _state.GetElapsedMs() / 1000;
-        if (elapsedSecond != _lastReportedSecond)
-        {
-            _lastReportedSecond = elapsedSecond;
-            uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
-            if (forcesPercent > 100)
-                forcesPercent = 100;
-            _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u %u %u",
-                elapsedSecond, uint32(forcesPercent), uint32(_progress.GetDeaths()),
-                uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()));
-        }
-    }
 
     bool completionRetryDue = false;
     if (_progress.IsComplete())
@@ -244,6 +484,9 @@ bool KeystoneRunController::Update(uint32 diff)
 
 bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedPlayer)
 {
+    if (IsActive())
+        KeystoneDebugLog("controller", "OnCreatureKill entry=%u guid=%llu creditedPlayer=%u status=%u", creature ? creature->GetEntry() : 0, (unsigned long long)(creature ? creature->GetGUID() : 0), creditedPlayer ? creditedPlayer->GetGUIDLow() : 0, uint32(_state.GetStatus()));
+
     if (!IsActive() || !creature || !creditedPlayer ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
         !_roster.CanEnter(creditedPlayer->GetGUIDLow()))
@@ -270,12 +513,17 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
 
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
+    KeystoneDebugLog("controller", "Creature credited entry=%u force=%u total=%u/%u complete=%u", creature->GetEntry(), uint32(itr->second.Value), _progress.GetCurrentForces(), _progress.GetRequiredForces(), _completionAttemptPending ? 1 : 0);
+    SendProgress();
     Checkpoint();
     return true;
 }
 
 bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 {
+    if (IsActive())
+        KeystoneDebugLog("controller", "OnBossStateChange bossId=%u isDone=%u status=%u", bossId, isDone ? 1 : 0, uint32(_state.GetStatus()));
+
     if (!IsActive() || !isDone || bossId >= 32 ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
         _objectives.BossEntries.find(uint8(bossId)) == _objectives.BossEntries.end())
@@ -286,6 +534,8 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
+    KeystoneDebugLog("controller", "Boss completed slot=%u progress=%u/%u complete=%u", bossId, uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()), _completionAttemptPending ? 1 : 0);
+    SendProgress();
     Checkpoint();
     return true;
 }
@@ -310,13 +560,7 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
         stateName = "COMPLETED";
     _instance->DoSendKeystoneMessage("[Keystone] STATE %s", stateName);
 
-    uint64 forcesPercent = uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces();
-    if (forcesPercent > 100)
-        forcesPercent = 100;
-    _lastReportedSecond = _state.GetElapsedMs() / 1000;
-    _instance->DoSendKeystoneMessage("[Keystone] TICK %u %u %u %u %u",
-        _lastReportedSecond, uint32(forcesPercent), uint32(_progress.GetDeaths()),
-        uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()));
+    SendProgress();
 
     if (_state.GetStatus() == KEYSTONE_RUN_COMPLETED)
         _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
@@ -325,17 +569,23 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
 
 bool KeystoneRunController::OnPlayerDeath(Player* deadPlayer)
 {
+    if (IsActive())
+        KeystoneDebugLog("controller", "OnPlayerDeath player=%u status=%u", deadPlayer ? deadPlayer->GetGUIDLow() : 0, uint32(_state.GetStatus()));
+
     if (!IsActive() || !deadPlayer ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
         !_roster.CanEnter(deadPlayer->GetGUIDLow()) || !_progress.AddDeath())
         return false;
 
+    SendProgress();
     Checkpoint();
     return true;
 }
 
 bool KeystoneRunController::Fail()
 {
+    KeystoneDebugLog("controller", "Fail requested run=%llu status=%u", (unsigned long long)_runId, uint32(_state.GetStatus()));
+
     if (!IsActive() || !KeystoneRunRepository::TerminalizeRun(
         _runId, KEYSTONE_RUN_FAILED, false, 0, _state.GetElapsedMs(),
         _progress.GetCurrentForces(), _progress.GetDeaths()))
@@ -356,12 +606,16 @@ bool KeystoneRunController::Fail()
     return failed;
 }
 
-bool KeystoneRunController::Interrupt()
+bool KeystoneRunController::Interrupt(bool depleteKey)
 {
+    KeystoneDebugLog("controller", "Interrupt requested run=%llu status=%u depleteKey=%u", (unsigned long long)_runId, uint32(_state.GetStatus()), depleteKey ? 1 : 0);
+
     if (!IsActive() || !KeystoneRunRepository::TerminalizeRun(
         _runId, KEYSTONE_RUN_INTERRUPTED, false, 0, _state.GetElapsedMs(),
-        _progress.GetCurrentForces(), _progress.GetDeaths()))
+        _progress.GetCurrentForces(), _progress.GetDeaths(), depleteKey))
         return false;
+
+    _depleted = depleteKey;
 
     bool const interrupted = _state.Interrupt();
     if (interrupted)
@@ -372,8 +626,16 @@ bool KeystoneRunController::Interrupt()
 
     if (interrupted && _instance)
     {
-        _instance->DoSendKeystoneMessage("[Keystone] STATE INTERRUPTED");
-        _instance->DoSendKeystoneMessage("[Keystone] END %u INTERRUPTED", _keystoneLevel);
+        if (depleteKey)
+        {
+            _instance->DoSendKeystoneMessage("[Keystone] Run depleted: at least three original party members left, disconnected, or split from the group.");
+            _instance->DoSendKeystoneMessage("[Keystone] RUN_DEPLETED");
+        }
+        else
+        {
+            _instance->DoSendKeystoneMessage("[Keystone] STATE INTERRUPTED");
+            _instance->DoSendKeystoneMessage("[Keystone] END %u INTERRUPTED", _keystoneLevel);
+        }
     }
     return interrupted;
 }
@@ -416,13 +678,18 @@ void KeystoneRunController::UpdateRagingAffix(uint32 diff)
                 continue;
 
             if (creature->AddAura(KEYSTONE_RAGING_SPELL, creature))
+            {
                 _ragingAffectedCreatures.insert(creature->GetGUID());
+                KeystoneDebugLog("affix", "Raging aura applied by scan entry=%u guid=%llu healthPct=%.2f", creature->GetEntry(), (unsigned long long)creature->GetGUID(), creature->GetHealthPct());
+            }
         }
     }
 }
 
 void KeystoneRunController::ClearRagingAffix()
 {
+    KeystoneDebugLog("affix", "ClearRagingAffix affected=%u", uint32(_ragingAffectedCreatures.size()));
+
     if (_instance && _instance->instance)
     {
         for (std::set<uint64>::const_iterator itr = _ragingAffectedCreatures.begin();
@@ -439,6 +706,8 @@ void KeystoneRunController::ClearRagingAffix()
 
 void KeystoneRunController::ClearScaling()
 {
+    KeystoneDebugLog("affix", "ClearScaling trackedCreatures=%u", uint32(_scaledCreatures.size()));
+
     if (_instance && _instance->instance)
     {
         for (std::set<uint64>::const_iterator itr = _scaledCreatures.begin();
@@ -450,6 +719,23 @@ void KeystoneRunController::ClearScaling()
     }
 
     _scaledCreatures.clear();
+}
+
+void KeystoneRunController::SendProgress()
+{
+    if (!_instance)
+        return;
+
+    uint64 forcesPercent = _progress.GetRequiredForces()
+        ? uint64(_progress.GetCurrentForces()) * 100 / _progress.GetRequiredForces()
+        : 0;
+    if (forcesPercent > 100)
+        forcesPercent = 100;
+
+    _instance->DoSendKeystoneMessage("[Keystone] PROGRESS %u %u %u %u %u",
+        _state.GetElapsedMs() / 1000, uint32(forcesPercent),
+        uint32(_progress.GetDeaths()), uint32(_progress.GetCompletedBossCount()),
+        uint32(_progress.GetBossCount()));
 }
 
 void KeystoneRunController::Checkpoint()
@@ -476,8 +762,12 @@ bool KeystoneRunController::TryComplete()
             _state.GetTimeRemainingMs(), timeLimitMs,
             _config.TwoUpgradeRemainingPercent, _config.ThreeUpgradeRemainingPercent,
             _config.MaxKeystoneLevel);
-        bestLevel = resultLevel;
     }
+
+    if (resultLevel > KEYSTONE_LEVEL_MAX)
+        resultLevel = KEYSTONE_LEVEL_MAX;
+    if (inTime)
+        bestLevel = resultLevel;
 
     if (!KeystoneRunRepository::CompleteRunWithReward(_runId, _keyOwnerGuid, _keyItemGuid,
         resultLevel, !inTime, _state.GetElapsedMs(), _progress.GetCurrentForces(),
@@ -486,18 +776,98 @@ bool KeystoneRunController::TryComplete()
 
     _keystoneLevel = resultLevel;
     _depleted = !inTime;
+
+    // A timed completion rerolls the next destination for the key owner.
+    // The pilot currently enables Blackrock Caverns and The Stonecore only.
+    uint16 nextMapId = _instance && _instance->instance
+        ? uint16(_instance->instance->GetId()) : 0;
+    if (inTime)
+        nextMapId = urand(0, 1) ? KEYSTONE_MAP_BLACKROCK_CAVERNS : KEYSTONE_MAP_STONECORE;
+
+
     bool const completed = _state.Complete();
     if (completed)
     {
+        if (nextMapId)
+            CharacterDatabase.DirectPExecute(
+                "UPDATE character_keystone SET map_id = %u, keystone_level = %u "
+                "WHERE guid = %u AND item_guid = %u AND active_run_id IS NULL",
+                uint32(nextMapId), uint32(resultLevel), _keyOwnerGuid, _keyItemGuid);
+
+        // Keystone progression belongs exclusively to the player whose item
+        // activated this run. The other four roster members keep their own
+        // dungeon, level, item and depleted state unchanged.
+        Player* keyOwner = ObjectAccessor::FindPlayer(
+            MAKE_NEW_GUID(_keyOwnerGuid, 0, HIGHGUID_PLAYER));
+        if (keyOwner)
+            UpdateOwnerKeystone(keyOwner, _keyOwnerGuid,
+                nextMapId, resultLevel, _depleted);
+        else
+        {
+            QueuePendingKeystoneReward(_keyOwnerGuid, nextMapId, resultLevel, _depleted);
+            KeystoneDebugLog("controller",
+                "Keystone reward queued for offline key owner=%u run=%llu",
+                _keyOwnerGuid, (unsigned long long)_runId);
+        }
+
         ClearRagingAffix();
         ClearScaling();
     }
 
     if (completed && _instance)
     {
+        // Use the last configured boss's heroic creature loot table as the
+        // source for the shared Keystone reward cache.
+        for (std::map<uint8, uint32>::const_reverse_iterator bossItr = _objectives.BossEntries.rbegin();
+            bossItr != _objectives.BossEntries.rend() && !_rewardLootId; ++bossItr)
+        {
+            if (CreatureTemplate const* bossTemplate = sObjectMgr->GetCreatureTemplate(bossItr->second))
+            {
+                uint32 candidateLootId = bossTemplate->lootid ? bossTemplate->lootid : bossItr->second;
+                if (LootTemplates_Creature.HaveLootFor(candidateLootId))
+                    _rewardLootId = candidateLootId;
+            }
+        }
+
+        if (!_rewardChestSpawned && _instance->instance)
+        {
+            if (!_rewardLootId)
+                KeystoneDebugLog("controller",
+                    "No configured creature loot table was found for map=%u; spawning an empty fallback cache",
+                    _instance->instance->GetId());
+
+            Map::PlayerList const& players = _instance->instance->GetPlayers();
+            for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+            {
+                Player* player = itr->getSource();
+                if (!player || !_roster.CanEnter(player->GetGUIDLow()))
+                    continue;
+
+                // Summon at the eligible player's actual world position. A zero-vector
+                // summon is outside the playable dungeon area on most maps and
+                // makes an otherwise successful reward impossible to find.
+                GameObject* chest = player->SummonGameObject(900002,
+                    player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(),
+                    player->GetOrientation(), 0.0f, 0.0f, 0.0f, 0.0f, 0);
+                if (chest)
+                {
+                    chest->SetLootRecipient(player);
+                    _rewardChestSpawned = true;
+                    KeystoneDebugLog("controller", "Reward chest spawned entry=%u lootId=%u owner=%u",
+                        chest->GetEntry(), _rewardLootId, player->GetGUIDLow());
+                    break;
+                }
+            }
+        }
+
         _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
         _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
             _keystoneLevel, _depleted ? "DEPLETED" : "COMPLETED");
+        if (inTime && nextMapId)
+            _instance->DoSendNotifyToInstance(
+                "Your next Keystone destination is %s.",
+                nextMapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
+                    ? "Blackrock Caverns" : "The Stonecore");
     }
     return completed;
 }

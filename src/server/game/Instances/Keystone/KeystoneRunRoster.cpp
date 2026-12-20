@@ -1,4 +1,5 @@
 #include "KeystoneRunRoster.h"
+#include "KeystoneDebugLog.h"
 
 KeystoneRunRoster::KeystoneRunRoster()
     : _frozen(false)
@@ -7,6 +8,8 @@ KeystoneRunRoster::KeystoneRunRoster()
 
 bool KeystoneRunRoster::AddMember(uint32 characterGuid)
 {
+    KeystoneDebugLog("roster", "AddMember guid=%u frozen=%u current=%u", characterGuid, _frozen ? 1 : 0, uint32(_members.size()));
+
     if (_frozen || !characterGuid || _members.size() >= MAX_MEMBERS)
         return false;
 
@@ -15,10 +18,13 @@ bool KeystoneRunRoster::AddMember(uint32 characterGuid)
 
 bool KeystoneRunRoster::Freeze()
 {
+    KeystoneDebugLog("roster", "Freeze requested frozen=%u members=%u", _frozen ? 1 : 0, uint32(_members.size()));
+
     if (_frozen || _members.size() != MAX_MEMBERS)
         return false;
 
     _frozen = true;
+    KeystoneDebugLog("roster", "Roster frozen with %u members", uint32(_members.size()));
     return true;
 }
 

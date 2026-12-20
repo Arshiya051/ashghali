@@ -2,7 +2,7 @@
 -- Run after importing the Keystone character/world migrations.
 -- This script does not change any table or enable a dungeon.
 
-USE `world`;
+USE `world1`;
 
 -- 1) The item must exist, be bound on pickup, and be bound to the intended script.
 SELECT
@@ -24,7 +24,7 @@ SELECT
         WHEN s.ScriptName <> 'item_keystone_pilot' THEN 'SCRIPT_BINDING_CONFLICT'
         ELSE 'OK'
     END AS readiness
-FROM (SELECT 28769 AS item_entry) expected
+FROM (SELECT 1007000 AS item_entry) expected
 LEFT JOIN item_template i ON i.entry = expected.item_entry
 LEFT JOIN item_script_names s ON s.Id = expected.item_entry;
 
@@ -63,7 +63,7 @@ FROM
     UNION ALL SELECT 725, 1
     UNION ALL SELECT 725, 2
 ) expected
-LEFT JOIN characters.keystone_dungeon_config cfg
+LEFT JOIN characters1.keystone_dungeon_config cfg
     ON cfg.map_id = expected.map_id
 LEFT JOIN
 (
@@ -71,7 +71,7 @@ LEFT JOIN
         f.map_id,
         d.diff_mask,
         SUM(CASE WHEN c.guid IS NULL THEN 0 ELSE f.forces_value END) AS available_forces
-    FROM characters.keystone_creature_forces f
+    FROM characters1.keystone_creature_forces f
     INNER JOIN
     (
         SELECT 1 AS diff_mask
@@ -100,7 +100,7 @@ SELECT
         WHEN COUNT(c.guid) = 0 THEN 'NO_MATCHING_LIVE_SPAWN'
         ELSE 'OK'
     END AS readiness
-FROM characters.keystone_creature_forces f
+FROM characters1.keystone_creature_forces f
 LEFT JOIN creature_template ct ON ct.entry = f.creature_entry
 LEFT JOIN creature c
     ON c.map = f.map_id
@@ -118,13 +118,13 @@ SELECT
     b.creature_entry,
     ct.name,
     CASE WHEN ct.entry IS NULL THEN 'MISSING_BOSS_TEMPLATE' ELSE 'OK' END AS readiness
-FROM characters.keystone_boss_data b
+FROM characters1.keystone_boss_data b
 LEFT JOIN creature_template ct ON ct.entry = b.creature_entry
 WHERE b.map_id IN (645, 725)
 ORDER BY b.map_id, b.difficulty_mask, b.boss_id;
 
 -- 6) Final script/template count summary.
 SELECT
-    (SELECT COUNT(*) FROM item_script_names WHERE Id = 28769 AND ScriptName = 'item_keystone_pilot') AS item_binding_ok,
+    (SELECT COUNT(*) FROM item_script_names WHERE Id = 1007000 AND ScriptName = 'item_keystone_pilot') AS item_binding_ok,
     (SELECT COUNT(*) FROM creature_template WHERE entry = 900001 AND ScriptName = 'npc_keystone_steward' AND (npcflag & 1) <> 0) AS steward_ok,
-    (SELECT COUNT(*) FROM characters.keystone_dungeon_config WHERE map_id IN (645, 725)) AS pilot_config_rows;
+    (SELECT COUNT(*) FROM characters1.keystone_dungeon_config WHERE map_id IN (645, 725)) AS pilot_config_rows;

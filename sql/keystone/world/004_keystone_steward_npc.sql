@@ -1,9 +1,6 @@
--- Create the Keystone Steward template from the known Cataclysm NPC
--- Earthwarden Yrsa (entry 50048) found in the supplied Stonecore spawn export.
--- The steward is not auto-spawned; a GM can place it with: .npc add 900001
--- This avoids guessing a production-world location or creating a duplicate spawn.
-
-USE `world`;
+-- Create/update the Keystone Steward template from Earthwarden Yrsa (50048).
+-- The steward is not auto-spawned; place it with: .npc add 900001
+USE `world1`;
 
 DROP TEMPORARY TABLE IF EXISTS `_keystone_steward_template`;
 CREATE TEMPORARY TABLE `_keystone_steward_template` LIKE `creature_template`;
@@ -31,16 +28,11 @@ ON DUPLICATE KEY UPDATE
 
 DROP TEMPORARY TABLE `_keystone_steward_template`;
 
-SELECT
-    entry,
-    name,
-    subname,
-    npcflag,
-    ScriptName,
-    CASE
-        WHEN entry IS NULL THEN 'MISSING_TEMPLATE'
-        WHEN ScriptName = 'npc_keystone_steward' AND npcflag <> 0 THEN 'OK'
-        ELSE 'CHECK_TEMPLATE'
-    END AS status
+SELECT entry, name, subname, npcflag, ScriptName,
+       CASE
+         WHEN entry IS NULL THEN 'MISSING_TEMPLATE'
+         WHEN ScriptName = 'npc_keystone_steward' AND (npcflag & 1) <> 0 THEN 'OK'
+         ELSE 'CHECK_TEMPLATE'
+       END AS status
 FROM creature_template
 WHERE entry = 900001;

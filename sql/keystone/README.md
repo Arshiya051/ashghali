@@ -4,27 +4,32 @@ This folder prepares the Cataclysm 4.3.4 Keystone pilot for Blackrock Caverns (6
 
 ## Fresh installation order
 
-1. Run `characters/001_keystone_schema.sql` against the **characters** database. It creates the eight Keystone tables and the initial nine boss slots. It does not enable a dungeon.
-2. Run `world/003_bind_existing_keystone_item.sql` against the **world** database. It binds item 28769 to `item_keystone_pilot` without overwriting an existing script binding.
-3. Run `world/004_keystone_steward_npc.sql` against the **world** database. It creates template 900001 from template 50048; it does not spawn the NPC. A GM can place it with `.npc add 900001`.
-4. Run `characters/002_pilot_enemy_forces_and_config.sql` against **characters**. It seeds the two pilot configs and the current audited entry/value lists. Both maps are intentionally inserted with `enabled = 0`.
-5. Run `world/005_pilot_readiness_audit.sql` against **world**. It is read-only and checks item usability/binding, Steward script, boss templates, per-entry spawn matches, and the actual spawn-weighted Enemy Forces pool by difficulty.
-6. Review every audit result. Then run `characters/006_enable_pilot_after_audit.sql` against **characters**. This conditional gate enables a map only if both Normal/Heroic force pools meet the configured target, every configured force entry has a live spawn and template, the item is bind-on-pickup and has a client use spell, the item script is bound, the Steward is correctly scripted, and all boss templates exist.
-7. Confirm both rows in `characters.keystone_dungeon_config` show `enabled = 1`. If either map remains disabled, fix the reported database mismatch; do not force-enable it manually.
-8. Run `characters/keystone_integrity_audit.sql` after the first grant/run.
+1. Run `characters/001_keystone_schema.sql` against the **characters1** database. It creates the Keystone tables and initial boss slots; it does not enable a dungeon.
+2. Run `world/006_mythic_keystone_item.sql` against **world1**. It creates the clickable item 1007000 (`Mythic Keystone`) and binds it to `item_keystone_pilot`.
+3. Run `world/007_keystone_reward_cache.sql` against **world1**. It creates gameobject template 900002 by cloning a valid chest template. The core fills it from a configured Heroic boss creature loot table and limits the cache to one or two items.
+4. Run `world/008_keystone_item_catalog.sql` against **world1**. It clones the existing server-side Keystone appearance into 38 entries: two pilot dungeons × levels +2 through +20. No Item.db2 / Item-sparse.db2 patch is required; every entry is bound to the existing item script.
+5. Run `world/004_keystone_steward_npc.sql` against **world1**. It creates template 900001 from template 50048; it does not spawn the NPC. A GM can place it with `.npc add 900001`.
+6. Run `characters/002_pilot_enemy_forces_and_config.sql` against **characters1**. It seeds the two pilot configs and audited Enemy Forces lists; both maps remain disabled pending the live audit.
+7. Run `characters/007_keystone_catalog_level_cap.sql` against **characters1**. It caps the two pilot maps at +20 and creates the pending-reward queue used when the Keystone owner is offline or has a full inventory.
+8. Run `world/005_pilot_readiness_audit.sql` against **world1**. It is read-only and checks item usability/binding, Steward script, boss templates, per-entry spawn matches, and the actual spawn-weighted Enemy Forces pool by difficulty.
+9. Review every audit result. Then run `characters/006_enable_pilot_after_audit.sql` against **characters1**. This conditional gate enables a map only if its force pools, creature templates/spawns, item, script, Steward, and boss templates pass validation.
+10. Confirm both rows in `characters1.keystone_dungeon_config` show `enabled = 1` and `max_keystone_level = 20`. If either map remains disabled, fix the reported mismatch; do not force-enable it manually.
+11. Run `characters/keystone_integrity_audit.sql` after the first grant/run.
 
-The item and NPC scripts are registered in the source. The item script validates the physical item GUID and ownership; the Steward issues +2 keys for either pilot map.
+The item and NPC scripts are registered in the source. Legacy item 1007000 remains supported for migration. New keys use entries 1007001–1007019 for Blackrock Caverns and 1007020–1007038 for The Stonecore, with one entry per level (+2..+20). Every entry reuses the same model/display fields cloned from item 28769 and carries a dungeon/level-specific server name ending in (Pars-WoW). The item script decodes the entry and validates it against the saved physical item GUID and character record. The Steward issues initial +2 keys, displays the current personal key, restores deleted keys, reforges depleted keys without resetting their level, and lets the owner claim a pending reward after returning online or freeing an inventory slot. Only the player who activates a Keystone receives progression: that player's key is upgraded or depleted, with a persistent claim queue if the owner is offline or has no free inventory slot. The other four players' keys are never changed by the run.
 
 ## Upgrade from an earlier Keystone schema
 
-If the original schema has already been installed and lacks the newer safety columns/tables, back up **characters** and run these legacy schema upgrades in order:
+For an already-running pilot installation, after pulling the updated source, run `world/008_keystone_item_catalog.sql` on **world1** and `characters/007_keystone_catalog_level_cap.sql` on **characters1**. The World migration is repeatable and creates the 38 server-side entries while retaining the legacy 1007000 item for migration. Restart worldserver after importing SQL so ObjectMgr reloads the item templates and item-script bindings.
+
+If the original schema has already been installed and lacks newer safety columns/tables, back up **characters1** first. The legacy schema upgrades below now check `information_schema` before each column/index change, so they can be re-run safely after a partial earlier execution:
 
 1. `characters/002_keystone_runtime_safety.sql`
 2. `characters/003_keystone_item_run_lock.sql`
 3. `characters/004_keystone_active_instance_guard.sql`
 4. `characters/005_keystone_pilot_bosses.sql`
 
-These legacy upgrade files are distinct from `characters/002_pilot_enemy_forces_and_config.sql`. Do not run legacy upgrade migrations against a fresh database already created from the current `001_keystone_schema.sql`.
+These legacy upgrade files are distinct from `characters/002_pilot_enemy_forces_and_config.sql`. Do not rerun `characters/001_keystone_schema.sql` as an upgrade and do not drop/recreate existing Keystone tables. After pulling this branch, a partially upgraded legacy database may run 002 then 003, followed by 004 and 005. The World-side item/NPC files target `world1`; the read-only audit targets `world1` and reads Character tables through explicit `characters1` references.
 
 ## Live Enemy Forces verification
 
@@ -42,3 +47,8 @@ Startup recovery runs from `World.cpp` before instances are created. It marks st
 ## Automated validation
 
 The workflow `.github/workflows/keystone-sql.yml` validates the base Character DB schema and legacy upgrade chain on a disposable MySQL 5.7 service. It does not connect to the maintainer's live databases, validate the World DB seed against actual spawns, compile the C++ core, or test the client. The live audit/gate and VS2013 staging pass remain mandatory.
+
+
+## Deployment database names
+
+This repository's current Keystone SQL targets the live server schema names `characters1` and `world1`. Run the character migrations with `characters1` selected and the World audit with `world1` selected. Cross-database references in the audit/gate explicitly use these schema names.

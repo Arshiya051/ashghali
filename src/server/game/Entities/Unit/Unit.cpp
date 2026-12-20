@@ -16586,6 +16586,8 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
     Player* player = GetCharmerOrOwnerPlayerOrPlayerItself();
     Player* keystoneCreditedPlayer = player;
     Creature* creature = victim->ToCreature();
+    InstanceScript* keystoneInstance = creature ? creature->GetInstanceScript() : NULL;
+    bool const suppressKeystoneLoot = keystoneInstance && keystoneInstance->ShouldSuppressKeystoneLoot();
 
     bool isRewardAllowed = true;
     if (creature)
@@ -16653,10 +16655,15 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
                 creature->lootForPickPocketed = false;
 
             loot->clear();
-            if (uint32 lootid = creature->GetCreatureTemplate()->lootid)
-                loot->FillLoot(lootid, LootTemplates_Creature, looter, false, false, creature->GetLootMode());
+            if (!suppressKeystoneLoot)
+            {
+                if (uint32 lootid = creature->GetCreatureTemplate()->lootid)
+                    loot->FillLoot(lootid, LootTemplates_Creature, looter, false, false, creature->GetLootMode());
 
-            loot->generateMoneyLoot(creature->GetCreatureTemplate()->mingold, creature->GetCreatureTemplate()->maxgold);
+                loot->generateMoneyLoot(creature->GetCreatureTemplate()->mingold, creature->GetCreatureTemplate()->maxgold);
+            }
+            else
+                creature->RemoveFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
         }
 
         player->RewardPlayerAndGroupAtKill(victim, false);
@@ -16760,7 +16767,7 @@ void Unit::Kill(Unit* victim, bool durabilityLoss)
         {
             creature->DeleteThreatList();
             CreatureTemplate const* cInfo = creature->GetCreatureTemplate();
-            if (cInfo && (cInfo->lootid || cInfo->maxgold > 0))
+            if (cInfo && (cInfo->lootid || cInfo->maxgold > 0) && !suppressKeystoneLoot)
                 creature->SetFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
         }
 
