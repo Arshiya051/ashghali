@@ -283,11 +283,10 @@ public:
             uint16 mapId = keyFields[0].GetUInt16();
             uint8 level = keyFields[1].GetUInt8();
             bool depleted = keyFields[2].GetUInt8() != 0;
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-                "Current Keystone: +" + std::to_string(uint32(level)) + " - " +
-                (mapId == 645 ? "Blackrock Caverns" : "The Stonecore") +
-                (depleted ? " (Depleted)" : ""),
-                GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_RESTORE);
+            player->GetSession()->SendNotification(
+                "Your current Keystone is +%u for %s%s.",
+                uint32(level), mapId == 645 ? "Blackrock Caverns" : "The Stonecore",
+                depleted ? " (Depleted)" : "");
             if (!player->GetItemCount(KEYSTONE_ITEM_ENTRY, true))
                 player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
                     "Restore my saved Keystone",
