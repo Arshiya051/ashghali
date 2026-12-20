@@ -88,6 +88,13 @@ bool InstanceScript::ShouldSuppressKeystoneLoot() const
     return keystoneController && keystoneController->ShouldSuppressLoot();
 }
 
+bool InstanceScript::ShouldSuppressInstanceSave() const
+{
+    // Once a Keystone is activated, boss progress is challenge-local and must
+    // never become a persistent Heroic encounter save for any roster member.
+    return keystoneController && keystoneController->ShouldSuppressLoot();
+}
+
 uint32 InstanceScript::GetKeystoneRewardLootId() const
 {
     return keystoneController ? keystoneController->GetRewardLootId() : 0;
@@ -131,6 +138,11 @@ void InstanceScript::OnKeystonePlayerEnter(Player* player)
 
 void InstanceScript::SaveToDB()
 {
+    // Keystone runs are repeatable challenges. Do not persist boss states or
+    // completed encounter masks while a Keystone has been activated.
+    if (ShouldSuppressInstanceSave())
+        return;
+
     std::string data = GetSaveData();
     if (data.empty())
         return;
