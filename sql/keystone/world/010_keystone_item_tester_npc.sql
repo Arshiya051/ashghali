@@ -69,7 +69,8 @@ SET `name` = 'Pars-WoW Keystone Item Tester',
     `subname` = 'Keystone +2 Item Preview',
     `ScriptName` = 'npc_keystone_item_tester',
     `npcflag` = (`npcflag` | 1)
-WHERE `entry` = @kw_tester_entry;
+WHERE `entry` = @kw_tester_entry
+  AND `ScriptName` = 'npc_keystone_item_tester';
 
 -- Verification: this must return exactly one row with the expected ScriptName.
 SELECT `entry`, `name`, `subname`, `npcflag`, `ScriptName`,
