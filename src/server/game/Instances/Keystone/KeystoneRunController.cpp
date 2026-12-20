@@ -130,7 +130,10 @@ namespace
         }
 
         if (!keyItem || keyItem->GetOwnerGUID() != player->GetGUID())
+        {
+            QueuePendingKeystoneReward(player->GetGUIDLow(), mapId, level, depleted);
             return;
+        }
 
         keyItem->SetEntry(entry);
         keyItem->SetState(ITEM_CHANGED, player);
