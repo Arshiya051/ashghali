@@ -14,6 +14,8 @@
 #include "SpellMgr.h"
 #include "ObjectMgr.h"
 #include "LootMgr.h"
+#include "DatabaseEnv.h"
+#include "Random.h"
 
 
 namespace
@@ -647,6 +649,19 @@ bool KeystoneRunController::TryComplete()
 
     _keystoneLevel = resultLevel;
     _depleted = !inTime;
+
+    // A timed completion rerolls the next destination for the key owner.
+    // The pilot currently enables Blackrock Caverns and The Stonecore only.
+    uint16 nextMapId = 0;
+    if (inTime)
+    {
+        nextMapId = urand(0, 1) ? 645 : 725;
+        CharacterDatabase.DirectPExecute(
+            "UPDATE character_keystone SET map_id = %u "
+            "WHERE guid = %u AND item_guid = %u AND active_run_id IS NULL",
+            uint32(nextMapId), _keyOwnerGuid, _keyItemGuid);
+    }
+
     bool const completed = _state.Complete();
     if (completed)
     {
@@ -698,6 +713,9 @@ bool KeystoneRunController::TryComplete()
         _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
         _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
             _keystoneLevel, _depleted ? "DEPLETED" : "COMPLETED");
+        if (inTime && nextMapId)
+            _instance->DoSendKeystoneMessage("[Keystone] NEXT_DUNGEON %s",
+                nextMapId == 645 ? "Blackrock Caverns" : "The Stonecore");
     }
     return completed;
 }
