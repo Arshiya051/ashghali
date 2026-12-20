@@ -803,8 +803,13 @@ bool KeystoneRunController::TryComplete()
             }
         }
 
-        if (_rewardLootId && !_rewardChestSpawned && _instance->instance)
+        if (!_rewardChestSpawned && _instance->instance)
         {
+            if (!_rewardLootId)
+                KeystoneDebugLog("controller",
+                    "No configured creature loot table was found for map=%u; spawning an empty fallback cache",
+                    _instance->instance->GetId());
+
             Map::PlayerList const& players = _instance->instance->GetPlayers();
             for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
             {
