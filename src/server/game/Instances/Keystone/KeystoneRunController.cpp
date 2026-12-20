@@ -36,6 +36,12 @@ namespace
             creature->isSpiritService() || creature->isGuard())
             return false;
 
+        // Entry 39842 is the invisible Lava Spout trigger in Blackrock Caverns,
+        // not a killable enemy. Never treat it as force or affix eligible.
+        if (creature->GetMapId() == KEYSTONE_MAP_BLACKROCK_CAVERNS &&
+            creature->GetEntry() == 39842)
+            return false;
+
         std::map<uint32, KeystoneCreatureForceData>::const_iterator itr =
             objectives.CreatureForces.find(creature->GetEntry());
         return itr != objectives.CreatureForces.end() && !itr->second.IsBoss;
@@ -523,6 +529,16 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
     {
         KeystoneDebugLog("forces", "Rejected kill entry=%u guid=%llu reason=no_credited_player",
             creature->GetEntry(), (unsigned long long)creature->GetGUID());
+        return false;
+    }
+
+    // 39842 is an invisible Lava Spout trigger in Blackrock Caverns, not an
+    // enemy. Explicitly reject it even if a stale database force row exists.
+    if (_instance && _instance->instance &&
+        _instance->instance->GetId() == KEYSTONE_MAP_BLACKROCK_CAVERNS &&
+        creature->GetEntry() == 39842)
+    {
+        KeystoneDebugLog("forces", "Rejected kill entry=39842 reason=blackrock_lava_spout_trigger");
         return false;
     }
 
