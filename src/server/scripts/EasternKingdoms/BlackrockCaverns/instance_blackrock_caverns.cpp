@@ -256,9 +256,14 @@ public:
 
         void SetData(uint32 type, uint32 data)
         {
+            // The original boss AIs call SetData() with their creature entry
+            // IDs (39665, 39679, 39698, 39700, 39705), not the DATA_*_EVENT
+            // enum values. Accept both forms and route each to the exact
+            // zero-based Keystone encounter slot.
             switch (type)
             {
                 case DATA_ROMOGG_BONECRUSHER_EVENT:
+                case BOSS_ROMOGG_BONECRUSHER:
                     {
                         bool const completed = data == DONE && uiEncounter[0] != DONE;
                         uiEncounter[0] = data;
@@ -267,6 +272,7 @@ public:
                     }
                     break;
                 case DATA_CORLA_EVENT:
+                case BOSS_CORLA:
                     {
                         bool const completed = data == DONE && uiEncounter[1] != DONE;
                         uiEncounter[1] = data;
@@ -275,6 +281,7 @@ public:
                     }
                     break;
                 case DATA_KARSH_STEELBENDER_EVENT:
+                case BOSS_KARSH_STEELBENDER:
                     {
                         bool const completed = data == DONE && uiEncounter[2] != DONE;
                         uiEncounter[2] = data;
@@ -283,6 +290,7 @@ public:
                     }
                     break;
                 case DATA_BEAUTY_EVENT:
+                case BOSS_BEAUTY:
                     {
                         bool const completed = data == DONE && uiEncounter[3] != DONE;
                         uiEncounter[3] = data;
@@ -291,12 +299,15 @@ public:
                     }
                     break;
                 case DATA_ASCENDANT_LORD_OBSIDIUS_EVENT:
+                case BOSS_ASCENDANT_LORD_OBSIDIUS:
                     {
                         bool const completed = data == DONE && uiEncounter[4] != DONE;
                         uiEncounter[4] = data;
                         if (completed)
                             OnKeystoneBossStateChange(4, DONE);
                     }
+                    break;
+                default:
                     break;
             }
             if (data == DONE)
