@@ -110,7 +110,7 @@ namespace
         if (!keyItem)
         {
             for (uint32 candidate = KEYSTONE_FIRST_CATALOG_ITEM_ENTRY;
-                candidate < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 38 && !keyItem; ++candidate)
+                candidate < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 57 && !keyItem; ++candidate)
                 if (player->GetItemCount(candidate, true))
                     keyItem = player->GetItemByEntry(candidate);
 
@@ -169,8 +169,7 @@ namespace
                 player->GetGUIDLow());
             player->GetSession()->SendNotification(
                 "Your new Keystone: %s +%u (Pars-WoW)%s.",
-                mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
-                    ? "Blackrock Caverns" : "The Stonecore",
+                KeystoneGetDungeonName(mapId),
                 uint32(level), depleted ? " (Depleted)" : "");
         }
         else
@@ -237,7 +236,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     KeystoneDebugLog("controller", "Start requested map=%u instance=%u difficulty=%u mask=%u level=%u owner=%u item=%u members=%u frozen=%u", mapId, instanceId, difficulty, difficultyMask, keystoneLevel, keyOwnerGuid, keyItemGuid, uint32(roster.GetMemberCount()), roster.IsFrozen() ? 1 : 0);
 
     if (_started || _state.GetStatus() != KEYSTONE_RUN_IDLE ||
-        (mapId != 645 && mapId != 725) ||
+        (mapId != KEYSTONE_MAP_BLACKROCK_CAVERNS && mapId != KEYSTONE_MAP_STONECORE && mapId != KEYSTONE_MAP_VORTEX_PINNACLE) ||
         !roster.IsFrozen() || roster.GetMemberCount() != KeystoneRunRoster::MAX_MEMBERS)
         {
 
@@ -807,7 +806,12 @@ bool KeystoneRunController::TryComplete()
     uint16 nextMapId = _instance && _instance->instance
         ? uint16(_instance->instance->GetId()) : 0;
     if (inTime)
-        nextMapId = urand(0, 1) ? KEYSTONE_MAP_BLACKROCK_CAVERNS : KEYSTONE_MAP_STONECORE;
+        switch (urand(0, 2))
+        {
+            case 0: nextMapId = KEYSTONE_MAP_BLACKROCK_CAVERNS; break;
+            case 1: nextMapId = KEYSTONE_MAP_STONECORE; break;
+            default: nextMapId = KEYSTONE_MAP_VORTEX_PINNACLE; break;
+        }
 
 
     bool const completed = _state.Complete();
@@ -891,8 +895,7 @@ bool KeystoneRunController::TryComplete()
         if (inTime && nextMapId)
             _instance->DoSendNotifyToInstance(
                 "Your next Keystone destination is %s.",
-                nextMapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
-                    ? "Blackrock Caverns" : "The Stonecore");
+                KeystoneGetDungeonName(nextMapId));
     }
     return completed;
 }
