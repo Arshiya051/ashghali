@@ -178,6 +178,7 @@ class InstanceScript : public ZoneScript
         void UpdateKeystone(uint32 diff);
         bool IsKeystoneRunActive() const;
         bool ShouldSuppressKeystoneLoot() const;
+        bool ShouldSuppressInstanceSave() const;
         uint32 GetKeystoneRewardLootId() const;
         void DoSendKeystoneMessage(char const* format, ...);
 
