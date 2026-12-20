@@ -91,6 +91,9 @@ public:
             me->RemoveAllAuras();
 
             DespawnCreatures(NPC_BOUND_FLAMES);
+
+            if (instance)
+                instance->SetData(BOSS_KARSH_STEELBENDER, NOT_STARTED);
         }
 
         void EnterCombat(Unit* /*who*/)
@@ -100,6 +103,9 @@ public:
             events.ScheduleEvent(EVENT_CHECK_ARMOR_STATE, 1000);
 
             Talk(SAY_AGGRO);
+
+            if (instance)
+                instance->SetData(BOSS_KARSH_STEELBENDER, IN_PROGRESS);
         }
 
         void UpdateAI(const uint32 diff)
@@ -197,6 +203,9 @@ public:
         {
             DespawnCreatures(NPC_BOUND_FLAMES);
             Talk(SAY_DEATH);
+
+            if (instance)
+                instance->SetData(BOSS_KARSH_STEELBENDER, DONE);
         }
 
         void KilledUnit(Unit* /*victim*/)
