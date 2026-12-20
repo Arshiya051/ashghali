@@ -323,27 +323,31 @@ public:
             }
             else
             {
-                if (player->AddItem(entry, 1))
+                uint16 orphanMap = 0;
+                uint8 orphanLevel = 0;
+                Item* rewardItem = FindAnyKeystoneItem(player, orphanMap, orphanLevel);
+                if (!rewardItem && player->AddItem(entry, 1))
+                    rewardItem = player->GetItemByEntry(entry);
+
+                if (rewardItem && rewardItem->GetOwnerGUID() == player->GetGUID())
                 {
-                    Item* rewardItem = player->GetItemByEntry(entry);
-                    if (rewardItem && rewardItem->GetOwnerGUID() == player->GetGUID())
-                    {
-                        player->SaveToDB();
-                        CharacterDatabase.DirectPExecute(
-                            "INSERT INTO character_keystone "
-                            "(guid, item_guid, map_id, keystone_level, is_depleted, active_run_id) "
-                            "VALUES (%u, %u, %u, %u, %u, NULL)",
-                            player->GetGUIDLow(), rewardItem->GetGUIDLow(),
-                            uint32(mapId), uint32(level), depleted ? 1 : 0);
-                        QueryResult verify = CharacterDatabase.PQuery(
-                            "SELECT item_guid FROM character_keystone "
-                            "WHERE guid = %u AND item_guid = %u AND map_id = %u "
-                            "AND keystone_level = %u AND is_depleted = %u",
-                            player->GetGUIDLow(), rewardItem->GetGUIDLow(),
-                            uint32(mapId), uint32(level), depleted ? 1 : 0);
-                        if (verify)
-                            claimed = true;
-                    }
+                    rewardItem->SetEntry(entry);
+                    rewardItem->SetState(ITEM_CHANGED, player);
+                    player->SaveToDB();
+                    CharacterDatabase.DirectPExecute(
+                        "INSERT INTO character_keystone "
+                        "(guid, item_guid, map_id, keystone_level, is_depleted, active_run_id) "
+                        "VALUES (%u, %u, %u, %u, %u, NULL)",
+                        player->GetGUIDLow(), rewardItem->GetGUIDLow(),
+                        uint32(mapId), uint32(level), depleted ? 1 : 0);
+                    QueryResult verify = CharacterDatabase.PQuery(
+                        "SELECT item_guid FROM character_keystone "
+                        "WHERE guid = %u AND item_guid = %u AND map_id = %u "
+                        "AND keystone_level = %u AND is_depleted = %u",
+                        player->GetGUIDLow(), rewardItem->GetGUIDLow(),
+                        uint32(mapId), uint32(level), depleted ? 1 : 0);
+                    if (verify)
+                        claimed = true;
                 }
             }
 
