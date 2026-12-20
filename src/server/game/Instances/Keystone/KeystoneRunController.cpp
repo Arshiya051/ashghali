@@ -832,8 +832,10 @@ bool KeystoneRunController::TryComplete()
         _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
             _keystoneLevel, _depleted ? "DEPLETED" : "COMPLETED");
         if (inTime && nextMapId)
-            _instance->DoSendKeystoneMessage("[Keystone] NEXT_DUNGEON %s",
-                nextMapId == 645 ? "Blackrock Caverns" : "The Stonecore");
+            _instance->DoSendNotifyToInstance(
+                "Your next Keystone destination is %s.",
+                nextMapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
+                    ? "Blackrock Caverns" : "The Stonecore");
     }
     return completed;
 }
