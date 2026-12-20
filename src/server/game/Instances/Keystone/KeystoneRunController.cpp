@@ -19,7 +19,7 @@
 #include "ObjectMgr.h"
 #include "LootMgr.h"
 #include "DatabaseEnv.h"
-#include "Random.h"
+#include "Util.h"
 
 
 namespace
