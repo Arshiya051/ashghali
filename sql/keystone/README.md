@@ -43,6 +43,19 @@ If the original schema has already been installed and lacks newer safety columns
 
 These legacy upgrade files are distinct from `characters/002_pilot_enemy_forces_and_config.sql`. Do not rerun `characters/001_keystone_schema.sql` as an upgrade and do not drop/recreate existing Keystone tables. After pulling this branch, a partially upgraded legacy database may run 002 then 003, followed by 004 and 005. The World-side item/NPC files target `world1`; the read-only audit targets `world1` and reads Character tables through explicit `characters1` references.
 
+## Shared Keystone lockout and objective audit update
+
+The shared run controller removes only temporary player/group Heroic binds for the current dungeon after a Keystone successfully starts. Existing permanent lockouts are never deleted. The existing InstanceScript save suppression and InstanceMap permanent-bind suppression remain active for the lifetime of the Keystone controller, including a depleted/failed run. This applies to Blackrock Caverns, The Stonecore, The Vortex Pinnacle, and future maps using the shared controller.
+
+For a fresh objective review of the two current test dungeons, run `world/014_blackrock_vortex_objective_audit.sql` against **world1** after the relevant Character-side seed migrations. It is read-only and reports:
+- Every Heroic database spawn, including its difficulty_entry variants and current boss/force classification.
+- The configured Heroic Enemy Forces pool with base/variant matching.
+- Each configured force entry and its live spawn coverage.
+- Boss encounter slots, runtime boss entry coverage, and zero-based slot continuity.
+- Heroic spawns not represented in either objective table for manual classification.
+
+Do not bulk-add all unclassified rows: some are boss helpers, scripted actors, NPCs, or triggers. Genuine trash entries must be added to `keystone_creature_forces`; boss rows must use the exact encounter slot used by the instance script's `SetBossState` calls. The target percentage is meaningful only after the actual live pool and all runtime difficulty variants are reconciled. A clean SQL pool count alone does not replace an in-game kill-credit test.
+
 ## Live Enemy Forces verification
 
 The pilot seed was prepared from the spawn exports supplied during development. That does not prove that the live World database still has the same spawns.
