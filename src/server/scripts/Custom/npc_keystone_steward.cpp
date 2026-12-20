@@ -430,8 +430,226 @@ public:
     }
 };
 
+
+namespace
+{
+    uint32 const KEYSTONE_TESTER_ACTION_MAP_BASE = 100000;
+    uint32 const KEYSTONE_TESTER_ACTION_PAGE_BASE = 200000;
+    uint32 const KEYSTONE_TESTER_ACTION_ITEM_BASE = 1000000;
+    uint32 const KEYSTONE_TESTER_PAGE_SIZE = 10;
+
+    struct KeystoneTesterDungeon
+    {
+        uint16 mapId;
+        char const* name;
+    };
+
+    KeystoneTesterDungeon const KeystoneTesterDungeons[] =
+    {
+        { 33, "Shadowfang Keep" },
+        { 36, "The Deadmines" },
+        { 643, "Throne of the Tides" },
+        { 644, "Halls of Origination" },
+        { 645, "Blackrock Caverns" },
+        { 657, "The Vortex Pinnacle" },
+        { 670, "Grim Batol" },
+        { 725, "The Stonecore" },
+        { 938, "End Time" },
+        { 939, "Well of Eternity" },
+        { 940, "Hour of Twilight" }
+    };
+}
+
+class npc_keystone_item_tester : public CreatureScript
+{
+public:
+    npc_keystone_item_tester() : CreatureScript("npc_keystone_item_tester") { }
+
+    bool OnGossipHello(Player* player, Creature* creature)
+    {
+        if (!player || !creature)
+            return false;
+
+        ShowRootMenu(player, creature);
+        return true;
+    }
+
+    bool OnGossipSelect(Player* player, Creature* creature, uint32 sender, uint32 action)
+    {
+        if (!player || !creature)
+            return false;
+
+        player->PlayerTalkClass->ClearMenus();
+
+        if (sender != GOSSIP_SENDER_MAIN)
+        {
+            player->CLOSE_GOSSIP_MENU();
+            return true;
+        }
+
+        if (action >= KEYSTONE_TESTER_ACTION_MAP_BASE &&
+            action < KEYSTONE_TESTER_ACTION_PAGE_BASE)
+        {
+            uint16 mapId = uint16(action - KEYSTONE_TESTER_ACTION_MAP_BASE);
+            ShowItemPage(player, creature, mapId, 0);
+            return true;
+        }
+
+        if (action >= KEYSTONE_TESTER_ACTION_PAGE_BASE &&
+            action < KEYSTONE_TESTER_ACTION_ITEM_BASE)
+        {
+            uint32 packed = action - KEYSTONE_TESTER_ACTION_PAGE_BASE;
+            uint16 mapId = uint16(packed / 100);
+            uint32 page = packed % 100;
+            ShowItemPage(player, creature, mapId, page);
+            return true;
+        }
+
+        if (action >= KEYSTONE_TESTER_ACTION_ITEM_BASE)
+        {
+            uint32 entry = action - KEYSTONE_TESTER_ACTION_ITEM_BASE;
+            QueryResult exists = WorldDatabase.PQuery(
+                "SELECT entry FROM item_template WHERE entry = %u", entry);
+
+            if (!exists)
+            {
+                player->GetSession()->SendNotification("This test item does not exist in item_template.");
+                ShowRootMenu(player, creature);
+                return true;
+            }
+
+            if (!player->AddItem(entry, 1))
+            {
+                player->GetSession()->SendNotification("Your inventory is full. Free a bag slot and try again.");
+                ShowRootMenu(player, creature);
+                return true;
+            }
+
+            player->SaveToDB();
+            player->GetSession()->SendNotification(
+                "Keystone +2 test item %u added to your inventory.", entry);
+            ShowRootMenu(player, creature);
+            return true;
+        }
+
+        ShowRootMenu(player, creature);
+        return true;
+    }
+
+private:
+    void ShowRootMenu(Player* player, Creature* creature)
+    {
+        player->PlayerTalkClass->ClearMenus();
+
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+            "Browse all Keystone +2 dungeon items",
+            GOSSIP_SENDER_MAIN, 1);
+
+        for (uint32 i = 0; i < sizeof(KeystoneTesterDungeons) / sizeof(KeystoneTesterDungeons[0]); ++i)
+        {
+            char label[160];
+            snprintf(label, sizeof(label), "%s - browse items", KeystoneTesterDungeons[i].name);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, label,
+                GOSSIP_SENDER_MAIN,
+                KEYSTONE_TESTER_ACTION_MAP_BASE + KeystoneTesterDungeons[i].mapId);
+        }
+
+        player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+    }
+
+    void ShowItemPage(Player* player, Creature* creature, uint16 mapId, uint32 page)
+    {
+        char const* dungeonName = NULL;
+        for (uint32 i = 0; i < sizeof(KeystoneTesterDungeons) / sizeof(KeystoneTesterDungeons[0]); ++i)
+            if (KeystoneTesterDungeons[i].mapId == mapId)
+                dungeonName = KeystoneTesterDungeons[i].name;
+
+        if (!dungeonName || page > 99)
+        {
+            ShowRootMenu(player, creature);
+            return;
+        }
+
+        uint32 offset = page * KEYSTONE_TESTER_PAGE_SIZE;
+        QueryResult countResult = WorldDatabase.PQuery(
+            "SELECT COUNT(*) FROM keystone_dungeon_item_catalog "
+            "WHERE map_id = %u AND keystone_level = 2", uint32(mapId));
+
+        if (!countResult)
+        {
+            player->GetSession()->SendNotification("The Keystone +2 item catalog is not installed yet.");
+            ShowRootMenu(player, creature);
+            return;
+        }
+
+        uint32 total = countResult->Fetch()[0].GetUInt32();
+        if (!total)
+        {
+            player->GetSession()->SendNotification("No +2 items are registered for this dungeon yet.");
+            ShowRootMenu(player, creature);
+            return;
+        }
+
+        QueryResult items = WorldDatabase.PQuery(
+            "SELECT c.new_entry, i.name "
+            "FROM keystone_dungeon_item_catalog c "
+            "INNER JOIN item_template i ON i.entry = c.new_entry "
+            "WHERE c.map_id = %u AND c.keystone_level = 2 "
+            "ORDER BY c.new_entry LIMIT %u, %u",
+            uint32(mapId), offset, KEYSTONE_TESTER_PAGE_SIZE);
+
+        if (!items)
+        {
+            player->GetSession()->SendNotification("No item rows were found for this page.");
+            ShowRootMenu(player, creature);
+            return;
+        }
+
+        player->PlayerTalkClass->ClearMenus();
+
+        char header[180];
+        snprintf(header, sizeof(header), "%s - Keystone +2 items (page %u)", dungeonName, page + 1);
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, header, GOSSIP_SENDER_MAIN, 1);
+
+        do
+        {
+            Field* fields = items->Fetch();
+            uint32 entry = fields[0].GetUInt32();
+            std::string itemName = fields[1].GetString();
+            char label[255];
+            snprintf(label, sizeof(label), "%s [Entry: %u] - receive item", itemName.c_str(), entry);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, label,
+                GOSSIP_SENDER_MAIN, KEYSTONE_TESTER_ACTION_ITEM_BASE + entry);
+        }
+        while (items->NextRow());
+
+        if (page > 0)
+        {
+            char previous[80];
+            snprintf(previous, sizeof(previous), "Previous page (%u)", page);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, previous,
+                GOSSIP_SENDER_MAIN,
+                KEYSTONE_TESTER_ACTION_PAGE_BASE + uint32(mapId) * 100 + (page - 1));
+        }
+
+        if (offset + KEYSTONE_TESTER_PAGE_SIZE < total)
+        {
+            char next[80];
+            snprintf(next, sizeof(next), "Next page (%u)", page + 2);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, next,
+                GOSSIP_SENDER_MAIN,
+                KEYSTONE_TESTER_ACTION_PAGE_BASE + uint32(mapId) * 100 + (page + 1));
+        }
+
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "Back to dungeon list",
+            GOSSIP_SENDER_MAIN, 1);
+        player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
+    }
+};
+
 void AddSC_keystone_steward()
 {
     KeystoneDebugLog("steward", "Registering npc_keystone_steward script");
     new npc_keystone_steward();
+    new npc_keystone_item_tester();
 }
