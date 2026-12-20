@@ -341,7 +341,8 @@ public:
                             "AND keystone_level = %u AND is_depleted = %u",
                             player->GetGUIDLow(), rewardItem->GetGUIDLow(),
                             uint32(mapId), uint32(level), depleted ? 1 : 0);
-                        claimed = verify != NULL;
+                        if (verify)
+                            claimed = true;
                     }
                 }
             }
