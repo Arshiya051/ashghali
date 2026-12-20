@@ -186,6 +186,80 @@ namespace
     }
 }
 
+
+    uint32 const KEYSTONE_NPC_ACTION_RESTORE = GOSSIP_ACTION_INFO_DEF + 3;
+
+    bool RestoreStoredKeystone(Player* player)
+    {
+        if (!player || player->GetItemCount(KEYSTONE_ITEM_ENTRY, true))
+            return false;
+
+        QueryResult stored = CharacterDatabase.PQuery(
+            "SELECT item_guid, map_id, keystone_level, is_depleted, active_run_id "
+            "FROM character_keystone WHERE guid = %u",
+            player->GetGUIDLow());
+        if (!stored)
+            return false;
+
+        Field* fields = stored->Fetch();
+        uint32 const oldItemGuid = fields[0].GetUInt32();
+        uint16 const mapId = fields[1].GetUInt16();
+        uint8 const level = fields[2].GetUInt8();
+        bool const depleted = fields[3].GetUInt8() != 0;
+
+        if (!fields[4].IsNull())
+        {
+            player->GetSession()->SendNotification("Your Keystone is reserved by an active run and cannot be restored yet.");
+            return true;
+        }
+
+        if ((mapId != 645 && mapId != 725) || level < 2 || level > 20)
+        {
+            player->GetSession()->SendNotification("Your saved Keystone data is invalid. Please contact a Game Master.");
+            return true;
+        }
+
+        if (!player->AddItem(KEYSTONE_ITEM_ENTRY, 1))
+        {
+            player->GetSession()->SendNotification("Your inventory cannot hold the restored Keystone.");
+            return true;
+        }
+
+        Item* restored = player->GetItemByEntry(KEYSTONE_ITEM_ENTRY);
+        if (!restored || restored->GetOwnerGUID() != player->GetGUID())
+        {
+            player->DestroyItemCount(KEYSTONE_ITEM_ENTRY, 1, true);
+            return true;
+        }
+
+        player->SaveToDB();
+        CharacterDatabase.DirectPExecute(
+            "UPDATE character_keystone SET item_guid = %u "
+            "WHERE guid = %u AND item_guid = %u AND active_run_id IS NULL",
+            restored->GetGUIDLow(), player->GetGUIDLow(), oldItemGuid);
+
+        QueryResult verify = CharacterDatabase.PQuery(
+            "SELECT item_guid FROM character_keystone "
+            "WHERE guid = %u AND item_guid = %u AND map_id = %u "
+            "AND keystone_level = %u AND is_depleted = %u AND active_run_id IS NULL",
+            player->GetGUIDLow(), restored->GetGUIDLow(), uint32(mapId),
+            uint32(level), depleted ? 1 : 0);
+
+        if (!verify)
+        {
+            player->DestroyItemCount(KEYSTONE_ITEM_ENTRY, 1, true);
+            player->SaveToDB();
+            player->GetSession()->SendNotification("The saved Keystone could not be safely restored. Please contact a Game Master.");
+            return true;
+        }
+
+        player->GetSession()->SendNotification(
+            "Your saved Keystone +%u for %s has been restored%s.",
+            uint32(level), mapId == 645 ? "Blackrock Caverns" : "The Stonecore",
+            depleted ? " (depleted)" : "");
+        return true;
+    }
+
 class npc_keystone_steward : public CreatureScript
 {
 public:
@@ -198,12 +272,36 @@ public:
         if (!player || !creature)
             return false;
 
-        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-            "Receive a Keystone +2 for Blackrock Caverns",
-            GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_BRC);
-        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-            "Receive a Keystone +2 for The Stonecore",
-            GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_STONECORE);
+        QueryResult currentKey = CharacterDatabase.PQuery(
+            "SELECT map_id, keystone_level, is_depleted, active_run_id "
+            "FROM character_keystone WHERE guid = %u",
+            player->GetGUIDLow());
+
+        if (currentKey)
+        {
+            Field* keyFields = currentKey->Fetch();
+            uint16 mapId = keyFields[0].GetUInt16();
+            uint8 level = keyFields[1].GetUInt8();
+            bool depleted = keyFields[2].GetUInt8() != 0;
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+                "Current Keystone: +" + std::to_string(uint32(level)) + " - " +
+                (mapId == 645 ? "Blackrock Caverns" : "The Stonecore") +
+                (depleted ? " (Depleted)" : ""),
+                GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_RESTORE);
+            if (!player->GetItemCount(KEYSTONE_ITEM_ENTRY, true))
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+                    "Restore my saved Keystone",
+                    GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_RESTORE);
+        }
+        else
+        {
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+                "Receive a Keystone +2 for Blackrock Caverns",
+                GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_BRC);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+                "Receive a Keystone +2 for The Stonecore",
+                GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_STONECORE);
+        }
         player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
         return true;
     }
@@ -221,7 +319,12 @@ public:
         if (sender != GOSSIP_SENDER_MAIN)
             return true;
 
-        if (action == KEYSTONE_NPC_ACTION_BRC)
+        if (action == KEYSTONE_NPC_ACTION_RESTORE)
+        {
+            if (!player->GetItemCount(KEYSTONE_ITEM_ENTRY, true))
+                RestoreStoredKeystone(player);
+        }
+        else if (action == KEYSTONE_NPC_ACTION_BRC)
             GrantPilotKeystone(player, 645);
         else if (action == KEYSTONE_NPC_ACTION_STONECORE)
             GrantPilotKeystone(player, 725);
