@@ -354,17 +354,17 @@ bool KeystoneRunController::Update(uint32 diff)
     if (!IsActive() || !diff)
         return false;
 
-    // Tolerate one or two original members leaving, disconnecting, or
-    // changing groups. Deplete only when fewer than three original members
-    // remain together in this dungeon. A fully disbanded party has no
-    // qualifying group and therefore depletes the run.
+    // Count original roster members who are still physically inside this
+    // exact instance. Do not use IsAlive() or GetGroup() here: dead players
+    // remain part of the run, and some core paths temporarily clear/rebuild
+    // group state while players are dead or releasing their spirit.
+    // Only an actual departure from this instance or a disconnect reduces
+    // the presence count.
+    uint8 const memberCount = _roster.GetMemberCount();
+    uint8 presentMembers = 0;
+
     if (!_instance || !_instance->instance)
         return Interrupt(true);
-
-    uint8 const memberCount = _roster.GetMemberCount();
-    Group* rosterGroups[5] = { NULL, NULL, NULL, NULL, NULL };
-    uint8 groupCounts[5] = { 0, 0, 0, 0, 0 };
-    Map::PlayerList const& currentPlayers = _instance->instance->GetPlayers();
 
     for (uint8 memberIndex = 0; memberIndex < memberCount && memberIndex < 5; ++memberIndex)
     {
@@ -372,56 +372,27 @@ bool KeystoneRunController::Update(uint32 diff)
         if (!_roster.GetMemberGuid(memberIndex, memberGuid))
             continue;
 
-        Player* member = NULL;
-        for (Map::PlayerList::const_iterator playerItr = currentPlayers.begin();
-            playerItr != currentPlayers.end(); ++playerItr)
-        {
-            Player* candidate = playerItr->getSource();
-            if (candidate && candidate->GetGUIDLow() == memberGuid)
-            {
-                member = candidate;
-                break;
-            }
-        }
+        Player* member = ObjectAccessor::FindPlayer(
+            MAKE_NEW_GUID(memberGuid, 0, HIGHGUID_PLAYER));
 
-        // A missing player (including a disconnect) or a player without
-        // their original party does not count toward the remaining group.
-        if (!member || !member->GetGroup())
-            continue;
-
-        Group* memberGroup = member->GetGroup();
-        for (uint8 groupIndex = 0; groupIndex < memberCount && groupIndex < 5; ++groupIndex)
-        {
-            if (rosterGroups[groupIndex] == memberGroup)
-            {
-                ++groupCounts[groupIndex];
-                break;
-            }
-
-            if (!rosterGroups[groupIndex])
-            {
-                rosterGroups[groupIndex] = memberGroup;
-                groupCounts[groupIndex] = 1;
-                break;
-            }
-        }
+        if (member && member->GetMap() == _instance->instance)
+            ++presentMembers;
     }
 
-    uint8 largestGroupCount = 0;
-    for (uint8 groupIndex = 0; groupIndex < memberCount && groupIndex < 5; ++groupIndex)
-        if (groupCounts[groupIndex] > largestGroupCount)
-            largestGroupCount = groupCounts[groupIndex];
+    uint8 const missingMembers = memberCount > presentMembers ?
+        memberCount - presentMembers : 0;
 
-    uint8 const missingOrSeparated = memberCount > largestGroupCount ?
-        memberCount - largestGroupCount : 0;
+    KeystoneDebugLog("controller",
+        "Roster presence run=%llu total=%u presentInInstance=%u missingOrDisconnected=%u",
+        (unsigned long long)_runId, memberCount, presentMembers, missingMembers);
 
-    KeystoneDebugLog("controller", "Roster presence run=%llu total=%u largestParty=%u missingOrSeparated=%u",
-        (unsigned long long)_runId, memberCount, largestGroupCount, missingOrSeparated);
-
-    if (missingOrSeparated >= 3)
+    // Keep the existing tolerance: losing three or more original players
+    // interrupts/depletes the run. Death alone never counts as leaving.
+    if (missingMembers >= 3)
     {
-        KeystoneDebugLog("controller", "Run depleted: %u of %u original members left/disconnected or split from party",
-            missingOrSeparated, memberCount);
+        KeystoneDebugLog("controller",
+            "Run depleted: %u of %u original members are outside the instance or disconnected",
+            missingMembers, memberCount);
         return Interrupt(true);
     }
 
