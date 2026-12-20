@@ -56,6 +56,97 @@ namespace
         WorldObject const* _searcher;
         KeystoneDungeonObjectives const& _objectives;
     };
+
+    // Every eligible party member receives their own next key. Existing key
+    // item GUIDs are retained where possible; deleted items are recreated and
+    // the character row is repaired to point at the new physical item.
+    void UpdateMemberKeystone(Player* player, uint16 mapId, uint8 level, bool depleted)
+    {
+        if (!player)
+            return;
+
+        uint32 const entry = KeystoneGetItemEntry(mapId, level);
+        if (!entry)
+            return;
+
+        uint32 oldItemGuid = 0;
+        QueryResult stored = CharacterDatabase.PQuery(
+            "SELECT item_guid, active_run_id FROM character_keystone WHERE guid = %u",
+            player->GetGUIDLow());
+        if (stored)
+        {
+            Field* fields = stored->Fetch();
+            oldItemGuid = fields[0].GetUInt32();
+            if (!fields[1].IsNull())
+            {
+                player->GetSession()->SendNotification(
+                    "Your previous Keystone is still reserved by another active run; your reward was not overwritten.");
+                return;
+            }
+        }
+
+        Item* keyItem = oldItemGuid
+            ? player->GetItemByGuid(MAKE_NEW_GUID(oldItemGuid, 0, HIGHGUID_ITEM))
+            : NULL;
+
+        if (!keyItem)
+        {
+            for (uint32 candidate = KEYSTONE_FIRST_CATALOG_ITEM_ENTRY;
+                candidate < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 38 && !keyItem; ++candidate)
+                if (player->GetItemCount(candidate, true))
+                    keyItem = player->GetItemByEntry(candidate);
+
+            if (!keyItem && player->GetItemCount(KEYSTONE_LEGACY_ITEM_ENTRY, true))
+                keyItem = player->GetItemByEntry(KEYSTONE_LEGACY_ITEM_ENTRY);
+        }
+
+        if (!keyItem)
+        {
+            if (!player->AddItem(entry, 1))
+            {
+                player->GetSession()->SendNotification(
+                    "Your Keystone reward could not fit in your inventory. Visit the Keystone Steward to restore it.");
+                return;
+            }
+            keyItem = player->GetItemByEntry(entry);
+        }
+
+        if (!keyItem || keyItem->GetOwnerGUID() != player->GetGUID())
+            return;
+
+        keyItem->SetEntry(entry);
+        keyItem->SetState(ITEM_CHANGED, player);
+        player->SaveToDB();
+
+        if (stored)
+            CharacterDatabase.DirectPExecute(
+                "UPDATE character_keystone SET item_guid = %u, map_id = %u, "
+                "keystone_level = %u, is_depleted = %u "
+                "WHERE guid = %u AND active_run_id IS NULL",
+                keyItem->GetGUIDLow(), uint32(mapId), uint32(level),
+                depleted ? 1 : 0, player->GetGUIDLow());
+        else
+            CharacterDatabase.DirectPExecute(
+                "INSERT INTO character_keystone "
+                "(guid, item_guid, map_id, keystone_level, is_depleted, active_run_id) "
+                "VALUES (%u, %u, %u, %u, %u, NULL)",
+                player->GetGUIDLow(), keyItem->GetGUIDLow(), uint32(mapId),
+                uint32(level), depleted ? 1 : 0);
+
+        QueryResult verify = CharacterDatabase.PQuery(
+            "SELECT item_guid FROM character_keystone "
+            "WHERE guid = %u AND item_guid = %u AND map_id = %u "
+            "AND keystone_level = %u AND is_depleted = %u AND active_run_id IS NULL",
+            player->GetGUIDLow(), keyItem->GetGUIDLow(), uint32(mapId),
+            uint32(level), depleted ? 1 : 0);
+
+        if (verify)
+            player->GetSession()->SendNotification(
+                "Your new Keystone: %s +%u (Pars-WoW)%s.",
+                mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
+                    ? "Blackrock Caverns" : "The Stonecore",
+                uint32(level), depleted ? " (Depleted)" : "");
+    }
 }
 
 
@@ -674,31 +765,22 @@ bool KeystoneRunController::TryComplete()
                 "WHERE guid = %u AND item_guid = %u AND active_run_id IS NULL",
                 uint32(nextMapId), uint32(resultLevel), _keyOwnerGuid, _keyItemGuid);
 
-        // Update the actual carried item in-place so its GUID remains the one
-        // reserved by the run, while its entry/name now show the new key.
-        uint32 const upgradedEntry = KeystoneGetItemEntry(nextMapId, resultLevel);
-        if (upgradedEntry)
+        // Grant/upgrade a personal key for every frozen member, not only
+        // the player who supplied the activation item.
+        for (uint8 memberIndex = 0; memberIndex < KeystoneRunRoster::MAX_MEMBERS; ++memberIndex)
         {
-            Player* keyOwner = ObjectAccessor::FindPlayer(
-                MAKE_NEW_GUID(_keyOwnerGuid, 0, HIGHGUID_PLAYER));
-            Item* keyItem = keyOwner
-                ? keyOwner->GetItemByGuid(MAKE_NEW_GUID(_keyItemGuid, 0, HIGHGUID_ITEM))
-                : NULL;
-            if (keyOwner && keyItem)
-            {
-                keyItem->SetEntry(upgradedEntry);
-                keyItem->SetState(ITEM_CHANGED, keyOwner);
-                keyOwner->SaveToDB();
-                keyOwner->GetSession()->SendNotification(
-                    "Your new Keystone is %s +%u (Pars-WoW).",
-                    nextMapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
-                        ? "Blackrock Caverns" : "The Stonecore",
-                    uint32(resultLevel));
-            }
+            uint32 memberGuid = 0;
+            if (! _roster.GetMemberGuid(memberIndex, memberGuid) || !memberGuid)
+                continue;
+
+            Player* member = ObjectAccessor::FindPlayer(
+                MAKE_NEW_GUID(memberGuid, 0, HIGHGUID_PLAYER));
+            if (member)
+                UpdateMemberKeystone(member, nextMapId, resultLevel, _depleted);
             else
                 KeystoneDebugLog("controller",
-                    "Could not update physical Keystone item owner=%u item=%u newEntry=%u; Steward restore will repair it",
-                    _keyOwnerGuid, _keyItemGuid, upgradedEntry);
+                    "Keystone reward deferred for offline member=%u run=%llu",
+                    memberGuid, (unsigned long long)_runId);
         }
 
         ClearRagingAffix();
