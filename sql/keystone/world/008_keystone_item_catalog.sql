@@ -12,7 +12,6 @@ SELECT * FROM `item_template` WHERE `entry` = 28769;
 
 -- These IDs are reserved exclusively for the 38 Keystone variants.
 DELETE FROM `item_script_names` WHERE `Id` BETWEEN 1007001 AND 1007038;
-DELETE FROM `item_template` WHERE `entry` BETWEEN 1007001 AND 1007038;
 
 DROP PROCEDURE IF EXISTS `build_keystone_item_catalog`;
 DELIMITER $$
@@ -52,10 +51,24 @@ BEGIN
             );
 
         INSERT INTO `item_template`
-        SELECT * FROM `tmp_keystone_catalog_item`;
+        SELECT * FROM `tmp_keystone_catalog_item`
+        ON DUPLICATE KEY UPDATE
+            `name` = VALUES(`name`),
+            `displayid` = VALUES(`displayid`),
+            `Quality` = VALUES(`Quality`),
+            `Flags` = VALUES(`Flags`),
+            `FlagsExtra` = VALUES(`FlagsExtra`),
+            `stackable` = VALUES(`stackable`),
+            `spellid_1` = VALUES(`spellid_1`),
+            `spelltrigger_1` = VALUES(`spelltrigger_1`),
+            `spellcharges_1` = VALUES(`spellcharges_1`),
+            `spellcooldown_1` = VALUES(`spellcooldown_1`),
+            `bonding` = VALUES(`bonding`),
+            `description` = VALUES(`description`);
 
         INSERT INTO `item_script_names` (`Id`, `ScriptName`)
-        VALUES (v_entry, 'item_keystone_pilot');
+        VALUES (v_entry, 'item_keystone_pilot')
+        ON DUPLICATE KEY UPDATE `ScriptName` = VALUES(`ScriptName`);
 
         SET i = i + 1;
     END WHILE;
