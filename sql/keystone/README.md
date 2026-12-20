@@ -43,6 +43,14 @@ If the original schema has already been installed and lacks newer safety columns
 
 These legacy upgrade files are distinct from `characters/002_pilot_enemy_forces_and_config.sql`. Do not rerun `characters/001_keystone_schema.sql` as an upgrade and do not drop/recreate existing Keystone tables. After pulling this branch, a partially upgraded legacy database may run 002 then 003, followed by 004 and 005. The World-side item/NPC files target `world1`; the read-only audit targets `world1` and reads Character tables through explicit `characters1` references.
 
+## Blackrock Caverns boss credit and Lava Spout exclusion
+
+Blackrock Caverns has a legacy encounter callback mismatch: its boss AIs call `InstanceScript::SetData` with creature entry IDs (39665, 39679, 39698, 39700, 39705), while the instance script originally handled only the separate `DATA_*_EVENT` values (0..4). The instance script now accepts both forms and routes them to encounter slots 0..4. Karsh Steelbender (39698) also now reports NOT_STARTED, IN_PROGRESS, and DONE; its original AI did not report encounter completion at all. These changes are required for the addon boss counter to advance from 0/5.
+
+Entry 39842 is `NPC_LAVA_SPOUT_TRIGGER`, an invisible Karsh encounter effect. It is rejected by the shared Enemy Forces credit and Raging eligibility checks, and the cleanup migration removes any stale row from `keystone_creature_forces`.
+
+After pulling this change, run `characters/010_blackrock_exclude_lava_spout_and_recalculate.sql` against **characters1**. It reads Heroic spawn rows from **world1**, removes entry 39842, and recalculates Blackrock's target as `CEIL(80% × live configured Heroic force pool)`. It prints the remaining pool, target, trigger exclusion check, and any configured entries with no Heroic spawn. If the pool remains 175, the correct 80% target remains 140; otherwise the SQL updates the target from your actual live database.
+
 ## Live Enemy Forces verification
 
 The pilot seed was prepared from the spawn exports supplied during development. That does not prove that the live World database still has the same spawns.
