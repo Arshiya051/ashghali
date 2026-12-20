@@ -7,6 +7,8 @@
 #include "Player.h"
 #include "WorldSession.h"
 
+#include <sstream>
+
 namespace
 {
     uint32 const KEYSTONE_NPC_ACTION_BRC = GOSSIP_ACTION_INFO_DEF + 1;
@@ -541,14 +543,9 @@ private:
     {
         player->PlayerTalkClass->ClearMenus();
 
-        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-            "Browse all Keystone +2 dungeon items",
-            GOSSIP_SENDER_MAIN, 1);
-
         for (uint32 i = 0; i < sizeof(KeystoneTesterDungeons) / sizeof(KeystoneTesterDungeons[0]); ++i)
         {
-            char label[160];
-            snprintf(label, sizeof(label), "%s - browse items", KeystoneTesterDungeons[i].name);
+            std::string label = std::string(KeystoneTesterDungeons[i].name) + " - browse items";
             player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, label,
                 GOSSIP_SENDER_MAIN,
                 KEYSTONE_TESTER_ACTION_MAP_BASE + KeystoneTesterDungeons[i].mapId);
@@ -607,36 +604,36 @@ private:
 
         player->PlayerTalkClass->ClearMenus();
 
-        char header[180];
-        snprintf(header, sizeof(header), "%s - Keystone +2 items (page %u)", dungeonName, page + 1);
-        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, header, GOSSIP_SENDER_MAIN, 1);
+        std::ostringstream header;
+        header << dungeonName << " - Keystone +2 items (page " << (page + 1) << ")";
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, header.str(), GOSSIP_SENDER_MAIN, 1);
 
         do
         {
             Field* fields = items->Fetch();
             uint32 entry = fields[0].GetUInt32();
             std::string itemName = fields[1].GetString();
-            char label[255];
-            snprintf(label, sizeof(label), "%s [Entry: %u] - receive item", itemName.c_str(), entry);
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, label,
+            std::ostringstream label;
+            label << itemName << " [Entry: " << entry << "] - receive item";
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, label.str(),
                 GOSSIP_SENDER_MAIN, KEYSTONE_TESTER_ACTION_ITEM_BASE + entry);
         }
         while (items->NextRow());
 
         if (page > 0)
         {
-            char previous[80];
-            snprintf(previous, sizeof(previous), "Previous page (%u)", page);
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, previous,
+            std::ostringstream previous;
+            previous << "Previous page (" << page << ")";
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, previous.str(),
                 GOSSIP_SENDER_MAIN,
                 KEYSTONE_TESTER_ACTION_PAGE_BASE + uint32(mapId) * 100 + (page - 1));
         }
 
         if (offset + KEYSTONE_TESTER_PAGE_SIZE < total)
         {
-            char next[80];
-            snprintf(next, sizeof(next), "Next page (%u)", page + 2);
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, next,
+            std::ostringstream next;
+            next << "Next page (" << (page + 2) << ")";
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, next.str(),
                 GOSSIP_SENDER_MAIN,
                 KEYSTONE_TESTER_ACTION_PAGE_BASE + uint32(mapId) * 100 + (page + 1));
         }
