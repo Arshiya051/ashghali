@@ -67,14 +67,35 @@ local function ParseMessage(message)
     local payload = message:match("%[Keystone%]%s*(.*)")
     if not payload then return end
 
+    -- The server's public start announcement is intentionally human-readable:
+    -- "[Keystone] The Stonecore +2 has started!" (not "START ...").
+    local startName, startLevel = payload:match("^(.-)%s+%+(%d+)%s+has started!$")
+    if startName then
+        state.active = true
+        state.dungeon = startName
+        state.level = tonumber(startLevel) or 2
+        state.timeLimit = 1800
+        state.elapsed = 0
+        state.forces = 0
+        state.deaths = 0
+        state.bossesCompleted = 0
+        state.bossesRequired = 0
+        state.status = "COUNTDOWN"
+        state.affixTier = 0
+        state.countdown = 10
+        state.countdownActive = true
+        Render()
+        return
+    end
+
     local command, rest = payload:match("^(%S+)%s*(.*)$")
     if command == "START" then
-        local name, level = rest:match("^(.-)%s+%+(%d+)%s+has started!$")
+        local name, level, limit = rest:match("^(.-)%s+(%d+)%s+(%d+)$")
         if name then
             state.active = true
             state.dungeon = name
             state.level = tonumber(level) or 2
-            state.timeLimit = 1800
+            state.timeLimit = tonumber(limit) or 1800
             state.elapsed = 0
             state.forces = 0
             state.deaths = 0
@@ -127,8 +148,8 @@ end
 
 local function CreateWindow()
     frame = CreateFrame("Frame", "KeystonePilotFrame", UIParent)
-    frame:SetWidth(250)
-    frame:SetHeight(140)
+    frame:SetWidth(270)
+    frame:SetHeight(155)
     frame:SetPoint("TOP", UIParent, "TOP", 0, -180)
     frame:SetBackdrop({
         bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
@@ -218,5 +239,25 @@ end)
 SLASH_KEYSTONEPILOT1 = "/keystone"
 SlashCmdList.KEYSTONEPILOT = function()
     if not frame then CreateWindow() end
-    if frame:IsShown() then frame:Hide() else frame:Show() end
+    if frame:IsShown() then
+        frame:Hide()
+        return
+    end
+
+    -- Manual inspection mode: never show an empty/blank panel while idle.
+    if not state.active and state.status == "IDLE" then
+        state.dungeon = "Waiting for run"
+        state.level = 0
+        state.elapsed = 0
+        state.timeLimit = 0
+        state.forces = 0
+        state.deaths = 0
+        state.bossesCompleted = 0
+        state.bossesRequired = 0
+        state.status = "READY"
+        state.affixTier = 0
+        state.countdown = 0
+        state.countdownActive = false
+    end
+    Render()
 end
