@@ -337,6 +337,55 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _completionAttemptPending = false;
     _started = true;
 
+    // Players and groups receive temporary instance binds as soon as they
+    // enter a Heroic dungeon, before they can activate a Keystone item.
+    // Once the Keystone is successfully started, remove only those temporary
+    // binds for this dungeon. Never erase an existing permanent lockout.
+    // Permanent binding on boss death is separately suppressed by
+    // InstanceMap::PermBindAllPlayers while this controller is active.
+    if (_instance && _instance->instance)
+    {
+        Group* unboundGroup = NULL;
+        Difficulty const bindDifficulty = Difficulty(difficulty);
+
+        for (uint8 memberIndex = 0; memberIndex < roster.GetMemberCount(); ++memberIndex)
+        {
+            uint32 memberGuid = 0;
+            if (!_roster.GetMemberGuid(memberIndex, memberGuid))
+                continue;
+
+            Player* member = ObjectAccessor::FindPlayer(
+                MAKE_NEW_GUID(memberGuid, 0, HIGHGUID_PLAYER));
+            if (!member)
+                continue;
+
+            InstancePlayerBind* playerBind =
+                member->GetBoundInstance(mapId, bindDifficulty);
+            if (playerBind && !playerBind->perm)
+            {
+                KeystoneDebugLog("lockout",
+                    "Removing temporary player bind player=%u map=%u instance=%u",
+                    memberGuid, mapId, instanceId);
+                member->UnbindInstance(mapId, bindDifficulty, false);
+            }
+
+            Group* memberGroup = member->GetGroup();
+            if (memberGroup && memberGroup != unboundGroup)
+            {
+                InstanceGroupBind* groupBind =
+                    memberGroup->GetBoundInstance(_instance->instance);
+                if (groupBind && !groupBind->perm)
+                {
+                    KeystoneDebugLog("lockout",
+                        "Removing temporary group bind leader=%u map=%u instance=%u",
+                        GUID_LOPART(memberGroup->GetLeaderGUID()), mapId, instanceId);
+                    memberGroup->UnbindInstance(mapId, uint8(bindDifficulty), false);
+                }
+                unboundGroup = memberGroup;
+            }
+        }
+    }
+
     if (_instance && _instance->instance)
     {
         _instance->DoSendKeystoneMessage("[Keystone] %s +%u has started!",
