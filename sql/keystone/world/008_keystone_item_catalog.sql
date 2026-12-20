@@ -6,6 +6,11 @@
 
 USE `world1`;
 
+-- Must return exactly 1; entry 28769 is the known client-visible Keystone model.
+SELECT COUNT(*) AS source_keystone_template_rows
+FROM `item_template`
+WHERE `entry` = 28769;
+
 DROP TEMPORARY TABLE IF EXISTS `tmp_keystone_catalog_item`;
 CREATE TEMPORARY TABLE `tmp_keystone_catalog_item` LIKE `item_template`;
 INSERT INTO `tmp_keystone_catalog_item`
