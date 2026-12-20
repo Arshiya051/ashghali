@@ -678,7 +678,11 @@ bool KeystoneRunController::TryComplete()
                 if (!player || !_roster.CanEnter(player->GetGUIDLow()))
                     continue;
 
-                GameObject* chest = player->SummonGameObject(900002, 0.0f, 0.0f, 0.0f,
+                // Summon at the eligible player's actual world position. A zero-vector
+                // summon is outside the playable dungeon area on most maps and
+                // makes an otherwise successful reward impossible to find.
+                GameObject* chest = player->SummonGameObject(900002,
+                    player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(),
                     player->GetOrientation(), 0.0f, 0.0f, 0.0f, 0.0f, 0);
                 if (chest)
                 {
