@@ -2,7 +2,7 @@
 -- PARS-WOW | Keystone +2 Item Tester NPC
 -- Target: world1 | MySQL 5.7 / SQLyog
 --
--- NPC entry: 9001001
+-- NPC entry: 81000
 -- ScriptName: npc_keystone_item_tester
 --
 -- The creature template is cloned from a standard humanoid NPC (28951) so
@@ -10,7 +10,7 @@
 -- The script itself is registered by AddSC_keystone_steward().
 --
 -- After importing, spawn the NPC in-game with:
---   .npc add 9001001
+--   .npc add 81000
 --
 -- The NPC reads keystone_dungeon_item_catalog and item_template, displays
 -- +2 items grouped by dungeon, 10 items per page, and grants the selected item.
@@ -19,7 +19,7 @@
 
 USE `world1`;
 
-SET @kw_tester_entry := 9001001;
+SET @kw_tester_entry := 81000;
 SET @kw_tester_source_entry := 28951;
 
 -- Build a full-column clone using this server's actual creature_template schema.
