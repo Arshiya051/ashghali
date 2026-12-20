@@ -9,11 +9,11 @@ This folder prepares the Cataclysm 4.3.4 Keystone system for Blackrock Caverns (
 3. Run `world/007_keystone_reward_cache.sql` against **world1**. It creates gameobject template 900002 by cloning a valid chest template. The core fills it from a configured Heroic boss creature loot table and limits the cache to one or two items.
 4. Run `world/008_keystone_item_catalog.sql` against **world1**. It clones the existing server-side Keystone appearance into 38 entries for Blackrock Caverns and The Stonecore. No Item.db2 / Item-sparse.db2 patch is required; every entry is bound to the existing item script.
 5. Run `world/004_keystone_steward_npc.sql` against **world1**. It creates template 900001 from template 50048; it does not spawn the NPC. A GM can place it with `.npc add 900001`.
-6. Run `characters/002_pilot_enemy_forces_and_config.sql` against **characters1**. It seeds the two pilot configs and audited Enemy Forces lists; both maps remain disabled pending the live audit.
-7. Run `characters/007_keystone_catalog_level_cap.sql` against **characters1**. It caps the all configured maps at +20 and creates the pending-reward queue used when the Keystone owner is offline or has a full inventory.
+6. Run `characters/002_pilot_enemy_forces_and_config.sql` against **characters1**. It seeds the Blackrock Caverns and Stonecore configs and audited Enemy Forces lists; both maps remain disabled pending the live audit.
+7. Run `characters/007_keystone_catalog_level_cap.sql` against **characters1**. It caps the two original pilot maps at +20 and creates the pending-reward queue used when the Keystone owner is offline or has a full inventory.
 8. Run `world/005_pilot_readiness_audit.sql` against **world1**. It is read-only and checks item usability/binding, Steward script, boss templates, per-entry spawn matches, and the actual spawn-weighted Enemy Forces pool by difficulty.
 9. Review every audit result. Then run `characters/006_enable_pilot_after_audit.sql` against **characters1**. This conditional gate enables a map only if its force pools, creature templates/spawns, item, script, Steward, and boss templates pass validation.
-10. Confirm both rows in `characters1.keystone_dungeon_config` show `enabled = 1` and `max_keystone_level = 20`. If either map remains disabled, fix the reported mismatch; do not force-enable it manually.
+10. Confirm the Blackrock Caverns and Stonecore rows in `characters1.keystone_dungeon_config` show `enabled = 1` and `max_keystone_level = 20`. If either map remains disabled, fix the reported mismatch; do not force-enable it manually.
 11. Run `characters/keystone_integrity_audit.sql` after the first grant/run.
 
 ## Add The Vortex Pinnacle (Map 657)
@@ -32,7 +32,7 @@ The item and NPC scripts are registered in the source. Legacy item 1007000 remai
 
 ## Upgrade from an earlier Keystone schema
 
-For an already-running pilot installation, after pulling the updated source, run `world/008_keystone_item_catalog.sql` on **world1** and `characters/007_keystone_catalog_level_cap.sql` on **characters1**. The World migration is repeatable and creates the 38 server-side entries while retaining the legacy 1007000 item for migration. Restart worldserver after importing SQL so ObjectMgr reloads the item templates and item-script bindings.
+For an already-running pilot installation, after pulling the updated source, run `world/008_keystone_item_catalog.sql` on **world1** and `characters/007_keystone_catalog_level_cap.sql` on **characters1**. The World migration is repeatable and creates the 38 original server-side entries while retaining the legacy 1007000 item for migration. For Vortex Pinnacle, also run `world/012_vortex_pinnacle_keystone_items.sql` and the Character-side Vortex migrations described above. Restart worldserver after importing SQL so ObjectMgr reloads the item templates and item-script bindings.
 
 If the original schema has already been installed and lacks newer safety columns/tables, back up **characters1** first. The legacy schema upgrades below now check `information_schema` before each column/index change, so they can be re-run safely after a partial earlier execution:
 
