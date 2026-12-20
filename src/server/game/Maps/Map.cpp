@@ -2667,7 +2667,7 @@ void InstanceMap::PermBindAllPlayers(Player* source)
 
     // Keystone instances are repeatable challenge runs, not normal Heroic
     // lockouts. Boss deaths must not permanently bind the party or its members.
-    if (i_data && i_data->IsKeystoneRunActive())
+    if (i_data && i_data->ShouldSuppressKeystoneLoot())
         return;
 
     InstanceSave* save = sInstanceSaveMgr->GetInstanceSave(GetInstanceId());
