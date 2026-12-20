@@ -348,7 +348,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
         Group* unboundGroup = NULL;
         Difficulty const bindDifficulty = Difficulty(difficulty);
 
-        for (uint8 memberIndex = 0; memberIndex < memberCount; ++memberIndex)
+        for (uint8 memberIndex = 0; memberIndex < roster.GetMemberCount(); ++memberIndex)
         {
             uint32 memberGuid = 0;
             if (!_roster.GetMemberGuid(memberIndex, memberGuid))
