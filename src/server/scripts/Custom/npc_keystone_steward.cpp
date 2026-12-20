@@ -13,6 +13,7 @@ namespace
 {
     uint32 const KEYSTONE_NPC_ACTION_BRC = GOSSIP_ACTION_INFO_DEF + 1;
     uint32 const KEYSTONE_NPC_ACTION_STONECORE = GOSSIP_ACTION_INFO_DEF + 2;
+    uint32 const KEYSTONE_NPC_ACTION_VORTEX = GOSSIP_ACTION_INFO_DEF + 5;
     uint32 const KEYSTONE_NPC_ACTION_RESTORE = GOSSIP_ACTION_INFO_DEF + 3;
     uint32 const KEYSTONE_NPC_ACTION_CLAIM = GOSSIP_ACTION_INFO_DEF + 4;
 
@@ -30,7 +31,7 @@ namespace
             return NULL;
 
         for (uint32 entry = KEYSTONE_FIRST_CATALOG_ITEM_ENTRY;
-            entry < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 38; ++entry)
+            entry < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 57; ++entry)
         {
             if (!player->GetItemCount(entry, true))
                 continue;
@@ -117,8 +118,7 @@ namespace
 
     bool GrantInitialKeystone(Player* player, uint16 requestedMap)
     {
-        if (!player || (requestedMap != KEYSTONE_MAP_BLACKROCK_CAVERNS &&
-            requestedMap != KEYSTONE_MAP_STONECORE))
+        if (!player || !KeystoneGetItemEntry(requestedMap, KEYSTONE_LEVEL_MIN))
             return false;
 
         QueryResult existing = CharacterDatabase.PQuery(
@@ -182,8 +182,7 @@ namespace
 
         player->GetSession()->SendNotification(
             "Keystone +%u for %s (Pars-WoW) received. Enter the matching Heroic dungeon with a party of five and use it.",
-            uint32(level), mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
-                ? "Blackrock Caverns" : "The Stonecore");
+            uint32(level), KeystoneGetDungeonName(mapId));
         return true;
     }
 }
@@ -213,8 +212,7 @@ public:
             uint8 pendingLevel = pendingFields[1].GetUInt8();
             player->GetSession()->SendNotification(
                 "You have a pending Keystone reward: %s +%u.",
-                pendingMap == KEYSTONE_MAP_BLACKROCK_CAVERNS
-                    ? "Blackrock Caverns" : "The Stonecore",
+                KeystoneGetDungeonName(pendingMap),
                 uint32(pendingLevel));
             player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
                 "Claim my pending Keystone reward",
@@ -236,8 +234,7 @@ public:
 
             player->GetSession()->SendNotification(
                 "Your current Keystone: %s +%u (Pars-WoW)%s.",
-                mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
-                    ? "Blackrock Caverns" : "The Stonecore",
+                KeystoneGetDungeonName(mapId),
                 uint32(level), depleted ? " (Depleted)" : "");
 
             Item* item = FindRegisteredKeystoneItem(player, itemGuid);
@@ -255,6 +252,9 @@ public:
             player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
                 "Receive a Keystone +2 for The Stonecore",
                 GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_STONECORE);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+                "Receive a Keystone +2 for The Vortex Pinnacle",
+                GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_VORTEX);
         }
 
         player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
@@ -280,6 +280,8 @@ public:
             GrantInitialKeystone(player, KEYSTONE_MAP_BLACKROCK_CAVERNS);
         else if (action == KEYSTONE_NPC_ACTION_STONECORE)
             GrantInitialKeystone(player, KEYSTONE_MAP_STONECORE);
+        else if (action == KEYSTONE_NPC_ACTION_VORTEX)
+            GrantInitialKeystone(player, KEYSTONE_MAP_VORTEX_PINNACLE);
         else if (action == KEYSTONE_NPC_ACTION_CLAIM)
         {
             QueryResult pending = CharacterDatabase.PQuery(
@@ -362,8 +364,7 @@ public:
                     player->GetGUIDLow());
                 player->GetSession()->SendNotification(
                     "Keystone reward claimed: %s +%u (Pars-WoW).",
-                    mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
-                        ? "Blackrock Caverns" : "The Stonecore",
+                    KeystoneGetDungeonName(mapId),
                     uint32(level));
             }
             else
@@ -393,9 +394,7 @@ public:
                 return true;
             }
 
-            if ((mapId != KEYSTONE_MAP_BLACKROCK_CAVERNS &&
-                mapId != KEYSTONE_MAP_STONECORE) ||
-                level < KEYSTONE_LEVEL_MIN || level > KEYSTONE_LEVEL_MAX)
+            if (!KeystoneGetItemEntry(mapId, level))
             {
                 player->GetSession()->SendNotification("Your saved Keystone data is invalid. Please contact a Game Master.");
                 return true;
@@ -424,8 +423,7 @@ public:
             if (CreateOrRestoreKeystone(player, mapId, level, itemGuid, false))
                 player->GetSession()->SendNotification(
                     "Your Keystone +%u for %s is ready again.",
-                    uint32(level), mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS
-                        ? "Blackrock Caverns" : "The Stonecore");
+                    uint32(level), KeystoneGetDungeonName(mapId));
         }
 
         return true;
