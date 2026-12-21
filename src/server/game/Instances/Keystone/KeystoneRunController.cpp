@@ -766,6 +766,7 @@ bool KeystoneRunController::Fail()
     {
         ClearRagingAffix();
         ClearScaling();
+        ReleaseTemporaryInstanceBinds();
     }
 
     if (failed && _instance)
@@ -792,6 +793,7 @@ bool KeystoneRunController::Interrupt(bool depleteKey)
     {
         ClearRagingAffix();
         ClearScaling();
+        ReleaseTemporaryInstanceBinds();
     }
 
     if (interrupted && _instance)
@@ -994,6 +996,7 @@ bool KeystoneRunController::TryComplete()
 
         ClearRagingAffix();
         ClearScaling();
+        ReleaseTemporaryInstanceBinds();
     }
 
     if (completed && _instance)
