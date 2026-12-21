@@ -2453,8 +2453,10 @@ bool InstanceMap::AddPlayerToMap(Player* player)
         {
             Group* group = player->GetGroup();
 
-            // increase current instances (hourly limit)
-            if (!group || !group->isLFGGroup())
+            // Keystone retries/reconnects do not consume additional normal
+            // dungeon-entry slots once the challenge has started.
+            if ((!i_data || !i_data->ShouldSuppressInstanceSave()) &&
+                (!group || !group->isLFGGroup()))
                 player->AddInstanceEnterTime(GetInstanceId(), time(NULL));
 
             // A running or completed Keystone is not a persistent dungeon
