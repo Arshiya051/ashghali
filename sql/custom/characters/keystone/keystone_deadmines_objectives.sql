@@ -6,10 +6,10 @@
 -- Live Heroic inventory review:
 --   363 Heroic spawn rows.
 --   6 Keystone boss-state slots (InstanceScript IDs 0,1,2,3,4,6).
---   25 hostile trash entries covering 132 live spawns.
+--   25 hostile trash entries covering 145 live spawns.
 --   Remaining rows are team-specific friendly actors, service/event NPCs,
 --   vehicles/cannons, quest triggers, mining explosives, and critters.
---   required_forces = CEIL(132 * 0.80) = 106.
+--   required_forces = CEIL(145 * 0.80) = 116.
 --
 -- Deadmines reserves InstanceScript encounter ID 5 for the cannon timer and
 -- uses ID 6 for Vanessa. The Keystone controller now maps sparse encounter
@@ -76,7 +76,7 @@ VALUES
     (36, 2, 46903, 1, 0); -- Mayhem Reaper Prototype
 
 -- Spawn-weighted target from live Heroic world1 data:
--- SUM(force value for each matching spawn) = 132; target = 106.
+-- SUM(force value for each matching spawn) = 145; target = 116.
 UPDATE `keystone_dungeon_config` cfg
 INNER JOIN
 (
