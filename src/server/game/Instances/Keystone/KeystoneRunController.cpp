@@ -363,6 +363,10 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
             if (!member)
                 continue;
 
+            // This entry is now a repeatable Keystone challenge, not a
+            // normal dungeon lockout/instance-limit consumption.
+            member->RemoveInstanceEnterTime(instanceId);
+
             InstancePlayerBind* playerBind =
                 member->GetBoundInstance(mapId, bindDifficulty);
             if (playerBind && !playerBind->perm &&
