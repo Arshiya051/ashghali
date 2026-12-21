@@ -19384,12 +19384,22 @@ void Player::ConvertInstancesToGroup(Player* player, Group* group, bool switchLe
     {
         for (BoundInstancesMap::iterator itr = player->m_boundInstances[i].begin(); itr != player->m_boundInstances[i].end();)
         {
-            group->BindToInstance(itr->second.save, itr->second.perm, false);
+            // Keystone challenge binds are ephemeral. Group conversion must
+            // preserve them in memory without recreating database lockout rows.
+            bool const keystoneBind = itr->second.save &&
+                sMapMgr->FindMap(itr->second.save->GetMapId(), itr->second.save->GetInstanceId()) &&
+                ((InstanceMap*)sMapMgr->FindMap(
+                    itr->second.save->GetMapId(), itr->second.save->GetInstanceId()))->GetInstanceScript() &&
+                ((InstanceMap*)sMapMgr->FindMap(
+                    itr->second.save->GetMapId(), itr->second.save->GetInstanceId()))->GetInstanceScript()->ShouldSuppressInstanceSave();
+
+            group->BindToInstance(itr->second.save, itr->second.perm, keystoneBind);
             // permanent binds are not removed
             if (switchLeader && !itr->second.perm)
             {
-                // increments itr in call
-                player->UnbindInstance(itr, Difficulty(i), false);
+                // increments itr in call; skip the database delete for
+                // Keystone binds because their temporary rows were removed.
+                player->UnbindInstance(itr, Difficulty(i), keystoneBind);
             }
             else
                 ++itr;
