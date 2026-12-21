@@ -64,6 +64,7 @@ public:
 
         void Initialize()
         {
+            SetBossNumber(ENCOUNTERS);
             uiLadyNazjar = 0;
             uiCommanderUlthok = 0;
             uiErunakStonespeaker = 0;
@@ -251,18 +252,23 @@ public:
             {
                 case DATA_LADY_NAZJAR_EVENT:
                     uiEncounter[0] = data;
+                    if (data <= SPECIAL) SetBossState(0, EncounterState(data));
                     break;
                 case DATA_COMMANDER_ULTHOK_EVENT:
                     uiEncounter[1] = data;
+                    if (data <= SPECIAL) SetBossState(1, EncounterState(data));
                     break;
                 case DATA_ERUNAK_STONESPEAKER_EVENT:
                     uiEncounter[2] = data;
+                    if (data <= SPECIAL) SetBossState(2, EncounterState(data));
                     break;
                 case DATA_MINDBENDER_GHURSHA_EVENT:
                     uiEncounter[3] = data;
+                    if (data <= SPECIAL) SetBossState(3, EncounterState(data));
                     break;
                 case DATA_OZUMAT_EVENT:
                     uiEncounter[4] = data;
+                    if (data <= SPECIAL) SetBossState(4, EncounterState(data));
                     if (data == DONE)
                         if (Creature* neptulon =  instance->GetCreature(uiNeptulon))
                         {
@@ -350,8 +356,12 @@ public:
                 gauntletState = (data5 == DONE || data0 == DONE) ? uint32(DONE) : uint32(NOT_STARTED);
 
                 for (uint8 i=0; i<ENCOUNTERS; ++i)
+                {
                     if (uiEncounter[i] == IN_PROGRESS)
                         uiEncounter[i] = NOT_STARTED;
+                    if (uiEncounter[i] <= SPECIAL)
+                        SetBossState(i, EncounterState(uiEncounter[i]));
+                }
             }
             else OUT_LOAD_INST_DATA_FAIL;
 
