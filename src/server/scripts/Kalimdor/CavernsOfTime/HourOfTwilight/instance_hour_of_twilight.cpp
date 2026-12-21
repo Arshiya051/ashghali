@@ -53,6 +53,7 @@ public:
 
         void Initialize()
         {
+            SetBossNumber(MAX_ENCOUNTER);
             uiAsira = 0;
             uiArcurion = 0;
             uiArchbishop = 0;
@@ -137,6 +138,8 @@ public:
                 case DATA_ASIRA_EVENT:
                 case DATA_ARCHBISHOP_EVENT:
                     uiEncounter[type] = data;
+                    if (data <= SPECIAL)
+                        SetBossState(type, EncounterState(data));
                     if (data == DONE)
                     {
                         // advance the escort stage (never backwards) so Thrall offers the next leg
@@ -224,8 +227,12 @@ public:
                 else if (uiEncounter[DATA_ARCURION_EVENT] == DONE && uiEscortStage < ESCORT_ARCURION_DONE) uiEscortStage = ESCORT_ARCURION_DONE;
 
                 for (uint8 i = 0; i < MAX_ENCOUNTER; ++i)
+                {
                     if (uiEncounter[i] == IN_PROGRESS)
                         uiEncounter[i] = NOT_STARTED;
+                    if (uiEncounter[i] <= SPECIAL)
+                        SetBossState(i, EncounterState(uiEncounter[i]));
+                }
             }
             else
                 OUT_LOAD_INST_DATA_FAIL;
