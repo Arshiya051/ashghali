@@ -200,7 +200,7 @@ SELECT
 FROM `creature_text` AS src
 WHERE src.`entry` = 42188;
 
-INSERT INTO `creature_text`
+INSERT IGNORE INTO `creature_text`
 (`entry`, `groupid`, `id`, `text`, `type`, `language`, `probability`,
  `emote`, `duration`, `sound`, `comment`)
 SELECT
