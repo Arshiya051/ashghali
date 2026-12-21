@@ -23,7 +23,7 @@ START TRANSACTION;
 SELECT Id, Title, Method, Flags, PrevQuestId, NextQuestId, NextQuestIdChain,
        SourceItemId, RequiredNpcOrGo1, RequiredNpcOrGoCount1
 FROM quest_template
-WHERE Id IN (310, 311, 403);
+WHERE Id IN (308, 310, 311, 403);
 
 SELECT entry, name, type, displayId, flags, size
 FROM gameobject_template
@@ -64,7 +64,7 @@ WHERE EXISTS (SELECT 1 FROM gameobject_template WHERE entry = 270)
 -- QUEST_FLAGS_UNAVAILABLE = 0x4000. Bitwise OR preserves all other quest flags.
 UPDATE quest_template
 SET Flags = (Flags | 16384)
-WHERE Id IN (236, 256, 312, 325, 397, 403, 415)
+WHERE Id IN (236, 256, 308, 312, 325, 397, 403, 415)
   AND (Flags & 16384) = 0;
 
 -- Verification.
