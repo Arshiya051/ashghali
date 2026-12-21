@@ -19386,12 +19386,18 @@ void Player::ConvertInstancesToGroup(Player* player, Group* group, bool switchLe
         {
             // Keystone challenge binds are ephemeral. Group conversion must
             // preserve them in memory without recreating database lockout rows.
-            bool const keystoneBind = itr->second.save &&
-                sMapMgr->FindMap(itr->second.save->GetMapId(), itr->second.save->GetInstanceId()) &&
-                ((InstanceMap*)sMapMgr->FindMap(
-                    itr->second.save->GetMapId(), itr->second.save->GetInstanceId()))->GetInstanceScript() &&
-                ((InstanceMap*)sMapMgr->FindMap(
-                    itr->second.save->GetMapId(), itr->second.save->GetInstanceId()))->GetInstanceScript()->ShouldSuppressInstanceSave();
+            bool keystoneBind = false;
+            if (itr->second.save)
+            {
+                Map* bindMap = sMapMgr->FindMap(
+                    itr->second.save->GetMapId(), itr->second.save->GetInstanceId());
+                if (bindMap && bindMap->IsDungeon())
+                {
+                    InstanceScript* bindScript = ((InstanceMap*)bindMap)->GetInstanceScript();
+                    if (bindScript)
+                        keystoneBind = bindScript->ShouldSuppressInstanceSave();
+                }
+            }
 
             group->BindToInstance(itr->second.save, itr->second.perm, keystoneBind);
             // permanent binds are not removed
