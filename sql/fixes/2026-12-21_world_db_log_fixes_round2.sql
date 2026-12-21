@@ -275,8 +275,20 @@ FROM `creature`
 WHERE `id` IN (2713,25324,26841,34867,37216,53115)
   AND `MovementType` = 2;
 
-SELECT 'missing Freywinn/Sarannis dialogue groups' AS check_name,
-       `entry`, `groupid`
-FROM `creature_text`
-WHERE (`entry` = 17975 AND `groupid` NOT IN (0,1,2,3,4,5))
-   OR (`entry` = 17976 AND `groupid` NOT IN (0,1,2,3,4,5,6));
+SELECT 'missing Freywinn group' AS check_name, expected.`groupid`
+FROM (
+    SELECT 0 AS `groupid` UNION ALL SELECT 1 UNION ALL SELECT 2
+    UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5
+) AS expected
+LEFT JOIN `creature_text` AS actual
+  ON actual.`entry` = 17975 AND actual.`groupid` = expected.`groupid`
+WHERE actual.`entry` IS NULL
+UNION ALL
+SELECT 'missing Sarannis group', expected.`groupid`
+FROM (
+    SELECT 0 AS `groupid` UNION ALL SELECT 1 UNION ALL SELECT 2
+    UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
+) AS expected
+LEFT JOIN `creature_text` AS actual
+  ON actual.`entry` = 17976 AND actual.`groupid` = expected.`groupid`
+WHERE actual.`entry` IS NULL;
