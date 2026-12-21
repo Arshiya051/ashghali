@@ -116,7 +116,7 @@ namespace
         if (!keyItem)
         {
             for (uint32 candidate = KEYSTONE_FIRST_CATALOG_ITEM_ENTRY;
-                candidate < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 57 && !keyItem; ++candidate)
+                candidate < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + KEYSTONE_CATALOG_ITEM_COUNT && !keyItem; ++candidate)
                 if (player->GetItemCount(candidate, true))
                     keyItem = player->GetItemByEntry(candidate);
 
@@ -242,7 +242,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     KeystoneDebugLog("controller", "Start requested map=%u instance=%u difficulty=%u mask=%u level=%u owner=%u item=%u members=%u frozen=%u", mapId, instanceId, difficulty, difficultyMask, keystoneLevel, keyOwnerGuid, keyItemGuid, uint32(roster.GetMemberCount()), roster.IsFrozen() ? 1 : 0);
 
     if (_started || _state.GetStatus() != KEYSTONE_RUN_IDLE ||
-        (mapId != KEYSTONE_MAP_BLACKROCK_CAVERNS && mapId != KEYSTONE_MAP_STONECORE && mapId != KEYSTONE_MAP_VORTEX_PINNACLE) ||
+        !KeystoneIsSupportedDungeon(mapId) ||
         !roster.IsFrozen() || roster.GetMemberCount() != KeystoneRunRoster::MAX_MEMBERS)
         {
 
@@ -877,7 +877,7 @@ bool KeystoneRunController::TryComplete()
     {
         QueryResult nextDungeon = CharacterDatabase.PQuery(
             "SELECT map_id FROM keystone_dungeon_config "
-            "WHERE enabled = 1 AND map_id IN (645, 725, 657) "
+            "WHERE enabled = 1 AND map_id IN (645, 725, 657, 33, 36, 568, 643, 644, 670, 755, 859, 938, 939, 940) "
             "AND map_id <> %u "
             "ORDER BY RAND() LIMIT 1",
             uint32(currentMapId));
