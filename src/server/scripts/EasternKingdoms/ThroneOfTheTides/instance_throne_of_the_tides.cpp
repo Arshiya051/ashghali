@@ -252,23 +252,23 @@ public:
             {
                 case DATA_LADY_NAZJAR_EVENT:
                     uiEncounter[0] = data;
-                    if (data <= SPECIAL) SetBossState(0, EncounterState(data));
+                    if (data <= SPECIAL) { if (GetBossState(0) == TO_BE_DECIDED) SetBossState(0, NOT_STARTED); SetBossState(0, EncounterState(data)); }
                     break;
                 case DATA_COMMANDER_ULTHOK_EVENT:
                     uiEncounter[1] = data;
-                    if (data <= SPECIAL) SetBossState(1, EncounterState(data));
+                    if (data <= SPECIAL) { if (GetBossState(1) == TO_BE_DECIDED) SetBossState(1, NOT_STARTED); SetBossState(1, EncounterState(data)); }
                     break;
                 case DATA_ERUNAK_STONESPEAKER_EVENT:
                     uiEncounter[2] = data;
-                    if (data <= SPECIAL) SetBossState(2, EncounterState(data));
+                    if (data <= SPECIAL) { if (GetBossState(2) == TO_BE_DECIDED) SetBossState(2, NOT_STARTED); SetBossState(2, EncounterState(data)); }
                     break;
                 case DATA_MINDBENDER_GHURSHA_EVENT:
                     uiEncounter[3] = data;
-                    if (data <= SPECIAL) SetBossState(3, EncounterState(data));
+                    if (data <= SPECIAL) { if (GetBossState(3) == TO_BE_DECIDED) SetBossState(3, NOT_STARTED); SetBossState(3, EncounterState(data)); }
                     break;
                 case DATA_OZUMAT_EVENT:
                     uiEncounter[4] = data;
-                    if (data <= SPECIAL) SetBossState(4, EncounterState(data));
+                    if (data <= SPECIAL) { if (GetBossState(4) == TO_BE_DECIDED) SetBossState(4, NOT_STARTED); SetBossState(4, EncounterState(data)); }
                     if (data == DONE)
                         if (Creature* neptulon =  instance->GetCreature(uiNeptulon))
                         {
