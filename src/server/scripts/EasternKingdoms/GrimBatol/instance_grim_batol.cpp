@@ -55,6 +55,7 @@ public:
 
         void Initialize()
         {
+            SetBossNumber(ENCOUNTERS);
             GeneralUmbriss = 0;
             ForgemasterThrongus = 0;
             DrahgaShadowburner = 0;
@@ -115,15 +116,19 @@ public:
             {
                 case DATA_GENERAL_UMBRISS_EVENT:
                     Encounter[0] = data;
+                    if (data <= SPECIAL) SetBossState(0, EncounterState(data));
                     break;
                 case DATA_FORGEMASTER_THRONGUS_EVENT:
                     Encounter[1] = data;
+                    if (data <= SPECIAL) SetBossState(1, EncounterState(data));
                     break;
                 case DATA_DRAHGA_SHADOWBURNER_EVENT:
                     Encounter[2] = data;
+                    if (data <= SPECIAL) SetBossState(2, EncounterState(data));
                     break;
                 case DATA_ERUDAX_EVENT:
                     Encounter[3] = data;
+                    if (data <= SPECIAL) SetBossState(3, EncounterState(data));
                     break;
             }
 
@@ -183,9 +188,13 @@ public:
                 Encounter[2] = data2;
                 Encounter[3] = data3;
 
-                for (uint8 i=0; i < ENCOUNTERS; ++i)
+                for (uint8 i = 0; i < ENCOUNTERS; ++i)
+                {
                     if (Encounter[i] == IN_PROGRESS)
                         Encounter[i] = NOT_STARTED;
+                    if (Encounter[i] <= SPECIAL)
+                        SetBossState(i, EncounterState(Encounter[i]));
+                }
             }
             else OUT_LOAD_INST_DATA_FAIL;
 
