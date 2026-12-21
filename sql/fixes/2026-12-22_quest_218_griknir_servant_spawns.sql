@@ -4,8 +4,8 @@
 -- IMPORTANT VERSION CHECK:
 -- * Quest 218 (Ice and Fire) is the Coldridge Valley starter quest.
 -- * In the 4.3.4-era world data, its "Grik'nir's Servant" objective is represented by
---   Frostmane Novice entry 946. The 14 existing Frostmane Novice spawns in Coldridge
---   Valley are already valid and have the correct legacy client models (27492/27493).
+--   Frostmane Novice entry 946. The 13 existing Frostmane Novice spawns in the Coldridge Valley
+--   (plus one in the adjacent Dun Morogh area) are already valid and have the correct legacy client models (27492/27493).
 -- * Entry 37514 ("Grik'nir's Servant") is a later-added entry (4.4.0 data) and is not
 --   appropriate to spawn for a 4.3.4.15595 client. Its template values (level 1, faction 35,
 --   npcflag 3) also identify it as a quest/NPC template rather than the hostile level-4 mobs.
@@ -44,7 +44,7 @@ WHERE Id = 218
   AND RequiredNpcOrGoCount2 = 10
   AND EXISTS (SELECT 1 FROM creature_template WHERE entry = 946)
   AND (SELECT COUNT(*) FROM creature
-       WHERE id = 946 AND map = 0 AND zone = 1 AND area = 132) = 14;
+       WHERE id = 946 AND map = 0 AND zone = 1 AND area = 132) = 13;
 
 -- Verification.
 SELECT Id, Title, RequiredNpcOrGo2, RequiredNpcOrGoCount2
