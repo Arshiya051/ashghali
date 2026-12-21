@@ -285,6 +285,9 @@ class instance_firelands: public InstanceMapScript
                             break;
                         case NPC_MAJORDOMUS:
                             uiMajordomus = creature->GetGUID();
+                            // Apply the four retail Cataclysm health values even when the
+                            // Majordomo boss script does not call FirelandsApplyBossHealth().
+                            FirelandsApplyBossHealth(creature);
                             break;
                         case NPC_RAGNAROS_CATA:
                             uiRagnarosCata = creature->GetGUID();

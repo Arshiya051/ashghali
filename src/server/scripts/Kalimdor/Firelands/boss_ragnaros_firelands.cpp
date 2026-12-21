@@ -444,6 +444,35 @@ class boss_ragnaros_firelands: public CreatureScript
 
                 void JustDied(Unit * /*victim*/)
                 {
+                    // Stop every scheduled ability before ending the encounter. In particular,
+                    // the heroic support NPCs can otherwise leave their child summons active.
+                    events.Reset();
+                    summons.DespawnAll();
+
+                    // Clear encounter-specific effects and force every player out of combat.
+                    // Some Firelands support NPCs are independent summons and can otherwise
+                    // keep a hostile reference alive after Ragnaros has died.
+                    Map::PlayerList const& players = me->GetMap()->GetPlayers();
+                    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+                    {
+                        Player* player = itr->getSource();
+                        if (!player)
+                            continue;
+
+                        player->RemoveAurasDueToSpell(SPELL_ENTRAPPING);
+                        player->RemoveAurasDueToSpell(SPELL_VISUAL_ROOTS);
+                        player->RemoveAurasDueToSpell(SPELL_VISUAL_BREATH);
+                        player->RemoveAurasDueToSpell(SPELL_SUPERHEATED);
+                        player->RemoveAurasDueToSpell(SPELL_PROTECT_SUPERHEAT);
+                        player->RemoveAurasDueToSpell(SPELL_DELUGE);
+
+                        player->CombatStop(true);
+                        player->getHostileRefManager().deleteReferences();
+                    }
+
+                    me->CombatStop(true);
+                    me->getHostileRefManager().deleteReferences();
+
                     if (IsHeroic())
                         Talk(SAY_DEATH_H);
 					
@@ -1997,6 +2026,12 @@ class npc_entrapping_roots: public CreatureScript
 
                 void UpdateAI(const uint32 uiDiff)
                 {
+                    if (!instance || instance->GetData(DATA_RAGNAROS) != IN_PROGRESS)
+                    {
+                        me->DespawnOrUnsummon();
+                        return;
+                    }
+
                     if (searchragnaros <= uiDiff)
                     {
                         if (Creature* Ragnaros = me->FindNearestCreature(NPC_RAGNAROS_CATA, 10.0f, true)) //remember NPC_RAGNAROS_FIRELANDS = 52409
@@ -2041,6 +2076,12 @@ class npc_cloudburst: public CreatureScript
 
                 void UpdateAI(const uint32 /*uiDiff*/)
                 {
+                    if (!instance || instance->GetData(DATA_RAGNAROS) != IN_PROGRESS)
+                    {
+                        me->DespawnOrUnsummon();
+                        return;
+                    }
+
                     // 1 player (10 man) / 3 players (25 man) can pick up Deluge from the cloud
                     uint8 maxPlayers = RAID_MODE<uint8>(1, 3, 1, 3);
                     if (Player* player = me->FindNearestPlayer(6.0f, true))
@@ -2083,6 +2124,12 @@ class npc_breathoffrost: public CreatureScript
 
                 void UpdateAI(const uint32 uiDiff)
                 {
+                    if (!instance || instance->GetData(DATA_RAGNAROS) != IN_PROGRESS)
+                    {
+                        me->DespawnOrUnsummon();
+                        return;
+                    }
+
                     if (Player* player = me->FindNearestPlayer(6.0f, true))
                         if (player->IsWithinDistInMap(me, 6.0f))
                         {
@@ -2137,6 +2184,12 @@ class npc_malfurion: public CreatureScript
 
                 void UpdateAI(const uint32 uiDiff)
                 {
+                    if (!instance || instance->GetData(DATA_RAGNAROS) != IN_PROGRESS)
+                    {
+                        me->DespawnOrUnsummon();
+                        return;
+                    }
+
                     if (m_uiCloudTimer <= uiDiff)
                     {
                         if (Unit* that = me->FindNearestPlayer(60.0f))
@@ -2190,6 +2243,12 @@ class npc_cenarius: public CreatureScript
 
                 void UpdateAI(const uint32 uiDiff)
                 {
+                    if (!instance || instance->GetData(DATA_RAGNAROS) != IN_PROGRESS)
+                    {
+                        me->DespawnOrUnsummon();
+                        return;
+                    }
+
                     if (m_uiFrostyTimer <= uiDiff)
                     {
                         if (Unit* that = me->FindNearestPlayer(60.0f)) //why like this? Because fuck knows how blizz did it, and it's already a 1700 word script. If you correct this shit and go "Fuck this guy for not doing it properly." suck the shit out of my ass cause you are already full of it.
@@ -2304,6 +2363,12 @@ class npc_hamuul: public CreatureScript
 
                 void UpdateAI(const uint32 uiDiff)
                 {
+                    if (!instance || instance->GetData(DATA_RAGNAROS) != IN_PROGRESS)
+                    {
+                        me->DespawnOrUnsummon();
+                        return;
+                    }
+
                     if (m_uiRootTimer <= uiDiff)
                     {
                         if (Unit* that = me->FindNearestPlayer(60.0f))

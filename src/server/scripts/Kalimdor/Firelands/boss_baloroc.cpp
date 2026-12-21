@@ -229,6 +229,8 @@ public:
 			activeBlade = BLADE_NONE;
 			Talk(SAY_DEATH);
 			summons.DespawnAll();
+			RemoveBladeAuras();
+			me->RemoveAurasDueToSpell(SPELL_INCENDIARY_SOUL);
 			CleanupPlayers();
 
 			if (instance)
@@ -556,11 +558,12 @@ public:
 
 	struct npc_shard_of_tormentAI : public ScriptedAI
 	{
-		npc_shard_of_tormentAI(Creature* creature) : ScriptedAI(creature), _targetGuid(0)
+		npc_shard_of_tormentAI(Creature* creature) : ScriptedAI(creature), instance(creature->GetInstanceScript()), _targetGuid(0)
 		{
 			creature->SetReactState(REACT_PASSIVE);
 		}
 
+		InstanceScript* instance;
 		EventMap events;
 		uint64 _targetGuid;
 
@@ -593,6 +596,20 @@ public:
 
 		void UpdateAI(const uint32 diff)
 		{
+			// Shards are created by a spell and are not necessarily in the boss SummonList.
+			// Explicitly stop them when Baleroc dies or the encounter is reset.
+			if (!instance || instance->GetData(DATA_BALOROC) != IN_PROGRESS)
+			{
+				if (_targetGuid)
+					if (Unit* target = ObjectAccessor::GetUnit(*me, _targetGuid))
+						RemoveTormentAuras(target);
+
+				_targetGuid = 0;
+				events.Reset();
+					me->DespawnOrUnsummon();
+					return;
+			}
+
 			events.Update(diff);
 
 			while (uint32 eventId = events.ExecuteEvent())
