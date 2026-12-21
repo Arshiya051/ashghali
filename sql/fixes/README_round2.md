@@ -5,6 +5,10 @@
 **Migration:** `2026-12-21_world_db_log_fixes_round2.sql`  
 **Run order:** after `2026-12-21_world_db_log_fixes.sql`
 
+## Scope of the log review
+
+The latest captured startup block (2026-12-21 17:12:26 through 17:14:02) contains 430 log lines and 65 distinct normalized messages. The log file is cumulative, so older warnings may describe a different database state from the current `w1` dump.
+
 ## Additional fixes included
 
 1. **Difficulty-only creature templates:** clear ignored `AIName` / `ScriptName` from linked difficulty variants that have no direct creature spawn. 2,137 affected template rows were verified in the dump; the base template remains the source of AI.
@@ -56,7 +60,7 @@ The current log reports these blockers:
 - Reward spells missing from SpellStore: 13820 (quest 1661), 1413 (7603), 34768 (9712), 23215 (7647), 17044 (8869), 28300 (9168), 34766 (9737), and 12821 (3581). Quest 28720 also references missing display spell 92107.
 - Spell 12821 also attempts to teach invalid spell 12566.
 
-These need matching 4.3.4 item/gameobject/spell/CharTitles data or deliberate quest redesign. Clearing the fields would make some quests incomplete or remove intended rewards, so they were not changed.
+These need matching 4.3.4 item/gameobject/spell/CharTitles data or deliberate quest redesign. Clearing the fields would make some quests incomplete or remove intended rewards, so they were not changed. IDs 49461 and 72125 also appear as spell IDs in the upstream 4.3.4 update set, which is further evidence that those quest item fields may contain the wrong kind of ID rather than a recoverable missing item.
 
 ### 4. Missing dialogue still unresolved
 
@@ -76,6 +80,7 @@ The known base dialogue was copied where a matching base group exists; no dialog
 - **Duplicate mail ID 4645:** this is a character-database/mail-ID generation issue, not a `world1` table issue. It needs inspection of the live `characters1.mail` table and the core's mail ID allocator.
 - **Other historical waypoint GUIDs:** some logged spawns (for example Channel Target, Defiled Earth Rager, Amani'shi Savage/Scout, and Conflagration) are not present in the current `sql/w1/obj_creature.sql` snapshot. They cannot be safely changed here; the log may be from an older/different live database.
 - **Grouped condition warning:** the SourceGroup 17862 warning is associated with the invalid loot condition removed in pass one. If it remains after both migrations, inspect the fresh log and remaining conditions for that source group.
+- **Historical loot/vendor messages:** the log says creature loot entry 53680 is missing, but the current `w1` dump contains both creature template 53680 (Blazing Broodmother) and its loot rows. The current `npc_vendor` rows also all point to existing creature templates. These appear to be stale messages from an earlier database state, so no destructive cleanup was made.
 - **Registered scripts without DB assignments:** messages such as `Script named 'npc_slipstream_raid' does not have a script name assigned in database` mean the core registered a script that currently has no database binding. They are not missing SQL records and are not runtime DB failures.
 
 ## Apply and verify
