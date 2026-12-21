@@ -6,8 +6,8 @@ those snapshot dumps as migrations**.
 
 ## Required order
 
-1. Apply the core Keystone character-database migrations in
-   `sql/keystone/characters/` in numeric order.
+1. Apply the core Keystone character-database migrations `001` through `010`
+   in `sql/keystone/characters/` in numeric order.
 2. Apply `keystone_all_cata_dungeon_items.sql` from this directory. It creates
    the 14-dungeon, +2..+20 item catalogue and inserts missing dungeon config
    rows as disabled. Existing item/config rows are preserved.
