@@ -866,17 +866,21 @@ bool KeystoneRunController::TryComplete()
     _keystoneLevel = resultLevel;
     _depleted = !inTime;
 
-    // A timed completion rerolls the next destination only from dungeons
-    // that are currently enabled in the Character DB. This prevents a key
-    // from pointing to a dungeon whose live spawn audit has not passed yet.
-    uint16 nextMapId = _instance && _instance->instance
+    // Every completed run (timed or overtime) rolls the next destination
+    // from enabled pilot dungeons only. Exclude the current map so the next
+    // Keystone always points to a different dungeon when another one is ready.
+    // If no other pilot dungeon is enabled, safely keep the current destination.
+    uint16 const currentMapId = _instance && _instance->instance
         ? uint16(_instance->instance->GetId()) : 0;
-    if (inTime)
+    uint16 nextMapId = currentMapId;
+    if (currentMapId)
     {
-        QueryResult nextDungeon = CharacterDatabase.Query(
+        QueryResult nextDungeon = CharacterDatabase.PQuery(
             "SELECT map_id FROM keystone_dungeon_config "
             "WHERE enabled = 1 AND map_id IN (645, 725, 657) "
-            "ORDER BY RAND() LIMIT 1");
+            "AND map_id <> %u "
+            "ORDER BY RAND() LIMIT 1",
+            uint32(currentMapId));
         if (nextDungeon)
             nextMapId = nextDungeon->Fetch()[0].GetUInt16();
     }
