@@ -3,15 +3,64 @@
 
 #include "Common.h"
 
-// Server-side Cataclysm 4.3.4 Keystone catalogue.
-// 1007000 is the legacy generic pilot key; new keys use one entry per map/level.
+// Cataclysm 4.3.4 five-player dungeon catalogue.
+// Keep the original three pilot ranges stable: existing item IDs must not
+// decode to a different dungeon after this catalogue is expanded.
 static uint32 const KEYSTONE_LEGACY_ITEM_ENTRY = 1007000;
 static uint32 const KEYSTONE_FIRST_CATALOG_ITEM_ENTRY = 1007001;
 static uint8 const KEYSTONE_LEVEL_MIN = 2;
 static uint8 const KEYSTONE_LEVEL_MAX = 20;
+static uint32 const KEYSTONE_LEVEL_COUNT = 19;
+static uint32 const KEYSTONE_SUPPORTED_DUNGEON_COUNT = 14;
+static uint32 const KEYSTONE_CATALOG_ITEM_COUNT =
+    KEYSTONE_LEVEL_COUNT * KEYSTONE_SUPPORTED_DUNGEON_COUNT;
+
+// Original pilot maps (645, 725, 657) retain offsets 0, 19 and 38.
+// Additional Cataclysm 5-player dungeons follow those ranges.
 static uint16 const KEYSTONE_MAP_BLACKROCK_CAVERNS = 645;
 static uint16 const KEYSTONE_MAP_STONECORE = 725;
 static uint16 const KEYSTONE_MAP_VORTEX_PINNACLE = 657;
+
+inline uint16 KeystoneGetSupportedMap(uint32 index)
+{
+    static uint16 const maps[KEYSTONE_SUPPORTED_DUNGEON_COUNT] =
+    {
+        645, // Blackrock Caverns
+        725, // The Stonecore
+        657, // The Vortex Pinnacle
+        33,  // Shadowfang Keep
+        36,  // The Deadmines
+        568, // Zul'Aman
+        643, // Throne of the Tides
+        644, // Halls of Origination
+        670, // Grim Batol
+        755, // Lost City of the Tol'vir
+        859, // Zul'Gurub
+        938, // End Time
+        939, // Well of Eternity
+        940  // Hour of Twilight
+    };
+
+    return index < KEYSTONE_SUPPORTED_DUNGEON_COUNT ? maps[index] : 0;
+}
+
+inline bool KeystoneGetDungeonOffset(uint16 mapId, uint32& offset)
+{
+    for (uint32 i = 0; i < KEYSTONE_SUPPORTED_DUNGEON_COUNT; ++i)
+        if (KeystoneGetSupportedMap(i) == mapId)
+        {
+            offset = i * KEYSTONE_LEVEL_COUNT;
+            return true;
+        }
+
+    return false;
+}
+
+inline bool KeystoneIsSupportedDungeon(uint16 mapId)
+{
+    uint32 offset = 0;
+    return KeystoneGetDungeonOffset(mapId, offset);
+}
 
 inline uint32 KeystoneGetItemEntry(uint16 mapId, uint8 level)
 {
@@ -19,44 +68,46 @@ inline uint32 KeystoneGetItemEntry(uint16 mapId, uint8 level)
         return 0;
 
     uint32 dungeonOffset = 0;
-    if (mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS)
-        dungeonOffset = 0;
-    else if (mapId == KEYSTONE_MAP_STONECORE)
-        dungeonOffset = 19;
-    else if (mapId == KEYSTONE_MAP_VORTEX_PINNACLE)
-        dungeonOffset = 38;
-    else
+    if (!KeystoneGetDungeonOffset(mapId, dungeonOffset))
         return 0;
 
-    return KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + dungeonOffset + uint32(level - KEYSTONE_LEVEL_MIN);
+    return KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + dungeonOffset +
+        uint32(level - KEYSTONE_LEVEL_MIN);
 }
 
 inline bool KeystoneDecodeItemEntry(uint32 entry, uint16& mapId, uint8& level)
 {
     if (entry < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY ||
-        entry >= KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 57)
+        entry >= KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + KEYSTONE_CATALOG_ITEM_COUNT)
         return false;
 
     uint32 const offset = entry - KEYSTONE_FIRST_CATALOG_ITEM_ENTRY;
-    if (offset < 19)
-        mapId = KEYSTONE_MAP_BLACKROCK_CAVERNS;
-    else if (offset < 38)
-        mapId = KEYSTONE_MAP_STONECORE;
-    else
-        mapId = KEYSTONE_MAP_VORTEX_PINNACLE;
-    level = uint8(KEYSTONE_LEVEL_MIN + (offset % 19));
-    return true;
+    uint32 const dungeonIndex = offset / KEYSTONE_LEVEL_COUNT;
+    mapId = KeystoneGetSupportedMap(dungeonIndex);
+    level = uint8(KEYSTONE_LEVEL_MIN + (offset % KEYSTONE_LEVEL_COUNT));
+    return mapId != 0;
 }
 
 inline char const* KeystoneGetDungeonName(uint16 mapId)
 {
-    if (mapId == KEYSTONE_MAP_BLACKROCK_CAVERNS)
-        return "Blackrock Caverns";
-    if (mapId == KEYSTONE_MAP_STONECORE)
-        return "The Stonecore";
-    if (mapId == KEYSTONE_MAP_VORTEX_PINNACLE)
-        return "The Vortex Pinnacle";
-    return "Unknown Dungeon";
+    switch (mapId)
+    {
+        case 645: return "Blackrock Caverns";
+        case 725: return "The Stonecore";
+        case 657: return "The Vortex Pinnacle";
+        case 33:  return "Shadowfang Keep";
+        case 36:  return "The Deadmines";
+        case 568: return "Zul'Aman";
+        case 643: return "Throne of the Tides";
+        case 644: return "Halls of Origination";
+        case 670: return "Grim Batol";
+        case 755: return "Lost City of the Tol'vir";
+        case 859: return "Zul'Gurub";
+        case 938: return "End Time";
+        case 939: return "Well of Eternity";
+        case 940: return "Hour of Twilight";
+        default:  return "Unknown Dungeon";
+    }
 }
 
 inline bool KeystoneIsCatalogItem(uint32 entry)
