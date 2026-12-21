@@ -343,15 +343,12 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _completionAttemptPending = false;
     _started = true;
 
-    // Players and groups receive temporary instance binds as soon as they
-    // enter a Heroic dungeon, before they can activate a Keystone item.
-    // Once the Keystone is successfully started, remove only those temporary
-    // binds for this dungeon. Never erase an existing permanent lockout.
-    // Permanent binding on boss death is separately suppressed by
-    // InstanceMap::PermBindAllPlayers while this controller is active.
+    // Keep temporary binds in memory while the challenge is running so the
+    // original group can route back into the same instance after a disconnect.
+    // Their database rows are removed, so they cannot become persistent
+    // Heroic lockouts. Existing permanent binds are never modified.
     if (_instance && _instance->instance)
     {
-        Group* unboundGroup = NULL;
         Difficulty const bindDifficulty = Difficulty(difficulty);
 
         for (uint8 memberIndex = 0; memberIndex < roster.GetMemberCount(); ++memberIndex)
@@ -367,33 +364,27 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
 
             InstancePlayerBind* playerBind =
                 member->GetBoundInstance(mapId, bindDifficulty);
-            if (playerBind && !playerBind->perm)
-            {
+            if (playerBind && !playerBind->perm &&
+                playerBind->save && playerBind->save->GetInstanceId() == instanceId)
                 KeystoneDebugLog("lockout",
-                    "Removing temporary player bind player=%u map=%u instance=%u",
+                    "Keeping ephemeral player route player=%u map=%u instance=%u",
                     memberGuid, mapId, instanceId);
-                member->UnbindInstance(mapId, bindDifficulty, false);
-            }
 
             Group* memberGroup = member->GetGroup();
-            if (memberGroup && memberGroup != unboundGroup)
+            if (memberGroup)
             {
                 InstanceGroupBind* groupBind =
                     memberGroup->GetBoundInstance(_instance->instance);
-                if (groupBind && !groupBind->perm)
-                {
+                if (groupBind && !groupBind->perm &&
+                    groupBind->save && groupBind->save->GetInstanceId() == instanceId)
                     KeystoneDebugLog("lockout",
-                        "Removing temporary group bind leader=%u map=%u instance=%u",
+                        "Keeping ephemeral group route leader=%u map=%u instance=%u",
                         GUID_LOPART(memberGroup->GetLeaderGUID()), mapId, instanceId);
-                    memberGroup->UnbindInstance(mapId, uint8(bindDifficulty), false);
-                }
-                unboundGroup = memberGroup;
             }
         }
 
-        // Remove any remaining temporary binds for this challenge instance.
-        // This also catches a roster member who disconnected between roster
-        // freeze and activation. Permanent binds are deliberately preserved.
+        // Remove only the database representation of temporary binds. The
+        // live Player/Group binds stay in memory until the run becomes terminal.
         CharacterDatabase.DirectPExecute(
             "DELETE FROM character_instance WHERE instance = %u AND permanent = 0",
             instanceId);
@@ -401,10 +392,8 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
             "DELETE FROM group_instance WHERE instance = %u AND permanent = 0",
             instanceId);
 
-        // The instance row is only a container for persistent dungeon progress.
-        // Delete it when no pre-existing permanent character/group lockout
-        // references it. This prevents a Keystone run from leaving a stale save
-        // while preserving any lockout that existed before activation.
+        // Delete the instance save row unless a permanent bind that existed
+        // before activation still references it.
         CharacterDatabase.DirectPExecute(
             "DELETE FROM instance WHERE id = %u "
             "AND NOT EXISTS (SELECT 1 FROM character_instance WHERE instance = %u) "
@@ -412,7 +401,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
             instanceId, instanceId, instanceId);
 
         KeystoneDebugLog("lockout",
-            "Keystone instance persistence cleanup completed map=%u instance=%u",
+            "Keystone transient persistence cleared; in-memory routing retained map=%u instance=%u",
             mapId, instanceId);
     }
 
@@ -425,6 +414,74 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     }
     KeystoneDebugLog("controller", "Start succeeded runId=%llu map=%u instance=%u level=%u", (unsigned long long)_runId, mapId, instanceId, keystoneLevel);
     return true;
+}
+
+void KeystoneRunController::ReleaseTemporaryInstanceBinds()
+{
+    if (!_instance || !_instance->instance)
+        return;
+
+    uint16 const mapId = uint16(_instance->instance->GetId());
+    uint32 const instanceId = _instance->instance->GetInstanceId();
+    Difficulty const bindDifficulty = Difficulty(_instance->instance->GetSpawnMode());
+    Group* releasedGroup = NULL;
+
+    for (uint8 memberIndex = 0; memberIndex < _roster.GetMemberCount(); ++memberIndex)
+    {
+        uint32 memberGuid = 0;
+        if (!_roster.GetMemberGuid(memberIndex, memberGuid))
+            continue;
+
+        Player* member = ObjectAccessor::FindPlayer(
+            MAKE_NEW_GUID(memberGuid, 0, HIGHGUID_PLAYER));
+        if (!member)
+            continue;
+
+        InstancePlayerBind* playerBind =
+            member->GetBoundInstance(mapId, bindDifficulty);
+        if (playerBind && !playerBind->perm && playerBind->save &&
+            playerBind->save->GetInstanceId() == instanceId)
+        {
+            KeystoneDebugLog("lockout",
+                "Releasing ephemeral player route player=%u map=%u instance=%u",
+                memberGuid, mapId, instanceId);
+            member->UnbindInstance(mapId, bindDifficulty, false);
+        }
+
+        Group* memberGroup = member->GetGroup();
+        if (memberGroup && memberGroup != releasedGroup)
+        {
+            InstanceGroupBind* groupBind =
+                memberGroup->GetBoundInstance(_instance->instance);
+            if (groupBind && !groupBind->perm && groupBind->save &&
+                groupBind->save->GetInstanceId() == instanceId)
+            {
+                KeystoneDebugLog("lockout",
+                    "Releasing ephemeral group route leader=%u map=%u instance=%u",
+                    GUID_LOPART(memberGroup->GetLeaderGUID()), mapId, instanceId);
+                memberGroup->UnbindInstance(mapId, uint8(bindDifficulty), false);
+            }
+            releasedGroup = memberGroup;
+        }
+    }
+
+    // Also remove temporary rows for roster members who are currently offline.
+    // Permanent binds and their instance records are intentionally preserved.
+    CharacterDatabase.DirectPExecute(
+        "DELETE FROM character_instance WHERE instance = %u AND permanent = 0",
+        instanceId);
+    CharacterDatabase.DirectPExecute(
+        "DELETE FROM group_instance WHERE instance = %u AND permanent = 0",
+        instanceId);
+    CharacterDatabase.DirectPExecute(
+        "DELETE FROM instance WHERE id = %u "
+        "AND NOT EXISTS (SELECT 1 FROM character_instance WHERE instance = %u) "
+        "AND NOT EXISTS (SELECT 1 FROM group_instance WHERE instance = %u)",
+        instanceId, instanceId, instanceId);
+
+    KeystoneDebugLog("lockout",
+        "Released temporary Keystone binds and instance save map=%u instance=%u",
+        mapId, instanceId);
 }
 
 bool KeystoneRunController::Update(uint32 diff)
