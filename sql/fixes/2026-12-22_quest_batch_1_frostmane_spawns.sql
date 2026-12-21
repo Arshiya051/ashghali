@@ -97,6 +97,17 @@ WHERE ct.entry = 1123
         AND ABS(c.position_y - 714.00) < 1.5
   );
 
+-- Quest 46: Bounty on Murlocs
+-- Required item 780 (Torn Murloc Fin), count 8.
+-- Both source creatures exist and are spawned in Elwynn:
+-- entry 46 = Murloc Forager (78 spawns), entry 732 = Murloc Lurker (53 spawns).
+-- Existing quest-item chances were -45 and -44. Raise only these two
+-- quest-specific loot rows to 75% as requested; do not alter other item sources.
+UPDATE creature_loot_template
+SET ChanceOrQuestChance = -75
+WHERE (entry = 46 AND item = 780)
+   OR (entry = 732 AND item = 780);
+
 -- Verification: this should return at least five rows for entry 1123.
 SELECT c.guid, c.id, c.map, c.zone, c.area,
        c.position_x, c.position_y, c.position_z, c.spawntimesecs
@@ -104,6 +115,16 @@ FROM creature c
 WHERE c.id = 1123 AND c.map = 0 AND c.zone = 1 AND c.area = 135
 ORDER BY c.guid;
 
+-- Verify the two targeted quest-item drop rates (both should be -75).
+SELECT entry, item, ChanceOrQuestChance
+FROM creature_loot_template
+WHERE item = 780 AND entry IN (46, 732)
+ORDER BY entry;
+
+-- Rollback for the targeted loot tuning:
+-- UPDATE creature_loot_template SET ChanceOrQuestChance = -45 WHERE entry = 46 AND item = 780;
+-- UPDATE creature_loot_template SET ChanceOrQuestChance = -44 WHERE entry = 732 AND item = 780;
+--
 -- Rollback (only the five exact positions introduced by this migration):
 -- DELETE FROM creature
 -- WHERE id = 1123 AND map = 0 AND zone = 1 AND area = 135
