@@ -2457,6 +2457,11 @@ bool InstanceMap::AddPlayerToMap(Player* player)
             if (!group || !group->isLFGGroup())
                 player->AddInstanceEnterTime(GetInstanceId(), time(NULL));
 
+            // A running or completed Keystone is not a persistent dungeon
+            // lockout. Do not recreate temporary player/group binds when a
+            // roster member reconnects to the same challenge instance.
+            if (!i_data || !i_data->ShouldSuppressInstanceSave())
+            {
             // get or create an instance save for the map
             InstanceSave* mapSave = sInstanceSaveMgr->GetInstanceSave(GetInstanceId());
             if (!mapSave)
@@ -2532,6 +2537,7 @@ bool InstanceMap::AddPlayerToMap(Player* player)
                         // cannot jump to a different instance without resetting it
                         ASSERT(playerBind->save == mapSave);
                 }
+            }
             }
         }
 
@@ -2667,7 +2673,7 @@ void InstanceMap::PermBindAllPlayers(Player* source)
 
     // Keystone instances are repeatable challenge runs, not normal Heroic
     // lockouts. Boss deaths must not permanently bind the party or its members.
-    if (i_data && i_data->ShouldSuppressKeystoneLoot())
+    if (i_data && i_data->ShouldSuppressInstanceSave())
         return;
 
     InstanceSave* save = sInstanceSaveMgr->GetInstanceSave(GetInstanceId());
