@@ -13,6 +13,7 @@ those snapshot dumps as migrations**.
    rows as disabled. Existing item/config rows are preserved.
 3. Apply the live-spawn objective files in this directory:
    - `keystone_shadowfang_keep_objectives.sql` (map 33)
+   - `keystone_deadmines_objectives.sql` (map 36; sparse boss-state IDs)
    - `keystone_zulaman_objectives.sql` (map 568)
    - `keystone_throne_of_the_tides_objectives.sql` (map 643)
    - `keystone_halls_of_origination_objectives.sql` (map 644)
@@ -41,7 +42,6 @@ remains disabled; rerun that map's objective file after the item catalogue.
 The following catalogue maps intentionally remain disabled until their own
 objective audit is complete:
 
-- Deadmines (36)
 - Zul'Gurub (859)
 - End Time (938) — requires an alternate-boss route mapping because only one
   of the Echo of Jaina/Baine/Sylvanas encounters is selected in a run.
