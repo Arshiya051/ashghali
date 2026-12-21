@@ -10,7 +10,19 @@ Database: `world1` (Cataclysm 4.3.4 schema)
 - The quest template contains **493 records** whose IDs fall in the 1–500 interval (the ID range is sparse; it is not 500 consecutive records).
 - The first pass checks relation integrity, objective templates/spawns, item references, POI presence and possible script/kill-credit substitutes. A missing direct spawn is not automatically an error: kill-credit templates and scripted summons must be resolved first.
 
-## Confirmed repair in this change
+## Confirmed repairs in this change
+
+### Quest 46 — Bounty on Murlocs (quest-item drop tuning)
+
+- Quest 46 is present as a normal quest in the Cataclysm database and has its creature giver/ender relations.
+- It requires **8** of item **780**, Torn Murloc Fin.
+- Item 780 exists in `item_template`.
+- Its two source creatures are present and spawned: entry 46 (Murloc Forager, 78 spawns) and entry 732 (Murloc Lurker, 53 spawns).
+- The current quest-specific loot chances were **45%** and **44%** (stored as negative quest-item chances).
+- This migration raises only those two rows to **75%**. It does not raise the drop chance for item 780 on unrelated creatures.
+
+Reference: https://www.wowhead.com/cata/quest=46/bounty-on-murlocs and https://www.wowhead.com/cata/item=780/torn-murloc-fin
+
 
 ### Quest 287 — Frostmane Hold
 
@@ -39,7 +51,7 @@ References:
 
 ## Loot-rate policy
 
-The requested 70% minimum is applied only after identifying the actual active quest source. A quest item may be provided by the quest, created by a script, obtained from a gameobject, or appear in unrelated loot tables. Raising every row for a shared item ID would incorrectly increase drops across unrelated creatures. No global loot-rate inflation is included in this first repair.
+The requested 70% minimum is applied only after identifying the actual active quest source. Quest 46 is the first verified example in this range and its two correct loot rows are raised to 75% in this PR. A quest item may be provided by the quest, created by a script, obtained from a gameobject, or appear in unrelated loot tables. Raising every row for a shared item ID would incorrectly increase drops across unrelated creatures. No global loot-rate inflation is included in this first repair.
 
 ## Not yet complete
 
