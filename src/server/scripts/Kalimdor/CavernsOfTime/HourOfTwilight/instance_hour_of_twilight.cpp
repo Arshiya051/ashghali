@@ -139,7 +139,11 @@ public:
                 case DATA_ARCHBISHOP_EVENT:
                     uiEncounter[type] = data;
                     if (data <= SPECIAL)
+                    {
+                        if (GetBossState(type) == TO_BE_DECIDED)
+                            SetBossState(type, NOT_STARTED);
                         SetBossState(type, EncounterState(data));
+                    }
                     if (data == DONE)
                     {
                         // advance the escort stage (never backwards) so Thrall offers the next leg
