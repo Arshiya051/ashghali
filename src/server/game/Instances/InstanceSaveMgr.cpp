@@ -23,6 +23,7 @@
 #include "GridStates.h"
 #include "CellImpl.h"
 #include "Map.h"
+#include "InstanceScript.h"
 #include "MapManager.h"
 #include "MapInstanced.h"
 #include "InstanceSaveMgr.h"
@@ -33,7 +34,6 @@
 #include "ObjectMgr.h"
 #include "World.h"
 #include "Group.h"
-#include "InstanceScript.h"
 
 uint16 InstanceSaveManager::ResetTimeDelay[] = {3600, 900, 300, 60};
 
@@ -189,6 +189,12 @@ void InstanceSave::SaveToDB()
         ASSERT(map->IsDungeon());
         if (InstanceScript* instanceScript = ((InstanceMap*)map)->GetInstanceScript())
         {
+            // Keystone instances are repeatable challenge runs. Once the key
+            // has started, never create/update a persistent instance save,
+            // even if another core path asks this InstanceSave to be stored.
+            if (instanceScript->ShouldSuppressInstanceSave())
+                return;
+
             data = instanceScript->GetSaveData();
             completedEncounters = instanceScript->GetCompletedEncounterMask();
         }

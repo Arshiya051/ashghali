@@ -49,6 +49,7 @@ public:
 
         void Initialize()
         {
+            SetBossNumber(ENCOUNTERS);
             GeneralHusamGUID     = 0;
             HighProphetBarimGUID = 0;
             LockmawGUID          = 0;
@@ -131,18 +132,23 @@ public:
             {
                 case DATA_GENERAL_HUSAM_EVENT:
                     uiEncounter[0] = data;
+                    if (data <= SPECIAL) { if (GetBossState(0) == TO_BE_DECIDED) SetBossState(0, NOT_STARTED); SetBossState(0, EncounterState(data)); }
                     break;
                 case DATA_HIGH_PROPHET_BARIM_EVENT:
                     uiEncounter[1] = data;
+                    if (data <= SPECIAL) { if (GetBossState(1) == TO_BE_DECIDED) SetBossState(1, NOT_STARTED); SetBossState(1, EncounterState(data)); }
                     break;
                 case DATA_LOCKMAW_EVENT:
                     uiEncounter[2] = data;
+                    if (data <= SPECIAL) { if (GetBossState(2) == TO_BE_DECIDED) SetBossState(2, NOT_STARTED); SetBossState(2, EncounterState(data)); }
                     break;
                 case DATA_AUGH_EVENT:
                     uiEncounter[3] = data;
+                    if (data <= SPECIAL) { if (GetBossState(3) == TO_BE_DECIDED) SetBossState(3, NOT_STARTED); SetBossState(3, EncounterState(data)); }
                     break;
                 case DATA_SIAMAT_EVENT:
                     uiEncounter[4] = data;
+                    if (data <= SPECIAL) { if (GetBossState(4) == TO_BE_DECIDED) SetBossState(4, NOT_STARTED); SetBossState(4, EncounterState(data)); }
                     break;
             }
 
@@ -220,9 +226,13 @@ public:
                 uiEncounter[3] = data3;
                 uiEncounter[4] = data4;
 
-                for(uint8 i=0; i<ENCOUNTERS; ++i)
+                for (uint8 i = 0; i < ENCOUNTERS; ++i)
+                {
                     if (uiEncounter[i] == IN_PROGRESS)
                         uiEncounter[i] = NOT_STARTED;
+                    if (uiEncounter[i] <= SPECIAL)
+                        SetBossState(i, EncounterState(uiEncounter[i]));
+                }
             }
             else OUT_LOAD_INST_DATA_FAIL;
 

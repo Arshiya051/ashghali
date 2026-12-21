@@ -125,6 +125,7 @@ public:
         void JustDied(Unit* /*who*/)
         {
             Talk(SAY_DEATH);
+            _JustDied();
             instance->SendEncounterUnit(ENCOUNTER_FRAME_DISENGAGE, me);
             me->DespawnCreaturesInArea(NPC_LURKING_TEMPEST, 120.0f);
             me->DespawnCreaturesInArea(NPC_CYCLONE_SHIELD, 120.0f);

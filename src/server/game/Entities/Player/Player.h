@@ -2672,6 +2672,11 @@ class Player : public Unit, public GridObject<Player>
                 _instanceResetTimes.insert(InstanceTimeMap::value_type(instanceId, enterTime + HOUR));
         }
 
+        void RemoveInstanceEnterTime(uint32 instanceId)
+        {
+            _instanceResetTimes.erase(instanceId);
+        }
+
         // last used pet number (for BG's)
         uint32 GetLastPetNumber() const { return m_lastpetnumber; }
         void SetLastPetNumber(uint32 petnumber) { m_lastpetnumber = petnumber; }
