@@ -11,6 +11,7 @@
 #include "Group.h"
 #include "Map.h"
 #include "InstanceScript.h"
+#include "InstanceSaveMgr.h"
 #include "KeystoneRunRules.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
