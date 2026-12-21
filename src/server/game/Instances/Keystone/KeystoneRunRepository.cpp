@@ -179,8 +179,10 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
         }
     } while (bossResult->NextRow());
 
-    // Boss slots must be contiguous and zero-based because the progress
-    // primitive uses a compact slot range.
+    // Encounter IDs are supplied by each dungeon's InstanceScript and are
+    // not always contiguous (for example, Deadmines reserves ID 5 for a
+    // cannon timer and uses ID 6 for Vanessa). The controller maps the
+    // configured encounter IDs to compact progress slots.
     if (objectives.BossEntries.size() > 32)
     {
         KeystoneDebugLog("repository", "Objectives rejected: too many bosses map=%u count=%u", mapId, uint32(objectives.BossEntries.size()));
@@ -188,16 +190,6 @@ bool KeystoneRunRepository::LoadDungeonObjectives(uint16 mapId, uint8 difficulty
         objectives.BossCreatureEntries.clear();
         return false;
     }
-
-    for (uint8 bossSlot = 0; bossSlot < objectives.BossEntries.size(); ++bossSlot)
-        if (objectives.BossEntries.find(bossSlot) == objectives.BossEntries.end())
-        {
-            KeystoneDebugLog("repository", "Objectives rejected: non-contiguous boss slots map=%u missingSlot=%u count=%u",
-                mapId, bossSlot, uint32(objectives.BossEntries.size()));
-            objectives.BossEntries.clear();
-            objectives.BossCreatureEntries.clear();
-            return false;
-        }
 
     PreparedStatement* forceStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_KEYSTONE_FORCES);
     forceStmt->setUInt16(0, mapId);
