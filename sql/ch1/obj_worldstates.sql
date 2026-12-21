@@ -1,0 +1,84 @@
+/*
+SQLyog Ultimate v13.2.1 (64 bit)
+MySQL - 5.7.40 : Database - characters1
+*********************************************************************
+*/
+
+/*!40101 SET NAMES utf8 */;
+
+/*!40101 SET SQL_MODE=''*/;
+
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/`characters1` /*!40100 DEFAULT CHARACTER SET latin1 */;
+
+USE `characters1`;
+
+/*Table structure for table `worldstates` */
+
+DROP TABLE IF EXISTS `worldstates`;
+
+CREATE TABLE `worldstates` (
+  `entry` int(10) unsigned NOT NULL DEFAULT '0',
+  `value` int(10) unsigned NOT NULL DEFAULT '0',
+  `comment` tinytext,
+  PRIMARY KEY (`entry`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='Variable Saves';
+
+/*Data for the table `worldstates` */
+
+insert  into `worldstates`(`entry`,`value`,`comment`) values 
+(3698,4,NULL),
+(3699,4,NULL),
+(3700,7,NULL),
+(3701,7,NULL),
+(3702,7,NULL),
+(3703,7,NULL),
+(3704,7,NULL),
+(3705,7,NULL),
+(3706,7,NULL),
+(3711,4,NULL),
+(3712,4,NULL),
+(3713,4,NULL),
+(3714,4,NULL),
+(3749,4,NULL),
+(3750,4,NULL),
+(3751,4,NULL),
+(3752,4,NULL),
+(3753,4,NULL),
+(3754,4,NULL),
+(3755,4,NULL),
+(3756,4,NULL),
+(3757,4,NULL),
+(3758,4,NULL),
+(3759,4,NULL),
+(3760,4,NULL),
+(3761,4,NULL),
+(3762,4,NULL),
+(3763,4,NULL),
+(3764,4,NULL),
+(3765,4,NULL),
+(3766,4,NULL),
+(3767,4,NULL),
+(3768,4,NULL),
+(3769,4,NULL),
+(3770,4,NULL),
+(3771,4,NULL),
+(3772,4,NULL),
+(3773,4,NULL),
+(3781,3712714,NULL),
+(3801,0,NULL),
+(3802,1,NULL),
+(20001,1797906600,NULL),
+(20002,1798406842,NULL),
+(20003,1797906600,NULL),
+(20006,1797906600,NULL),
+(20007,1798749000,NULL),
+(20050,1798424999,NULL);
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;

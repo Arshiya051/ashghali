@@ -1,0 +1,84 @@
+/*
+SQLyog Ultimate v13.2.1 (64 bit)
+MySQL - 5.7.40 : Database - characters1
+*********************************************************************
+*/
+
+/*!40101 SET NAMES utf8 */;
+
+/*!40101 SET SQL_MODE=''*/;
+
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/`characters1` /*!40100 DEFAULT CHARACTER SET latin1 */;
+
+USE `characters1`;
+
+/*Table structure for table `pool_quest_save` */
+
+DROP TABLE IF EXISTS `pool_quest_save`;
+
+CREATE TABLE `pool_quest_save` (
+  `pool_id` int(10) unsigned NOT NULL DEFAULT '0',
+  `quest_id` int(10) unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`pool_id`,`quest_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+/*Data for the table `pool_quest_save` */
+
+insert  into `pool_quest_save`(`pool_id`,`quest_id`) values 
+(348,24635),
+(349,14105),
+(350,13905),
+(351,13917),
+(352,11380),
+(353,11668),
+(354,13424),
+(356,11386),
+(357,11500),
+(372,28063),
+(372,28130),
+(373,27949),
+(373,28046),
+(374,27973),
+(374,27991),
+(375,27971),
+(375,28050),
+(376,28685),
+(376,28721),
+(377,28683),
+(377,28684),
+(378,28698),
+(378,28700),
+(379,28692),
+(379,28693),
+(5662,13673),
+(5663,13763),
+(5664,13768),
+(5665,13773),
+(5666,13778),
+(5667,13785),
+(5668,13666),
+(5669,13600),
+(5670,13741),
+(5671,13747),
+(5672,13757),
+(5673,13754),
+(5674,13101),
+(5675,13112),
+(5676,13832),
+(5677,12958),
+(5678,24582),
+(50003,26233),
+(50004,26177),
+(50005,25162),
+(50006,25105),
+(50007,26556),
+(50008,26536);
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;

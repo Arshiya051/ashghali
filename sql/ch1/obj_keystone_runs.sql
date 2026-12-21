@@ -1,0 +1,68 @@
+/*
+SQLyog Ultimate v13.2.1 (64 bit)
+MySQL - 5.7.40 : Database - characters1
+*********************************************************************
+*/
+
+/*!40101 SET NAMES utf8 */;
+
+/*!40101 SET SQL_MODE=''*/;
+
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/`characters1` /*!40100 DEFAULT CHARACTER SET latin1 */;
+
+USE `characters1`;
+
+/*Table structure for table `keystone_runs` */
+
+DROP TABLE IF EXISTS `keystone_runs`;
+
+CREATE TABLE `keystone_runs` (
+  `run_id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `map_id` smallint(5) unsigned NOT NULL,
+  `instance_id` int(10) unsigned NOT NULL,
+  `difficulty` tinyint(3) unsigned NOT NULL,
+  `keystone_level` tinyint(3) unsigned NOT NULL,
+  `key_owner_guid` int(10) unsigned NOT NULL,
+  `key_item_guid` int(10) unsigned NOT NULL,
+  `state` varchar(16) NOT NULL DEFAULT 'COUNTDOWN',
+  `started_at` datetime DEFAULT NULL,
+  `finished_at` datetime DEFAULT NULL,
+  `time_limit_ms` int(10) unsigned NOT NULL,
+  `elapsed_ms` int(10) unsigned NOT NULL DEFAULT '0',
+  `forces_current` int(10) unsigned NOT NULL DEFAULT '0',
+  `forces_required` int(10) unsigned NOT NULL DEFAULT '10000',
+  `deaths` smallint(5) unsigned NOT NULL DEFAULT '0',
+  `result_level` tinyint(3) unsigned DEFAULT NULL,
+  `reward_claimed` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`run_id`),
+  KEY `idx_keystone_instance` (`map_id`,`instance_id`),
+  KEY `idx_keystone_runs_state_created` (`state`,`created_at`),
+  KEY `idx_keystone_run_key` (`key_owner_guid`,`key_item_guid`,`state`)
+) ENGINE=InnoDB AUTO_INCREMENT=102196883295830029 DEFAULT CHARSET=utf8mb4;
+
+/*Data for the table `keystone_runs` */
+
+insert  into `keystone_runs`(`run_id`,`map_id`,`instance_id`,`difficulty`,`keystone_level`,`key_owner_guid`,`key_item_guid`,`state`,`started_at`,`finished_at`,`time_limit_ms`,`elapsed_ms`,`forces_current`,`forces_required`,`deaths`,`result_level`,`reward_claimed`,`created_at`) values 
+(102196883295830016,725,8,1,2,229,9248389,'INTERRUPTED','2026-12-20 04:16:35','2026-12-20 04:30:54',1800000,857440,55,223,21,NULL,0,'2026-12-20 04:16:26'),
+(102196883295830017,725,18,1,2,2994,9264876,'COMPLETED','2026-12-20 04:37:52','2026-12-20 05:03:12',1800000,1520540,236,223,31,3,1,'2026-12-20 04:37:42'),
+(102196883295830018,725,34,1,2,229,9248389,'INTERRUPTED','2026-12-20 04:44:55','2026-12-20 04:46:12',1800000,75639,15,223,0,NULL,0,'2026-12-20 04:44:45'),
+(102196883295830019,725,4,1,2,229,9248389,'INTERRUPTED','2026-12-20 08:05:30','2026-12-20 08:10:55',1800000,324636,13,223,0,NULL,0,'2026-12-20 08:05:20'),
+(102196883295830020,725,6,1,2,229,9248389,'INTERRUPTED','2026-12-20 08:15:51','2026-12-20 08:20:00',1800000,247808,13,223,0,NULL,0,'2026-12-20 08:15:41'),
+(102196883295830021,725,2,1,2,151,9241944,'INTERRUPTED','2026-12-20 17:33:15','2026-12-20 17:33:27',1800000,12324,0,223,0,NULL,0,'2026-12-20 17:33:05'),
+(102196883295830022,725,1,1,2,151,9269930,'COMPLETED','2026-12-20 18:39:20','2026-12-20 18:52:09',1800000,768930,223,223,4,4,1,'2026-12-20 18:39:10'),
+(102196883295830023,725,2,1,4,151,9269930,'INTERRUPTED','2026-12-20 22:50:31','2026-12-20 22:54:49',1800000,258242,41,223,7,NULL,0,'2026-12-20 22:50:21'),
+(102196883295830024,725,5,1,4,151,9269930,'INTERRUPTED','2026-12-20 23:01:47','2026-12-20 23:13:46',1800000,718901,100,223,11,NULL,0,'2026-12-20 23:01:37'),
+(102196883295830025,725,6,1,4,151,9269930,'COMPLETED','2026-12-20 23:18:50','2026-12-20 23:21:41',1800000,171204,227,223,0,7,1,'2026-12-20 23:18:40'),
+(102196883295830026,645,4,1,2,92,9285145,'INTERRUPTED','2026-12-21 03:23:10','2026-12-21 03:37:50',1800000,880382,121,140,3,NULL,0,'2026-12-21 03:23:00'),
+(102196883295830027,645,6,1,7,151,9269930,'INTERRUPTED','2026-12-21 04:33:30','2026-12-21 04:44:06',1800000,635207,149,140,0,NULL,0,'2026-12-21 04:33:20'),
+(102196883295830028,725,2,1,2,6313,9289963,'COMPLETED','2026-12-21 04:46:35','2026-12-21 04:51:10',1800000,275700,261,223,0,5,1,'2026-12-21 04:46:25');
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
