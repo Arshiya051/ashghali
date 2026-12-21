@@ -390,6 +390,30 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
                 unboundGroup = memberGroup;
             }
         }
+
+        // Remove any remaining temporary binds for this challenge instance.
+        // This also catches a roster member who disconnected between roster
+        // freeze and activation. Permanent binds are deliberately preserved.
+        CharacterDatabase.DirectPExecute(
+            "DELETE FROM character_instance WHERE instance = %u AND permanent = 0",
+            instanceId);
+        CharacterDatabase.DirectPExecute(
+            "DELETE FROM group_instance WHERE instance = %u AND permanent = 0",
+            instanceId);
+
+        // The instance row is only a container for persistent dungeon progress.
+        // Delete it when no pre-existing permanent character/group lockout
+        // references it. This prevents a Keystone run from leaving a stale save
+        // while preserving any lockout that existed before activation.
+        CharacterDatabase.DirectPExecute(
+            "DELETE FROM instance WHERE id = %u "
+            "AND NOT EXISTS (SELECT 1 FROM character_instance WHERE instance = %u) "
+            "AND NOT EXISTS (SELECT 1 FROM group_instance WHERE instance = %u)",
+            instanceId, instanceId, instanceId);
+
+        KeystoneDebugLog("lockout",
+            "Keystone instance persistence cleanup completed map=%u instance=%u",
+            mapId, instanceId);
     }
 
     if (_instance && _instance->instance)
