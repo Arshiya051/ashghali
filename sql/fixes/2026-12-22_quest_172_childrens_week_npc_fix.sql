@@ -8,10 +8,16 @@
 -- * Cataclysm template 51989 has gossip menu 5848, but the only Children's Week event spawn
 --   (guid 117132) still uses legacy entry 14451.
 -- * SmartAI for the gossip option (cast spell 23125, Orcish Orphan Whistle) remains on 14451.
+-- * Event 10 (Children's Week) has an end_time in 2020, so this recurring annual event is
+--   expired in the current server date and its NPCs will not spawn until the end time is extended.
 --
 -- This migration reuses the existing event spawn and exact coordinates; no guessed spawn is added.
 
 -- Preflight.
+SELECT eventEntry, start_time, end_time, occurence, length, holiday, description
+FROM game_event
+WHERE eventEntry = 10;
+
 SELECT guid, id, map, zone, area, phaseMask, position_x, position_y, position_z
 FROM creature
 WHERE guid = 117132;
@@ -25,6 +31,12 @@ SELECT entryorguid, source_type, id, link, event_type, event_param1, event_param
 FROM smart_scripts
 WHERE entryorguid IN (14451, 51989)
 ORDER BY entryorguid, source_type, id, link;
+
+-- Extend the recurring Children's Week event; retain its existing annual occurrence and duration.
+UPDATE game_event
+SET end_time = '2035-12-31 21:00:00'
+WHERE eventEntry = 10
+  AND description LIKE 'Children''s Week%';
 
 -- Add the missing quest start relation to Cataclysm Orphan Matron Battlewail.
 INSERT IGNORE INTO creature_questrelation (id, quest)
@@ -61,6 +73,10 @@ WHERE guid = 117132
   AND id = 14451;
 
 -- Verification.
+SELECT eventEntry, start_time, end_time, occurence, length, holiday, description
+FROM game_event
+WHERE eventEntry = 10;
+
 SELECT id, quest
 FROM creature_questrelation
 WHERE id = 51989 AND quest = 172;
