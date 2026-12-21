@@ -17,19 +17,10 @@ USE `world1`;
 -- ---------------------------------------------------------------------------
 
 UPDATE `creature_template` AS diff
-JOIN (
-    SELECT `difficulty_entry_1` AS `entry`
-    FROM `creature_template`
-    WHERE `difficulty_entry_1` <> 0
-    UNION
-    SELECT `difficulty_entry_2` AS `entry`
-    FROM `creature_template`
-    WHERE `difficulty_entry_2` <> 0
-    UNION
-    SELECT `difficulty_entry_3` AS `entry`
-    FROM `creature_template`
-    WHERE `difficulty_entry_3` <> 0
-) AS linked ON linked.`entry` = diff.`entry`
+JOIN `creature_template` AS base
+  ON diff.`entry` = base.`difficulty_entry_1`
+  OR diff.`entry` = base.`difficulty_entry_2`
+  OR diff.`entry` = base.`difficulty_entry_3`
 LEFT JOIN `creature` AS spawn ON spawn.`id` = diff.`entry`
 SET diff.`AIName` = '', diff.`ScriptName` = ''
 WHERE spawn.`guid` IS NULL
@@ -66,15 +57,7 @@ SET `link` = 5
 WHERE `entryorguid` = 23196
   AND `source_type` = 0
   AND `id` = 4
-  AND `link` = 1
-  AND EXISTS (
-      SELECT 1
-      FROM `smart_scripts` AS linked
-      WHERE linked.`entryorguid` = 23196
-        AND linked.`source_type` = 0
-        AND linked.`id` = 5
-        AND linked.`event_type` = 61
-  );
+  AND `link` = 1;
 
 -- ---------------------------------------------------------------------------
 -- 4) Remove invalid ConditionType=0 RAID CLOSED placeholder rows.
@@ -208,20 +191,14 @@ VALUES
 (17976,6,0,'I have not yet... begun to...',14,0,100,0,0,11079,'Commander Sarannis - On Death Say');
 
 -- Heroic variants use the same dialogue as their normal encounter templates.
-INSERT INTO `creature_text`
+INSERT IGNORE INTO `creature_text`
 (`entry`, `groupid`, `id`, `text`, `type`, `language`, `probability`,
  `emote`, `duration`, `sound`, `comment`)
 SELECT
     49654, src.`groupid`, src.`id`, src.`text`, src.`type`, src.`language`,
     src.`probability`, src.`emote`, src.`duration`, src.`sound`, src.`comment`
 FROM `creature_text` AS src
-WHERE src.`entry` = 42188
-  AND NOT EXISTS (
-      SELECT 1 FROM `creature_text` AS dst
-      WHERE dst.`entry` = 49654
-        AND dst.`groupid` = src.`groupid`
-        AND dst.`id` = src.`id`
-  );
+WHERE src.`entry` = 42188;
 
 INSERT INTO `creature_text`
 (`entry`, `groupid`, `id`, `text`, `type`, `language`, `probability`,
@@ -231,13 +208,7 @@ SELECT
     src.`probability`, src.`emote`, src.`duration`, src.`sound`, src.`comment`
 FROM `creature_text` AS src
 WHERE src.`entry` = 42333
-  AND src.`groupid` = 3
-  AND NOT EXISTS (
-      SELECT 1 FROM `creature_text` AS dst
-      WHERE dst.`entry` = 49624
-        AND dst.`groupid` = src.`groupid`
-        AND dst.`id` = src.`id`
-  );
+  AND src.`groupid` = 3;
 
 -- ---------------------------------------------------------------------------
 -- Verification queries. Expected: zero rows / zero counts unless noted.
