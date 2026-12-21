@@ -116,19 +116,19 @@ public:
             {
                 case DATA_GENERAL_UMBRISS_EVENT:
                     Encounter[0] = data;
-                    if (data <= SPECIAL) SetBossState(0, EncounterState(data));
+                    if (data <= SPECIAL) { if (GetBossState(0) == TO_BE_DECIDED) SetBossState(0, NOT_STARTED); SetBossState(0, EncounterState(data)); }
                     break;
                 case DATA_FORGEMASTER_THRONGUS_EVENT:
                     Encounter[1] = data;
-                    if (data <= SPECIAL) SetBossState(1, EncounterState(data));
+                    if (data <= SPECIAL) { if (GetBossState(1) == TO_BE_DECIDED) SetBossState(1, NOT_STARTED); SetBossState(1, EncounterState(data)); }
                     break;
                 case DATA_DRAHGA_SHADOWBURNER_EVENT:
                     Encounter[2] = data;
-                    if (data <= SPECIAL) SetBossState(2, EncounterState(data));
+                    if (data <= SPECIAL) { if (GetBossState(2) == TO_BE_DECIDED) SetBossState(2, NOT_STARTED); SetBossState(2, EncounterState(data)); }
                     break;
                 case DATA_ERUDAX_EVENT:
                     Encounter[3] = data;
-                    if (data <= SPECIAL) SetBossState(3, EncounterState(data));
+                    if (data <= SPECIAL) { if (GetBossState(3) == TO_BE_DECIDED) SetBossState(3, NOT_STARTED); SetBossState(3, EncounterState(data)); }
                     break;
             }
 
