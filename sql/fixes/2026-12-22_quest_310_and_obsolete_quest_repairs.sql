@@ -8,7 +8,9 @@
 --    Marleth Barleybrew (creature 1375). The GO start relation for 311 was missing.
 -- 3) Quest 403 (Guarded Thunderbrew Barrel) is an obsolete hidden helper quest removed
 --    in Cataclysm; it should not be offered/recorded as an active quest.
--- 4) Quests 256, 397 and 415 are obsolete/unavailable in the Cataclysm 4.0.3a+ game version.
+-- 4) Quests 236, 256, 397 and 415 are obsolete/unavailable legacy records in the
+--    Cataclysm 4.3.4 catalog. Quest 236 is superseded by the active updated record 13197,
+--    which already has the correct Siege Master Stouthandle start/end relations.
 --    Hide these records using QUEST_FLAGS_UNAVAILABLE (0x4000), preserving their other flags.
 --
 -- No spawn coordinates or display IDs are changed.
@@ -60,7 +62,7 @@ WHERE EXISTS (SELECT 1 FROM gameobject_template WHERE entry = 270)
 -- QUEST_FLAGS_UNAVAILABLE = 0x4000. Bitwise OR preserves all other quest flags.
 UPDATE quest_template
 SET Flags = (Flags | 16384)
-WHERE Id IN (256, 397, 403, 415)
+WHERE Id IN (236, 256, 397, 403, 415)
   AND (Flags & 16384) = 0;
 
 -- Verification.
@@ -74,6 +76,6 @@ WHERE id = 270 AND quest = 311;
 
 SELECT Id, Title, Flags, (Flags & 16384) AS IsUnavailable
 FROM quest_template
-WHERE Id IN (256, 397, 403, 415);
+WHERE Id IN (236, 256, 397, 403, 415);
 
 COMMIT;
