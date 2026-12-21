@@ -92,7 +92,7 @@ bool InstanceScript::ShouldSuppressInstanceSave() const
 {
     // Once a Keystone is activated, boss progress is challenge-local and must
     // never become a persistent Heroic encounter save for any roster member.
-    return keystoneController && keystoneController->ShouldSuppressLoot();
+    return keystoneController && keystoneController->ShouldSuppressInstanceSave();
 }
 
 uint32 InstanceScript::GetKeystoneRewardLootId() const
