@@ -70,9 +70,32 @@ SELECT
 FROM tmp_keystone_catalog_maps m
 CROSS JOIN tmp_keystone_catalog_levels l;
 
+-- Never overwrite an unrelated custom item if its entry happens to
+-- collide with the reserved Keystone range. Only missing rows are cloned;
+-- existing rows are updated/rebound only when already bound to our script.
+DROP TEMPORARY TABLE IF EXISTS tmp_keystone_catalog_new_items;
+CREATE TEMPORARY TABLE tmp_keystone_catalog_new_items
+ENGINE=MEMORY
+AS
+SELECT keys.*
+FROM tmp_keystone_catalog_items keys
+LEFT JOIN item_template existing ON existing.entry = keys.item_entry
+WHERE existing.entry IS NULL;
+
+DROP TEMPORARY TABLE IF EXISTS tmp_keystone_catalog_conflicts;
+CREATE TEMPORARY TABLE tmp_keystone_catalog_conflicts
+ENGINE=MEMORY
+AS
+SELECT keys.item_entry, keys.map_id, keys.dungeon_name, keys.keystone_level,
+       existing.name AS existing_item_name,
+       scripts.ScriptName AS existing_script_name
+FROM tmp_keystone_catalog_items keys
+INNER JOIN item_template existing ON existing.entry = keys.item_entry
+LEFT JOIN item_script_names scripts ON scripts.Id = keys.item_entry
+WHERE COALESCE(scripts.ScriptName, '') <> 'item_keystone_pilot';
+
 -- Clone the complete legacy item template without hard-coding the many
--- version-specific item_template columns. The item-use script is rebound
--- below for every generated catalogue entry.
+-- version-specific item_template columns. Only missing IDs are inserted.
 SELECT
     GROUP_CONCAT(CONCAT('`', COLUMN_NAME, '`')
                  ORDER BY ORDINAL_POSITION SEPARATOR ','),
@@ -88,7 +111,7 @@ SET @clone_sql = CONCAT(
     'INSERT IGNORE INTO item_template (`entry`,', @item_insert_columns, ') ',
     'SELECT keys.item_entry,', @item_select_columns, ' ',
     'FROM item_template base ',
-    'CROSS JOIN tmp_keystone_catalog_items keys ',
+    'CROSS JOIN tmp_keystone_catalog_new_items keys ',
     'WHERE base.entry = 1007000'
 );
 
@@ -101,14 +124,21 @@ DEALLOCATE PREPARE keystone_clone_stmt;
 UPDATE item_template item
 INNER JOIN tmp_keystone_catalog_items keys
     ON keys.item_entry = item.entry
+LEFT JOIN tmp_keystone_catalog_conflicts conflicts
+    ON conflicts.item_entry = keys.item_entry
 SET item.name = CONCAT('Keystone: ', keys.dungeon_name, ' +', keys.keystone_level),
     item.description = CONCAT('Cataclysm Keystone for ', keys.dungeon_name,
-                              '. Level +', keys.keystone_level, '.');
+                              '. Level +', keys.keystone_level, '.')
+WHERE conflicts.item_entry IS NULL;
 
--- Every catalogue item uses the existing server-side Keystone item script.
+-- Bind only newly created items and rows already recognized as Keystone keys.
+-- Existing unrelated custom items are reported below and left untouched.
 INSERT INTO item_script_names (Id, ScriptName)
-SELECT item_entry, 'item_keystone_pilot'
-FROM tmp_keystone_catalog_items
+SELECT keys.item_entry, 'item_keystone_pilot'
+FROM tmp_keystone_catalog_items keys
+LEFT JOIN tmp_keystone_catalog_conflicts conflicts
+    ON conflicts.item_entry = keys.item_entry
+WHERE conflicts.item_entry IS NULL
 ON DUPLICATE KEY UPDATE ScriptName = VALUES(ScriptName);
 
 -- Add missing configuration rows only. Existing pilot settings and any
@@ -138,6 +168,13 @@ SELECT
     MIN(item_entry) AS first_item_entry,
     MAX(item_entry) AS last_item_entry
 FROM tmp_keystone_catalog_items;
+
+SELECT COUNT(*) AS newly_created_item_rows
+FROM tmp_keystone_catalog_new_items;
+
+SELECT *
+FROM tmp_keystone_catalog_conflicts
+ORDER BY item_entry;
 
 SELECT
     keys.map_id,
