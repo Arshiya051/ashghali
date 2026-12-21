@@ -59,6 +59,7 @@ public:
 
 private:
     void Checkpoint();
+    void ReleaseTemporaryInstanceBinds();
     void SendProgress();
     bool TryComplete();
     void UpdateRagingAffix(uint32 diff);
