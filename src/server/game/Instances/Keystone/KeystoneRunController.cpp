@@ -700,16 +700,29 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
         KeystoneDebugLog("controller", "OnBossStateChange bossId=%u isDone=%u status=%u", bossId, isDone ? 1 : 0, uint32(_state.GetStatus()));
 
     if (!IsActive() || !isDone || bossId >= 32 ||
-        (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
-        _objectives.BossEntries.find(uint8(bossId)) == _objectives.BossEntries.end())
+        (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME))
         return false;
 
-    if (!_progress.MarkBossComplete(uint8(bossId)))
+    std::map<uint8, uint32>::const_iterator bossItr =
+        _objectives.BossEntries.find(uint8(bossId));
+    if (bossItr == _objectives.BossEntries.end())
+        return false;
+
+    // Translate the InstanceScript encounter ID to a compact progress slot.
+    // This supports dungeons whose state enums contain reserved/non-boss IDs.
+    uint8 bossSlot = 0;
+    for (std::map<uint8, uint32>::const_iterator itr = _objectives.BossEntries.begin();
+        itr != bossItr; ++itr)
+        ++bossSlot;
+
+    if (!_progress.MarkBossComplete(bossSlot))
         return false;
 
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
-    KeystoneDebugLog("controller", "Boss completed slot=%u progress=%u/%u complete=%u", bossId, uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()), _completionAttemptPending ? 1 : 0);
+    KeystoneDebugLog("controller", "Boss completed encounter=%u slot=%u progress=%u/%u complete=%u",
+        bossId, uint32(bossSlot), uint32(_progress.GetCompletedBossCount()),
+        uint32(_progress.GetBossCount()), _completionAttemptPending ? 1 : 0);
     SendProgress();
     Checkpoint();
     return true;
