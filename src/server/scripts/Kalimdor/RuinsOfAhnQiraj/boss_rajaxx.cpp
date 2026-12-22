@@ -18,6 +18,7 @@
 #include "ObjectMgr.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "Player.h"
 #include "ruins_of_ahnqiraj.h"
 
 enum Yells
@@ -51,9 +52,45 @@ enum Spells
 
 enum Events
 {
-    EVENT_DISARM            = 1,        // 03:58:27, 03:58:49
-    EVENT_THUNDERCRASH      = 2,        // 03:58:29, 03:58:50
-    EVENT_CHANGE_AGGRO      = 3,
+    EVENT_DISARM            = 1,
+    EVENT_THUNDERCRASH      = 2
+};
+
+enum Actions
+{
+    ACTION_RAJAXX_START     = 1
+};
+
+enum RajaxxArmy
+{
+    NPC_GENERAL_ANDOROV     = 15471,
+    NPC_COLONEL_ZERRAN      = 15385,
+    NPC_MAJOR_PAKKON        = 15388,
+    NPC_MAJOR_YEGGETH       = 15386,
+    NPC_CAPTAIN_XURREM      = 15390,
+    NPC_CAPTAIN_DRENN       = 15389,
+    NPC_CAPTAIN_TUUBID      = 15392,
+    NPC_CAPTAIN_QEEZ        = 15391,
+    NPC_QIRAJI_WARRIOR      = 15387,
+    NPC_SWARMGUARD_NEEDLER  = 15344
+};
+
+struct RajaxxWaveData
+{
+    uint32 Captain;
+    uint8 Needlers;
+    uint8 Warriors;
+};
+
+static RajaxxWaveData const RajaxxWaves[7] =
+{
+    { NPC_CAPTAIN_QEEZ,   3, 3 },
+    { NPC_CAPTAIN_TUUBID, 3, 3 },
+    { NPC_CAPTAIN_DRENN,  5, 1 },
+    { NPC_CAPTAIN_XURREM, 3, 3 },
+    { NPC_MAJOR_YEGGETH,  4, 2 },
+    { NPC_MAJOR_PAKKON,   2, 4 },
+    { NPC_COLONEL_ZERRAN, 3, 3 }
 };
 
 class boss_rajaxx : public CreatureScript
@@ -71,8 +108,28 @@ class boss_rajaxx : public CreatureScript
             {
                 _Reset();
                 enraged = false;
+
+                if (instance && instance->GetBossState(DATA_RAJAXX) != DONE)
+                {
+                    me->SetReactState(REACT_PASSIVE);
+                    me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
+                }
+                else
+                    me->DespawnOrUnsummon();
+
                 events.ScheduleEvent(EVENT_DISARM, 10000);
                 events.ScheduleEvent(EVENT_THUNDERCRASH, 12000);
+            }
+
+            void DoAction(int32 const action)
+            {
+                if (action != ACTION_RAJAXX_START || !instance || instance->GetBossState(DATA_RAJAXX) == DONE)
+                    return;
+
+                me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
+                me->SetReactState(REACT_AGGRESSIVE);
+                Talk(SAY_INTRO);
+                DoZoneInCombat();
             }
 
             void JustDied(Unit* /*killer*/)
@@ -125,7 +182,220 @@ class boss_rajaxx : public CreatureScript
         }
 };
 
+class npc_general_andorov : public CreatureScript
+{
+    public:
+        npc_general_andorov() : CreatureScript("npc_general_andorov") { }
+
+        struct npc_general_andorovAI : public ScriptedAI
+        {
+            npc_general_andorovAI(Creature* creature) : ScriptedAI(creature)
+            {
+                instance = me->GetInstanceScript();
+                _started = false;
+                _cleaning = false;
+                _wave = 0;
+                _waveRemaining = 0;
+                _strikeTimer = 6000;
+                _bashTimer = 12000;
+            }
+
+            void Reset()
+            {
+                _strikeTimer = 6000;
+                _bashTimer = 12000;
+                if (!_started)
+                    _waveRemaining = 0;
+            }
+
+            void StartEvent()
+            {
+                if (!instance || _started || instance->GetBossState(DATA_RAJAXX) == DONE)
+                    return;
+
+                if (instance->GetBossState(DATA_RAJAXX) == IN_PROGRESS)
+                    return;
+
+                instance->SetBossState(DATA_RAJAXX, IN_PROGRESS);
+                _started = true;
+                _wave = 0;
+                Talk(0);
+                DoZoneInCombat();
+                StartWave();
+            }
+
+            void StartWave()
+            {
+                if (!instance || !_started || _wave >= 7)
+                    return;
+
+                RajaxxWaveData const& wave = RajaxxWaves[_wave];
+                _waveRemaining = 0;
+
+                if (!me->GetMap()->GetCreature(instance->GetData64(DATA_RAJAXX)))
+                {
+                    FailEvent();
+                    return;
+                }
+
+                Position center;
+                me->GetPosition(&center);
+
+                // Use Andorov's verified in-database encounter position as the anchor.
+                // Random points are resolved by the map terrain/navmesh.
+                for (uint8 i = 0; i < wave.Needlers; ++i)
+                    SummonWaveCreature(NPC_SWARMGUARD_NEEDLER, center);
+
+                for (uint8 i = 0; i < wave.Warriors; ++i)
+                    SummonWaveCreature(NPC_QIRAJI_WARRIOR, center);
+
+                SummonWaveCreature(wave.Captain, center);
+
+                if (!_waveRemaining)
+                    FailEvent();
+            }
+
+            void SummonWaveCreature(uint32 entry, Position const& center)
+            {
+                Position spawnPos;
+                me->GetRandomPoint(center, 12.0f, spawnPos);
+
+                if (Creature* summon = me->SummonCreature(entry, spawnPos, TEMPSUMMON_DEAD_DESPAWN, 0))
+                {
+                    ++_waveRemaining;
+                    summons.Summon(summon);
+                    summon->AI()->DoZoneInCombat();
+                }
+            }
+
+            void SummonedCreatureDies(Creature* /*summon*/, Unit* /*killer*/)
+            {
+                if (!_started || _cleaning || !_waveRemaining)
+                    return;
+
+                --_waveRemaining;
+                if (_waveRemaining)
+                    return;
+
+                ++_wave;
+                if (_wave < 7)
+                {
+                    if (_wave >= 2)
+                        if (Creature* rajaxx = me->GetMap()->GetCreature(instance->GetData64(DATA_RAJAXX)))
+                            rajaxx->AI()->Talk(_wave - 2);
+
+                    StartWave();
+                    return;
+                }
+
+                if (Creature* rajaxx = me->GetMap()->GetCreature(instance->GetData64(DATA_RAJAXX)))
+                {
+                    Talk(1);
+                    rajaxx->AI()->DoAction(ACTION_RAJAXX_START);
+                }
+                else
+                    FailEvent();
+            }
+
+            void SummonedCreatureDespawn(Creature* summon)
+            {
+                if (_started && !_cleaning && summon->isAlive())
+                    FailEvent();
+            }
+
+            void JustReachedHome()
+            {
+                if (_started && instance && instance->GetBossState(DATA_RAJAXX) == IN_PROGRESS)
+                    FailEvent();
+            }
+
+            void JustDied(Unit* /*killer*/)
+            {
+                if (_started)
+                    FailEvent();
+            }
+
+            void FailEvent()
+            {
+                if (!_started || _cleaning)
+                    return;
+
+                _cleaning = true;
+                summons.DespawnAll();
+                _waveRemaining = 0;
+                _started = false;
+                if (instance)
+                    instance->SetBossState(DATA_RAJAXX, FAIL);
+                _cleaning = false;
+            }
+
+            void UpdateAI(uint32 const diff)
+            {
+                if (!UpdateVictim())
+                    return;
+
+                if (_strikeTimer <= diff)
+                {
+                    DoCastVictim(22591);
+                    _strikeTimer = 6000;
+                }
+                else
+                    _strikeTimer -= diff;
+
+                if (_bashTimer <= diff)
+                {
+                    DoCastVictim(25515);
+                    _bashTimer = 12000;
+                }
+                else
+                    _bashTimer -= diff;
+
+                DoMeleeAttackIfReady();
+            }
+
+            InstanceScript* instance;
+            SummonList summons;
+            bool _started;
+            bool _cleaning;
+            uint8 _wave;
+            uint8 _waveRemaining;
+            uint32 _strikeTimer;
+            uint32 _bashTimer;
+        };
+
+        bool OnGossipHello(Player* player, Creature* creature)
+        {
+            InstanceScript* instance = creature->GetInstanceScript();
+            if (!instance || instance->GetBossState(DATA_RAJAXX) == DONE)
+                return false;
+
+            if (instance->GetBossState(DATA_RAJAXX) == IN_PROGRESS)
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "The assault is already underway.", GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 2);
+            else
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "We are ready. Begin the assault!", GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
+
+            player->SEND_GOSSIP_MENU(1, creature->GetGUID());
+            return true;
+        }
+
+        bool OnGossipSelect(Player* player, Creature* creature, uint32 /*sender*/, uint32 action)
+        {
+            player->CLOSE_GOSSIP_MENU();
+            if (action == GOSSIP_ACTION_INFO_DEF + 1)
+                if (npc_general_andorovAI* ai = CAST_AI(npc_general_andorovAI, creature->AI()))
+                    ai->StartEvent();
+
+            return true;
+        }
+
+        CreatureAI* GetAI(Creature* creature) const
+        {
+            return new npc_general_andorovAI(creature);
+        }
+};
+
 void AddSC_boss_rajaxx()
 {
     new boss_rajaxx();
+    new npc_general_andorov();
 }
