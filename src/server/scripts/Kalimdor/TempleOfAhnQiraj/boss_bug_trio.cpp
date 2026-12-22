@@ -76,6 +76,8 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
+            if (instance)
+                instance->SetBossState(DATA_ENCOUNTER_BUG_TRIO, IN_PROGRESS);
         }
 
         void JustDied(Unit* /*killer*/)
@@ -189,6 +191,8 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
+            if (instance)
+                instance->SetBossState(DATA_ENCOUNTER_BUG_TRIO, IN_PROGRESS);
         }
 
         void JustReachedHome()
@@ -295,6 +299,8 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
+            if (instance)
+                instance->SetBossState(DATA_ENCOUNTER_BUG_TRIO, IN_PROGRESS);
         }
 
         void JustReachedHome()
