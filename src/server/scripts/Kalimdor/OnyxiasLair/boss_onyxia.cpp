@@ -157,6 +157,12 @@ public:
             if (!IsCombatMovementAllowed())
                 SetCombatMovement(true);
 
+            // A wipe during phase two or three must not leave Onyxia in flight mode.
+            me->SetCanFly(false);
+            me->SetDisableGravity(false);
+            me->RemoveByteFlag(UNIT_FIELD_BYTES_1, 3, UNIT_BYTE1_FLAG_ALWAYS_STAND | UNIT_BYTE1_FLAG_HOVER);
+            me->SetSpeed(MOVE_FLIGHT, 1.0f);
+
             Phase = PHASE_START;
 
             FlameBreathTimer = urand(10000, 20000);
