@@ -323,6 +323,36 @@ public:
 
         void UpdateAI(const uint32 diff)
         {
+            // Monitor Nefarian independently from Victor's victim state.
+            // Victor is hidden and may lose his threat target after a wipe;
+            // this check must still run so the event can be reset.
+            if (SpawnedAdds >= 42 && NefarianGUID)
+            {
+                if (NefCheckTime <= diff)
+                {
+                    Creature* nefarian = Unit::GetCreature(*me, NefarianGUID);
+
+                    if (!nefarian)
+                    {
+                        NefarianGUID = 0;
+                        EnterEvadeMode();
+                        return;
+                    }
+
+                    if (!nefarian->isAlive())
+                    {
+                        NefarianGUID = 0;
+                        summons.DespawnAll();
+                        me->DespawnOrUnsummon();
+                        return;
+                    }
+
+                    NefCheckTime = 2000;
+                }
+                else
+                    NefCheckTime -= diff;
+            }
+
             if (!UpdateVictim())
                 return;
 
@@ -380,7 +410,7 @@ public:
 
                     ++SpawnedAdds;
 
-                    Spawned = me->SummonCreature(CreatureID, ADD_X2, ADD_Y2, ADD_Z2, 5.000f, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 5000);
+                    Spawned = me->SummonCreature(CreatureID, ADD_X2, ADD_Y2, ADD_Z2, 5.000f, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 600000);
                     target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true);
                     if (target && Spawned)
                     {
@@ -409,42 +439,20 @@ public:
 
                         //Spawn nef and have him attack a random target
                         Creature* Nefarian = me->SummonCreature(CREATURE_NEFARIAN, NEF_X, NEF_Y, NEF_Z, 0, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 120000);
-                        target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true);
-                        if (target && Nefarian)
+                        if (Nefarian)
                         {
-                            Nefarian->AI()->AttackStart(target);
-                            Nefarian->setFaction(103);
                             NefarianGUID = Nefarian->GetGUID();
+                            Nefarian->setFaction(103);
+
+                            if (target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true))
+                                Nefarian->AI()->AttackStart(target);
                         }
-                        else sLog->outError(LOG_FILTER_TSCR, "Blackwing Lair: Unable to spawn nefarian properly.");
+                        else
+                            sLog->outError(LOG_FILTER_TSCR, "Blackwing Lair: Unable to spawn nefarian properly.");
                     }
 
                     AddSpawnTimer = 4000;
                 } else AddSpawnTimer -= diff;
-            }
-            else if (NefarianGUID)
-            {
-                if (NefCheckTime <= diff)
-                {
-                    Unit* Nefarian = Unit::GetCreature((*me), NefarianGUID);
-
-                    // A wiped attempt despawns Nefarian after his out-of-combat
-                    // timeout. Restore Victor so the raid can retry. If Nefarian
-                    // actually died, keep the original anti-repeat behavior.
-                    if (!Nefarian)
-                    {
-                        NefarianGUID = 0;
-                        EnterEvadeMode();
-                    }
-                    else if (!Nefarian->isAlive())
-                    {
-                        NefarianGUID = 0;
-                        summons.DespawnAll();
-                        me->DespawnOrUnsummon();
-                    }
-
-                    NefCheckTime = 2000;
-                } else NefCheckTime -= diff;
             }
         }
     };
