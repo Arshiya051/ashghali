@@ -19,7 +19,7 @@
 /* ScriptData
 SDName: Boss_Fankriss
 SD%Complete: 100
-SDComment: sound not implemented
+SDComment: aggro voice line implemented
 SDCategory: Temple of Ahn'Qiraj
 EndScriptData */
 
@@ -100,6 +100,7 @@ public:
         {
             if (instance)
                 instance->SetBossState(DATA_ENCOUNTER_FANKRISS, IN_PROGRESS);
+            DoPlaySoundToSet(me, urand(SOUND_SENTENCE_YOU, SOUND_WILL_BE));
             DoZoneInCombat();
         }
 
