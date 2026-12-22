@@ -415,7 +415,10 @@ SELECT 180667,469,2677,2677,1,1,-7526.18,-924.875,458.823,0.444532,0,0,0.22044,0
 WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 180667 AND ABS(position_x - (-7526.18)) < 0.01 AND ABS(position_y - (-924.875)) < 0.01);
 
 -- Verification summary: expected counts match the source map-469 snapshot.
-SELECT COUNT(*) AS total_map_469_gameobjects
+SELECT
+    COUNT(*) AS total_map_469_gameobjects,
+    SUM(id = 177807) AS black_dragon_eggs,
+    SUM(id = 179784) AS suppression_devices
 FROM gameobject
 WHERE map = 469;
 
