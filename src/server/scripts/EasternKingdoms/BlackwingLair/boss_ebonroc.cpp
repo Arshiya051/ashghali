@@ -25,6 +25,7 @@ EndScriptData */
 
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "blackwing_lair.h"
 
 #define SPELL_SHADOWFLAME           22539
 #define SPELL_WINGBUFFET            18500
@@ -60,7 +61,23 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
-            DoZoneInCombat();
+            
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_EBONROC, IN_PROGRESS);
+DoZoneInCombat();
+        }
+
+        void JustDied(Unit* /*killer*/)
+        {
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_EBONROC, DONE);
+        }
+
+
+        void JustReachedHome()
+        {
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_EBONROC, FAIL);
         }
 
         void UpdateAI(const uint32 diff)
