@@ -6,6 +6,7 @@
 #include "blackwing_lair.h"
 #include "GameObject.h"
 #include <set>
+#include <vector>
 
 // Door entries and encounter links verified against the BWL gameobject templates.
 static DoorData const doorData[] =
@@ -35,6 +36,7 @@ public:
             LoadDoorData(doorData);
             EggGuids.clear();
             DestroyedEggGuids.clear();
+            SuppressionDeviceGuids.clear();
         }
 
 
@@ -48,6 +50,13 @@ public:
 
             if (go->GetEntry() == 177807)
                 EggGuids.insert(go->GetGUID());
+
+            if (go->GetEntry() == 179784)
+            {
+                SuppressionDeviceGuids.push_back(go->GetGUID());
+                if (GetBossState(DATA_BROODLORD) == DONE)
+                    go->SetPhaseMask(2, true);
+            }
         }
 
         void OnGameObjectRemove(GameObject* go)
@@ -57,6 +66,14 @@ public:
 
             InstanceScript::OnGameObjectRemove(go);
             AddDoor(go, false);
+
+            if (go->GetEntry() == 179784)
+                for (std::vector<uint64>::iterator itr = SuppressionDeviceGuids.begin(); itr != SuppressionDeviceGuids.end(); ++itr)
+                    if (*itr == go->GetGUID())
+                    {
+                        SuppressionDeviceGuids.erase(itr);
+                        break;
+                    }
         }
 
         bool CheckRequiredBosses(uint32 bossId, Player const* /*player*/ = NULL) const
@@ -107,6 +124,14 @@ public:
             if (bossId == DATA_RAZORGORE && (state == FAIL || state == NOT_STARTED))
                 DestroyedEggGuids.clear();
 
+            // Disable all Broodlord gauntlet suppression traps after the
+            // encounter is completed; also handled in OnGameObjectCreate
+            // for a completed instance loaded from the database.
+            if (bossId == DATA_BROODLORD && state == DONE)
+                for (std::vector<uint64>::const_iterator itr = SuppressionDeviceGuids.begin(); itr != SuppressionDeviceGuids.end(); ++itr)
+                    if (GameObject* device = instance->GetGameObject(*itr))
+                        device->SetPhaseMask(2, true);
+
             return true;
         }
 
@@ -144,6 +169,7 @@ public:
         private:
             std::set<uint64> EggGuids;
             std::set<uint64> DestroyedEggGuids;
+            std::vector<uint64> SuppressionDeviceGuids;
     };
 
     InstanceScript* GetInstanceScript(InstanceMap* map) const
