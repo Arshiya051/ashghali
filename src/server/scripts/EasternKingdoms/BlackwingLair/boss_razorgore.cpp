@@ -391,7 +391,8 @@ public:
             uint32 total = instance->GetData(DATA_EGGS_TOTAL);
             uint32 destroyed = instance->GetData(DATA_EGGS_DESTROYED);
             if (total && destroyed >= total)
-                GetCaster()->GetAI()->DoAction(ACTION_PHASE_TWO);
+                if (Creature* razorgore = GetCaster()->ToCreature())
+                    razorgore->AI()->DoAction(ACTION_PHASE_TWO);
         }
 
         void Register()
