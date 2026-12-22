@@ -187,6 +187,9 @@ namespace
             bool createdNewItem = false;
 
             if (!keyItem)
+                keyItem = FindAnyKeystoneItem(player);
+
+            if (!keyItem)
             {
                 if (!player->AddItem(entry, 1))
                 {
@@ -198,7 +201,8 @@ namespace
                 keyItem = player->GetItemByEntry(entry);
                 createdNewItem = true;
             }
-            else
+
+            if (keyItem)
             {
                 keyItem->SetEntry(entry);
                 keyItem->SetState(ITEM_CHANGED, player);
