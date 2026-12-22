@@ -1,0 +1,101 @@
+PARS-WOW 4.3.4 — THE BURNING CRUSADE RAID AUDIT
+Repository: Arshiya051/ashghali
+Source scope: src/server/scripts (main branch)
+Purpose: staged functional audit of raid boss phases, loot, and encounter completion.
+
+STATUS KEY
+[CATALOGUED] Raid/boss script is present in the source tree.
+[REVIEW] Code-level phase, loot, and completion behavior still needs verification.
+[FIXED] Only use after a concrete defect is corrected and validated.
+This file is an inventory, not a claim that every encounter has already passed testing.
+
+1) Karazhan
+- boss_midnight.cpp — Attumen the Huntsman / Midnight
+- boss_moroes.cpp — Moroes
+- bosses_opera.cpp — Opera Event (Wizard of Oz / Big Bad Wolf / Romulo & Julianne; rotation and event actors)
+- boss_maiden_of_virtue.cpp — Maiden of Virtue
+- boss_curator.cpp — The Curator
+- boss_terestian_illhoof.cpp — Terestian Illhoof
+- boss_shade_of_aran.cpp — Shade of Aran
+- boss_netherspite.cpp — Netherspite
+- boss_chess_event.cpp (check actual source registration; not present in the current tree listing) — Chess Event; verify whether handled in karazhan.cpp / other script
+- boss_prince_malchezaar.cpp — Prince Malchezaar
+- boss_nightbane.cpp — Nightbane
+- instance_karazhan.cpp — instance progression / encounter state
+
+2) Gruul's Lair
+- boss_high_king_maulgar.cpp — High King Maulgar and council
+- boss_gruul.cpp — Gruul
+- instance_gruuls_lair.cpp — instance progression / encounter state
+
+3) Magtheridon's Lair
+- boss_magtheridon.cpp — Magtheridon
+- instance_magtheridons_lair.cpp — instance progression / encounter state
+
+4) Serpentshrine Cavern
+- boss_hydross_the_unstable.cpp — Hydross the Unstable
+- boss_the_lurker_below.cpp (check actual source registration; current tree has boss_lurker_below.cpp) — The Lurker Below
+- boss_leotheras_the_blind.cpp — Leotheras the Blind
+- boss_fathomlord_karathress.cpp — Fathom-Lord Karathress
+- boss_morogrim_tidewalker.cpp — Morogrim Tidewalker
+- boss_lady_vashj.cpp — Lady Vashj
+- instance_serpent_shrine.cpp — instance progression / encounter state
+
+5) The Eye (Tempest Keep)
+- boss_void_reaver.cpp — Void Reaver
+- boss_alar.cpp — Al'ar
+- boss_astromancer.cpp — High Astromancer Solarian
+- boss_kaelthas.cpp — Kael'thas Sunstrider
+- instance_the_eye.cpp — instance progression / encounter state
+
+6) Battle for Mount Hyjal
+- boss_rage_winterchill.cpp — Rage Winterchill
+- boss_anetheron.cpp — Anetheron
+- boss_kazrogal.cpp — Kaz'rogal
+- boss_azgalor.cpp — Azgalor
+- boss_archimonde.cpp — Archimonde
+- instance_hyjal.cpp — wave/boss progression and encounter state
+- hyjal.cpp / hyjalAI.cpp — event and wave support
+
+7) Black Temple
+- boss_warlord_najentus.cpp — High Warlord Naj'entus
+- boss_supremus.cpp — Supremus
+- boss_shade_of_akama.cpp — Shade of Akama
+- boss_teron_gorefiend.cpp — Teron Gorefiend
+- boss_gurtogg_bloodboil.cpp (check actual source registration; current tree has boss_bloodboil.cpp) — Gurtogg Bloodboil
+- boss_reliquary_of_souls.cpp — Reliquary of Souls (Essence of Suffering / Desire / Anger)
+- boss_mother_shahraz.cpp — Mother Shahraz
+- illidari_council.cpp — Illidari Council
+- boss_illidan.cpp — Illidan Stormrage
+- instance_black_temple.cpp — instance progression / encounter state
+
+8) Zul'Aman
+- boss_akilzon.cpp — Akil'zon
+- boss_nalorakk.cpp — Nalorakk
+- boss_janalai.cpp — Jan'alai
+- boss_halazzi.cpp — Halazzi
+- boss_hexlord.cpp — Hex Lord Malacrass
+- boss_daakara.cpp — Daakara (Zul'jin encounter in the original raid; Cata version)
+- instance_zulaman.cpp — timed event / encounter state
+
+9) Sunwell Plateau
+- boss_kalecgos.cpp — Kalecgos / Sathrovarr
+- boss_brutallus.cpp — Brutallus
+- boss_felmyst.cpp — Felmyst
+- boss_eredar_twins.cpp — Eredar Twins (Lady Sacrolash / Grand Warlock Alythess)
+- boss_muru.cpp — M'uru / Entropius
+- boss_kiljaeden.cpp — Kil'jaeden
+- instance_sunwell_plateau.cpp — instance progression / encounter state
+
+AUDIT ORDER (repeat for every boss)
+1. Reset/initial state and event prerequisites.
+2. Phase transitions and event timers.
+3. Wipe/reset cleanup, summons, auras, and doors.
+4. Loot and one-time kill credit.
+5. Instance DONE state, unlocks, chest/reward spawn, and persistence.
+
+SOURCE NOTE
+Only files found in the current repository tree are treated as present. Names called out as “check actual source registration” are reminders to reconcile the canonical encounter name with the implementation filename; they are not claims that a missing file exists.
+
+NEXT STEP
+Review one raid at a time, beginning with Karazhan, then Gruul/Magtheridon, SSC, The Eye, Hyjal, Black Temple, Zul'Aman, and Sunwell. Fix concrete defects and validate with the VS2013 build and in-game encounter tests.
