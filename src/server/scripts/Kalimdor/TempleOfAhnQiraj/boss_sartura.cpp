@@ -99,6 +99,12 @@ public:
              Talk(SAY_DEATH);
          }
 
+         void JustReachedHome()
+         {
+             if (instance && instance->GetBossState(DATA_ENCOUNTER_SARTURA) == IN_PROGRESS)
+                 instance->SetBossState(DATA_ENCOUNTER_SARTURA, FAIL);
+         }
+
          void KilledUnit(Unit* /*victim*/)
          {
              Talk(SAY_SLAY);
