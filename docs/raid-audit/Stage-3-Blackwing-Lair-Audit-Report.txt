@@ -43,6 +43,7 @@ Code changes made
 - Vaelastrasz: Burning Adrenaline fallback target is guarded to mana users.
 - Ebonroc: corrected Shadow of Ebonroc repeat timer from 25-350 seconds to 25-35 seconds.
 - Chromaggus: EnterCombat now calls DoZoneInCombat; the prior instant-kill workaround was replaced with Chromatic Mutation 23174.
+- Chromaggus lever 179148 now has a C++ GameObjectScript that resolves side door 179116 by entry and moves Chromaggus to the center. Removed the stale DB script that referenced GUID 48738 (an unrelated map-571 object in this database) and unsupported command 25; added SQL to bind the lever template to go_chromaggus_lever.
 - Nefarian: Tail Lash 23364 is cast from self so DBC area targeting can resolve behind-caster targets. Class-call selection now chooses a class actually represented in Nefarian's hostile player threat list.
 - Victor Nefarius:
   - Both drakonid spawn positions now retain corpses for up to 10 minutes, allowing phase-three Bone Construct resurrection.
@@ -56,6 +57,7 @@ Remaining blockers / validation
 - Verify the Orb of Domination possession/ability bar, the 90-second Possess duration, Mind Exhaustion 23958 after release, and whether spell 19873 actually consumes/disables each egg in the running 4.3.4 core. The local SQL target rows are effect index 1 for 19832 and effect index 0 for 19873; live SpellScript/AuraScript target behavior still needs confirmation.
 - Validate Razorgore defender wave timing/caps, premature-death explosion, wipe cleanup, Possess duration/cooldown, and phase-two transition with all 30 eggs.
 - Validate Vaelastrasz Burning Adrenaline 23620 in the running core: the self-cast target, periodic maximum-health reduction, and ally explosion 23478.
+- Validate Chromaggus lever/side-door movement and the lever's reset behavior after a wipe.
 - Validate Nefarian phase-three resurrection, class calls, Tail Lash, Victor recovery after wipe, and encounter completion.
 - Victor's database has the SAY_VAEL_INTRO text group, but the current event script does not trigger that nonessential intro line; this is a dialogue-only polish item, not a progression blocker.
 - Review remaining trash SmartAI behavior and verify all boss mechanics/loot in game. Static audit confirms 222 spawns/34 entries and matching templates, but does not prove every SmartAI spell/action behaves correctly.
