@@ -33,7 +33,6 @@ enum Spells
     SPELL_SANDBLAST             = 26102,
     SPELL_GROUND_RUPTURE        = 26100,
     SPELL_BIRTH                 = 26262, // The Birth Animation
-    SPELL_DIRTMOUND_PASSIVE     = 26092
 };
 
 class boss_ouro : public CreatureScript
@@ -74,7 +73,6 @@ public:
             Enrage = false;
             Submerged = false;
             me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-            me->RemoveAurasDueToSpell(SPELL_DIRTMOUND_PASSIVE);
             me->setFaction(14);
         }
 
@@ -136,7 +134,6 @@ public:
                     me->HandleEmoteCommand(EMOTE_ONESHOT_SUBMERGE);
                     me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                     me->setFaction(35);
-                    DoCast(me, SPELL_DIRTMOUND_PASSIVE);
 
                     Submerged = true;
                     Back_Timer = urand(30000, 45000);
