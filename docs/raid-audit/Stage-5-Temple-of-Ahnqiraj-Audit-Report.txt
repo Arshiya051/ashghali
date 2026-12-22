@@ -99,9 +99,13 @@ Status
 
 Cross-stage final audit findings
 - Corrected the BWL comprehensive GameObject restore migration: 101 position_z predicates had been placed outside NOT EXISTS, preventing inserts when the object was absent. The checks are now inside NOT EXISTS. The 102nd static object remains intentionally guarded by map + entry.
-- Added the Stage-4 AQ20 audit report. The separate historical AQ20 branch had no AQ20-specific commits, so the missing Andorov / Rajaxx event has now been implemented on this cumulative final branch: gossip start, seven sequential waves, Rajaxx activation, evade recovery, and a ScriptName SQL migration. The supplied map-509 snapshot still lacks original wave spawn groups/positions, so the implementation uses the existing Andorov summon location as its anchor; original retail lane placement remains unverified.
+- Added the Stage-4 AQ20 audit report. The separate historical AQ20 branch had no AQ20-specific commits, so the missing Andorov / Rajaxx event has now been implemented on this cumulative final branch: gossip start, seven sequential waves, Rajaxx activation, evade recovery, and a ScriptName SQL migration. The supplied map-509 snapshot still lacks original wave spawn groups/positions, so the implementation uses the existing Andorov summon location as its anchor and terrain-resolved nearby summon points; original retail lane placement remains unverified.
 
 AQ20 final implementation follow-up
 - Added sql/fixes/2026-12-22_aq20_rajaxx_army_event.sql; import this migration to bind entry 15471 to npc_general_andorov.
 - Added seven sequential waves and restored Rajaxx Enrage/anti-kite behavior; corrected Kurinnaxx Thrash timer.
-- The AQ20 event is implemented in source but still requires import and live verification. Andorov death/recovery and exact original spawn lanes remain validation items.
+- AQ20 now has an instance-level Andorov recovery controller: after Kurinnaxx is DONE and Rajaxx is not DONE, a missing/dead Andorov is re-summoned at the existing source-verified location on player entry or by a five-second instance update. This covers the post-Kurinnaxx server-restart case and Andorov death retries. The exact original seven wave-lane positions remain unverified.
+
+
+Final follow-up — AQ20 recovery
+- Added instance-level Andorov GUID tracking and a five-second recovery check. If Kurinnaxx is DONE and Rajaxx is not DONE, a missing or dead Andorov is re-summoned by the Rajaxx creature at the already existing source coordinate. The same check runs on player entry, covering restart recovery. This replaces the earlier Andorov-death/restart blocker; the exact original wave-lane positions still need authoritative map data.
