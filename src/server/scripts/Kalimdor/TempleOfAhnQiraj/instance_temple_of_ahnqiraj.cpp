@@ -196,6 +196,22 @@ class instance_temple_of_ahnqiraj : public InstanceMapScript
                 return 0;
             }                                                       // end GetData64
 
+            bool SetBossState(uint32 bossId, EncounterState state)
+            {
+                if (!InstanceScript::SetBossState(bossId, state))
+                    return false;
+
+                if (bossId == DATA_ENCOUNTER_BUG_TRIO && (state == NOT_STARTED || state == FAIL))
+                {
+                    BugTrioDeathCount = 0;
+                    IsBossDied[0] = false;
+                    IsBossDied[1] = false;
+                    IsBossDied[2] = false;
+                }
+
+                return true;
+            }
+
             void SetData(uint32 type, uint32 data)
             {
                 switch (type)
@@ -205,7 +221,10 @@ class instance_temple_of_ahnqiraj : public InstanceMapScript
                     break;
 
                 case DATA_BUG_TRIO_DEATH:
-                    ++BugTrioDeathCount;
+                    if (BugTrioDeathCount < 3)
+                        ++BugTrioDeathCount;
+                    if (BugTrioDeathCount >= 3)
+                        SetBossState(DATA_ENCOUNTER_BUG_TRIO, DONE);
                     break;
 
                 case DATA_VEKLOR_DEATH:
