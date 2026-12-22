@@ -47,11 +47,11 @@ Changes made in this stage
 Not yet resolved / must remain open
 - Wire all eight boss AI transitions into the new InstanceScript (IN_PROGRESS, DONE, FAIL/NOT_STARTED), add verified door/gameobject state handling, and test save/load. The instance framework exists, but it is not yet a complete encounter controller.
 - Trace Nefarian's intended spawn trigger and restore a reliable spawn path without creating duplicates.
-- Complete Razorgore phase one end-to-end: egg GUID tracking and 30-egg completion, controlled Razorgore abilities/phase switch, add-wave start/cleanup, wipe-safe reset. The orb interaction is now wired, but the complete encounter flow is not yet implemented.
-- Complete Nefarian phase-three resurrection of the actual 42 killed Drakonids as Bone Constructs, including corpse retention, reactivation/attack, cleanup on wipe, and verify Tail Lash and the 23363 trigger in-game.
+- Finish Razorgore phase-one add-wave behavior and verify controlled ability bar / possession expiry / phase transition. The scripts now handle orb possession, egg hit tracking, unique 30-egg completion and wipe reset, but the supplied database currently has zero egg spawns, so the encounter cannot complete until the 30 authoritative egg spawn rows are restored.
+- Verify Nefarian phase-three resurrection of killed Drakonids as Bone Constructs, corpse retention, reactivation/attack, cleanup on wipe, and Tail Lash in-game. The C++ lifecycle is now implemented but not compiled or runtime-tested.
 - Verify class-call effects, Chromaggus brood afflictions/breath alternation, Vael Burning Adrenaline behavior, and all boss evade/reset/loot.
 - Repair BWL static gameobject content: the supplied world1 snapshot contains only four gameobject spawns on map 469 and zero Black Dragon Egg (177807) spawns; the canonical encounter requires 30 eggs. Exact egg spawn positions are absent from the supplied DB snapshot, so no fabricated coordinates were inserted. Door/portcullis and egg placement must be restored from an authoritative map/DB source. Also complete the all-trash and event-object audit.
 - Confirm all eight encounter states and restart recovery after an actual server restart.
-- No VS2013 compilation or live-server test has been performed. The Orb script, instance integration, class-call changes, and SpellScript interactions remain unverified in the live 4.3.4 runtime. Do not treat this stage as complete or merge-ready.
+- No VS2013 compilation or live-server test has been performed. The Orb script, instance integration, class-call changes, SpellScript interactions, and summon reanimation lifecycle remain unverified in the live 4.3.4 runtime. Do not treat this stage as complete or merge-ready.
 
 Do not merge or compile this branch yet. This is an in-progress audit, not a finished BWL implementation.
