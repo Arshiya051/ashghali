@@ -391,8 +391,6 @@ public:
                     else
                         CreatureID = DrakType1;
 
-                    ++SpawnedAdds;
-
                     //Spawn Creature and force it to start attacking a random target
                     Spawned = me->SummonCreature(CreatureID, ADD_X1, ADD_Y1, ADD_Z1, 5.000f, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 600000);
                     if (Spawned)
