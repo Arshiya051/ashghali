@@ -30,6 +30,7 @@ EndScriptData */
 #include "SpellScript.h"
 #include "blackwing_lair.h"
 #include "Player.h"
+#include <vector>
 
 //Razorgore Phase 2 Script
 
@@ -68,9 +69,22 @@ public:
         uint32 FireballVolley_Timer;
         uint32 Conflagration_Timer;
         bool SecondPhase;
+        bool PhaseOneActive;
+        uint32 AddWaveTimer;
+        uint32 NextAddIndex;
+        std::vector<uint64> AddGuids;
 
         void Reset()
         {
+            for (std::vector<uint64>::const_iterator itr = AddGuids.begin(); itr != AddGuids.end(); ++itr)
+                if (Creature* add = Unit::GetCreature(*me, *itr))
+                    if (add->isAlive() && add->isInCombat())
+                        add->AI()->EnterEvadeMode();
+
+            AddGuids.clear();
+            NextAddIndex = 0;
+            AddWaveTimer = 1000;
+            PhaseOneActive = false;
             Cleave_Timer = 15000;                               //These times are probably wrong
             WarStomp_Timer = 35000;
             FireballVolley_Timer = 7000;
@@ -102,17 +116,56 @@ Talk(SAY_DEATH);
 
         void DoAction(int32 action)
         {
-            if (action == ACTION_PHASE_TWO && !SecondPhase)
+            if (action == ACTION_PHASE_ONE && !SecondPhase && !PhaseOneActive)
             {
+                PhaseOneActive = true;
+                const uint32 addEntries[] = { 12416, 12420, 12422, 12457, 12458, 12459 };
+                for (uint8 i = 0; i < sizeof(addEntries) / sizeof(uint32); ++i)
+                {
+                    std::list<Creature*> creatures;
+                    GetCreatureListWithEntryInGrid(creatures, me, addEntries[i], 100.0f);
+                    for (std::list<Creature*>::const_iterator itr = creatures.begin(); itr != creatures.end(); ++itr)
+                        if (*itr && (*itr)->isAlive() && !(*itr)->isInCombat())
+                            AddGuids.push_back((*itr)->GetGUID());
+                }
+            }
+            else if (action == ACTION_PHASE_TWO && !SecondPhase)
+            {
+                PhaseOneActive = false;
                 SecondPhase = true;
                 me->RemoveAurasDueToSpell(42013);
                 me->SetReactState(REACT_AGGRESSIVE);
                 DoZoneInCombat();
+
+                for (std::vector<uint64>::const_iterator itr = AddGuids.begin(); itr != AddGuids.end(); ++itr)
+                    if (Creature* add = Unit::GetCreature(*me, *itr))
+                        if (add->isAlive())
+                            add->DespawnOrUnsummon(1000);
             }
         }
 
         void UpdateAI(const uint32 diff)
         {
+            if (PhaseOneActive && !SecondPhase)
+            {
+                if (AddWaveTimer <= diff)
+                {
+                    uint32 activated = 0;
+                    while (NextAddIndex < AddGuids.size() && activated < 2)
+                    {
+                        Creature* add = Unit::GetCreature(*me, AddGuids[NextAddIndex++]);
+                        if (add && add->isAlive() && !add->isInCombat())
+                        {
+                            add->SetInCombatWithZone();
+                            ++activated;
+                        }
+                    }
+                    AddWaveTimer = 4000;
+                }
+                else
+                    AddWaveTimer -= diff;
+            }
+
             if (!SecondPhase)
                 return;
 
@@ -225,6 +278,7 @@ public:
                 razorgore->GetInstanceScript()->GetBossState(DATA_RAZORGORE) == DONE)
                 return true;
 
+            razorgore->AI()->DoAction(ACTION_PHASE_ONE);
             razorgore->Attack(player, true);
             player->CastSpell(razorgore, 42013, false);
         }
