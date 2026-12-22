@@ -1,0 +1,37 @@
+Stage 4 — Ruins of Ahn'Qiraj (AQ20) Audit
+Date: 2026-12-22
+Repository: Arshiya051/ashghali
+Review branch: audit/vanilla-temple-ahnqiraj
+AQ20 branch status: audit/vanilla-ruins-ahnqiraj is identical to audit/vanilla-blackwing-lair (no AQ20-specific commits were present when compared).
+
+Scope reviewed
+- instance_ruins_of_ahnqiraj.cpp and ruins_of_ahnqiraj.h
+- boss_ayamiss.cpp, boss_buru.cpp, boss_kurinnaxx.cpp, boss_moam.cpp,
+  boss_ossirian.cpp and boss_rajaxx.cpp
+- map 509 creature templates and creature spawns
+- SmartAI snapshot and existing instance persistence
+
+Existing implementation
+- Map 509 is registered to instance_ruins_of_ahnqiraj.
+- The instance defines six encounter slots and calls SetBossNumber(NUM_ENCOUNTER).
+- The instance implements "R A" save/load data and normalizes IN_PROGRESS and invalid states to NOT_STARTED after restart.
+- Boss scripts exist for Kurinnaxx, Rajaxx, Moam, Buru, Ayamiss and Ossirian.
+- Creature templates exist for Rajaxx (15341), General Andorov (15471), the seven wave captains (15385, 15386, 15388, 15389, 15390, 15391, 15392), Qiraji Warriors (15387) and Swarmguard Needlers (15344).
+
+Critical progression blocker — Rajaxx army event
+- boss_rajaxx.cpp currently implements only the General Rajaxx boss AI; it does not implement the General Andorov gossip/event controller, wave sequencing, or wave-completion callbacks.
+- instance_ruins_of_ahnqiraj.cpp tracks the six bosses but has no Rajaxx wave roster, OnCreatureDeath/OnUnitDeath wave accounting, event-state data, or next-wave activation.
+- The supplied map-509 creature snapshot contains one static Rajaxx spawn (entry 15341) and no static spawns for General Andorov (15471), the wave captains, Qiraji Warriors or Swarmguard Needlers.
+- The supplied SmartAI snapshot contains no rows for the Rajaxx event entries. There is therefore no alternate DB-driven implementation to compensate for the missing C++ event.
+- This means the seven-wave army event cannot be completed from the supplied data as it stands. Do not mark AQ20 progression as complete or merge the five-raid set until this event is restored with verified spawn data and a tested Andorov start interaction.
+
+Other code-review notes
+- Ayamiss has a larva/feeding interaction tied to the stored paralyzed-player GUID. Runtime validation should cover target logout/death during the larva movement and the boss wipe reset.
+- Buru maintains a delayed egg-respawn queue. Verify the queue when an egg creature is missing/despawned before its scheduled respawn event.
+- Ossirian's weakness crystal chain uses temporary trigger creatures and dynamically summoned gameobjects; verify cleanup and restart/wipe recovery.
+- No speculative AQ20 spawn coordinates were inserted. Existing database snapshots do not provide the missing Rajaxx wave spawn positions or spawn-group definitions.
+
+Validation status
+- Static source and supplied SQL snapshots reviewed.
+- No VS2013 compilation or live-server test has been performed.
+- AQ20 is NOT complete and is NOT merge-ready. The next required implementation is the Rajaxx/Andorov seven-wave event plus verified spawn data and wipe/restart recovery.
