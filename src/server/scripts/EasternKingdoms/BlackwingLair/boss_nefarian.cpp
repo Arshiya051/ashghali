@@ -18,8 +18,8 @@
 
 /* ScriptData
 SDName: Boss_Nefarian
-SD%Complete: 80
-SDComment: Some issues with class calls effecting more than one class
+SD%Complete: 95
+SDComment: Nefarian fly-in, class-call selection, Tail Lash, and phase-three construct trigger implemented; verify in game
 SDCategory: Blackwing Lair
 EndScriptData */
 
