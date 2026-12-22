@@ -21,7 +21,7 @@ namespace
         char const* name;
     };
 
-    // The three excluded/problematic dungeons (568, 755, 859) deliberately
+    // The three excluded/problematic dungeons (859, 938, 940) deliberately
     // remain out of the player-facing selection list.
     KeystoneStewardDungeon const KeystoneStewardDungeons[] =
     {
@@ -30,12 +30,12 @@ namespace
         { 657, "The Vortex Pinnacle" },
         { 33,  "Shadowfang Keep" },
         { 36,  "The Deadmines" },
+        { 568, "Zul'Aman" },
         { 643, "Throne of the Tides" },
         { 644, "Halls of Origination" },
         { 670, "Grim Batol" },
-        { 938, "End Time" },
-        { 939, "Well of Eternity" },
-        { 940, "Hour of Twilight" }
+        { 755, "Lost City of the Tol'vir" },
+        { 939, "Well of Eternity" }
     };
 
     bool IsKeystoneStewardDungeon(uint16 mapId)
@@ -302,8 +302,8 @@ void AddKeystoneDungeonOptions(Player* player)
 
     QueryResult enabledDungeons = CharacterDatabase.PQuery(
         "SELECT map_id FROM keystone_dungeon_config "
-        "WHERE enabled = 1 AND map_id IN (645, 725, 657, 33, 36, 643, 644, 670, 938, 939, 940) "
-        "ORDER BY FIELD(map_id, 645, 725, 657, 33, 36, 643, 644, 670, 938, 939, 940)");
+        "WHERE enabled = 1 AND map_id IN (645, 725, 657, 33, 36, 568, 643, 644, 670, 755, 939) "
+        "ORDER BY FIELD(map_id, 645, 725, 657, 33, 36, 568, 643, 644, 670, 755, 939)");
 
     uint32 shown = 0;
     if (enabledDungeons)
