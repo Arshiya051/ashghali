@@ -86,7 +86,7 @@ public:
             if (ShadowOfEbonroc_Timer <= diff)
             {
                 DoCastVictim(SPELL_SHADOWOFEBONROC);
-                ShadowOfEbonroc_Timer = urand(25000, 350000);
+                ShadowOfEbonroc_Timer = urand(25000, 35000);
             } else ShadowOfEbonroc_Timer -= diff;
 
             if (me->GetVictim()->HasAura(SPELL_SHADOWOFEBONROC))
