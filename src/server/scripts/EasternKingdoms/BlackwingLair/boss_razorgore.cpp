@@ -19,7 +19,7 @@
 /* ScriptData
 SDName: Boss_Razorgore
 SD%Complete: 50
-SDComment: Needs additional review. Phase 1 NYI (Grethok the Controller)
+SDComment: Razorgore phase one orb, egg, defender waves, and reset flow implemented; verify in-game
 SDCategory: Blackwing Lair
 EndScriptData */
 
