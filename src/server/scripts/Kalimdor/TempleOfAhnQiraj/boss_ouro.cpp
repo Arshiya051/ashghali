@@ -163,7 +163,6 @@ public:
                 {
                     me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                     me->setFaction(14);
-                    me->RemoveAurasDueToSpell(SPELL_DIRTMOUND_PASSIVE);
                     DoCastVictim(SPELL_GROUND_RUPTURE);
 
                     Submerged = false;
