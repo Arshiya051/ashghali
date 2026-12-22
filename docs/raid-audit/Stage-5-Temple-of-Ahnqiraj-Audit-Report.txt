@@ -99,4 +99,9 @@ Status
 
 Cross-stage final audit findings
 - Corrected the BWL comprehensive GameObject restore migration: 101 position_z predicates had been placed outside NOT EXISTS, preventing inserts when the object was absent. The checks are now inside NOT EXISTS. The 102nd static object remains intentionally guarded by map + entry.
-- Added the missing Stage-4 AQ20 audit report. The AQ20 branch was identical to the BWL branch (zero AQ20-specific commits). The current AQ20 source has six boss scripts and encounter persistence, but the General Andorov / Rajaxx seven-wave event is absent from both C++ and the supplied map-509 spawn/SmartAI snapshots. AQ20 therefore remains a critical progression blocker and the five-raid programme is not merge-ready.
+- Added the Stage-4 AQ20 audit report. The separate historical AQ20 branch had no AQ20-specific commits, so the missing Andorov / Rajaxx event has now been implemented on this cumulative final branch: gossip start, seven sequential waves, Rajaxx activation, evade recovery, and a ScriptName SQL migration. The supplied map-509 snapshot still lacks original wave spawn groups/positions, so the implementation uses the existing Andorov summon location as its anchor; original retail lane placement remains unverified.
+
+AQ20 final implementation follow-up
+- Added sql/fixes/2026-12-22_aq20_rajaxx_army_event.sql; import this migration to bind entry 15471 to npc_general_andorov.
+- Added seven sequential waves and restored Rajaxx Enrage/anti-kite behavior; corrected Kurinnaxx Thrash timer.
+- The AQ20 event is implemented in source but still requires import and live verification. Andorov death/recovery and exact original spawn lanes remain validation items.
