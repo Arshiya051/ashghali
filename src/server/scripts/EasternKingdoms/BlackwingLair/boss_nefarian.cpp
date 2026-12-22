@@ -135,7 +135,7 @@ public:
             me->SetCanFly(true);
             me->SetDisableGravity(true);
             me->SetSpeed(MOVE_FLIGHT, 2.0f);
-            me->GetMotionMaster()->MovePoint(1, NefarianLandingPath[1][0],
+            me->GetMotionMaster()->MovePoint(2, NefarianLandingPath[1][0],
                 NefarianLandingPath[1][1], NefarianLandingPath[1][2]);
         }
 
