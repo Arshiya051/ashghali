@@ -25,6 +25,8 @@ EndScriptData */
 
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "GameObject.h"
+#include "InstanceScript.h"
 #include "blackwing_lair.h"
 #include "Player.h"
 
