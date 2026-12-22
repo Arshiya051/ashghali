@@ -205,6 +205,7 @@ class npc_general_andorov : public CreatureScript
             {
                 _strikeTimer = 6000;
                 _bashTimer = 12000;
+                DoCast(me, SPELL_AURA_OF_COMMAND, true);
                 if (!_started)
                     _waveRemaining = 0;
             }
