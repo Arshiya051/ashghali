@@ -459,6 +459,10 @@ public:
                 razorgore->GetInstanceScript()->GetBossState(DATA_RAZORGORE) == DONE)
                 return true;
 
+            // Possession is not safe with an active pet in this core.
+            if (player->GetPet())
+                return true;
+
             // Use the DBC-targeted Possess spell directly. The GOOBER's
             // Dragon Orb (19869) chain is not implemented in this core's
             // SpellEffects, while 19832 has an explicit target row for 12435.
