@@ -32,6 +32,19 @@ EndScriptData */
 #include "Player.h"
 #include <vector>
 
+// Razorgore defender wave spawn points (map 469).
+static float const RazorgoreAddSpawnPositions[8][4] =
+{
+    { -7661.207520f, -1043.268188f, 407.199554f, 6.280452f },
+    { -7644.145020f, -1065.628052f, 407.204956f, 0.501492f },
+    { -7624.260742f, -1095.196899f, 407.205017f, 0.544694f },
+    { -7608.501953f, -1116.077271f, 407.199921f, 0.816443f },
+    { -7531.841797f, -1063.765381f, 407.199615f, 2.874187f },
+    { -7547.319336f, -1040.971924f, 407.205078f, 3.789175f },
+    { -7568.547852f, -1013.112488f, 407.204926f, 3.773467f },
+    { -7584.175781f, -989.669128f, 407.199585f, 4.527447f }
+};
+
 //Razorgore Phase 2 Script
 
 enum Say
@@ -77,6 +90,7 @@ public:
         uint32 AddWaveTimer;
         uint32 NextAddIndex;
         std::vector<uint64> AddGuids;
+        std::vector<uint64> SummonedAddGuids;
 
         void Reset()
         {
@@ -86,6 +100,10 @@ public:
                         add->AI()->EnterEvadeMode();
 
             AddGuids.clear();
+            for (std::vector<uint64>::const_iterator itr = SummonedAddGuids.begin(); itr != SummonedAddGuids.end(); ++itr)
+                if (Creature* add = Unit::GetCreature(*me, *itr))
+                    add->DespawnOrUnsummon();
+            SummonedAddGuids.clear();
             NextAddIndex = 0;
             AddWaveTimer = 1000;
             PhaseOneActive = false;
@@ -145,7 +163,7 @@ DoZoneInCombat();
             if (action == ACTION_PHASE_ONE && !SecondPhase && !PhaseOneActive)
             {
                 PhaseOneActive = true;
-                const uint32 addEntries[] = { 12416, 12420, 12422, 12457, 12458, 12459 };
+                const uint32 addEntries[] = { 12416, 12420, 12422, 12458, 12459 };
                 for (uint8 i = 0; i < sizeof(addEntries) / sizeof(uint32); ++i)
                 {
                     std::list<Creature*> creatures;
@@ -169,6 +187,13 @@ DoZoneInCombat();
                     if (Creature* add = Unit::GetCreature(*me, *itr))
                         if (add->isAlive())
                             add->DespawnOrUnsummon(1000);
+
+                for (std::vector<uint64>::const_iterator itr = SummonedAddGuids.begin(); itr != SummonedAddGuids.end(); ++itr)
+                    if (Creature* add = Unit::GetCreature(*me, *itr))
+                        if (add->isAlive())
+                            add->DespawnOrUnsummon(1000);
+
+                SummonedAddGuids.clear();
             }
         }
 
@@ -189,22 +214,97 @@ DoZoneInCombat();
 
             if (PhaseOneActive && !SecondPhase)
             {
-                if (AddWaveTimer <= diff)
+                if (NextAddIndex < AddGuids.size())
                 {
-                    uint32 activated = 0;
-                    while (NextAddIndex < AddGuids.size() && activated < 2)
+                    if (AddWaveTimer <= diff)
                     {
-                        Creature* add = Unit::GetCreature(*me, AddGuids[NextAddIndex++]);
-                        if (add && add->isAlive() && !add->isInCombat())
+                        uint32 activated = 0;
+                        while (NextAddIndex < AddGuids.size() && activated < 2)
                         {
-                            add->SetInCombatWithZone();
-                            ++activated;
+                            Creature* add = Unit::GetCreature(*me, AddGuids[NextAddIndex++]);
+                            if (add && add->isAlive() && !add->isInCombat())
+                            {
+                                add->SetInCombatWithZone();
+                                ++activated;
+                            }
                         }
+                        AddWaveTimer = 4000;
                     }
-                    AddWaveTimer = 4000;
+                    else
+                        AddWaveTimer -= diff;
                 }
                 else
-                    AddWaveTimer -= diff;
+                {
+                    if (AddWaveTimer <= diff)
+                    {
+                        const uint32 orcEntries[] = { 12416, 12420, 12458, 12459 };
+                        uint32 orcCount = 0;
+                        uint32 dragonCount = 0;
+
+                        const uint32 allAddEntries[] = { 12416, 12420, 12422, 12458, 12459 };
+                        for (uint8 i = 0; i < sizeof(allAddEntries) / sizeof(uint32); ++i)
+                        {
+                            for (std::vector<uint64>::const_iterator itr = AddGuids.begin(); itr != AddGuids.end(); ++itr)
+                                if (Creature* add = Unit::GetCreature(*me, *itr))
+                                    if (add->isAlive() && add->GetEntry() == allAddEntries[i])
+                                    {
+                                        if (allAddEntries[i] == 12422)
+                                            ++dragonCount;
+                                        else
+                                            ++orcCount;
+                                    }
+
+                            for (std::vector<uint64>::const_iterator itr = SummonedAddGuids.begin(); itr != SummonedAddGuids.end(); ++itr)
+                                if (Creature* add = Unit::GetCreature(*me, *itr))
+                                    if (add->isAlive() && add->GetEntry() == allAddEntries[i])
+                                    {
+                                        if (allAddEntries[i] == 12422)
+                                            ++dragonCount;
+                                        else
+                                            ++orcCount;
+                                    }
+                        }
+
+                        uint32 waveSize = urand(2, 5);
+                        for (uint32 i = 0; i < waveSize; ++i)
+                        {
+                            uint32 entry = 0;
+                            if (dragonCount < 12 && (orcCount >= 40 || urand(0, 3) == 0))
+                                entry = 12422;
+                            else if (orcCount < 40)
+                                entry = orcEntries[urand(0, 3)];
+                            else if (dragonCount < 12)
+                                entry = 12422;
+                            else
+                                break;
+
+                            uint8 spawnIndex = urand(0, 7);
+                            Creature* add = me->SummonCreature(entry,
+                                RazorgoreAddSpawnPositions[spawnIndex][0],
+                                RazorgoreAddSpawnPositions[spawnIndex][1],
+                                RazorgoreAddSpawnPositions[spawnIndex][2],
+                                RazorgoreAddSpawnPositions[spawnIndex][3],
+                                TEMPSUMMON_CORPSE_TIMED_DESPAWN, 60000);
+
+                            if (add)
+                            {
+                                SummonedAddGuids.push_back(add->GetGUID());
+                                add->setFaction(103);
+                                add->SetInCombatWithZone();
+                                add->AI()->AttackStart(me);
+
+                                if (entry == 12422)
+                                    ++dragonCount;
+                                else
+                                    ++orcCount;
+                            }
+                        }
+
+                        AddWaveTimer = urand(12000, 17000);
+                    }
+                    else
+                        AddWaveTimer -= diff;
+                }
             }
 
             if (!SecondPhase)
