@@ -1,31 +1,31 @@
 Batch,QuestID,QuestLevel,Title,Action,Reason
 1,16,1,"Give Gerard a Drink",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,579,1,"Stormwind Library",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,796,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,797,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,798,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,799,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,800,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,801,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,802,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,803,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,839,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,904,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,2058,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,2059,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,3111,1,"<UNUSED> [DEPRECATED]",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,796,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,797,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,798,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,799,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,800,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,801,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,802,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,803,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,839,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,904,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,2058,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,2059,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,3111,1,"<UNUSED> [DEPRECATED]",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
 1,3861,1,"CLUCK!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,4295,1,"Rocknot's Ale",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,5053,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,5053,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
 1,5805,1,"Welcome!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,5841,1,"Welcome!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,5842,1,"Welcome!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,5843,1,"Welcome!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,5844,1,"Welcome!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,5847,1,"Welcome!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,6201,1,"<UNUSED> The Legacy of the Ashbringer",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,6202,1,"<UNUSED> Good and Evil",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,7384,1,"<nyi> <txt> The Scale Crafters",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,6201,1,"<UNUSED> The Legacy of the Ashbringer",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,6202,1,"<UNUSED> Good and Evil",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,7384,1,"<nyi> <txt> The Scale Crafters",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
 1,7660,1,"Wolf Swapping - Arctic Wolf",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,7661,1,"Wolf Swapping - Red Wolf",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,7662,1,"New Kodo - Teal",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -39,14 +39,14 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,7677,1,"White Stallion Exchange",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,7678,1,"Palomino Exchange",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,8325,1,"Reclaiming Sunstrider Isle",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,8448,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,8449,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,8450,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,8451,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,8452,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,8453,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,8454,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,8459,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,8448,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,8449,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,8450,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,8451,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,8452,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,8453,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,8454,1,"<TXT> Mystery Reward",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
+1,8459,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
 1,8547,1,"Welcome!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,8565,1,"Past Victories in Arathi",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,8566,1,"Past Victories in Arathi",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -54,16 +54,16 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,8568,1,"Past Victories in Warsong Gulch",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,8569,1,"Past Efforts in Warsong Gulch",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,8570,1,"Past Efforts in Warsong Gulch",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,9065,1,"The Pattymac Special",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,9065,1,"The Pattymac Special",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
 1,9278,1,"Welcome!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,9279,1,"You Survived!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,9280,1,"Replenishing the Healing Crystals",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,9369,1,"Replenishing the Healing Crystals",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,10181,1,"Collector's Edition: -pn - E - FLAG",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,10999,1,"""One Shot",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,11425,1,"Test Quest - Craig",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,11425,1,"Test Quest - Craig",MARK_UNAVAILABLE,Explicit test or copied test record
 1,11577,1,"WoW Collector's Edition: - DEM - E - FLAG",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,11987,1,"zzOLDFortune Card: Silver",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,11987,1,"zzOLDFortune Card: Silver",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
 1,12781,1,"Welcome!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,13123,1,"WotLK Collector's Edition: - DEM - E - FLAG",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,13210,1,"Blizzard Account: - DEM - E - FLAG",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -75,8 +75,8 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,14110,1,"The New You",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14138,1,"Taking Care of Business",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14449,1,"The First Step",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,14450,1,"Random Drop Test Progressive",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,14451,1,"Random Drop Flat Rate",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,14450,1,"Random Drop Test Progressive",MARK_UNAVAILABLE,Explicit test or copied test record
+1,14451,1,"Random Drop Flat Rate",MARK_UNAVAILABLE,Explicit test or copied test record
 1,24460,1,"Out of Order",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24469,1,"Hold the Line!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24644,1,"Troll Introduction Complete",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -84,7 +84,7 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,24960,1,"The Wakening",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,25089,1,"Beyond the Graves",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,25152,1,"Your Place In The World",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,25457,1,"Ron Targetting Test",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,25457,1,"Ron Targetting Test",MARK_UNAVAILABLE,Explicit test or copied test record
 1,26197,1,"The Future of Gnomeregan",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,26199,1,"The Future of Gnomeregan",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,26202,1,"The Future of Gnomeregan",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -98,7 +98,7 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,332,2,"Wine Shop Advert",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,333,2,"Harlan Needs a Resupply",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,334,2,"Package for Thurman",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,8337,2,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,8337,2,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
 1,9283,2,"Rescue the Survivors!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,9293,2,"What Must Be Done...",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,9371,2,"Botanist Taerix",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -130,17 +130,17 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,24446,2,"The Captured Sunwalker",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24447,2,"The Captured Seer",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24462,2,"Operation Item Get",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,24464,2,"Track Beasts",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,24465,2,"Mark of the Wild",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,24466,2,"Battle Shout",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,24464,2,"Track Beasts",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
+1,24465,2,"Mark of the Wild",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
+1,24466,2,"Battle Shout",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
 1,24470,2,"Give 'em What-For",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24471,2,"Aid for the Wounded",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24473,2,"Lockdown in Anvilmar",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24474,2,"First Things First: We're Gonna Need Some Beer",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24475,2,"All the Other Stuff",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24477,2,"Dwarven Artifacts",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,24481,2,"Rockbiter Weapon",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,24482,2,"Power Word: Fortitude",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,24481,2,"Rockbiter Weapon",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
+1,24482,2,"Power Word: Fortitude",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
 1,24485,2,"Seal of Righteousness",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24486,2,"Make Hay While the Sun Shines",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24607,2,"The Rise of the Darkspear",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -332,7 +332,7 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,26316,3,"What's Keeping Jessup?",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,26318,3,"Finishin' the Job",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,26329,3,"One More Thing",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,774,4,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,774,4,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
 1,8330,4,"Solanian's Belongings",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,8334,4,"Aggression",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,8336,4,"A Fistful of Slivers",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -342,8 +342,8 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,9305,4,"Spare Parts",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,10303,4,"The Blood Elves",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,10304,4,"Vindicator Aldar",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,11578,4,"""The """"Chow"""" Quest (123)aa COPY""",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,11579,4,"""The """"Chow"""" Quest (123)aa COPY""",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,11578,4,"""The """"Chow"""" Quest (123)aa COPY""",MARK_UNAVAILABLE,Explicit test or copied test record
+1,11579,4,"""The """"Chow"""" Quest (123)aa COPY""",MARK_UNAVAILABLE,Explicit test or copied test record
 1,14115,4,"Pirate Party Crashers",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14116,4,"The Uninvited Guest",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14120,4,"A Bazillion Macaroons?!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -374,11 +374,11 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,26391,4,"Extinguishing Hope",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,54,5,"Report to Goldshire",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,400,5,"Tools for Steelgrill",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,810,5,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,810,5,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
 1,2158,5,"Rest and Relaxation",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,2159,5,"Dolanaar Delivery",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,5101,5,"Lee's Ultimate Test Quest... of Doom!",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
-1,8274,5,"Test Kill Quest",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,5101,5,"Lee's Ultimate Test Quest... of Doom!",MARK_UNAVAILABLE,Explicit test or copied test record
+1,8274,5,"Test Kill Quest",MARK_UNAVAILABLE,Explicit test or copied test record
 1,8335,5,"Felendren the Banished",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,8347,5,"Aiding the Outrunners",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,8350,5,"Completing the Delivery",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -394,7 +394,7 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,9705,5,"Package Recovery",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,9798,5,"Blood Elf Plans",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,10610,5,"Prospecting Basics",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,12001,5,"zzOLDHunting Tarot: Lesser Beasts",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,12001,5,"zzOLDHunting Tarot: Lesser Beasts",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
 1,14126,5,"Life Savings",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14212,5,"Sacrifices",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14218,5,"By Blood and Ash",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -410,8 +410,8 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,14348,5,"You Can't Take 'Em Alone",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14366,5,"Holding Steady",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14375,5,"Last Chance at Humanity",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,14426,5,"The Second Quest",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,14427,5,"Item Quest",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,14426,5,"The Second Quest",MARK_UNAVAILABLE,Unavailable test quest; test-only description and missing referenced GO template
+1,14427,5,"Item Quest",MARK_UNAVAILABLE,Explicit test or copied test record
 1,14460,5,"Rite of Honor",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,20440,5,"Poison Water",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,23733,5,"Rites of the Earthmother",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -445,7 +445,7 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,476,6,"Gnarlpine Corruption",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,489,6,"Seek Redemption!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,761,6,"Swoop Hunting",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,814,6,"<UNUSED>",MARK_UNAVAILABLE,Explicit placeholder/test/deprecated/copied record
+1,814,6,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
 1,929,6,"Teldrassil: The Refusal of the Aspects",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,2438,6,"The Emerald Dreamcatcher",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,2459,6,"Ferocitas the Dream Eater",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
