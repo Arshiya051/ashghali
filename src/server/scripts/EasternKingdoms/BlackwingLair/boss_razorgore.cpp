@@ -416,8 +416,17 @@ public:
     {
         PrepareAuraScript(spell_razorgore_possess_AuraScript);
 
+        void HandlePossessApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+        {
+            if (Unit* target = GetTarget())
+                target->CastSpell(target, 23014, true);
+        }
+
         void HandlePossessRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
         {
+            if (Unit* target = GetTarget())
+                target->RemoveAurasDueToSpell(23014);
+
             Unit* caster = GetCaster();
             if (caster && caster->GetTypeId() == TYPEID_PLAYER)
                 caster->CastSpell(caster, 23958, true);
@@ -425,6 +434,10 @@ public:
 
         void Register()
         {
+            AfterEffectApply += AuraEffectApplyFn(
+                spell_razorgore_possess_AuraScript::HandlePossessApply,
+                EFFECT_1, SPELL_AURA_MOD_POSSESS, AURA_EFFECT_HANDLE_REAL);
+
             AfterEffectRemove += AuraEffectRemoveFn(
                 spell_razorgore_possess_AuraScript::HandlePossessRemove,
                 EFFECT_1, SPELL_AURA_MOD_POSSESS, AURA_EFFECT_HANDLE_REAL);
