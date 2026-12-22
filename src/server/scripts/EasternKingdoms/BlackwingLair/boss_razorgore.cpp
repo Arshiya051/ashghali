@@ -26,6 +26,7 @@ EndScriptData */
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "blackwing_lair.h"
+#include "Player.h"
 
 //Razorgore Phase 2 Script
 
@@ -142,7 +143,39 @@ Talk(SAY_DEATH);
     };
 };
 
+
+class go_orb_of_domination : public GameObjectScript
+{
+public:
+    go_orb_of_domination() : GameObjectScript("go_orb_of_domination") { }
+
+    bool OnGossipHello(Player* player, GameObject* go)
+    {
+        if (!player || !go)
+            return false;
+
+        // The orb is usable only while Razorgore's encounter has not been
+        // completed. Grethok's presence blocks early possession.
+        if (Creature* grethok = go->FindNearestCreature(12557, 100.0f, true))
+            return true;
+
+        if (Creature* razorgore = go->FindNearestCreature(12435, 100.0f, true))
+        {
+            if (razorgore->GetInstanceScript() &&
+                razorgore->GetInstanceScript()->GetBossState(DATA_RAZORGORE) == DONE)
+                return true;
+
+            razorgore->Attack(player, true);
+            player->CastSpell(razorgore, 42013, false);
+        }
+
+        return true;
+    }
+};
+
+
 void AddSC_boss_razorgore()
 {
     new boss_razorgore();
+    new go_orb_of_domination();
 }
