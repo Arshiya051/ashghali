@@ -8,407 +8,407 @@
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 175185,469,2677,2677,1,1,-7520.27,-972.05,423.429,5.32599,0,0,0.460535,-0.887642,300,0,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 175185 AND ABS(position_x - (-7520.27)) < 0.01 AND ABS(position_y - (-972.05)) < 0.01) AND ABS(position_z - (423.429)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 175185 AND ABS(position_x - (-7520.27)) < 0.01 AND ABS(position_y - (-972.05)) < 0.01 AND ABS(position_z - (423.429)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 175946,469,2677,2677,1,1,-7552.26,-1022.92,408.491,3.75109,0,0,0.953922,-0.300053,300,0,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 175946 AND ABS(position_x - (-7552.26)) < 0.01 AND ABS(position_y - (-1022.92)) < 0.01) AND ABS(position_z - (408.491)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 175946 AND ABS(position_x - (-7552.26)) < 0.01 AND ABS(position_y - (-1022.92)) < 0.01 AND ABS(position_z - (408.491)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179119,469,2677,2677,1,1,-7579.63,-912.661,428.384,3.75246,0,0,-0.953716,0.300708,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179119 AND ABS(position_x - (-7579.63)) < 0.01 AND ABS(position_y - (-912.661)) < 0.01) AND ABS(position_z - (428.384)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179119 AND ABS(position_x - (-7579.63)) < 0.01 AND ABS(position_y - (-912.661)) < 0.01 AND ABS(position_z - (428.384)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179120,469,2677,2677,1,1,-7592.78,-921.296,428.426,3.75246,0,0,-0.953716,0.300708,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179120 AND ABS(position_x - (-7592.78)) < 0.01 AND ABS(position_y - (-921.296)) < 0.01) AND ABS(position_z - (428.426)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179120 AND ABS(position_x - (-7592.78)) < 0.01 AND ABS(position_y - (-921.296)) < 0.01 AND ABS(position_z - (428.426)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177387,469,2677,2677,1,1,-7537.94,-1009.43,449.242,5.34938,0,0,0.450123,-0.892967,250,0,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177387 AND ABS(position_x - (-7537.94)) < 0.01 AND ABS(position_y - (-1009.43)) < 0.01) AND ABS(position_z - (449.242)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177387 AND ABS(position_x - (-7537.94)) < 0.01 AND ABS(position_y - (-1009.43)) < 0.01 AND ABS(position_z - (449.242)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179118,469,2677,2677,1,1,-7587.76,-1261.43,482,0.577301,0,0,0.284659,0.958629,120,0,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179118 AND ABS(position_x - (-7587.76)) < 0.01 AND ABS(position_y - (-1261.43)) < 0.01) AND ABS(position_z - (482)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179118 AND ABS(position_x - (-7587.76)) < 0.01 AND ABS(position_y - (-1261.43)) < 0.01 AND ABS(position_z - (482)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179121,469,2677,2677,1,1,-7683.71,-1052.78,440.643,3.75246,0,0,-0.953716,0.300708,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179121 AND ABS(position_x - (-7683.71)) < 0.01 AND ABS(position_y - (-1052.78)) < 0.01) AND ABS(position_z - (440.643)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179121 AND ABS(position_x - (-7683.71)) < 0.01 AND ABS(position_y - (-1052.78)) < 0.01 AND ABS(position_z - (440.643)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179122,469,2677,2677,1,1,-7691.45,-1040.23,440.685,3.75246,0,0,-0.953716,0.300708,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179122 AND ABS(position_x - (-7691.45)) < 0.01 AND ABS(position_y - (-1040.23)) < 0.01) AND ABS(position_z - (440.685)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179122 AND ABS(position_x - (-7691.45)) < 0.01 AND ABS(position_y - (-1040.23)) < 0.01 AND ABS(position_z - (440.685)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 153723,469,2677,2677,1,1,-7752.4,-1155.65,396.696,3.33359,0,0,-0.995396,0.0958512,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 153723 AND ABS(position_x - (-7752.4)) < 0.01 AND ABS(position_y - (-1155.65)) < 0.01) AND ABS(position_z - (396.696)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 153723 AND ABS(position_x - (-7752.4)) < 0.01 AND ABS(position_y - (-1155.65)) < 0.01 AND ABS(position_z - (396.696)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179148,469,2677,2677,1,1,-7510.98,-1094.69,476.555,5.34071,0,0,0.453989,-0.891007,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179148 AND ABS(position_x - (-7510.98)) < 0.01 AND ABS(position_y - (-1094.69)) < 0.01) AND ABS(position_z - (476.555)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179148 AND ABS(position_x - (-7510.98)) < 0.01 AND ABS(position_y - (-1094.69)) < 0.01 AND ABS(position_z - (476.555)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 149045,469,2677,2677,1,1,-6904.81,-1206.78,178.512,2.9845,0,0,0.996917,0.0784656,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 149045 AND ABS(position_x - (-6904.81)) < 0.01 AND ABS(position_y - (-1206.78)) < 0.01) AND ABS(position_z - (178.512)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 149045 AND ABS(position_x - (-6904.81)) < 0.01 AND ABS(position_y - (-1206.78)) < 0.01 AND ABS(position_z - (178.512)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 149046,469,2677,2677,1,1,-6900.42,-1339.33,239.652,3.39467,0,0,0.992005,-0.126201,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 149046 AND ABS(position_x - (-6900.42)) < 0.01 AND ABS(position_y - (-1339.33)) < 0.01) AND ABS(position_z - (239.652)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 149046 AND ABS(position_x - (-6900.42)) < 0.01 AND ABS(position_y - (-1339.33)) < 0.01 AND ABS(position_z - (239.652)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 161536,469,2677,2677,1,1,-6756.73,-1166.7,187.042,1.31772,0,0,0.612216,0.790691,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 161536 AND ABS(position_x - (-6756.73)) < 0.01 AND ABS(position_y - (-1166.7)) < 0.01) AND ABS(position_z - (187.042)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 161536 AND ABS(position_x - (-6756.73)) < 0.01 AND ABS(position_y - (-1166.7)) < 0.01 AND ABS(position_z - (187.042)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179113,469,2677,2677,1,1,-7629.54,-1017.33,413.382,6.06502,0,0,-0.108867,0.994056,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179113 AND ABS(position_x - (-7629.54)) < 0.01 AND ABS(position_y - (-1017.33)) < 0.01) AND ABS(position_z - (413.382)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179113 AND ABS(position_x - (-7629.54)) < 0.01 AND ABS(position_y - (-1017.33)) < 0.01 AND ABS(position_z - (413.382)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179112,469,2677,2677,1,1,-7628.56,-1012.67,413.382,5.75086,0,0,-0.26303,0.964788,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179112 AND ABS(position_x - (-7628.56)) < 0.01 AND ABS(position_y - (-1012.67)) < 0.01) AND ABS(position_z - (413.382)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179112 AND ABS(position_x - (-7628.56)) < 0.01 AND ABS(position_y - (-1012.67)) < 0.01 AND ABS(position_z - (413.382)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179114,469,2677,2677,1,1,-7627.56,-1009.03,413.382,5.36689,0,0,-0.442288,0.896873,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179114 AND ABS(position_x - (-7627.56)) < 0.01 AND ABS(position_y - (-1009.03)) < 0.01) AND ABS(position_z - (413.382)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179114 AND ABS(position_x - (-7627.56)) < 0.01 AND ABS(position_y - (-1009.03)) < 0.01 AND ABS(position_z - (413.382)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179111,469,2677,2677,1,1,-7623.49,-1009.64,413.382,4.89565,0,0,-0.639439,0.768842,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179111 AND ABS(position_x - (-7623.49)) < 0.01 AND ABS(position_y - (-1009.64)) < 0.01) AND ABS(position_z - (413.382)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179111 AND ABS(position_x - (-7623.49)) < 0.01 AND ABS(position_y - (-1009.64)) < 0.01 AND ABS(position_z - (413.382)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179110,469,2677,2677,1,1,-7618.74,-1009.88,413.382,4.6513,0,0,-0.728371,0.685183,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179110 AND ABS(position_x - (-7618.74)) < 0.01 AND ABS(position_y - (-1009.88)) < 0.01) AND ABS(position_z - (413.382)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179110 AND ABS(position_x - (-7618.74)) < 0.01 AND ABS(position_y - (-1009.88)) < 0.01 AND ABS(position_z - (413.382)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 180632,469,2677,2677,1,1,-7554.89,-1039.86,449.213,2.96704,0,0,0.996194,0.0871655,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 180632 AND ABS(position_x - (-7554.89)) < 0.01 AND ABS(position_y - (-1039.86)) < 0.01) AND ABS(position_z - (449.213)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 180632 AND ABS(position_x - (-7554.89)) < 0.01 AND ABS(position_y - (-1039.86)) < 0.01 AND ABS(position_z - (449.213)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 180631,469,2677,2677,1,1,-7545.93,-978.483,449.213,2.96704,0,0,0.996194,0.0871655,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 180631 AND ABS(position_x - (-7545.93)) < 0.01 AND ABS(position_y - (-978.483)) < 0.01) AND ABS(position_z - (449.213)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 180631 AND ABS(position_x - (-7545.93)) < 0.01 AND ABS(position_y - (-978.483)) < 0.01 AND ABS(position_z - (449.213)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179106,469,2677,2677,1,1,-7468.11,-1047.16,411.971,0.610865,0,0,0.300706,0.953717,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179106 AND ABS(position_x - (-7468.11)) < 0.01 AND ABS(position_y - (-1047.16)) < 0.01) AND ABS(position_z - (411.971)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179106 AND ABS(position_x - (-7468.11)) < 0.01 AND ABS(position_y - (-1047.16)) < 0.01 AND ABS(position_z - (411.971)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179105,469,2677,2677,1,1,-7466.62,-1042.56,411.971,2.18166,0,0,0.887011,0.461749,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179105 AND ABS(position_x - (-7466.62)) < 0.01 AND ABS(position_y - (-1042.56)) < 0.01) AND ABS(position_z - (411.971)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179105 AND ABS(position_x - (-7466.62)) < 0.01 AND ABS(position_y - (-1042.56)) < 0.01 AND ABS(position_z - (411.971)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179104,469,2677,2677,1,1,-7464.98,-1041.42,411.971,2.18166,0,0,0.887011,0.461749,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179104 AND ABS(position_x - (-7464.98)) < 0.01 AND ABS(position_y - (-1041.42)) < 0.01) AND ABS(position_z - (411.971)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179104 AND ABS(position_x - (-7464.98)) < 0.01 AND ABS(position_y - (-1041.42)) < 0.01 AND ABS(position_z - (411.971)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179108,469,2677,2677,1,1,-7464.78,-1048.65,411.971,2.18166,0,0,0.887011,0.461749,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179108 AND ABS(position_x - (-7464.78)) < 0.01 AND ABS(position_y - (-1048.65)) < 0.01) AND ABS(position_z - (411.971)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179108 AND ABS(position_x - (-7464.78)) < 0.01 AND ABS(position_y - (-1048.65)) < 0.01 AND ABS(position_z - (411.971)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179107,469,2677,2677,1,1,-7459.67,-1041.25,411.971,3.75246,0,0,-0.953716,0.300708,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179107 AND ABS(position_x - (-7459.67)) < 0.01 AND ABS(position_y - (-1041.25)) < 0.01) AND ABS(position_z - (411.971)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179107 AND ABS(position_x - (-7459.67)) < 0.01 AND ABS(position_y - (-1041.25)) < 0.01 AND ABS(position_z - (411.971)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179109,469,2677,2677,1,1,-7459.43,-1044.9,411.971,2.18166,0,0,0.887011,0.461749,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179109 AND ABS(position_x - (-7459.43)) < 0.01 AND ABS(position_y - (-1044.9)) < 0.01) AND ABS(position_z - (411.971)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179109 AND ABS(position_x - (-7459.43)) < 0.01 AND ABS(position_y - (-1044.9)) < 0.01 AND ABS(position_z - (411.971)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177808,469,2677,2677,1,1,-7614.83,-1026.62,413.382,4.58959,0,0,0.749163,-0.662386,25,0,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177808 AND ABS(position_x - (-7614.83)) < 0.01 AND ABS(position_y - (-1026.62)) < 0.01) AND ABS(position_z - (413.382)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177808 AND ABS(position_x - (-7614.83)) < 0.01 AND ABS(position_y - (-1026.62)) < 0.01 AND ABS(position_z - (413.382)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7549.48,-1069.96,408.49,5.75959,0,0,0.258817,-0.965926,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7549.48)) < 0.01 AND ABS(position_y - (-1069.96)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7549.48)) < 0.01 AND ABS(position_y - (-1069.96)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7554.42,-1061.5,408.49,3.99681,0,0,0.90996,-0.414696,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7554.42)) < 0.01 AND ABS(position_y - (-1061.5)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7554.42)) < 0.01 AND ABS(position_y - (-1061.5)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7563.15,-1088.7,413.381,5.8294,0,0,0.224951,-0.97437,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7563.15)) < 0.01 AND ABS(position_y - (-1088.7)) < 0.01) AND ABS(position_z - (413.381)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7563.15)) < 0.01 AND ABS(position_y - (-1088.7)) < 0.01 AND ABS(position_z - (413.381)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7564.89,-1058.87,408.49,2.28638,0,0,0.909961,0.414694,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7564.89)) < 0.01 AND ABS(position_y - (-1058.87)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7564.89)) < 0.01 AND ABS(position_y - (-1058.87)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7566,-1045.93,408.49,3.05433,0,0,0.999048,0.0436174,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7566)) < 0.01 AND ABS(position_y - (-1045.93)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7566)) < 0.01 AND ABS(position_y - (-1045.93)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7568.27,-1097.68,413.381,2.79252,0,0,0.984807,0.173652,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7568.27)) < 0.01 AND ABS(position_y - (-1097.68)) < 0.01) AND ABS(position_z - (413.381)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7568.27)) < 0.01 AND ABS(position_y - (-1097.68)) < 0.01 AND ABS(position_z - (413.381)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7568.62,-1086.58,413.381,0.85521,0,0,0.414693,0.909962,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7568.62)) < 0.01 AND ABS(position_y - (-1086.58)) < 0.01) AND ABS(position_z - (413.381)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7568.62)) < 0.01 AND ABS(position_y - (-1086.58)) < 0.01 AND ABS(position_z - (413.381)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7569.38,-1079.73,413.381,3.59538,0,0,0.97437,-0.224952,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7569.38)) < 0.01 AND ABS(position_y - (-1079.73)) < 0.01) AND ABS(position_z - (413.381)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7569.38)) < 0.01 AND ABS(position_y - (-1079.73)) < 0.01 AND ABS(position_z - (413.381)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7572.49,-1095.03,413.381,3.42085,0,0,0.990268,-0.139175,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7572.49)) < 0.01 AND ABS(position_y - (-1095.03)) < 0.01) AND ABS(position_z - (413.381)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7572.49)) < 0.01 AND ABS(position_y - (-1095.03)) < 0.01 AND ABS(position_z - (413.381)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7576.92,-1083.69,413.381,3.38594,0,0,0.992546,-0.12187,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7576.92)) < 0.01 AND ABS(position_y - (-1083.69)) < 0.01) AND ABS(position_z - (413.381)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7576.92)) < 0.01 AND ABS(position_y - (-1083.69)) < 0.01 AND ABS(position_z - (413.381)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7577.84,-1035.97,408.49,5.16618,0,0,0.529917,-0.84805,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7577.84)) < 0.01 AND ABS(position_y - (-1035.97)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7577.84)) < 0.01 AND ABS(position_y - (-1035.97)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7578.64,-1089.95,413.381,2.21656,0,0,0.894933,0.446202,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7578.64)) < 0.01 AND ABS(position_y - (-1089.95)) < 0.01) AND ABS(position_z - (413.381)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7578.64)) < 0.01 AND ABS(position_y - (-1089.95)) < 0.01 AND ABS(position_z - (413.381)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7579.49,-1051.48,408.157,0.523598,0,0,0.258819,0.965926,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7579.49)) < 0.01 AND ABS(position_y - (-1051.48)) < 0.01) AND ABS(position_z - (408.157)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7579.49)) < 0.01 AND ABS(position_y - (-1051.48)) < 0.01 AND ABS(position_z - (408.157)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7580.8,-1067.29,408.49,3.29869,0,0,0.996917,-0.078468,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7580.8)) < 0.01 AND ABS(position_y - (-1067.29)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7580.8)) < 0.01 AND ABS(position_y - (-1067.29)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7584.68,-1075.84,408.49,3.01941,0,0,0.998134,0.0610534,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7584.68)) < 0.01 AND ABS(position_y - (-1075.84)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7584.68)) < 0.01 AND ABS(position_y - (-1075.84)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7586.37,-1024.43,408.49,3.35105,0,0,0.994521,-0.104537,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7586.37)) < 0.01 AND ABS(position_y - (-1024.43)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7586.37)) < 0.01 AND ABS(position_y - (-1024.43)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7588.84,-1053.79,408.157,4.55531,0,0,0.760406,-0.649448,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7588.84)) < 0.01 AND ABS(position_y - (-1053.79)) < 0.01) AND ABS(position_z - (408.157)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7588.84)) < 0.01 AND ABS(position_y - (-1053.79)) < 0.01 AND ABS(position_z - (408.157)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7592.35,-1010.84,408.49,3.73501,0,0,0.956304,-0.292374,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7592.35)) < 0.01 AND ABS(position_y - (-1010.84)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7592.35)) < 0.01 AND ABS(position_y - (-1010.84)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7592.38,-1035.68,408.157,1.62316,0,0,0.725376,0.688353,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7592.38)) < 0.01 AND ABS(position_y - (-1035.68)) < 0.01) AND ABS(position_z - (408.157)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7592.38)) < 0.01 AND ABS(position_y - (-1035.68)) < 0.01 AND ABS(position_z - (408.157)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7594.37,-1102.9,408.49,5.37562,0,0,0.438369,-0.898795,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7594.37)) < 0.01 AND ABS(position_y - (-1102.9)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7594.37)) < 0.01 AND ABS(position_y - (-1102.9)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7597.53,-1094.54,408.49,2.37364,0,0,0.927182,0.37461,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7597.53)) < 0.01 AND ABS(position_y - (-1094.54)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7597.53)) < 0.01 AND ABS(position_y - (-1094.54)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7599,-1044.77,408.157,5.25344,0,0,0.492424,-0.870355,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7599)) < 0.01 AND ABS(position_y - (-1044.77)) < 0.01) AND ABS(position_z - (408.157)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7599)) < 0.01 AND ABS(position_y - (-1044.77)) < 0.01 AND ABS(position_z - (408.157)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7601.14,-1077.11,408.218,5.0091,0,0,0.594821,-0.803858,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7601.14)) < 0.01 AND ABS(position_y - (-1077.11)) < 0.01) AND ABS(position_z - (408.218)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7601.14)) < 0.01 AND ABS(position_y - (-1077.11)) < 0.01 AND ABS(position_z - (408.218)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7604.36,-1060.24,408.157,3.50812,0,0,0.983254,-0.18224,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7604.36)) < 0.01 AND ABS(position_y - (-1060.24)) < 0.01) AND ABS(position_z - (408.157)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7604.36)) < 0.01 AND ABS(position_y - (-1060.24)) < 0.01 AND ABS(position_z - (408.157)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7609.94,-1035.11,408.49,4.34587,0,0,0.824126,-0.566406,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7609.94)) < 0.01 AND ABS(position_y - (-1035.11)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7609.94)) < 0.01 AND ABS(position_y - (-1035.11)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7611.6,-1020.32,413.381,3.08918,0,0,0.999657,0.0262033,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7611.6)) < 0.01 AND ABS(position_y - (-1020.32)) < 0.01) AND ABS(position_z - (413.381)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7611.6)) < 0.01 AND ABS(position_y - (-1020.32)) < 0.01 AND ABS(position_z - (413.381)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7618.1,-1069.33,408.49,4.95674,0,0,0.61566,-0.788012,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7618.1)) < 0.01 AND ABS(position_y - (-1069.33)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7618.1)) < 0.01 AND ABS(position_y - (-1069.33)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7619.76,-1058.94,408.49,1.81514,0,0,0.78801,0.615662,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7619.76)) < 0.01 AND ABS(position_y - (-1058.94)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7619.76)) < 0.01 AND ABS(position_y - (-1058.94)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7626.69,-1011.71,413.381,0.226893,0,0,0.113203,0.993572,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7626.69)) < 0.01 AND ABS(position_y - (-1011.71)) < 0.01) AND ABS(position_z - (413.381)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7626.69)) < 0.01 AND ABS(position_y - (-1011.71)) < 0.01 AND ABS(position_z - (413.381)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 177807,469,2677,2677,1,1,-7628.32,-1044.57,408.49,6.10865,0,0,0.0871568,-0.996195,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7628.32)) < 0.01 AND ABS(position_y - (-1044.57)) < 0.01) AND ABS(position_z - (408.49)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 177807 AND ABS(position_x - (-7628.32)) < 0.01 AND ABS(position_y - (-1044.57)) < 0.01 AND ABS(position_z - (408.49)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7572.59,-1062.57,449.164,0.541051,0,0,0.267238,0.963631,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7572.59)) < 0.01 AND ABS(position_y - (-1062.57)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7572.59)) < 0.01 AND ABS(position_y - (-1062.57)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7593.77,-1063.45,449.164,0.471238,0,0,0.233445,0.97237,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7593.77)) < 0.01 AND ABS(position_y - (-1063.45)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7593.77)) < 0.01 AND ABS(position_y - (-1063.45)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7595.27,-1030.42,449.164,0.314158,0,0,0.156434,0.987688,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7595.27)) < 0.01 AND ABS(position_y - (-1030.42)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7595.27)) < 0.01 AND ABS(position_y - (-1030.42)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7595.77,-1080,449.164,0.558504,0,0,0.275637,0.961262,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7595.77)) < 0.01 AND ABS(position_y - (-1080)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7595.77)) < 0.01 AND ABS(position_y - (-1080)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7605.95,-1045.06,449.164,0.645772,0,0,0.317305,0.948324,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7605.95)) < 0.01 AND ABS(position_y - (-1045.06)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7605.95)) < 0.01 AND ABS(position_y - (-1045.06)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7609.89,-1061.46,449.164,0.418879,0,0,0.207912,0.978148,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7609.89)) < 0.01 AND ABS(position_y - (-1061.46)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7609.89)) < 0.01 AND ABS(position_y - (-1061.46)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7616.21,-997.084,440.282,0.209439,0,0,0.104528,0.994522,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7616.21)) < 0.01 AND ABS(position_y - (-997.084)) < 0.01) AND ABS(position_z - (440.282)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7616.21)) < 0.01 AND ABS(position_y - (-997.084)) < 0.01 AND ABS(position_z - (440.282)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7619.15,-1047.15,449.164,0.506145,0,0,0.25038,0.968148,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7619.15)) < 0.01 AND ABS(position_y - (-1047.15)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7619.15)) < 0.01 AND ABS(position_y - (-1047.15)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7620.09,-1075.73,449.164,0.471238,0,0,0.233445,0.97237,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7620.09)) < 0.01 AND ABS(position_y - (-1075.73)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7620.09)) < 0.01 AND ABS(position_y - (-1075.73)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7626.95,-981.359,440.023,0.157079,0,0,0.0784588,0.996917,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7626.95)) < 0.01 AND ABS(position_y - (-981.359)) < 0.01) AND ABS(position_z - (440.023)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7626.95)) < 0.01 AND ABS(position_y - (-981.359)) < 0.01 AND ABS(position_z - (440.023)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7627.98,-1095.31,449.164,0.541051,0,0,0.267238,0.963631,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7627.98)) < 0.01 AND ABS(position_y - (-1095.31)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7627.98)) < 0.01 AND ABS(position_y - (-1095.31)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7629.78,-1061.48,449.164,0.628317,0,0,0.309016,0.951057,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7629.78)) < 0.01 AND ABS(position_y - (-1061.48)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7629.78)) < 0.01 AND ABS(position_y - (-1061.48)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7630.29,-1005.49,440.262,0.401425,0,0,0.199368,0.979925,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7630.29)) < 0.01 AND ABS(position_y - (-1005.49)) < 0.01) AND ABS(position_z - (440.262)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7630.29)) < 0.01 AND ABS(position_y - (-1005.49)) < 0.01 AND ABS(position_z - (440.262)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7637.64,-965.023,440.275,0.0174525,0,0,0.00872614,0.999962,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7637.64)) < 0.01 AND ABS(position_y - (-965.023)) < 0.01) AND ABS(position_z - (440.275)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7637.64)) < 0.01 AND ABS(position_y - (-965.023)) < 0.01 AND ABS(position_z - (440.275)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7637.93,-1081.13,449.164,0.453785,0,0,0.224951,0.97437,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7637.93)) < 0.01 AND ABS(position_y - (-1081.13)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7637.93)) < 0.01 AND ABS(position_y - (-1081.13)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7640.29,-991.302,440.263,0.453785,0,0,0.224951,0.97437,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7640.29)) < 0.01 AND ABS(position_y - (-991.302)) < 0.01) AND ABS(position_z - (440.263)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7640.29)) < 0.01 AND ABS(position_y - (-991.302)) < 0.01 AND ABS(position_z - (440.263)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7642.73,-1015.65,440.245,0.471238,0,0,0.233445,0.97237,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7642.73)) < 0.01 AND ABS(position_y - (-1015.65)) < 0.01) AND ABS(position_z - (440.245)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7642.73)) < 0.01 AND ABS(position_y - (-1015.65)) < 0.01 AND ABS(position_z - (440.245)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7647.78,-1066.97,449.164,0.558504,0,0,0.275637,0.961262,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7647.78)) < 0.01 AND ABS(position_y - (-1066.97)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7647.78)) < 0.01 AND ABS(position_y - (-1066.97)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7650.9,-975.792,440.263,0.226893,0,0,0.113203,0.993572,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7650.9)) < 0.01 AND ABS(position_y - (-975.792)) < 0.01) AND ABS(position_z - (440.263)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7650.9)) < 0.01 AND ABS(position_y - (-975.792)) < 0.01 AND ABS(position_z - (440.263)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7651.32,-1103.53,449.164,0.523598,0,0,0.258819,0.965926,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7651.32)) < 0.01 AND ABS(position_y - (-1103.53)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7651.32)) < 0.01 AND ABS(position_y - (-1103.53)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7653.69,-999.919,439.986,0.506145,0,0,0.25038,0.968148,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7653.69)) < 0.01 AND ABS(position_y - (-999.919)) < 0.01) AND ABS(position_z - (439.986)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7653.69)) < 0.01 AND ABS(position_y - (-999.919)) < 0.01 AND ABS(position_z - (439.986)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7656.67,-1024.32,440.257,0.506145,0,0,0.25038,0.968148,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7656.67)) < 0.01 AND ABS(position_y - (-1024.32)) < 0.01) AND ABS(position_z - (440.257)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7656.67)) < 0.01 AND ABS(position_y - (-1024.32)) < 0.01 AND ABS(position_z - (440.257)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7663.99,-1084.89,449.164,0.628317,0,0,0.309016,0.951057,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7663.99)) < 0.01 AND ABS(position_y - (-1084.89)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7663.99)) < 0.01 AND ABS(position_y - (-1084.89)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7664.82,-984.057,440.247,0.314158,0,0,0.156434,0.987688,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7664.82)) < 0.01 AND ABS(position_y - (-984.057)) < 0.01) AND ABS(position_z - (440.247)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7664.82)) < 0.01 AND ABS(position_y - (-984.057)) < 0.01 AND ABS(position_z - (440.247)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7665.26,-1113.61,449.164,0.523598,0,0,0.258819,0.965926,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7665.26)) < 0.01 AND ABS(position_y - (-1113.61)) < 0.01) AND ABS(position_z - (449.164)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7665.26)) < 0.01 AND ABS(position_y - (-1113.61)) < 0.01 AND ABS(position_z - (449.164)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7667.54,-1008.34,440.259,0.523598,0,0,0.258819,0.965926,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7667.54)) < 0.01 AND ABS(position_y - (-1008.34)) < 0.01) AND ABS(position_z - (440.259)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7667.54)) < 0.01 AND ABS(position_y - (-1008.34)) < 0.01 AND ABS(position_z - (440.259)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7669.46,-1034.2,440.244,0.541051,0,0,0.267238,0.963631,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7669.46)) < 0.01 AND ABS(position_y - (-1034.2)) < 0.01) AND ABS(position_z - (440.244)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7669.46)) < 0.01 AND ABS(position_y - (-1034.2)) < 0.01 AND ABS(position_z - (440.244)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7677.63,-994.426,440.259,0.383971,0,0,0.190808,0.981627,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7677.63)) < 0.01 AND ABS(position_y - (-994.426)) < 0.01) AND ABS(position_z - (440.259)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7677.63)) < 0.01 AND ABS(position_y - (-994.426)) < 0.01 AND ABS(position_z - (440.259)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7677.68,-1095.24,449.135,0.628317,0,0,0.309016,0.951057,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7677.68)) < 0.01 AND ABS(position_y - (-1095.24)) < 0.01) AND ABS(position_z - (449.135)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7677.68)) < 0.01 AND ABS(position_y - (-1095.24)) < 0.01 AND ABS(position_z - (449.135)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7680.11,-1123.29,449.105,0.523598,0,0,0.258819,0.965926,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7680.11)) < 0.01 AND ABS(position_y - (-1123.29)) < 0.01) AND ABS(position_z - (449.105)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7680.11)) < 0.01 AND ABS(position_y - (-1123.29)) < 0.01 AND ABS(position_z - (449.105)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7680.51,-1018.7,439.983,0.558504,0,0,0.275637,0.961262,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7680.51)) < 0.01 AND ABS(position_y - (-1018.7)) < 0.01) AND ABS(position_z - (439.983)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7680.51)) < 0.01 AND ABS(position_y - (-1018.7)) < 0.01 AND ABS(position_z - (439.983)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7686.85,-1047.04,440.371,0.558504,0,0,0.275637,0.961262,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7686.85)) < 0.01 AND ABS(position_y - (-1047.04)) < 0.01) AND ABS(position_z - (440.371)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7686.85)) < 0.01 AND ABS(position_y - (-1047.04)) < 0.01 AND ABS(position_z - (440.371)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7691.26,-1002.38,440.244,0.418879,0,0,0.207912,0.978148,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7691.26)) < 0.01 AND ABS(position_y - (-1002.38)) < 0.01) AND ABS(position_z - (440.244)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7691.26)) < 0.01 AND ABS(position_y - (-1002.38)) < 0.01 AND ABS(position_z - (440.244)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7691.97,-1105.41,449.13,0.628317,0,0,0.309016,0.951057,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7691.97)) < 0.01 AND ABS(position_y - (-1105.41)) < 0.01) AND ABS(position_z - (449.13)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7691.97)) < 0.01 AND ABS(position_y - (-1105.41)) < 0.01 AND ABS(position_z - (449.13)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7699.2,-1030.98,440.588,0.558504,0,0,0.275637,0.961262,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7699.2)) < 0.01 AND ABS(position_y - (-1030.98)) < 0.01) AND ABS(position_z - (440.588)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7699.2)) < 0.01 AND ABS(position_y - (-1030.98)) < 0.01 AND ABS(position_z - (440.588)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7709.17,-1017.01,440.446,0.471238,0,0,0.233445,0.97237,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7709.17)) < 0.01 AND ABS(position_y - (-1017.01)) < 0.01) AND ABS(position_z - (440.446)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7709.17)) < 0.01 AND ABS(position_y - (-1017.01)) < 0.01 AND ABS(position_z - (440.446)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7713.14,-1060.04,445.176,5.09636,0,0,0.559193,-0.829037,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7713.14)) < 0.01 AND ABS(position_y - (-1060.04)) < 0.01) AND ABS(position_z - (445.176)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7713.14)) < 0.01 AND ABS(position_y - (-1060.04)) < 0.01 AND ABS(position_z - (445.176)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179784,469,2677,2677,1,1,-7716.1,-1077.45,445.176,0.872664,0,0,0.422618,0.906308,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7716.1)) < 0.01 AND ABS(position_y - (-1077.45)) < 0.01) AND ABS(position_z - (445.176)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179784 AND ABS(position_x - (-7716.1)) < 0.01 AND ABS(position_y - (-1077.45)) < 0.01 AND ABS(position_z - (445.176)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 176964,469,2677,2677,1,1,-7639.43,-1083.94,408.528,3.75246,0,0,0.953717,-0.300707,7200,255,0 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 176964 AND ABS(position_x - (-7639.43)) < 0.01 AND ABS(position_y - (-1083.94)) < 0.01) AND ABS(position_z - (408.528)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 176964 AND ABS(position_x - (-7639.43)) < 0.01 AND ABS(position_y - (-1083.94)) < 0.01 AND ABS(position_z - (408.528)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179365,469,2677,2677,1,1,-7568.43,-1031.59,449.109,3.75246,0,0,0.953717,-0.300707,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179365 AND ABS(position_x - (-7568.43)) < 0.01 AND ABS(position_y - (-1031.59)) < 0.01) AND ABS(position_z - (449.109)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179365 AND ABS(position_x - (-7568.43)) < 0.01 AND ABS(position_y - (-1031.59)) < 0.01 AND ABS(position_z - (449.109)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 176966,469,2677,2677,1,1,-7488.1,-1150.7,476.535,3.73064,0,0,0.956941,-0.290284,300,0,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 176966 AND ABS(position_x - (-7488.1)) < 0.01 AND ABS(position_y - (-1150.7)) < 0.01) AND ABS(position_z - (476.535)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 176966 AND ABS(position_x - (-7488.1)) < 0.01 AND ABS(position_y - (-1150.7)) < 0.01 AND ABS(position_z - (476.535)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179116,469,2677,2677,1,1,-7506.29,-1043.16,480.03,0.610865,0,0,0.300706,0.953717,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179116 AND ABS(position_x - (-7506.29)) < 0.01 AND ABS(position_y - (-1043.16)) < 0.01) AND ABS(position_z - (480.03)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179116 AND ABS(position_x - (-7506.29)) < 0.01 AND ABS(position_y - (-1043.16)) < 0.01 AND ABS(position_z - (480.03)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179117,469,2677,2677,1,1,-7464,-1103.55,480.03,0.610865,0,0,0.300706,0.953717,7200,255,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179117 AND ABS(position_x - (-7464)) < 0.01 AND ABS(position_y - (-1103.55)) < 0.01) AND ABS(position_z - (480.03)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179117 AND ABS(position_x - (-7464)) < 0.01 AND ABS(position_y - (-1103.55)) < 0.01 AND ABS(position_z - (480.03)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 179115,469,2677,2677,1,1,-7455.24,-1051.71,480.03,2.18166,0,0,0.88701,0.461749,7200,255,0 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179115 AND ABS(position_x - (-7455.24)) < 0.01 AND ABS(position_y - (-1051.71)) < 0.01) AND ABS(position_z - (480.03)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179115 AND ABS(position_x - (-7455.24)) < 0.01 AND ABS(position_y - (-1051.71)) < 0.01 AND ABS(position_z - (480.03)) < 0.01);
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 180667,469,2677,2677,1,1,-7526.18,-924.875,458.823,0.444532,0,0,0.22044,0.9754,600,100,1 FROM DUAL
