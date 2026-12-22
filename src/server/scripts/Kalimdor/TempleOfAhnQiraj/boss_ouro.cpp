@@ -83,6 +83,7 @@ public:
             if (instance)
                 instance->SetBossState(DATA_ENCOUNTER_OURO, IN_PROGRESS);
             DoCastVictim(SPELL_BIRTH);
+            DoZoneInCombat();
         }
 
         void JustDied(Unit* /*killer*/)
