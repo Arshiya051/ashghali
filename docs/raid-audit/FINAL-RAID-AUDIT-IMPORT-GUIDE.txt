@@ -1,0 +1,66 @@
+Final Vanilla Raid Audit — Import and Validation Guide
+Date: 2026-12-22
+Repository: Arshiya051/ashghali
+Branch: audit/vanilla-temple-ahnqiraj
+
+This is the cumulative source branch for the five-raid review:
+1. Molten Core
+2. Onyxia's Lair
+3. Blackwing Lair
+4. Ruins of Ahn'Qiraj (AQ20)
+5. Temple of Ahn'Qiraj (AQ40)
+
+IMPORTANT
+- The source changes must be compiled before any C++ ScriptName changes can take effect.
+- Back up the world database before importing any SQL.
+- Run the SQL files against the correct world database (the user's world1 schema).
+- These migrations are additive/idempotent where documented; they do not replace a full world DB backup.
+- Do not import both BWL GameObject restore files. The comprehensive restore_all_gameobjects migration already includes the 30 eggs and the orb; restore_eggs_and_doors is a narrower earlier subset with the same 30 egg positions and five additional door rows. Prefer the comprehensive migration.
+
+Recommended SQL import order
+1. sql/fixes/2026-12-22_molten_core_dynamic_boss_spawns.sql
+   Removes only the duplicate static Majordomo/Ragnaros rows that conflict with their scripted summons.
+2. sql/fixes/2026-12-22_blackwing_lair_restore_all_gameobjects.sql
+   Restores the full 102-object static BWL set, including 30 eggs and the orb. The migration checks for an existing same-entry/same-position object before inserting.
+3. sql/fixes/2026-12-22_blackwing_lair_orb_binding.sql
+   Binds the Razorgore orb and egg-destruction spell to the C++ scripts.
+4. sql/fixes/2026-12-22_blackwing_lair_chromaggus_lever.sql
+   Removes the stale hard-coded DB script and binds the lever to the C++ script.
+5. sql/fixes/2026-12-22_aq20_rajaxx_army_event.sql
+   Binds General Andorov (entry 15471) to npc_general_andorov for the seven-wave event.
+
+Optional BWL subset
+- sql/fixes/2026-12-22_blackwing_lair_restore_eggs_and_doors.sql is an older narrower restore. It is not required if restore_all_gameobjects.sql is imported. Both have the same 30 egg coordinates, and their NOT EXISTS checks make duplicate insertion of those positions unlikely, but avoid running redundant migrations.
+
+Pre-compile checks
+- Confirm the branch includes all five stage reports and the AQ20 Andorov script/migration.
+- Compile the complete solution with the project's required Visual Studio 2013 toolchain.
+- If compilation fails, stop and fix the first compiler error before importing ScriptName migrations.
+- Do not mix files from different audit branches; use this cumulative branch as one unit.
+
+AQ40 custom loot diagnostic
+Run this query against world1 before deciding whether to change the two custom-looking loot IDs:
+SELECT item, COUNT(*) AS loot_rows
+FROM creature_loot_template
+WHERE item IN (190045, 90045)
+GROUP BY item;
+
+SELECT entry, name
+FROM item_template
+WHERE entry IN (190045, 90045);
+
+If either item is intentionally custom, restore its correct item_template record from the authoritative custom-item source. If it is not intended, choose an approved replacement and update the affected loot rows. Do not silently delete these rewards.
+
+Post-compile in-game validation
+- Molten Core: Lothos teleport; Garr Firesworn; Majordomo activation and restart recovery; Ragnaros submerge/emerge and Magma Blast; all loot.
+- Onyxia: all three phases, Deep Breath pathing, egg adds, wipe reset, save/load, loot.
+- Blackwing Lair: 30 eggs and orb interaction, all add waves, doors/lever, Chromaggus afflictions, Nefarian class calls and phase-three skeletons, wipe/restart.
+- AQ20: Kurinnaxx Thrash cadence; Andorov gossip; all seven waves; captain/major composition; Rajaxx activation; Rajaxx evade retry; loot. Verify original wave lanes if exact retail positioning is required.
+- AQ40: all nine encounter state transitions; Bug Trio wipe recovery; C'Thun eye/body handoff; Twin Emperor shared health/death; Viscidus glob phase; Ouro submerge/emerge; Sentinel Shadow Storm target selection; loot.
+- Restart the worldserver during a NOT_STARTED, IN_PROGRESS and DONE state where applicable and verify persisted state recovery.
+
+Known unresolved external-data/runtime items
+- AQ40 loot IDs 190045 and 90045 are absent from the supplied item_template snapshot; resolve against the live/custom item database.
+- AQ40 Ouro submerge display/model and Anubisath Sentinel Shadow Storm target contract need authoritative 4.3.4 DBC evidence. No guessed display ID or speculative spell target override is included.
+- AQ40 Viscidus room radius/glob positions and AQ20 original Rajaxx wave lanes need authoritative map data or in-game verification.
+- No VS2013 compile or live-server test has yet been performed. The source branch is ready for the user's first integration build only after the external-data blockers above are reconciled; do not describe it as runtime-certified.
