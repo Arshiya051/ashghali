@@ -27,6 +27,7 @@ EndScriptData */
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
 #include "Player.h"
+#include "blackwing_lair.h"
 
 enum Says
 {
@@ -122,7 +123,7 @@ public:
 
     struct boss_victor_nefariusAI : public ScriptedAI
     {
-        boss_victor_nefariusAI(Creature* creature) : ScriptedAI(creature)
+        boss_victor_nefariusAI(Creature* creature) : ScriptedAI(creature), summons(creature)
         {
             NefarianGUID = 0;
             switch (urand(0, 19))
@@ -220,9 +221,11 @@ public:
         uint32 DrakType2;
         uint64 NefarianGUID;
         uint32 NefCheckTime;
+        SummonList summons;
 
         void Reset()
         {
+            summons.DespawnAll();
             SpawnedAdds = 0;
             AddSpawnTimer = 10000;
             ShadowBoltTimer = 5000;
@@ -253,6 +256,54 @@ public:
             me->setFaction(103);
             me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
             AttackStart(target);
+        }
+
+
+        void JustSummoned(Creature* summon)
+        {
+            if (summon && summon->GetEntry() != CREATURE_NEFARIAN)
+                summons.Summon(summon);
+        }
+
+        void SummonedCreatureDies(Creature* summon, Unit* /*killer*/)
+        {
+            if (!summon || summon->GetEntry() == CREATURE_NEFARIAN)
+                return;
+
+            // Preserve each defeated Drakonid as a Bone Construct corpse
+            // until Nefarian reaches phase three.
+            summon->UpdateEntry(14605);
+            summon->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_NON_ATTACKABLE);
+            summon->SetReactState(REACT_PASSIVE);
+            summon->SetStandState(UNIT_STAND_STATE_DEAD);
+        }
+
+        void DoAction(int32 action)
+        {
+            if (action == ACTION_BONE_CONSTRUCT_DESPAWN)
+            {
+                summons.DespawnAll();
+                return;
+            }
+
+            if (action != ACTION_BONE_CONSTRUCT_START_ATTACK)
+                return;
+
+            for (SummonList::const_iterator itr = summons.begin(); itr != summons.end(); ++itr)
+            {
+                Creature* bone = Unit::GetCreature(*me, *itr);
+                if (!bone || bone->GetEntry() != 14605 || bone->isAlive())
+                    continue;
+
+                bone->setDeathState(ALIVE);
+                bone->SetHealth(bone->GetMaxHealth());
+                bone->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_NON_ATTACKABLE);
+                bone->SetStandState(UNIT_STAND_STATE_STAND);
+                bone->SetReactState(REACT_AGGRESSIVE);
+
+                if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true))
+                    bone->AI()->AttackStart(target);
+            }
         }
 
         void EnterCombat(Unit* /*who*/)
@@ -313,7 +364,7 @@ public:
                     ++SpawnedAdds;
 
                     //Spawn Creature and force it to start attacking a random target
-                    Spawned = me->SummonCreature(CreatureID, ADD_X1, ADD_Y1, ADD_Z1, 5.000f, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 5000);
+                    Spawned = me->SummonCreature(CreatureID, ADD_X1, ADD_Y1, ADD_Z1, 5.000f, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 600000);
                     target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true);
                     if (target && Spawned)
                     {
@@ -388,6 +439,7 @@ public:
                     else if (!Nefarian->isAlive())
                     {
                         NefarianGUID = 0;
+                        summons.DespawnAll();
                         me->DespawnOrUnsummon();
                     }
 
