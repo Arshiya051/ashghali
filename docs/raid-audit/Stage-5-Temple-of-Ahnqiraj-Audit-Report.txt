@@ -55,7 +55,12 @@ Code changes
    - Ensured at least one glob is created if the boss enters the split phase
      at very low health.
    - Completed BossAI wipe/death state callbacks.
-6. Raid engagement:
+6. Additional mechanic fixes:
+   - Fixed a Bug Trio timer bug: Vem's enrage countdown previously decremented
+     the Charge timer a second time; it now decrements Enrage_Timer correctly.
+   - Added Fankriss's randomized aggro voice line using the five existing
+     sound IDs already declared in the script.
+7. Raid engagement:
    - Fankriss, Huhuran, Ouro and Sartura now explicitly engage the raid zone.
    - Bug Trio members engage the raid zone when the encounter starts.
 
@@ -67,10 +72,9 @@ Remaining issues / runtime verification
   affected loot rows with an approved replacement.
 - Ouro still has no verified submerge display/model in the supplied DBC; the
   current visual is invisible/untargetable. Do not invent a display ID.
-- Fankriss scripted sound lines remain unimplemented.
-- Anubisath Sentinel Shadow Storm still uses the current core spell target
-  behavior; the script's original note says it should exclude melee-range
-  targets. A dedicated spell-target implementation needs DBC/core validation.
+- Anubisath Sentinel's Shadow Storm targeting still needs a verified DBC/core
+  target contract. The existing script does not provide a safe target-filter
+  hook for the declared ability; no speculative spell override was added.
 - Viscidus room radius 40 and current spawn-centered glob coordinates are not
   independently verified against authoritative map data. No coordinate changes
   were made.
