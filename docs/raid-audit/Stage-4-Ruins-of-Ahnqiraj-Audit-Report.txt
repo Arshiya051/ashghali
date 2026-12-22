@@ -35,7 +35,7 @@ Implementation added
   7. Colonel Zerran — 3 Needlers, 3 Warriors
 - Wave adds are summoned dynamically and tracked through SummonList callbacks. The next wave begins after all creatures in the current wave die.
 - After wave seven, Rajaxx becomes selectable/attackable and engages players. He is kept passive and non-attackable before the army event, preventing players from bypassing the waves.
-- A wipe that makes Andorov evade cleans up living wave summons and sets the encounter to FAIL, allowing the gossip start option to be used again.
+- A wipe that makes Andorov evade cleans up living wave summons and sets the encounter to FAIL, allowing the gossip start option to be used again. If the activated Rajaxx evades, his AI now propagates FAIL back to Andorov so the event controller can reset and offer a retry.
 - Rajaxx reset handling preserves a completed encounter instead of allowing BossAI::_Reset to clear DONE on respawn.
 
 Spawn placement limitation
