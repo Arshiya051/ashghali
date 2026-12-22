@@ -91,7 +91,7 @@ class boss_viscidus : public CreatureScript
 
         struct boss_viscidusAI : public BossAI
         {
-            boss_viscidusAI(Creature* creature) : BossAI(creature, DATA_VISCIDUS) { }
+            boss_viscidusAI(Creature* creature) : BossAI(creature, DATA_ENCOUNTER_VISCIDUS) { }
 
             void Reset()
             {
