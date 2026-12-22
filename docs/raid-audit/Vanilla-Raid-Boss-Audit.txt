@@ -1,0 +1,79 @@
+PARS-WOW 4.3.4 — VANILLA RAID AUDIT
+Repository: Arshiya051/ashghali
+Source scope: src/server/scripts (main branch)
+Purpose: staged functional audit of raid boss phases, loot, and encounter completion.
+
+STATUS KEY
+[CATALOGUED] Raid/boss script is present in the source tree.
+[REVIEW] Code-level phase, loot, and completion behavior still needs verification.
+[FIXED] Only use after a concrete defect is corrected and validated.
+This file is an inventory, not a claim that every encounter has already passed testing.
+
+1) Molten Core
+Scripts:
+- boss_lucifron.cpp — Lucifron
+- boss_magmadar.cpp — Magmadar
+- boss_gehennas.cpp — Gehennas
+- boss_garr.cpp — Garr
+- boss_shazzrah.cpp — Shazzrah
+- boss_baron_geddon.cpp — Baron Geddon
+- boss_sulfuron_harbinger.cpp — Sulfuron Harbinger
+- boss_golemagg.cpp — Golemagg the Incinerator
+- boss_majordomo_executus.cpp — Majordomo Executus
+- boss_ragnaros.cpp — Ragnaros
+- instance_molten_core.cpp — instance progression / encounter state
+- molten_core.h — encounter data definitions
+
+2) Onyxia's Lair
+Scripts:
+- boss_onyxia.cpp — Onyxia
+- instance_onyxias_lair.cpp — instance progression / encounter state
+- onyxias_lair.h — encounter data definitions
+
+3) Blackwing Lair
+Scripts:
+- boss_razorgore.cpp — Razorgore the Untamed
+- boss_vaelastrasz.cpp — Vaelastrasz the Corrupt
+- boss_broodlord_lashlayer.cpp — Broodlord Lashlayer
+- boss_firemaw.cpp — Firemaw
+- boss_ebonroc.cpp — Ebonroc
+- boss_flamegor.cpp — Flamegor
+- boss_chromaggus.cpp — Chromaggus
+- boss_nefarian.cpp — Nefarian
+- boss_victor_nefarius.cpp — Lord Victor Nefarius / encounter support
+- instance_blackwing_lair.cpp — instance progression / encounter state
+
+4) Ruins of Ahn'Qiraj (AQ20)
+Scripts:
+- boss_kurinnaxx.cpp — Kurinnaxx
+- boss_rajaxx.cpp — General Rajaxx
+- boss_moam.cpp — Moam
+- boss_buru.cpp — Buru the Gorger
+- boss_ayamiss.cpp — Ayamiss the Hunter
+- boss_ossirian.cpp — Ossirian the Unscarred
+- instance_ruins_of_ahnqiraj.cpp — instance progression / encounter state
+- ruins_of_ahnqiraj.h — encounter data definitions
+
+5) Temple of Ahn'Qiraj (AQ40)
+Scripts:
+- boss_skeram.cpp — The Prophet Skeram
+- boss_bug_trio.cpp — The Bug Trio (Vem, Lord Kri, Princess Yauj)
+- boss_sartura.cpp — Battleguard Sartura
+- boss_fankriss.cpp — Fankriss the Unyielding
+- boss_viscidus.cpp — Viscidus
+- boss_huhuran.cpp — Princess Huhuran
+- boss_twinemperors.cpp — The Twin Emperors (皇帝 Vek'lor / Vek'nilash)
+- boss_ouro.cpp — Ouro
+- boss_cthun.cpp — C'Thun
+- mob_anubisath_sentinel.cpp — Anubisath Sentinel support (not a boss)
+- instance_temple_of_ahnqiraj.cpp — instance progression / encounter state
+
+AUDIT ORDER (repeat for every boss)
+1. Reset/initial state: boss starts in the correct state; doors, objects, and adds are initialized.
+2. Phases: phase transitions occur at the correct health/event thresholds; no deadlocks or skipped phases.
+3. Wipe/reset: evade/death/reset clears phase flags, summons, auras, timers, and encounter state.
+4. Loot: boss death is credited once; normal/bonus loot and quest/achievement hooks do not duplicate or disappear.
+5. Completion: instance encounter state is set to DONE only after the actual kill; doors/chests/teleports unlock correctly; saved progress survives relog/restart as intended.
+
+NEXT STEP
+Audit each raid in this file against its boss scripts and instance script. Record concrete defects with file/function and reproduce/fix them before marking [FIXED]. Compile with the project's VS2013 toolchain and verify in-game.
