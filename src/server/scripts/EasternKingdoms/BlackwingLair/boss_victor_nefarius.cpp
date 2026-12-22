@@ -18,8 +18,8 @@
 
 /* ScriptData
 SDName: Boss_Victor_Nefarius
-SD%Complete: 75
-SDComment: Missing some text, Vael beginning event, and spawns Nef in wrong place
+SD%Complete: 90
+SDComment: Nefarian phase-two summon, drakonid retention, Bone Construct resurrection, and wipe recovery implemented; intro dialogue remains
 SDCategory: Blackwing Lair
 EndScriptData */
 
