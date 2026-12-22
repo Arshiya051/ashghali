@@ -257,6 +257,37 @@ public:
 };
 
 
+class spell_razorgore_possess : public SpellScriptLoader
+{
+public:
+    spell_razorgore_possess() : SpellScriptLoader("spell_razorgore_possess") { }
+
+    class spell_razorgore_possess_AuraScript : public AuraScript
+    {
+        PrepareAuraScript(spell_razorgore_possess_AuraScript);
+
+        void HandlePossessRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+        {
+            Unit* caster = GetCaster();
+            if (caster && caster->GetTypeId() == TYPEID_PLAYER)
+                caster->CastSpell(caster, 23958, true);
+        }
+
+        void Register()
+        {
+            AfterEffectRemove += AuraEffectRemoveFn(
+                spell_razorgore_possess_AuraScript::HandlePossessRemove,
+                EFFECT_1, SPELL_AURA_MOD_POSSESS, AURA_EFFECT_HANDLE_REAL);
+        }
+    };
+
+    AuraScript* GetAuraScript() const
+    {
+        return new spell_razorgore_possess_AuraScript();
+    }
+};
+
+
 class go_orb_of_domination : public GameObjectScript
 {
 public:
@@ -278,11 +309,14 @@ public:
                 razorgore->GetInstanceScript()->GetBossState(DATA_RAZORGORE) == DONE)
                 return true;
 
-            // The GOOBER's configured spell is Dragon Orb (19869).
-            // It is the canonical entry point for Possess (19832), including
-            // the 90-second control duration and Mind Exhaustion handling.
+            // Use the DBC-targeted Possess spell directly. The GOOBER's
+            // Dragon Orb (19869) chain is not implemented in this core's
+            // SpellEffects, while 19832 has an explicit target row for 12435.
+            if (player->HasAura(23958))
+                return true;
+
             razorgore->AI()->DoAction(ACTION_PHASE_ONE);
-            player->CastSpell(player, 19869, false);
+            player->CastSpell(razorgore, 19832, false);
         }
 
         return true;
@@ -294,5 +328,6 @@ void AddSC_boss_razorgore()
 {
     new boss_razorgore();
     new go_orb_of_domination();
+    new spell_razorgore_possess();
     new spell_razorgore_destroy_egg();
 }
