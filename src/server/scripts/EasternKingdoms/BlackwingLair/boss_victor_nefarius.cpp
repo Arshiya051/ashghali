@@ -454,7 +454,10 @@ public:
                                 Nefarian->AI()->AttackStart(target);
                         }
                         else
-                            sLog->outError(LOG_FILTER_TSCR, "Blackwing Lair: Unable to spawn nefarian properly.");
+                        {
+                            sLog->outError(LOG_FILTER_TSCR, "Blackwing Lair: Unable to spawn nefarian properly; retrying the final drakonid wave.");
+                            SpawnedAdds = 40;
+                        }
                     }
 
                     AddSpawnTimer = 4000;
