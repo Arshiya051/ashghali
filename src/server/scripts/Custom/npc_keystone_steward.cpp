@@ -586,17 +586,17 @@ namespace
 
     KeystoneTesterDungeon const KeystoneTesterDungeons[] =
     {
-        { 33, "Shadowfang Keep" },
-        { 36, "The Deadmines" },
+        { 33,  "Shadowfang Keep" },
+        { 36,  "The Deadmines" },
+        { 568, "Zul'Aman" },
         { 643, "Throne of the Tides" },
         { 644, "Halls of Origination" },
         { 645, "Blackrock Caverns" },
         { 657, "The Vortex Pinnacle" },
         { 670, "Grim Batol" },
         { 725, "The Stonecore" },
-        { 938, "End Time" },
-        { 939, "Well of Eternity" },
-        { 940, "Hour of Twilight" }
+        { 755, "Lost City of the Tol'vir" },
+        { 939, "Well of Eternity" }
     };
 }
 
