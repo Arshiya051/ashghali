@@ -102,7 +102,7 @@ class boss_viscidus : public CreatureScript
 
             void DamageTaken(Unit* attacker, uint32& /*damage*/)
             {
-                if (_phase != PHASE_MELEE)
+                if (!attacker || _phase != PHASE_MELEE)
                     return;
 
                 ++_hitcounter;
@@ -117,7 +117,10 @@ class boss_viscidus : public CreatureScript
                     me->RemoveAura(SPELL_TOXIN);
                     me->RemoveAura(SPELL_VISCIDUS_FREEZE);
 
-                    uint8 NumGlobes = me->GetHealthPct() / 5.0f;
+                    uint8 NumGlobes = uint8(me->GetHealthPct() / 5.0f);
+                    if (!NumGlobes)
+                        NumGlobes = 1;
+
                     for (uint8 i = 0; i < NumGlobes; ++i)
                     {
                         float Angle = i * 2 * M_PI / NumGlobes;
