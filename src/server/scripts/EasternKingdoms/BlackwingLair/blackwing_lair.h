@@ -20,7 +20,9 @@ enum BlackwingLairData
 
 enum BlackwingLairActions
 {
-    ACTION_PHASE_TWO = 1
+    ACTION_PHASE_TWO = 1,
+    ACTION_BONE_CONSTRUCT_START_ATTACK = 2,
+    ACTION_BONE_CONSTRUCT_DESPAWN = 3
 };
 
 #endif
