@@ -140,9 +140,22 @@ namespace
 
     bool GrantInitialKeystone(Player* player, uint16 requestedMap)
     {
-        if (!player || !IsKeystoneStewardDungeon(requestedMap) ||
-            !KeystoneGetItemEntry(requestedMap, KEYSTONE_LEVEL_MIN))
+        uint32 const selectedEntry = KeystoneGetItemEntry(requestedMap, KEYSTONE_LEVEL_MIN);
+        if (!player || !IsKeystoneStewardDungeon(requestedMap) || !selectedEntry)
             return false;
+
+        QueryResult itemReady = WorldDatabase.PQuery(
+            "SELECT i.entry FROM item_template i "
+            "INNER JOIN item_script_names s ON s.Id = i.entry "
+            "WHERE i.entry = %u AND s.ScriptName = 'item_keystone_pilot'",
+            selectedEntry);
+
+        if (!itemReady)
+        {
+            player->GetSession()->SendNotification(
+                "The Keystone +2 item or its script binding is missing for this dungeon. Please contact a Game Master.");
+            return false;
+        }
 
         QueryResult enabled = CharacterDatabase.PQuery(
             "SELECT map_id FROM keystone_dungeon_config WHERE map_id = %u AND enabled = 1",
@@ -169,7 +182,7 @@ namespace
                 return false;
             }
 
-            uint32 const entry = KeystoneGetItemEntry(requestedMap, KEYSTONE_LEVEL_MIN);
+            uint32 const entry = selectedEntry;
             Item* keyItem = FindRegisteredKeystoneItem(player, oldItemGuid);
             bool createdNewItem = false;
 
@@ -237,7 +250,7 @@ namespace
 
         if (!keyItem)
         {
-            uint32 const entry = KeystoneGetItemEntry(mapId, level);
+            uint32 const entry = selectedEntry;
             if (!player->AddItem(entry, 1))
             {
                 player->GetSession()->SendNotification("Your inventory cannot hold a Keystone.");
@@ -247,9 +260,7 @@ namespace
         }
         else
         {
-            uint32 const entry = KeystoneGetItemEntry(mapId, level);
-            if (!entry)
-                return false;
+            uint32 const entry = selectedEntry;
             keyItem->SetEntry(entry);
             keyItem->SetState(ITEM_CHANGED, player);
         }
