@@ -95,6 +95,11 @@ public:
 
         void Reset()
         {
+            me->RemoveAurasDueToSpell(19832);
+            me->RemoveAurasDueToSpell(23014);
+            me->SetHealth(me->GetMaxHealth());
+            me->SetReactState(REACT_AGGRESSIVE);
+
             for (std::vector<uint64>::const_iterator itr = AddGuids.begin(); itr != AddGuids.end(); ++itr)
                 if (Creature* add = Unit::GetCreature(*me, *itr))
                     if (add->isAlive() && add->isInCombat())
