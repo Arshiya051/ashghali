@@ -11,7 +11,16 @@ enum BlackwingLairData
     DATA_FLAMEGOR,
     DATA_CHROMAGGUS,
     DATA_NEFARIAN,
-    MAX_BWL_ENCOUNTERS
+    MAX_BWL_ENCOUNTERS,
+    DATA_EGG_EVENT = 8,
+    DATA_EGGS_TOTAL,
+    DATA_EGGS_DESTROYED,
+    DATA_EGG_DESTROYED
+};
+
+enum BlackwingLairActions
+{
+    ACTION_PHASE_TWO = 1
 };
 
 #endif
