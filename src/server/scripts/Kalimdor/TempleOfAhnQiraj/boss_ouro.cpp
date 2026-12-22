@@ -48,7 +48,9 @@ public:
 
     struct boss_ouroAI : public ScriptedAI
     {
-        boss_ouroAI(Creature* creature) : ScriptedAI(creature) {}
+        boss_ouroAI(Creature* creature) : ScriptedAI(creature), instance(creature->GetInstanceScript()) {}
+
+        InstanceScript* instance;
 
         uint32 Sweep_Timer;
         uint32 SandBlast_Timer;
@@ -78,7 +80,21 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
+            if (instance)
+                instance->SetBossState(DATA_ENCOUNTER_OURO, IN_PROGRESS);
             DoCastVictim(SPELL_BIRTH);
+        }
+
+        void JustDied(Unit* /*killer*/)
+        {
+            if (instance)
+                instance->SetBossState(DATA_ENCOUNTER_OURO, DONE);
+        }
+
+        void JustReachedHome()
+        {
+            if (instance && instance->GetBossState(DATA_ENCOUNTER_OURO) == IN_PROGRESS)
+                instance->SetBossState(DATA_ENCOUNTER_OURO, FAIL);
         }
 
         void UpdateAI(const uint32 diff)
