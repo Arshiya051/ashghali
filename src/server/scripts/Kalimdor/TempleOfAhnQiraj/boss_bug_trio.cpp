@@ -89,6 +89,12 @@ public:
                 instance->SetData(DATA_BUG_TRIO_DEATH, 1);
             }
         }
+        void JustReachedHome()
+        {
+            if (instance && instance->GetBossState(DATA_ENCOUNTER_BUG_TRIO) == IN_PROGRESS)
+                instance->SetBossState(DATA_ENCOUNTER_BUG_TRIO, FAIL);
+        }
+
         void UpdateAI(const uint32 diff)
         {
             //Return since we have no target
@@ -183,6 +189,12 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
+        }
+
+        void JustReachedHome()
+        {
+            if (instance && instance->GetBossState(DATA_ENCOUNTER_BUG_TRIO) == IN_PROGRESS)
+                instance->SetBossState(DATA_ENCOUNTER_BUG_TRIO, FAIL);
         }
 
         void UpdateAI(const uint32 diff)
@@ -283,6 +295,12 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
+        }
+
+        void JustReachedHome()
+        {
+            if (instance && instance->GetBossState(DATA_ENCOUNTER_BUG_TRIO) == IN_PROGRESS)
+                instance->SetBossState(DATA_ENCOUNTER_BUG_TRIO, FAIL);
         }
 
         void UpdateAI(const uint32 diff)
