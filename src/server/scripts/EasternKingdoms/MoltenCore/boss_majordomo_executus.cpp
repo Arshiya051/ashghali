@@ -198,9 +198,17 @@ class boss_majordomo : public CreatureScript
             return true;
         }
 
-        bool OnGossipSelect(Player* player, Creature* creature, uint32 /*sender*/, uint32 /*action*/)
+        bool OnGossipSelect(Player* player, Creature* creature, uint32 sender, uint32 action)
         {
             player->CLOSE_GOSSIP_MENU();
+
+            if (sender != GOSSIP_SENDER_MAIN || action != GOSSIP_ACTION_INFO_DEF + 1)
+                return false;
+
+            if (!instance || instance->GetBossState(BOSS_MAJORDOMO_EXECUTUS) != DONE ||
+                instance->GetBossState(BOSS_RAGNAROS) == DONE)
+                return false;
+
             creature->AI()->DoAction(ACTION_START_RAGNAROS);
             return true;
         }
