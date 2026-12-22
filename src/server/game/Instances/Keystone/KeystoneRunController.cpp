@@ -304,11 +304,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
         return false;
         }
 
-    // End Time (map 938) has two randomly selected shrine bosses plus
-    // Murozond. The DB catalog contains all four possible shrine encounters,
-    // but only three boss completions are required in one run.
-    uint8 const bossCount = mapId == 938 ? 3 : uint8(_objectives.BossEntries.size());
-    _completedEndTimeShrines.clear();
+    uint8 const bossCount = uint8(_objectives.BossEntries.size());
     _progress = KeystoneRunProgress(bossCount, _config.RequiredForces);
     if (!_progress.IsValid())
         {
@@ -712,43 +708,15 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
     if (bossItr == _objectives.BossEntries.end())
         return false;
 
-    // End Time has four optional shrine encounters, but each run selects
-    // exactly two of them before Murozond. Count the first two distinct shrine
-    // bosses as progress slots 0 and 1, then Murozond as slot 2.
+    // Translate the InstanceScript encounter ID to a compact progress slot.
+    // This supports dungeons whose state enums contain reserved/non-boss IDs.
     uint8 bossSlot = 0;
-    if (_instance && _instance->instance && _instance->instance->GetId() == 938)
-    {
-        if (bossId == 2) // BOSS_MUROZOND
-            bossSlot = 2;
-        else
-        {
-            if (bossId != 0 && bossId != 1 && bossId != 3 && bossId != 4)
-                return false;
-
-            if (_completedEndTimeShrines.find(uint8(bossId)) != _completedEndTimeShrines.end() ||
-                _completedEndTimeShrines.size() >= 2)
-                return false;
-
-            bossSlot = uint8(_completedEndTimeShrines.size());
-            _completedEndTimeShrines.insert(uint8(bossId));
-        }
-    }
-    else
-    {
-        // Translate the InstanceScript encounter ID to a compact progress slot.
-        // This supports dungeons whose state enums contain reserved/non-boss IDs.
-        for (std::map<uint8, uint32>::const_iterator itr = _objectives.BossEntries.begin();
-            itr != bossItr; ++itr)
-            ++bossSlot;
-    }
+    for (std::map<uint8, uint32>::const_iterator itr = _objectives.BossEntries.begin();
+        itr != bossItr; ++itr)
+        ++bossSlot;
 
     if (!_progress.MarkBossComplete(bossSlot))
-    {
-        if (_instance && _instance->instance && _instance->instance->GetId() == 938 &&
-            bossId != 2)
-            _completedEndTimeShrines.erase(uint8(bossId));
         return false;
-    }
 
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
