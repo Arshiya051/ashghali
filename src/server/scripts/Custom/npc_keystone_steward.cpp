@@ -163,12 +163,79 @@ namespace
         }
 
         QueryResult existing = CharacterDatabase.PQuery(
-            "SELECT item_guid, map_id, keystone_level, is_depleted, active_run_id "
+            "SELECT item_guid, active_run_id "
             "FROM character_keystone WHERE guid = %u", player->GetGUIDLow());
 
         if (existing)
         {
-            player->GetSession()->SendNotification("You already have a saved Keystone. Use Restore my Keystone if the item is missing.");
+            Field* fields = existing->Fetch();
+            uint32 oldItemGuid = fields[0].GetUInt32();
+            if (!fields[1].IsNull())
+            {
+                player->GetSession()->SendNotification(
+                    "Your current Keystone is reserved by an active run and cannot be changed.");
+                return false;
+            }
+
+            uint32 const entry = KeystoneGetItemEntry(requestedMap, KEYSTONE_LEVEL_MIN);
+            Item* keyItem = FindRegisteredKeystoneItem(player, oldItemGuid);
+            bool createdNewItem = false;
+
+            if (!keyItem)
+            {
+                if (!player->AddItem(entry, 1))
+                {
+                    player->GetSession()->SendNotification(
+                        "Your inventory cannot hold the selected Keystone. Free a bag slot and try again.");
+                    return false;
+                }
+
+                keyItem = player->GetItemByEntry(entry);
+                createdNewItem = true;
+            }
+            else
+            {
+                keyItem->SetEntry(entry);
+                keyItem->SetState(ITEM_CHANGED, player);
+            }
+
+            if (!keyItem || keyItem->GetOwnerGUID() != player->GetGUID())
+            {
+                if (createdNewItem)
+                    player->DestroyItemCount(entry, 1, true);
+                player->SaveToDB();
+                player->GetSession()->SendNotification("The selected Keystone item could not be created.");
+                return false;
+            }
+
+            player->SaveToDB();
+            CharacterDatabase.DirectPExecute(
+                "UPDATE character_keystone SET item_guid = %u, map_id = %u, "
+                "keystone_level = %u, is_depleted = 0 "
+                "WHERE guid = %u AND active_run_id IS NULL",
+                keyItem->GetGUIDLow(), uint32(requestedMap),
+                uint32(KEYSTONE_LEVEL_MIN), player->GetGUIDLow());
+
+            QueryResult verify = CharacterDatabase.PQuery(
+                "SELECT item_guid FROM character_keystone "
+                "WHERE guid = %u AND item_guid = %u AND map_id = %u "
+                "AND keystone_level = %u AND is_depleted = 0 AND active_run_id IS NULL",
+                player->GetGUIDLow(), keyItem->GetGUIDLow(),
+                uint32(requestedMap), uint32(KEYSTONE_LEVEL_MIN));
+
+            if (!verify)
+            {
+                if (createdNewItem)
+                    player->DestroyItemCount(entry, 1, true);
+                player->SaveToDB();
+                player->GetSession()->SendNotification(
+                    "The selected Keystone could not be saved safely. Please contact a Game Master.");
+                return false;
+            }
+
+            player->GetSession()->SendNotification(
+                "Keystone +%u for %s (Pars-WoW) is ready. Enter the matching Heroic dungeon with your party and use it.",
+                uint32(KEYSTONE_LEVEL_MIN), KeystoneGetDungeonName(requestedMap));
             return true;
         }
 
@@ -228,6 +295,39 @@ namespace
     }
 }
 
+void AddKeystoneDungeonOptions(Player* player)
+{
+    if (!player)
+        return;
+
+    QueryResult enabledDungeons = CharacterDatabase.PQuery(
+        "SELECT map_id FROM keystone_dungeon_config "
+        "WHERE enabled = 1 AND map_id IN (645, 725, 657, 33, 36, 643, 644, 670, 938, 939, 940) "
+        "ORDER BY FIELD(map_id, 645, 725, 657, 33, 36, 643, 644, 670, 938, 939, 940)");
+
+    uint32 shown = 0;
+    if (enabledDungeons)
+    {
+        do
+        {
+            uint16 mapId = enabledDungeons->Fetch()[0].GetUInt16();
+            if (!IsKeystoneStewardDungeon(mapId))
+                continue;
+
+            std::ostringstream label;
+            label << "Choose " << KeystoneGetDungeonName(mapId) << " - Keystone +2";
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, label.str(),
+                GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_DUNGEON_BASE + uint32(mapId));
+            ++shown;
+        }
+        while (enabledDungeons->NextRow());
+    }
+
+    if (!shown)
+        player->GetSession()->SendNotification(
+            "No Keystone +2 dungeons are currently enabled. Please contact a Game Master.");
+}
+
 class npc_keystone_steward : public CreatureScript
 {
 public:
@@ -279,41 +379,20 @@ public:
                 uint32(level), depleted ? " (Depleted)" : "");
 
             Item* item = FindRegisteredKeystoneItem(player, itemGuid);
-            if (!active && (depleted || !item ||
-                item->GetEntry() != KeystoneGetItemEntry(mapId, level)))
-                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-                    depleted ? "Reforge my depleted Keystone" : "Restore my saved Keystone",
-                    GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_RESTORE);
+            if (!active)
+            {
+                if (depleted || !item ||
+                    item->GetEntry() != KeystoneGetItemEntry(mapId, level))
+                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+                        depleted ? "Reforge my depleted Keystone" : "Restore my saved Keystone",
+                        GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_RESTORE);
+
+                if (!pendingReward)
+                    AddKeystoneDungeonOptions(player);
+            }
         }
         else if (!pendingReward)
-        {
-            QueryResult enabledDungeons = CharacterDatabase.PQuery(
-                "SELECT map_id FROM keystone_dungeon_config "
-                "WHERE enabled = 1 AND map_id IN (645, 725, 657, 33, 36, 643, 644, 670, 938, 939, 940) "
-                "ORDER BY FIELD(map_id, 645, 725, 657, 33, 36, 643, 644, 670, 938, 939, 940)");
-
-            uint32 shown = 0;
-            if (enabledDungeons)
-            {
-                do
-                {
-                    uint16 mapId = enabledDungeons->Fetch()[0].GetUInt16();
-                    if (!IsKeystoneStewardDungeon(mapId))
-                        continue;
-
-                    std::ostringstream label;
-                    label << "Choose " << KeystoneGetDungeonName(mapId) << " - Keystone +2";
-                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, label.str(),
-                        GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_DUNGEON_BASE + uint32(mapId));
-                    ++shown;
-                }
-                while (enabledDungeons->NextRow());
-            }
-
-            if (!shown)
-                player->GetSession()->SendNotification(
-                    "No Keystone +2 dungeons are currently enabled. Please contact a Game Master.");
-        }
+            AddKeystoneDungeonOptions(player);
 
         player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
         return true;
