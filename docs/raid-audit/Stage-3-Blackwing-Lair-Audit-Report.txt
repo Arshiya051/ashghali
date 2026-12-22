@@ -40,6 +40,7 @@ Code changes made
   - On egg completion, Razorgore exits Possess, removes the visual, heals to full, and enters the final phase.
   - Clears destroyed-egg tracking on Razorgore FAIL/NOT_STARTED.
   - Added migrations sql/fixes/2026-12-22_blackwing_lair_restore_eggs_and_doors.sql and sql/fixes/2026-12-22_blackwing_lair_restore_all_gameobjects.sql. The comprehensive all-gameobjects migration supersedes the focused egg/door migration and is idempotent if both are imported; import only the comprehensive migration for a clean rollout.
+  - Final SQL syntax review corrected a misplaced position_z predicate in 101 of the 102 INSERT guards. The height check is now inside NOT EXISTS, so absent objects can be inserted while existing entry/position rows remain protected. The 102nd row is intentionally guarded by map + entry only because it is a single known room object.
 - Vaelastrasz: Burning Adrenaline fallback target is guarded to mana users; rear-cone Tail Swipe 15847 is restored and only casts when the current victim is behind the boss.
 - Ebonroc: corrected Shadow of Ebonroc repeat timer from 25-350 seconds to 25-35 seconds.
 - Chromaggus: EnterCombat now calls DoZoneInCombat; the prior instant-kill workaround was replaced with Chromatic Mutation 23174.
