@@ -229,7 +229,7 @@ public:
                     if (target && target->getPowerType() == POWER_MANA)
                             i = 3;
                 }
-                if (target)                                     // cast on self (see below)
+                if (target && target->getPowerType() == POWER_MANA) // Only mana users are valid ranged targets.
                     target->CastSpell(target, SPELL_BURNINGADRENALINE, 1);
 
                 BurningAdrenalineCaster_Timer = 15000;
