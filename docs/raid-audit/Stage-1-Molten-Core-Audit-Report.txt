@@ -49,6 +49,7 @@ DATABASE / REGISTRATION FINDINGS
 - Gehennas has 2 Flamewaker guards (entry 11661), with SmartAI spell events.
 - Sulfuron has 4 Flamewaker Priests (entry 11662), using mob_flamewaker_priest.
 - The Molten Core cache (gameobject 179703) has a map 409 spawn.
+- The database also contained static map 409 spawns for Majordomo (GUID 313860) and Ragnaros (GUID 313858), while the instance/boss scripts dynamically summon both at their intended encounter transitions. These static rows would allow early or duplicate boss instances; a targeted SQL migration removes only these two exact spawn rows.
 - The 10 bosses have creature_loot_template rows:
   Lucifron 35; Magmadar 37; Gehennas 33; Garr 42; Shazzrah 33;
   Baron Geddon 36; Sulfuron 21; Golemagg 42; Majordomo 12; Ragnaros 81.
@@ -66,6 +67,7 @@ CODE FIXES ON THIS BRANCH
 4. Garr: Firesworn eruption was cast and the add despawned immediately. Changed the explosion to a triggered cast before despawn.
 5. Ragnaros: corrected the Magma Blast range check so the ranged spell is used when the victim is outside melee range.
 6. Ragnaros: corrected the Sons of Flame early-emerge threshold from more than 8 deaths to 8 or more, matching the eight summoned Sons.
+7. Added a targeted world1 migration removing the stale static Majordomo and Ragnaros spawns; both are already created dynamically by the encounter script.
 
 INSTANCE SAVE / RESET REVIEW
 ----------------------------
@@ -79,6 +81,7 @@ INSTANCE SAVE / RESET REVIEW
 REMAINING RUNTIME / MECHANIC TESTS
 ----------------------------------
 - Test Lothos gossip and actual entry into a fresh and existing raid instance.
+- After applying the Molten Core spawn migration, verify no static map 409 rows remain for entries 12018 or 11502; then verify the instance dynamically summons each boss at the correct progression step.
 - Test each boss aggro, spell target selection, cast completion, evade/reset, death credit, and loot window.
 - Test Garr's seven Firesworn explosions and add availability after a wipe/reset.
 - Test Majordomo's eight-add encounter, post-defeat gossip, Ragnaros summon, and restart recovery between each transition.
@@ -89,7 +92,7 @@ REMAINING RUNTIME / MECHANIC TESTS
 
 SQL CHANGES
 -----------
-No world1 SQL data was changed in this stage. Existing boss, spawn, loot, teleport, and instance records were checked and the identified Lothos issue was fixed in C++ to match the existing ScriptName/menu data.
+One world1 SQL migration was added: sql/fixes/2026-12-22_molten_core_dynamic_boss_spawns.sql. It deletes only the exact stale static spawn rows (GUID 313860 / entry 12018 and GUID 313858 / entry 11502) because the instance and Majordomo scripts dynamically create those bosses at the correct transitions. The base sql/w1 dump itself was not rewritten. Existing Lothos gossip data was retained and its missing C++ handler was added.
 
 BUILD COMPATIBILITY
 -------------------
