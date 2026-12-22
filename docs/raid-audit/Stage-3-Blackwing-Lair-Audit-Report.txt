@@ -33,7 +33,7 @@ Code changes made
 - Razorgore:
   - Added Orb of Domination interaction (GO 177808), blocked while Grethok 12557 is alive, while Razorgore is already possessed, during player Mind Exhaustion 23958, and after Razorgore is DONE.
   - The core does not implement the GOOBER Dragon Orb 19869 chain in SpellEffects, so the script casts the DBC-targeted Possess spell 19832 directly (its local spell_script_target row targets Razorgore 12435). Possession is blocked if the player has an active pet, already has Mind Exhaustion 23958, or Razorgore is already possessed.
-  - Added an AuraScript for Possess 19832 that applies Mind Exhaustion 23958 to the controlling player when possession ends.
+  - Added an AuraScript for Possess 19832 that applies the 23014 possession visual/damage modifier to Razorgore while controlled, removes it on release, and applies Mind Exhaustion 23958 to the controlling player.
   - Added Destroy Egg spell hook for 19873 and unique GUID-based egg destruction tracking.
   - Added staged activation of existing nearby defender entries plus recurring reinforcement waves from eight verified map-469 positions. Dynamic waves begin after 45 seconds, repeat every 12-17 seconds, and enforce 40-orc/12-dragon caps.
   - Adds attack Razorgore during possession; dynamic summons are tracked and cleaned up on phase transition or wipe.
