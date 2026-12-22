@@ -1,0 +1,3412 @@
+Batch,OrderWithinBatch,QuestID,QuestLevel,MinLevel,Title,Flags
+1,1,16,1,1,Give Gerard a Drink,8
+1,2,579,1,1,Stormwind Library,8
+1,3,796,1,1,<UNUSED>,8
+1,4,797,1,1,<UNUSED>,8
+1,5,798,1,1,<UNUSED>,8
+1,6,799,1,1,<UNUSED>,8
+1,7,800,1,1,<UNUSED>,8
+1,8,801,1,1,<UNUSED>,8
+1,9,802,1,1,<UNUSED>,8
+1,10,803,1,1,<UNUSED>,8
+1,11,839,1,1,<UNUSED>,8
+1,12,904,1,1,<UNUSED>,8
+1,13,2058,1,1,<UNUSED>,8
+1,14,2059,1,1,<UNUSED>,8
+1,15,3111,1,1,<UNUSED> [DEPRECATED],0
+1,16,3861,1,1,CLUCK!,264
+1,17,4295,1,1,Rocknot's Ale,8
+1,18,5053,1,1,<UNUSED>,8
+1,19,5805,1,1,Welcome!,0
+1,20,5841,1,1,Welcome!,0
+1,21,5842,1,1,Welcome!,0
+1,22,5843,1,1,Welcome!,0
+1,23,5844,1,1,Welcome!,0
+1,24,5847,1,1,Welcome!,0
+1,25,6201,1,1,<UNUSED> The Legacy of the Ashbringer,0
+1,26,6202,1,1,<UNUSED> Good and Evil,0
+1,27,7384,1,1,<nyi> <txt> The Scale Crafters,8
+1,28,7660,1,60,Wolf Swapping - Arctic Wolf,0
+1,29,7661,1,60,Wolf Swapping - Red Wolf,0
+1,30,7662,1,60,New Kodo - Teal,0
+1,31,7663,1,60,New Kodo - Green,0
+1,32,7664,1,60,Ivory Raptor Replacement,0
+1,33,7665,1,60,Red Raptor Replacement,0
+1,34,7671,1,60,Frostsaber Replacement,0
+1,35,7672,1,60,Nightsaber Replacement,0
+1,36,7673,1,60,Frost Ram Exchange,0
+1,37,7674,1,60,Black Ram Exchange,0
+1,38,7677,1,60,White Stallion Exchange,0
+1,39,7678,1,60,Palomino Exchange,0
+1,40,8325,1,1,Reclaiming Sunstrider Isle,524416
+1,41,8448,1,1,<TXT> Mystery Reward,8
+1,42,8449,1,1,<TXT> Mystery Reward,8
+1,43,8450,1,1,<TXT> Mystery Reward,8
+1,44,8451,1,1,<TXT> Mystery Reward,8
+1,45,8452,1,1,<TXT> Mystery Reward,8
+1,46,8453,1,1,<TXT> Mystery Reward,8
+1,47,8454,1,1,<TXT> Mystery Reward,8
+1,48,8459,1,1,<UNUSED>,0
+1,49,8547,1,1,Welcome!,128
+1,50,8565,1,1,Past Victories in Arathi,8
+1,51,8566,1,1,Past Victories in Arathi,8
+1,52,8567,1,1,Past Victories in Warsong Gulch,8
+1,53,8568,1,1,Past Victories in Warsong Gulch,8
+1,54,8569,1,1,Past Efforts in Warsong Gulch,8
+1,55,8570,1,1,Past Efforts in Warsong Gulch,8
+1,56,9065,1,1,The Pattymac Special,0
+1,57,9278,1,1,Welcome!,128
+1,58,9279,1,1,You Survived!,524416
+1,59,9280,1,1,Replenishing the Healing Crystals,524416
+1,60,9369,1,1,Replenishing the Healing Crystals,524416
+1,61,10181,1,0,Collector's Edition: -pn - E - FLAG,1152
+1,62,10999,1,1,"One Shot, One Kill",4224
+1,63,11425,1,1,Test Quest - Craig,8
+1,64,11577,1,0,WoW Collector's Edition: - DEM - E - FLAG,1152
+1,65,11987,1,0,zzOLDFortune Card: Silver,128
+1,66,12781,1,1,Welcome!,128
+1,67,13123,1,0,WotLK Collector's Edition: - DEM - E - FLAG,1152
+1,68,13210,1,0,Blizzard Account: - DEM - E - FLAG,1024
+1,69,13840,1,1,REUSE,264
+1,70,14069,1,1,Good Help is Hard to Find,8912896
+1,71,14075,1,1,Trouble in the Mines,8912896
+1,72,14078,1,1,Lockdown!,262144
+1,73,14109,1,1,The New You,3670016
+1,74,14110,1,1,The New You,3670016
+1,75,14138,1,1,Taking Care of Business,17563648
+1,76,14449,1,1,The First Step,786432
+1,77,14450,1,1,Random Drop Test Progressive,8
+1,78,14451,1,1,Random Drop Flat Rate,8
+1,79,24460,1,1,Out of Order,0
+1,80,24469,1,1,Hold the Line!,524288
+1,81,24644,1,1,Troll Introduction Complete,1024
+1,82,24959,1,1,Fresh out of the Grave,0
+1,83,24960,1,1,The Wakening,0
+1,84,25089,1,1,Beyond the Graves,0
+1,85,25152,1,1,Your Place In The World,524288
+1,86,25457,1,1,Ron Targetting Test,3145736
+1,87,26197,1,1,The Future of Gnomeregan,1572864
+1,88,26199,1,1,The Future of Gnomeregan,1572864
+1,89,26202,1,1,The Future of Gnomeregan,1572864
+1,90,26203,1,1,The Future of Gnomeregan,1572864
+1,91,26206,1,1,The Future of Gnomeregan,1572864
+1,92,29122,1,0,Echoes of Nemesis,0
+1,93,29147,1,0,Call the Flock,4096
+1,94,29162,1,0,Nature's Blessing,0
+1,95,29165,1,0,The Call of the Pack,0
+1,96,29195,1,0,A Ritual of Flame,0
+1,97,332,2,1,Wine Shop Advert,0
+1,98,333,2,1,Harlan Needs a Resupply,0
+1,99,334,2,1,Package for Thurman,0
+1,100,8337,2,1,<UNUSED>,0
+1,101,9283,2,1,Rescue the Survivors!,524416
+1,102,9293,2,1,What Must Be Done...,524416
+1,103,9371,2,1,Botanist Taerix,9175168
+1,104,9409,2,1,Urgent Delivery!,524416
+1,105,10302,2,1,Volatile Mutations,8913024
+1,106,14091,2,1,Something's Amiss,0
+1,107,14093,2,1,All Hell Breaks Loose,8
+1,108,14094,2,1,Salvage the Supplies,0
+1,109,14098,2,1,Evacuate the Merchant Square,0
+1,110,14265,2,1,Your Instructor,0
+1,111,14269,2,1,Someone's Looking for You,0
+1,112,14272,2,1,Eviscerate,0
+1,113,14273,2,1,Shady Associates,0
+1,114,14274,2,1,Immolate,0
+1,115,14275,2,1,Someone's Keeping Track of You,0
+1,116,14276,2,1,Steady Shot,524288
+1,117,14277,2,1,Arcane Inquiries,0
+1,118,14278,2,1,Seek the Sister,0
+1,119,14279,2,1,Flash Heal,0
+1,120,14280,2,1,The Winds Know Your Name... Apparently,0
+1,121,14281,2,1,Arcane Missiles,0
+1,122,14283,2,1,A Rejuvenating Touch,0
+1,123,14452,2,1,Rite of Strength,524288
+1,124,14454,2,1,The Captured Warrior,8
+1,125,14458,2,1,Go to Adana,8
+1,126,24443,2,1,The Captured Hunter,8
+1,127,24444,2,1,The Captured Shaman,8
+1,128,24445,2,1,The Captured Druid,8
+1,129,24446,2,1,The Captured Sunwalker,8
+1,130,24447,2,1,The Captured Seer,8
+1,131,24462,2,1,Operation Item Get,524288
+1,132,24464,2,1,Track Beasts,8
+1,133,24465,2,1,Mark of the Wild,8
+1,134,24466,2,1,Battle Shout,8
+1,135,24470,2,1,Give 'em What-For,524288
+1,136,24471,2,1,Aid for the Wounded,524288
+1,137,24473,2,1,Lockdown in Anvilmar,524288
+1,138,24474,2,1,First Things First: We're Gonna Need Some Beer,524288
+1,139,24475,2,1,All the Other Stuff,524288
+1,140,24477,2,1,Dwarven Artifacts,524288
+1,141,24481,2,1,Rockbiter Weapon,8
+1,142,24482,2,1,Power Word: Fortitude,8
+1,143,24485,2,1,Seal of Righteousness,8
+1,144,24486,2,1,Make Hay While the Sun Shines,524288
+1,145,24607,2,1,The Rise of the Darkspear,0
+1,146,24639,2,1,The Basics: Hitting Things,0
+1,147,24750,2,1,The Rise of the Darkspear,0
+1,148,24751,2,1,The Basics: Hitting Things,0
+1,149,24758,2,1,The Rise of the Darkspear,0
+1,150,24759,2,1,The Basics: Hitting Things,0
+1,151,24764,2,1,The Rise of the Darkspear,0
+1,152,24765,2,1,The Basics: Hitting Things,0
+1,153,24770,2,1,The Rise of the Darkspear,0
+1,154,24771,2,1,The Basics: Hitting Things,0
+1,155,24776,2,1,The Rise of the Darkspear,0
+1,156,24777,2,1,The Basics: Hitting Things,0
+1,157,24782,2,1,The Rise of the Darkspear,0
+1,158,24783,2,1,The Basics: Hitting Things,0
+1,159,24852,2,1,"Our Tribe, Imprisoned",8
+1,160,25126,2,1,Cutting Teeth,524288
+1,161,25473,2,1,Kaja'Cola,786432
+1,162,26205,2,2,A Job for the Multi-Bot,3670016
+1,163,26208,2,2,The Fight Continues,0
+1,164,26222,2,2,Scrounging for Parts,524288
+1,165,26264,2,2,What's Left Behind,524288
+1,166,26265,2,2,Dealing with the Fallout,8
+1,167,26272,2,1,The Rise of the Darkspear,0
+1,168,26273,2,1,The Basics: Hitting Things,0
+1,169,26421,2,2,Meet the High Tinker,8388616
+1,170,26422,2,2,Meet the High Tinker,8388616
+1,171,26423,2,2,Meet the High Tinker,8388616
+1,172,26424,2,2,Meet the High Tinker,8388616
+1,173,26425,2,2,Meet the High Tinker,8388616
+1,174,2383,3,3,Simple Parchment,524288
+1,175,3087,3,3,Etched Parchment,524288
+1,176,3088,3,3,Encrypted Parchment,524288
+1,177,3089,3,3,Rune-Inscribed Parchment,524288
+1,178,3090,3,3,Tainted Parchment,524288
+1,179,3091,3,3,Simple Note,524288
+1,180,3092,3,3,Etched Note,524288
+1,181,3093,3,3,Rune-Inscribed Note,524288
+1,182,3094,3,3,Verdant Note,524288
+1,183,3095,3,3,Simple Scroll,524288
+1,184,3096,3,3,Encrypted Scroll,524288
+1,185,3097,3,3,Hallowed Scroll,524288
+1,186,3098,3,3,Glyphic Scroll,524288
+1,187,3099,3,3,Tainted Scroll,524288
+1,188,3100,3,3,Simple Letter,524288
+1,189,3101,3,3,Consecrated Letter,524288
+1,190,3102,3,3,Encrypted Letter,524288
+1,191,3103,3,3,Hallowed Letter,524288
+1,192,3104,3,3,Glyphic Letter,524288
+1,193,3105,3,3,Tainted Letter,524288
+1,194,3106,3,3,Simple Rune,786432
+1,195,3107,3,3,Consecrated Rune,524288
+1,196,3108,3,3,Etched Rune,786432
+1,197,3109,3,3,Encrypted Rune,786432
+1,198,3110,3,3,Hallowed Rune,786432
+1,199,3115,3,3,Tainted Rune,524288
+1,200,3116,3,3,Simple Sigil,524288
+1,201,3117,3,3,Etched Sigil,524288
+1,202,3118,3,3,Encrypted Sigil,524288
+1,203,3119,3,3,Hallowed Sigil,524288
+1,204,3120,3,3,Verdant Sigil,524288
+1,205,3361,3,1,A Refugee's Quandary,524288
+1,206,8326,3,1,Unfortunate Measures,524416
+1,207,8327,3,1,Report to Lanthan Perilon,524416
+1,208,8328,3,3,Mage Training,524416
+1,209,8329,3,3,Warrior Training,136
+1,210,8346,3,2,Thirst Unending,524416
+1,211,8563,3,3,Warlock Training,524416
+1,212,8564,3,3,Priest Training,524416
+1,213,9287,3,3,Paladin Training,8913024
+1,214,9288,3,3,Hunter Training,8913024
+1,215,9289,3,3,Warrior Training,8913024
+1,216,9290,3,3,Mage Training,8913024
+1,217,9291,3,3,Priest Training,8913024
+1,218,9294,3,1,Healing the Lake,524416
+1,219,9392,3,3,Rogue Training,524416
+1,220,9393,3,3,Hunter Training,524416
+1,221,9421,3,3,Shaman Training,8913024
+1,222,9676,3,3,Paladin Training,524416
+1,223,9799,3,1,Botanical Legwork,524416
+1,224,10068,3,3,Arcane Missiles,524416
+1,225,10069,3,3,Ways of the Light,524416
+1,226,10070,3,2,Steady Shot,524416
+1,227,10071,3,3,Evisceration,524416
+1,228,10072,3,3,Healing the Wounded,524416
+1,229,10073,3,3,Immolation,524416
+1,230,14007,3,2,Steady Shot,2621440
+1,231,14008,3,3,Arcane Missiles,2621440
+1,232,14009,3,3,Flash Heal,2621440
+1,233,14010,3,3,Eviscerate,128
+1,234,14011,3,3,Primal Strike,2621440
+1,235,14012,3,3,Immolate,2621440
+1,236,14013,3,2,Charge,2621440
+1,237,14070,3,1,Do it Yourself,2621440
+1,238,14071,3,1,Rolling with my Homies,3801088
+1,239,14099,3,1,Royal Orders,262144
+1,240,14266,3,1,Charge,0
+1,241,14285,3,1,Safety in Numbers,0
+1,242,14286,3,1,Safety in Numbers,0
+1,243,14287,3,1,Safety in Numbers,0
+1,244,14288,3,1,Safety in Numbers,0
+1,245,14289,3,1,Safety in Numbers,0
+1,246,14290,3,1,Safety in Numbers,0
+1,247,14291,3,1,Safety in Numbers,0
+1,248,14455,3,1,Stop the Thorncallers,8
+1,249,14456,3,1,Rite of Courage,8
+1,250,24487,3,1,Whitebeard Needs Ye,786432
+1,251,24488,3,1,The Replacements,524288
+1,252,24489,3,1,Trolling for Information,524288
+1,253,24494,3,3,Empowered Rune,786432
+1,254,24496,3,3,Arcane Rune,524288
+1,255,24502,3,1,Necessary Roughness,262152
+1,256,24503,3,1,Fourth and Goal,3145728
+1,257,24520,3,1,Give Sassy the News,0
+1,258,24526,3,3,Filling Up the Spellbook,524288
+1,259,24527,3,3,Your Path Begins Here,524288
+1,260,24528,3,3,The Power of the Light,524288
+1,261,24530,3,3,"Oh, A Hunter's Life For Me",524288
+1,262,24531,3,3,Getting Battle-Ready,524288
+1,263,24532,3,3,Evisceratin' the Enemy,524288
+1,264,24533,3,3,Words of Power,524288
+1,265,24567,3,1,Report for Tryouts,262144
+1,266,24622,3,1,A Troll's Truest Companion,524288
+1,267,24623,3,1,Saving the Young,0
+1,268,24624,3,1,Mercy for the Lost,0
+1,269,24625,3,1,Consort of the Sea Witch,8
+1,270,24640,3,1,The Arts of a Warrior,0
+1,271,24641,3,1,A Rough Start,0
+1,272,24642,3,1,Proving Pit,0
+1,273,24643,3,1,More Than Expected,0
+1,274,24752,3,1,The Arts of a Mage,0
+1,275,24753,3,1,A Rough Start,0
+1,276,24754,3,1,Proving Pit,0
+1,277,24755,3,1,More Than Expected,0
+1,278,24760,3,1,The Arts of a Shaman,0
+1,279,24761,3,1,A Rough Start,0
+1,280,24762,3,1,Proving Pit,0
+1,281,24763,3,1,More Than Expected,0
+1,282,24766,3,1,The Arts of a Druid,0
+1,283,24767,3,1,A Rough Start,0
+1,284,24768,3,1,Proving Pit,0
+1,285,24769,3,1,More Than Expected,0
+1,286,24772,3,1,The Arts of a Rogue,0
+1,287,24773,3,1,A Rough Start,0
+1,288,24774,3,1,Proving Pit,0
+1,289,24775,3,1,More Than Expected,0
+1,290,24778,3,1,The Arts of a Hunter,0
+1,291,24779,3,1,A Rough Start,0
+1,292,24780,3,1,Proving Pit,0
+1,293,24781,3,1,More Than Expected,0
+1,294,24784,3,1,The Arts of a Priest,0
+1,295,24785,3,1,A Rough Start,0
+1,296,24786,3,1,Proving Pit,0
+1,297,24787,3,1,More Than Expected,0
+1,298,24930,3,1,While You're At It,0
+1,299,24961,3,2,The Truth of the Grave,0
+1,300,24962,3,3,Trail-Worn Scroll,786432
+1,301,24964,3,3,The Thrill of the Hunt,524288
+1,302,24965,3,3,Magic Training,524288
+1,303,24966,3,3,Of Light and Shadows,524288
+1,304,24967,3,3,Stab!,524288
+1,305,24968,3,3,Dark Deeds,524288
+1,306,24969,3,3,Charging into Battle,2621440
+1,307,25037,3,1,Crab Fishin',0
+1,308,25064,3,1,Moraya,786432
+1,309,25127,3,1,Sting of the Scorpid,524288
+1,310,25136,3,1,Galgar's Cactus Apple Surprise,524288
+1,311,25138,3,3,Glyphic Parchment,524288
+1,312,25139,3,2,Steady Shot,524288
+1,313,25141,3,3,Eviscerate,524288
+1,314,25143,3,3,Primal Strike,524288
+1,315,25145,3,3,Immolate,524288
+1,316,25147,3,2,Charge,524288
+1,317,25149,3,3,Arcane Missiles,524288
+1,318,25172,3,1,Invaders in Our Home,524288
+1,319,26129,3,1,Brothers In Arms,262144
+1,320,26198,3,3,The Arts of a Mage,524288
+1,321,26200,3,3,The Arts of a Priest,524288
+1,322,26201,3,3,The Power of a Warlock,524288
+1,323,26204,3,3,The Arts of a Warrior,524288
+1,324,26207,3,3,The Arts of a Rogue,524288
+1,325,26274,3,1,The Arts of a Warlock,0
+1,326,26275,3,1,A Rough Start,0
+1,327,26276,3,1,Proving Pit,0
+1,328,26277,3,1,More Than Expected,0
+1,329,26284,3,2,Missing in Action,8912896
+1,330,26285,3,2,Get Me Explosives Back!,0
+1,331,26316,3,2,What's Keeping Jessup?,8
+1,332,26318,3,2,Finishin' the Job,8
+1,333,26329,3,2,One More Thing,524288
+1,334,774,4,1,<UNUSED>,8
+1,335,8330,4,2,Solanian's Belongings,524416
+1,336,8334,4,1,Aggression,524416
+1,337,8336,4,2,A Fistful of Slivers,524416
+1,338,8338,4,1,Tainted Arcane Sliver,524424
+1,339,8345,4,2,The Shrine of Dath'Remar,524416
+1,340,9303,4,2,Inoculation,524416
+1,341,9305,4,2,Spare Parts,524416
+1,342,10303,4,1,The Blood Elves,524416
+1,343,10304,4,1,Vindicator Aldar,524416
+1,344,11578,4,1,"The ""Chow"" Quest (123)aa COPY",0
+1,345,11579,4,1,"The ""Chow"" Quest (123)aa COPY",0
+1,346,14115,4,1,Pirate Party Crashers,4718592
+1,347,14116,4,1,The Uninvited Guest,262144
+1,348,14120,4,1,A Bazillion Macaroons?!,262144
+1,349,14121,4,1,Robbing Hoods,3670016
+1,350,14122,4,1,The Great Bank Heist,0
+1,351,14123,4,1,Waltz Right In,0
+1,352,14124,4,1,Liberate the Kaja'mite,2621440
+1,353,14154,4,1,By the Skin of His Teeth,1
+1,354,14157,4,1,Old Divisions,262144
+1,355,14159,4,1,The Rebel Lord's Arsenal,262144
+1,356,14204,4,1,From the Shadows,0
+1,357,14214,4,1,Message to Greymane,262144
+1,358,14293,4,1,Save Krennan Aranas,0
+1,359,14294,4,1,Time to Regroup,262144
+1,360,14459,4,1,The Battleboars,8388616
+1,361,14461,4,1,Feed of Evil,8388616
+1,362,24812,4,1,No More Mercy,524288
+1,363,24813,4,1,Territorial Fetish,0
+1,364,24970,4,3,No Better Than the Zombies,1572864
+1,365,24973,4,2,Night Web's Hollow,524288
+1,366,25035,4,1,Breaking the Line,0
+1,367,25131,4,3,Vile Familiars,524288
+1,368,25134,4,3,Lazy Peons,524288
+1,369,25135,4,3,Thazz'ril's Pick,524288
+1,370,26331,4,2,Crushcog's Minions,524288
+1,371,26333,4,3,No Tanks!,524288
+1,372,26389,4,2,Blackrock Invasion,524288
+1,373,26391,4,2,Extinguishing Hope,524288
+1,374,54,5,1,Report to Goldshire,524288
+1,375,400,5,2,Tools for Steelgrill,0
+1,376,810,5,4,<UNUSED>,8
+1,377,2158,5,1,Rest and Relaxation,8
+1,378,2159,5,3,Dolanaar Delivery,0
+1,379,5101,5,1,Lee's Ultimate Test Quest... of Doom!,8200
+1,380,8274,5,1,Test Kill Quest,8
+1,381,8335,5,1,Felendren the Banished,524416
+1,382,8347,5,4,Aiding the Outrunners,524416
+1,383,8350,5,4,Completing the Delivery,524416
+1,384,8463,5,4,Unstable Mana Crystals,136
+1,385,8472,5,4,Major Malfunction,136
+1,386,9119,5,4,Malfunction at the West Sanctum,136
+1,387,9309,5,2,The Missing Scout,524416
+1,388,9311,5,2,Blood Elf Spy,524416
+1,389,9312,5,3,The Emitter,524416
+1,390,9313,5,2,Travel to Azure Watch,524416
+1,391,9314,5,1,Word from Azure Watch,524416
+1,392,9704,5,4,Slain by the Wretched,524416
+1,393,9705,5,4,Package Recovery,128
+1,394,9798,5,2,Blood Elf Plans,524416
+1,395,10610,5,0,Prospecting Basics,136
+1,396,12001,5,5,zzOLDHunting Tarot: Lesser Beasts,4224
+1,397,14126,5,1,Life Savings,1075838976
+1,398,14212,5,1,Sacrifices,524288
+1,399,14218,5,1,By Blood and Ash,262144
+1,400,14220,5,1,This Is the End,8
+1,401,14221,5,1,"Never Surrender, Sometimes Retreat",0
+1,402,14222,5,1,Last Stand,0
+1,403,14313,5,5,Among Humans Again,262152
+1,404,14319,5,5,Further Treatment,262152
+1,405,14320,5,5,In Need of Ingredients,262152
+1,406,14321,5,5,Invasion,262152
+1,407,14336,5,5,Kill or Be Killed,262152
+1,408,14347,5,5,Hold the Line,8
+1,409,14348,5,5,You Can't Take 'Em Alone,131080
+1,410,14366,5,5,Holding Steady,262152
+1,411,14375,5,1,Last Chance at Humanity,8
+1,412,14426,5,2,The Second Quest,8
+1,413,14427,5,2,Item Quest,8
+1,414,14460,5,1,Rite of Honor,8
+1,415,20440,5,4,Poison Water,8
+1,416,23733,5,1,Rites of the Earthmother,0
+1,417,24215,5,1,Rite of the Winds,0
+1,418,24490,5,1,A Trip to Ironforge,786432
+1,419,24491,5,1,Follow that Gyro-Copter!,262144
+1,420,24492,5,1,Pack Your Bags,524288
+1,421,24493,5,1,Don't Forget About Us,786432
+1,422,24861,5,1,"Last Rites, First Rites",0
+1,423,24971,5,2,Assault on the Rotbrain Encampment,524288
+1,424,24972,5,5,Vital Intelligence,786432
+1,425,25073,5,1,Sen'jin Village,524288
+1,426,25128,5,3,Hana'zua,786432
+1,427,25129,5,1,Sarkoth,8
+1,428,25130,5,1,Back to the Den,524288
+1,429,25132,5,1,Burning Blade Medallion,524288
+1,430,25133,5,1,Report to Sen'jin Village,524288
+1,431,26339,5,2,Staging in Brewnall,524288
+1,432,26342,5,2,Paint it Black,0
+1,433,26364,5,2,Down with Crushcog!,524288
+1,434,26373,5,2,On to Kharanos,524288
+1,435,26380,5,2,Bound for Kharanos,0
+1,436,26390,5,2,Ending the Invasion!,8
+1,437,84,6,5,Back to Billy,0
+1,438,85,6,5,Lost Necklace,8
+1,439,106,6,5,Young Lovers,0
+1,440,107,6,5,Note to William,0
+1,441,111,6,5,Speak with Gramma,8
+1,442,412,6,5,Operation Recombobulation,8
+1,443,475,6,4,A Troubling Breeze,8
+1,444,476,6,4,Gnarlpine Corruption,8
+1,445,489,6,4,Seek Redemption!,8
+1,446,761,6,4,Swoop Hunting,8
+1,447,814,6,4,<UNUSED>,8
+1,448,929,6,1,Teldrassil: The Refusal of the Aspects,0
+1,449,2438,6,1,The Emerald Dreamcatcher,32776
+1,450,2459,6,1,Ferocitas the Dream Eater,8
+1,451,5541,6,5,Ammo for Rumbleshot,8
+1,452,8468,6,4,Wanted: Thaelis the Hungerer,136
+1,453,8475,6,4,The Dead Scar,136
+1,454,8482,6,4,Incriminating Documents,128
+1,455,8486,6,4,Arcane Instability,136
+1,456,8895,6,4,Delivery to the North Sanctum,128
+1,457,9035,6,4,Roadside Ambush,136
+1,458,9062,6,4,Soaked Pages,136
+1,459,9064,6,4,Taking the Fall,128
+1,460,9066,6,4,Swift Discipline,128
+1,461,9260,6,1,Investigate the Scourge of Stormwind,12
+1,462,9352,6,4,Darnassian Intrusions,136
+1,463,9452,6,4,Red Snapper - Very Tasty!,128
+1,464,9453,6,4,Find Acteon!,128
+1,465,9454,6,4,The Great Moongraze Hunt,136
+1,466,9463,6,4,Medicinal Purpose,136
+1,467,14001,6,1,Goblin Escape Pods,8
+1,468,14014,6,1,Get Our Stuff Back!,8
+1,469,14019,6,1,Monkey Business,0
+1,470,14021,6,1,Miner Troubles,0
+1,471,14233,6,1,Orcs Can Write?,8388608
+1,472,14234,6,1,The Enemy of My Enemy,0
+1,473,14235,6,1,The Vicious Vale,262152
+1,474,14236,6,1,Weed Whacker,3145728
+1,475,14239,6,1,Don't Go Into the Light!,0
+1,476,14248,6,1,Help Wanted,262152
+1,477,14367,6,5,The Allens' Storm Cellar,262152
+1,478,14368,6,5,Save the Children!,8
+1,479,14369,6,4,Unleash the Beast,8
+1,480,14382,6,4,Two By Sea,8
+1,481,14386,6,4,Leader of the Pack,8
+1,482,14395,6,4,Gasping for Breath,8
+1,483,14396,6,4,As the Land Shatters,8
+1,484,14438,6,4,Sharing the Land,8
+1,485,14473,6,1,It's Our Problem Now,136
+1,486,14474,6,1,Goblin Escape Pods,8
+1,487,24440,6,4,Winterhoof Cleansing,2
+1,488,24457,6,3,Rite of Vision,8388616
+1,489,24974,6,5,Ever So Lonely,8
+1,490,24975,6,5,Fields of Grief,8
+1,491,24976,6,5,Variety is the Spice of Death,8
+1,492,24977,6,5,Johaan's Experiment,262152
+1,493,24978,6,5,Reaping the Reapers,8
+1,494,24979,6,5,A Scarlet Letter,0
+1,495,24980,6,5,The Scarlet Palisade,8
+1,496,24990,6,6,Darkhound Pounding,8
+1,497,24996,6,5,Holland's Experiment,262152
+1,498,25038,6,5,Gordo's Task,8
+1,499,25090,6,4,A Putrid Task,8
+1,500,25165,6,4,Never Trust a Big Barb and a Smile,8
+2,1,25167,6,4,Breaking the Chain,8
+2,2,25168,6,4,Purge the Valley,8388616
+2,3,25169,6,4,The War of Northwatch Aggression,524296
+2,4,25170,6,4,Cleaning Up the Coastline,8
+2,5,25171,6,4,Riding On,262152
+2,6,25667,6,5,Culling the Wendigos,8
+2,7,25668,6,5,Pilfered Supplies,8
+2,8,25724,6,5,Frostmane Aggression,8
+2,9,26150,6,5,A Visit With Maybell,262152
+2,10,62,7,4,The Fargodeep Mine,12
+2,11,114,7,5,The Escape,0
+2,12,313,7,5,Forced to Watch from Afar,8
+2,13,811,7,4,<UNUSED>,8
+2,14,932,7,4,Twisted Hatred,8
+2,15,6321,7,5,Supplying Brill,0
+2,16,6322,7,5,Michael Garrett,0
+2,17,6323,7,5,Ride to the Undercity,0
+2,18,6324,7,5,Return to Morris,0
+2,19,6341,7,5,To Darnassus,0
+2,20,6342,7,5,An Unexpected Gift,0
+2,21,6343,7,5,Return to Nyoma,0
+2,22,6344,7,5,Reminders of Home,0
+2,23,6361,7,5,A Bundle of Hides,262144
+2,24,6362,7,5,Ride to Thunder Bluff,262144
+2,25,6363,7,5,Tal the Wind Rider Master,262144
+2,26,6364,7,5,Return to Varg,262144
+2,27,6365,7,5,Meats to Orgrimmar,262144
+2,28,6384,7,5,Ride to Orgrimmar,262144
+2,29,6385,7,5,Doras the Wind Rider Master,0
+2,30,6386,7,5,Return to Razor Hill,262144
+2,31,6387,7,5,Honor Students,0
+2,32,6388,7,5,Gryth Thurden,0
+2,33,6391,7,5,Ride to Ironforge,0
+2,34,6392,7,5,Return to Gremlock,0
+2,35,8480,7,5,Lost Armaments,136
+2,36,8483,7,4,The Dwarven Spy,136
+2,37,8491,7,4,Pelt Collection,136
+2,38,8884,7,5,"Fish Heads, Fish Heads...",136
+2,39,8892,7,5,Situation at Sunsail Anchorage,136
+2,40,9130,7,5,Goods from Silvermoon City,128
+2,41,9133,7,5,Fly to Silvermoon City,128
+2,42,9134,7,5,Skymistress Gloaming,128
+2,43,9135,7,5,Return to Sathiel,128
+2,44,9256,7,6,Fairbreeze Village,136
+2,45,9455,7,5,Strange Findings,128
+2,46,9506,7,5,A Small Start,136
+2,47,9512,7,5,Cookie's Jumbo Gumbo,136
+2,48,9603,7,5,"Beds, Bandages, and Beyond",128
+2,49,9604,7,5,On the Wings of a Hippogryph,128
+2,50,9605,7,5,Hippogryph Master Stephanos,128
+2,51,9606,7,5,Return to Caregiver Chellan,128
+2,52,9616,7,5,Bandits!,128
+2,53,11129,7,5,Kyle's Gone Missing!,8
+2,54,13945,7,4,Resident Danger,0
+2,55,13946,7,4,Nature's Reprisal,524288
+2,56,14237,7,1,Forward Movement,8
+2,57,14238,7,1,Infrared = Infradead,0
+2,58,14240,7,1,To the Cliffs,1048576
+2,59,14241,7,1,Get to the Gyrochoppa!,8
+2,60,14242,7,1,Precious Cargo,3145728
+2,61,14243,7,1,Warchief's Revenge,128
+2,62,14244,7,1,"Up, Up & Away!",8
+2,63,14245,7,1,It's a Town-In-A-Box,8
+2,64,14303,7,1,Back to Aggra,262152
+2,65,14326,7,1,Meet Me Up Top,0
+2,66,14397,7,4,Evacuation,262152
+2,67,14398,7,4,Grandma Wahl,262152
+2,68,14399,7,4,Grandma's Lost It Alright,8
+2,69,14400,7,4,I Can't Wear This,8
+2,70,14401,7,4,Grandma's Cat,8
+2,71,14402,7,4,Ready to Go,8
+2,72,14403,7,4,The Hayward Brothers,262152
+2,73,14404,7,4,Not Quite Shipshape,8
+2,74,14405,7,4,Escape By Sea,262152
+2,75,14406,7,4,The Crowley Orchard,262152
+2,76,14412,7,4,Washed Up,8
+2,77,14416,7,4,The Hungry Ettin,8
+2,78,14445,7,1,"Farewell, For Now",262152
+2,79,14463,7,4,Horses for Duskhaven,262152
+2,80,14465,7,4,To Greymane Manor,262152
+2,81,14466,7,4,The King's Observatory,262152
+2,82,14467,7,4,"Alas, Gilneas!",8
+2,83,14491,7,5,The Restless Earth,8
+2,84,20441,7,4,Rite of Vision,0
+2,85,24441,7,4,Thunderhorn Totem,8
+2,86,24671,7,1,Cluster Cluck,8
+2,87,24982,7,5,The New Forsaken,262152
+2,88,24992,7,5,Escaped From Gilneas,786432
+2,89,24994,7,6,Doom Weed,8
+2,90,24997,7,6,Graverobbers,8
+2,91,25039,7,5,Have You Seen Anything Weird Out There?,262152
+2,92,25173,7,4,From Bad to Worse,8
+2,93,25176,7,4,Exploiting the Situation,8388616
+2,94,25177,7,4,Storming the Beaches,8
+2,95,25178,7,4,Shipwreck Searching,8388616
+2,96,25179,7,4,Loss Reduction,8
+2,97,25792,7,5,Pushing Forward,8
+2,98,26179,7,5,The Venture Co.,8
+2,99,26393,7,5,A Swift Message,0
+2,100,26394,7,5,Continue to Stormwind,0
+2,101,26395,7,5,Dungar Longdrink,0
+2,102,26396,7,5,Return to Argus,0
+2,103,314,8,6,Protecting the Herd,8
+2,104,483,8,4,The Relics of Wakening,8
+2,105,743,8,6,Dangers of the Windfury,8
+2,106,746,8,6,Dwarven Digging,8
+2,107,749,8,5,The Ravaged Caravan,8
+2,108,751,8,5,The Ravaged Caravan,8
+2,109,768,8,4,Gathering Leather,8
+2,110,1581,8,4,Elixirs for the Bladeleafs,8
+2,111,2541,8,3,The Sleeping Druid,8
+2,112,8886,8,5,Grimscale Pirates!,136
+2,113,8887,8,5,Captain Kelisendra's Lost Rutters,128
+2,114,9076,8,5,Wretched Ringleader,136
+2,115,9265,8,1,Investigate the Scourge of the Undercity,12
+2,116,9456,8,5,"Nightstalker Clean Up, Isle 2...",136
+2,117,9473,8,5,An Alternative Alternative,136
+2,118,9505,8,5,The Prophecy of Velen,136
+2,119,9513,8,6,Reclaiming the Ruins,136
+2,120,9514,8,6,Rune Covered Tablet,128
+2,121,9523,8,6,Precious and Fragile Things Need Special Handling,136
+2,122,9538,8,8,Learning the Language,262274
+2,123,9546,8,7,Fulfilling a Promise,136
+2,124,9611,8,5,Azuremyst: aa - A - Quest Flag 000,1152
+2,125,9612,8,5,A Hearty Thanks!,128
+2,126,10324,8,4,The Great Moongraze Hunt,136
+2,127,14436,8,6,Dwarven Digging,8
+2,128,24438,8,4,Exodus,262152
+2,129,24456,8,4,Thunderhorn Cleansing,8388610
+2,130,24459,8,6,Morin Cloudstalker,8388616
+2,131,24468,8,5,Stranded at the Marsh,262152
+2,132,24472,8,5,Introductions Are in Order,8
+2,133,24483,8,5,Stormglen,262152
+2,134,24484,8,5,Pest Control,8
+2,135,24495,8,5,Pieces of the Past,8
+2,136,24578,8,5,The Blackwald,262152
+2,137,24741,8,1,Trading Up,0
+2,138,24744,8,1,The Biggest Egg Ever,8
+2,139,24816,8,1,Who's Top of the Food Chain Now?,8
+2,140,24817,8,1,A Goblin in Shark's Clothing,8
+2,141,24856,8,1,Invasion Imminent!,262152
+2,142,24858,8,1,Bilgewater Cartel Represent,8
+2,143,24859,8,1,Naga Hide,8
+2,144,24864,8,1,Irresistible Pool Pony,2097152
+2,145,24868,8,1,Surrender or Else!,128
+2,146,24897,8,1,Get Back to Town,262152
+2,147,24901,8,1,Town-In-A-Box: Under Attack,8
+2,148,24924,8,1,Oomlot Village,262152
+2,149,24925,8,1,Free the Captives,8
+2,150,24929,8,1,Send a Message,8
+2,151,24937,8,1,Oomlot Dealt With,8
+2,152,24940,8,1,Up the Volcano,262152
+2,153,24942,8,1,Zombies vs. Super Booster Rocket Boots,8388608
+2,154,24946,8,1,Rockin' Powder,8
+2,155,24952,8,1,Rocket Boot Boost,1048576
+2,156,24954,8,1,Children of a Turtle God,8
+2,157,24981,8,5,A Thorn in our Side,8
+2,158,24983,8,5,Forsaken Duties,262152
+2,159,24988,8,5,The Chill of Death,8
+2,160,24989,8,5,Return to the Magistrate,262152
+2,161,24991,8,5,Garren's Haunt,262152
+2,162,24993,8,5,Annihilate the Worgen,3145736
+2,163,24995,8,6,Off the Scales,8
+2,164,24999,8,6,Planting the Seed of Fear,8
+2,165,25004,8,6,The Mills Overrun,8
+2,166,25187,8,4,Lost in the Floods,8
+2,167,25188,8,4,Watershed Patrol,8
+2,168,25189,8,4,Spirits Be Praised,2
+2,169,25190,8,4,Raggaran's Rage,8
+2,170,25193,8,4,Lost But Not Forgotten,8
+2,171,25194,8,4,Unbidden Visitors,8
+2,172,25227,8,4,Thonk,8
+2,173,25838,8,5,Help from Steelgrill's Depot,8
+2,174,25839,8,5,The Ultrasafe Personnel Launcher,10
+2,175,25840,8,5,Eliminate the Resistance,8
+2,176,25841,8,5,Strike From Above,8388616
+2,177,25882,8,5,A Hand at the Ranch,8
+2,178,25905,8,5,Rams on the Lam,8
+2,179,26180,8,6,Supervisor Fizsprocket,8
+2,180,26188,8,6,Mazzranache,8
+2,181,88,9,6,Princess Must Die!,8
+2,182,432,9,6,Those Blasted Troggs!,8
+2,183,486,9,4,Ursal the Mauler,8
+2,184,487,9,5,The Road to Darnassus,8
+2,185,820,9,5,<UNUSED>,8
+2,186,834,9,7,Winds in the Desert,8
+2,187,835,9,7,Securing the Lines,8
+2,188,918,9,4,Timberling Seeds,8
+2,189,919,9,4,Timberling Sprouts,8
+2,190,922,9,4,Rellian Greenspyre,262144
+2,191,923,9,4,Mossy Tumors,8
+2,192,931,9,4,The Shimmering Frond,0
+2,193,933,9,1,Teldrassil: The Coming Dawn,0
+2,194,997,9,4,Denalan's Earth,262144
+2,195,7383,9,1,Teldrassil: The Burden of the Kaldorei,0
+2,196,8473,9,6,A Somber Task,136
+2,197,8487,9,7,Corrupted Soil,136
+2,198,8488,9,7,Unexpected Results,2
+2,199,8885,9,5,The Ring of Mmmrrrggglll,136
+2,200,9067,9,7,The Party Never Ends,136
+2,201,9252,9,7,Defending Fairbreeze Village,136
+2,202,9254,9,7,The Wayward Apprentice,136
+2,203,9255,9,7,Research Notes,128
+2,204,9358,9,8,Ranger Sareyn,136
+2,205,9395,9,8,Saltheril's Haven,136
+2,206,9530,9,5,I've Got a Plant,136
+2,207,9531,9,5,Tree's Company,128
+2,208,9537,9,5,Show Gnomercy,136
+2,209,9602,9,5,Deliver Them From Evil...,128
+2,210,24501,9,5,Queen-Sized Troubles,8
+2,211,24593,9,5,Neither Human Nor Beast,8
+2,212,24616,9,5,Losing Your Tail,8
+2,213,24617,9,5,"Tal'doren, the Wild Home",262152
+2,214,24627,9,5,At Our Doorstep,8
+2,215,24646,9,5,Take Back What's Ours,8
+2,216,24672,9,5,Onwards and Upwards,262152
+2,217,24673,9,5,Return to Stormglen,262152
+2,218,24945,9,1,Three Little Pygmies,8
+2,219,24958,9,1,Volcanoth!,128
+2,220,24998,9,6,Maggot Eye,8
+2,221,25003,9,6,The Family Crypt,8
+2,222,25005,9,6,Speak with Sevren,262152
+2,223,25006,9,6,The Grasp Weakens,8
+2,224,25007,9,6,East... Always to the East,262152
+2,225,25009,9,6,At War With The Scarlet Crusade,8
+2,226,25023,9,1,Old Friends,262144
+2,227,25024,9,1,Repel the Paratroopers,8
+2,228,25029,9,6,Deaths in the Family,8
+2,229,25030,9,6,The Haunted Mills,8
+2,230,25031,9,6,Head for the Mills,262152
+2,231,25056,9,7,Grisly Grizzlies,8
+2,232,25058,9,1,"Mine Disposal, the Goblin Way",8388608
+2,233,25066,9,1,The Pride of Kezan,8
+2,234,25098,9,1,The Warchief Wants You,262152
+2,235,25099,9,1,Borrow Bastia,262152
+2,236,25100,9,1,Let's Ride,262144
+2,237,25109,9,1,The Gallywix Labor Mine,262152
+2,238,25110,9,1,Kaja'Cola Gives You IDEAS! (TM),8
+2,239,25122,9,1,Morale Boost,9568264
+2,240,25125,9,1,Light at the End of the Tunnel,262152
+2,241,25184,9,1,Wild Mine Cart Ride,0
+2,242,25192,9,4,Raggaran's Fury,8
+2,243,25195,9,4,That's the End of That Raptor,8
+2,244,25932,9,6,It's Raid Night Every Night,0
+2,245,25933,9,6,Help for the Quarry,8
+2,246,11,10,7,Riverpaw Gnoll Bounty,8
+2,247,35,10,7,Further Concerns,8
+2,248,37,10,7,Find the Lost Guards,8
+2,249,40,10,7,A Fishy Peril,8
+2,250,45,10,7,Discover Rolf's Fate,8
+2,251,52,10,7,Protect the Frontier,8
+2,252,59,10,7,Cloth and Leather Armor,0
+2,253,76,10,4,The Jasperlode Mine,12
+2,254,123,10,7,The Collector,0
+2,255,147,10,7,Manhunt,8
+2,256,184,10,9,Furlbrow's Deed,0
+2,257,239,10,7,Westbrook Garrison Needs Help!,8
+2,258,291,10,1,The Reports,0
+2,259,413,10,8,Shimmer Stout,0
+2,260,414,10,8,Stout to Kadrell,0
+2,261,433,10,7,The Public Servant,0
+2,262,744,10,8,Preparation for Ceremony,8
+2,263,764,10,5,The Venture Co.,8
+2,264,769,10,4,Kodo Hide Bag,8
+2,265,773,10,3,Rite of Wisdom,8
+2,266,775,10,3,Journey into Thunder Bluff,8
+2,267,833,10,7,A Sacred Burial,8
+2,268,840,10,10,Conscript of the Horde,8
+2,269,861,10,8,The Hunter's Way,8
+2,270,937,10,6,The Enchanted Glade,8
+2,271,938,10,7,Mist,2
+2,272,2206,10,10,Snatch and Grab,8
+2,273,2399,10,4,The Sprouted Fronds,8
+2,274,2499,10,4,Oakenscowl,8
+2,275,2518,10,5,Tears of the Moon,8
+2,276,2561,10,3,Druid of the Claw,10
+2,277,5545,10,7,A Bundle of Trouble,8
+2,278,7681,10,10,Hunter test quest,2
+2,279,7682,10,10,Hunter test quest2,2
+2,280,8474,10,7,Old Whitebark's Pendant,128
+2,281,8476,10,7,Amani Encroachment,136
+2,282,8477,10,7,The Spearcrafter's Hammer,136
+2,283,8490,10,8,Powering our Defenses,128
+2,284,8888,10,8,The Magister's Apprentice,136
+2,285,8889,10,8,Deactivating the Spire,128
+2,286,8890,10,8,Word from the Spire,136
+2,287,8891,10,8,Abandoned Investigations,128
+2,288,8894,10,8,Cleaning up the Grounds,136
+2,289,8971,10,1,REUSE,8
+2,290,8972,10,1,REUSE,8
+2,291,8973,10,1,REUSE,8
+2,292,8974,10,1,REUSE,8
+2,293,8975,10,1,REUSE,8
+2,294,8976,10,1,REUSE,8
+2,295,9138,10,9,Suncrown Village,136
+2,296,9144,10,10,Missing in the Ghostlands,136
+2,297,9147,10,9,The Fallen Courier,136
+2,298,9148,10,9,Delivery to Tranquillien,128
+2,299,9253,10,8,Runewarden Deryan,136
+2,300,9258,10,8,The Scorched Grove,136
+2,301,9261,10,1,Investigate the Scourge of Ironforge,12
+2,302,9262,10,1,Investigate the Scourge of Darnassus,12
+2,303,9263,10,1,Investigate the Scourge of Orgrimmar,12
+2,304,9264,10,1,Investigate the Scourge of Thunder Bluff,12
+2,305,9327,10,9,The Forsaken,136
+2,306,9329,10,9,The Forsaken,136
+2,307,9359,10,8,Farstrider Retreat,136
+2,308,9394,10,8,Where's Wyllithen?,136
+2,309,9402,10,10,Fetch!,136
+2,310,9403,10,10,The Purest Water,128
+2,311,9404,10,10,Recently Living,136
+2,312,9515,10,6,Warlord Sriss'tiz,136
+2,313,9527,10,6,All That Remains,136
+2,314,9528,10,6,A Cry For Help,130
+2,315,9539,10,8,Totem of Coo,136
+2,316,9540,10,8,Totem of Tikti,136
+2,317,9541,10,8,Totem of Yor,136
+2,318,9542,10,8,Totem of Vark,136
+2,319,9544,10,8,The Prophecy of Akida,136
+2,320,9559,10,7,Stillpine Hold,136
+2,321,9560,10,7,Beasts of the Apocalypse!,136
+2,322,9562,10,7,Murlocs... Why Here? Why Now?,136
+2,323,9565,10,7,Search Stillpine Hold,136
+2,324,9566,10,7,Blood Crystals,136
+2,325,9571,10,7,The Kurken's Hide,128
+2,326,9582,10,10,Strength of One,128
+2,327,9758,10,9,Return to Arcanist Vandril,136
+2,328,10166,10,7,Whitebark's Memory,128
+2,329,10350,10,10,Behomat,136
+2,330,10376,10,10,Symbol of Hope,128
+2,331,10379,10,10,Touch of Weakness,136
+2,332,10428,10,8,The Missing Fisherman,136
+2,333,10534,10,10,Returning Home,136
+2,334,10539,10,10,Returning Home,136
+2,335,10638,10,10,NOT A QUEST,136
+2,336,12816,10,1,Investigate the Scourge of Silvermoon,12
+2,337,12817,10,1,Investigate the Scourge of Exodar,12
+2,338,13518,10,8,The Last Wave of Survivors,8
+2,339,13520,10,8,The Boon of the Seas,8
+2,340,13521,10,8,Buzzbox 413,8
+2,341,13522,10,8,Threat from the Water,8
+2,342,13637,10,8,Ram Delivery,8
+2,343,14005,10,1,The Vengeance of Elune,128
+2,344,14117,10,8,The Eyes of Ashenvale,8
+2,345,14118,10,8,Venison for the Troops,8
+2,346,14127,10,8,Return of the Highborne?,0
+2,347,14128,10,8,Return of the Highborne?,0
+2,348,14439,10,3,Journey into Thunder Bluff,8
+2,349,24523,10,4,Wildmane Totem,8
+2,350,24524,10,4,Wildmane Cleansing,2
+2,351,24540,10,8,War Dance,8
+2,352,24550,10,3,Journey into Thunder Bluff,8388616
+2,353,24575,10,5,Liberation Day,8
+2,354,24592,10,5,Betrayal at Tempest's Reach,8
+2,355,24675,10,5,Last Meal,8
+2,356,24677,10,5,Flank the Forsaken,262152
+2,357,25010,10,6,A Deadly New Ally,262152
+2,358,25011,10,6,To Bigger and Better Things,262152
+2,359,25012,10,6,Take to the Skies,262152
+2,360,25013,10,7,A Little Oomph,8
+2,361,25046,10,6,A Daughter's Embrace,1048584
+2,362,25093,10,1,The Heads of the SI:7,8
+2,363,25123,10,1,Throw It On the Ground!,131080
+2,364,25196,10,8,The Dranosh'ar Blockade,262152
+2,365,25200,10,1,Shredder Shutdown,8
+2,366,25201,10,1,The Ultimate Footbomb Uniform,8
+2,367,25204,10,1,Release the Valves,8
+2,368,25205,10,8,The Wolf and The Kodo,8
+2,369,25206,10,8,Ignoring the Warnings,8
+2,370,25207,10,1,"Good-bye, Sweet Oil",8
+2,371,25213,10,1,The Slave Pits,262144
+2,372,25214,10,1,Escape Velocity,0
+2,373,25232,10,8,The Burning Blade,8
+2,374,25236,10,8,Thunder Down Under,1048584
+2,375,25251,10,1,Final Confrontation,8
+2,376,25256,10,8,Sent for Help,262152
+2,377,25257,10,8,Ghislania,8
+2,378,25258,10,8,Griswold Hanniston,8
+2,379,25259,10,8,Gaur Icehorn,8
+2,380,25260,10,8,Fizzled,8
+2,381,25261,10,8,Margoz,262152
+2,382,25648,10,8,Beyond Durotar,262152
+2,383,25937,10,7,Priceless Treasures,8
+2,384,25978,10,7,Entombed in Ice,8
+2,385,25979,10,7,Dealing with the Surge,8
+2,386,25986,10,6,Trouble at the Lake,8
+2,387,25997,10,7,Dark Iron Scheming,8
+2,388,25998,10,7,Get to the Airfield,8
+2,389,26078,10,7,Extinguish the Fires,8
+2,390,26085,10,7,Rallying the Defenders,8
+2,391,26094,10,7,Striking Back,8
+2,392,26102,10,7,Grimaxe's Demise,8
+2,393,26112,10,7,Demanding Answers,8
+2,394,26118,10,7,Seize the Ambassador,10
+2,395,26131,10,10,Reinforcements for Loch Modan,262152
+2,396,26152,10,7,Wanted: James Clark,8
+2,397,26213,10,9,Hot On the Trail: The Riverpaw Clan,8388616
+2,398,26378,10,9,Hero's Call: Westfall!,262152
+2,399,26383,10,8,Breaking Waves of Change,8
+2,400,26385,10,8,Breaking Waves of Change,8
+2,401,176,11,7,"Wanted:  ""Hogger""",8
+2,402,807,11,4,<UNUSED>,8
+2,403,935,11,1,The Waters of Teldrassil,262144
+2,404,3241,11,8,<NYI> <TXT><redux> Dreadmist Peak,8
+2,405,8479,11,8,Zul'Marosh,136
+2,406,9139,11,9,Goldenmist Village,136
+2,407,9152,11,9,Tomber's Supplies,136
+2,408,9160,11,11,Investigate An'daroth,140
+2,409,9315,11,9,Anok'suten,136
+2,410,9360,11,8,Amani Invasion,128
+2,411,9363,11,8,Warning Fairbreeze Village,136
+2,412,9564,11,7,Gurf's Dignity,128
+2,413,9573,11,7,Chieftain Oomooroo,136
+2,414,9581,11,10,Learning from the Crystals,128
+2,415,9595,11,10,Control,136
+2,416,9622,11,7,Warn Your People,136
+2,417,9623,11,10,Coming of Age,128
+2,418,9625,11,10,Elekks Are Serious Business,136
+2,419,9634,11,8,Alien Predators,136
+2,420,13527,11,8,No Accounting for Taste,8
+2,421,13528,11,8,Buzzbox 723,8
+2,422,13529,11,8,The Corruption's Source,8
+2,423,13537,11,8,A Taste for Grouper,8
+2,424,13554,11,8,A Cure In The Dark,8
+2,425,13557,11,8,Bearer of Good Fortune,8
+2,426,13561,11,8,Solace for the Highborne,8
+2,427,13562,11,8,The Final Flame of Bashal'Aran,10
+2,428,13563,11,8,A Love Eternal,8
+2,429,13564,11,8,A Lost Companion,12
+2,430,13635,11,10,South Gate Status Report,8
+2,431,13831,11,8,A Troubling Prescription,0
+2,432,13878,11,9,Through Fire and Flames,8
+2,433,14039,11,1,Home of the Kaldorei,8
+2,434,14129,11,9,Runaway Shredder!,65544
+2,435,14134,11,9,The Captain's Logs,65536
+2,436,14135,11,9,Up a Tree,65536
+2,437,14146,11,9,Defend the Gates!,65536
+2,438,14155,11,9,Arborcide,128
+2,439,14161,11,9,Basilisk Bashin',8
+2,440,14162,11,9,Report to Horzak,0
+2,441,14165,11,9,Stone Cold,12
+2,442,14190,11,9,The Perfect Prism,8
+2,443,14192,11,9,Prismbreak,0
+2,444,14194,11,9,Refleshification,0
+2,445,14197,11,9,A Quota to Meet,8
+2,446,24602,11,5,Laid to Rest,8
+2,447,24628,11,5,Preparations,8
+2,448,24674,11,5,Slaves to No One,8
+2,449,24676,11,5,Push Them Out,8
+2,450,24678,11,5,Knee-Deep,393224
+2,451,24679,11,5,Patriarch's Blessing,8
+2,452,24902,11,5,The Hunt For Sylvanas,2
+2,453,24903,11,5,Vengeance or Survival,262152
+2,454,24904,11,5,The Battle for Gilneas City,8
+2,455,24920,11,5,Slowing the Inevitable,8
+2,456,25202,11,1,The Fastest Way to His Heart,8
+2,457,25203,11,1,"What Kind of Name is Chip, Anyway?",8
+2,458,25243,11,1,"She Loves Me, She Loves Me NOT!",8
+2,459,25244,11,1,"What Kind of Name is Candy, Anyway?",8
+2,460,25265,11,1,Victory!,1048576
+2,461,25266,11,1,Warchief's Emissary,262144
+2,462,25267,11,1,Message for Garrosh,262144
+2,463,25275,11,1,Report to the Labor Captain,8
+2,464,26209,11,9,Murder Was The Case That They Gave Me,8
+2,465,26214,11,9,Hot On the Trail: Murlocs,0
+2,466,26215,11,9,Meet Two-Shoed Lou,262152
+2,467,26228,11,9,Livin' the Life,10
+2,468,26229,11,9,"""I TAKE Candle!""",8
+2,469,765,12,5,Supervisor Fizsprocket,8
+2,470,770,12,6,The Demon Scarred Cloak,0
+2,471,844,12,9,Plainstrider Menace,8
+2,472,856,12,9,<UNUSED>,8
+2,473,871,12,9,In Defense of Far Watch,8
+2,474,872,12,9,The Far Watch Offensive,8
+2,475,899,12,10,Consumed by Hatred,8
+2,476,927,12,5,The Moss-twined Heart,262144
+2,477,941,12,9,Planting the Heart,262144
+2,478,1578,12,1,Supplying the Front,262152
+2,479,5041,12,9,Supplies for the Crossroads,8
+2,480,6661,12,10,Deeprun Rat Roundup,0
+2,481,6662,12,10,"Me Brother, Nipsy",0
+2,482,9143,12,9,Dealing with Zeb'Sora,136
+2,483,9145,12,9,Help Ranger Valanna!,136
+2,484,9146,12,9,Report to Captain Helios,136
+2,485,9150,12,9,Salvaging the Past,136
+2,486,9157,12,9,Forgotten Rituals,136
+2,487,9274,12,9,Spirits of the Drowned,136
+2,488,9570,12,7,The Kurken is Lurkin',136
+2,489,9576,12,9,Cruelfin's Necklace,128
+2,490,9597,12,12,<UNUSED>,128
+2,491,9599,12,12,<UNUSED>,128
+2,492,9624,12,9,A Favorite Treat,136
+2,493,9663,12,10,The Kessel Run,128
+2,494,13565,12,10,Twice Removed,8
+2,495,13566,12,10,Ritual Materials,8388616
+2,496,13567,12,10,Spirit of the Stag,8
+2,497,13568,12,10,Spirit of the Moonstalker,8
+2,498,13569,12,10,The Ritual Bond,10
+2,499,13597,12,10,Spirit of the Thistle Bear,8
+2,500,13598,12,10,Unsavory Remedies,8
+3,1,13599,12,10,Grimclaw's Return,8
+3,2,13638,12,9,The Captured Mountaineer,8
+3,3,13648,12,8,WANTED: The Dark Iron Spy,8
+3,4,13949,12,9,Crossroads Caravan Pickup,10
+3,5,13961,12,10,Drag it Out of Them,4
+3,6,13963,12,10,By Hook Or By Crook,0
+3,7,13968,12,10,The Tortusk Takedown,8
+3,8,13969,12,10,Grol'dom's Missing Kodo,8
+3,9,13970,12,10,Animal Services,8
+3,10,13971,12,10,The Kodo's Return,8
+3,11,13973,12,10,The Grol'dom Militia,8
+3,12,14201,12,10,A Thousand Stories in the Sand,8
+3,13,14202,12,10,Survey the Lakeshore,0
+3,14,14209,12,10,Gunk in the Trunk,8
+3,15,14215,12,10,Memories of the Dead,65536
+3,16,14216,12,10,Mystery of the Sarcen Stone,0
+3,17,14258,12,10,Mortar the Point,8
+3,18,14423,12,10,Dozercism,0
+3,19,14434,12,5,Rut'theran Village,0
+3,20,24680,12,5,Keel Harbor,262152
+3,21,24681,12,5,"They Have Allies, But So Do We",8
+3,22,25262,12,4,Skull Rock,8
+3,23,25263,12,4,Neeru Fireblade,8
+3,24,26145,12,10,The Trogg Threat,8
+3,25,26146,12,10,In Defense of the King's Lands,8
+3,26,26147,12,10,Bigger and Uglier,8
+3,27,26148,12,10,A Decisive Strike,8
+3,28,26176,12,10,Onward to Thelsamar,8
+3,29,26230,12,9,Feast or Famine,8
+3,30,26232,12,9,Lou's Parting Thoughts,8
+3,31,26236,12,10,Shakedown at the Saldean's,262152
+3,32,26237,12,10,Times are Tough,8
+3,33,26241,12,10,Westfall Stew,8
+3,34,26252,12,10,Heart of the Watcher,8
+3,35,26397,12,10,Walk With The Earth Mother,8
+3,36,26398,12,10,Walk With The Earth Mother,262152
+3,37,845,13,10,The Zhevra,8
+3,38,870,13,10,The Forgotten Pools,12
+3,39,881,13,10,Echeyakee,0
+3,40,903,13,10,Hunting the Huntress,8
+3,41,9149,13,10,The Plagued Coast,136
+3,42,9174,13,9,Vanquishing Aquantion,128
+3,43,9629,13,10,Catch and Release,128
+3,44,9666,13,10,Declaration of Power,130
+3,45,9667,13,10,Saving Princess Stillpine,136
+3,46,9668,13,10,Report to Exarch Admetius,136
+3,47,13504,13,10,Shatterspear Laborers,8
+3,48,13505,13,10,Remnants of the Highborne,8
+3,49,13506,13,10,Reason to Worry,8
+3,50,13507,13,10,Denying Manpower,8
+3,51,13508,13,10,Swift Response,262152
+3,52,13509,13,10,War Supplies,8
+3,53,13510,13,10,Timely Arrival,11
+3,54,13511,13,10,One Bitter Wish,8
+3,55,13519,13,13,The Twilight's Hammer,8
+3,56,13523,13,13,Power Over the Tides,8
+3,57,13560,13,8,An Ocean Not So Deep,8
+3,58,13589,13,10,The Shatterspear Invaders,8
+3,59,13596,13,13,Twilight Plans,8
+3,60,13636,13,12,Stormpike's Orders,8
+3,61,13975,13,11,Crossroads Caravan Delivery,10
+3,62,13988,13,10,A Growing Problem,2097160
+3,63,13992,13,11,A Little Diversion,8
+3,64,14262,13,11,To Gut a Fish,8
+3,65,14267,13,11,Investigating the Sea Shrine,8
+3,66,14270,13,11,The Keystone Shard,8
+3,67,14271,13,11,Report to Twocrush,8
+3,68,14295,13,11,Sisters of the Sea,8
+3,69,14308,13,11,When Science Attacks,0
+3,70,14310,13,11,Segmentation Fault: Core Dumped,6291456
+3,71,14322,13,11,Bad Science! Bad!,8
+3,72,14370,13,11,Mysterious Azsharite,8
+3,73,14371,13,11,A Gigantic Snack,8
+3,74,14377,13,11,Befriending Giants,0
+3,75,14424,13,11,Need More Science,0
+3,76,14442,13,11,My Favorite Subject,8
+3,77,14468,13,10,Another Warm Body,8
+3,78,14469,13,10,Hand-me-downs,8
+3,79,14470,13,10,Military Breakthrough,8
+3,80,14471,13,10,First Degree Mortar,8
+3,81,14472,13,10,In The Face!,0
+3,82,24452,13,10,Profitability Scouting,4
+3,83,24453,13,10,Private Chat,8
+3,84,25118,13,11,Looking for Lurkers,8
+3,85,25264,13,4,Ak'Zeloth,8
+3,86,26257,13,10,It's Alive!,8
+3,87,26266,13,11,Hope for the People,8
+3,88,26270,13,10,You Have Our Thanks,262152
+3,89,26271,13,11,Feeding the Hungry and the Hopeless,8
+3,90,26286,13,11,In Defense of Westfall,8
+3,91,26287,13,11,The Westfall Brigade,8
+3,92,26353,13,9,Captain Sanders' Hidden Treasure,0
+3,93,26354,13,9,Captain Sanders' Hidden Treasure,0
+3,94,26355,13,9,Captain Sanders' Hidden Treasure,0
+3,95,26356,13,9,Captain Sanders' Hidden Treasure,0
+3,96,850,14,11,Kolkar Leaders,8
+3,97,880,14,10,Altered Beings,8
+3,98,900,14,10,Samophlange,8
+3,99,905,14,10,Into the Raptor's Den,8
+3,100,1338,14,9,Stormpike's Order,0
+3,101,3921,14,10,Wenikee Boltbucket,0
+3,102,9140,14,9,Windrunner Village,136
+3,103,9155,14,10,Down the Dead Scar,136
+3,104,9158,14,11,Bearers of the Plague,136
+3,105,9163,14,11,Into Occupied Territory,136
+3,106,9192,14,11,Trouble at the Underlight Mines,136
+3,107,9207,14,11,Underlight Ore Samples,136
+3,108,9567,14,13,Know Thine Enemy,136
+3,109,9574,14,10,Victims of Corruption,136
+3,110,9584,14,10,The Second Sample,128
+3,111,9594,14,10,Signs of the Legion,128
+3,112,9620,14,10,The Missing Survey Team,136
+3,113,9628,14,10,Salvaging the Data,136
+3,114,9648,14,10,Mac'Aree Mushroom Menagerie,136
+3,115,13512,14,10,Strategic Strikes,8
+3,116,13513,14,10,On the Brink,8
+3,117,13514,14,10,The Ancients' Ire,8
+3,118,13515,14,10,Ending the Threat,8
+3,119,13590,14,10,The Front Line,8
+3,120,13844,14,10,The Looting of Althalaxx,8
+3,121,13995,14,12,King of Centaur Mountain,130
+3,122,13998,14,10,In Fungus We Trust,10
+3,123,13999,14,10,Who's Shroomin' Who?,0
+3,124,14383,14,11,The Terrible Tinkers of the Ruined Reaches,8
+3,125,14385,14,11,Azsharite Experiment Number One,8
+3,126,14388,14,11,Azsharite Experiment Number Two,8
+3,127,14408,14,12,Nine's Plan,8
+3,128,14422,14,12,Raptor Raptor Rocket,8
+3,129,26288,14,11,Jango Spothide,8
+3,130,26289,14,11,Find Agent Kearnen,8
+3,131,26290,14,11,Secrets of the Tower,10
+3,132,26291,14,11,Big Trouble in Moonbrook,262152
+3,133,26292,14,12,To Moonbrook!,262152
+3,134,26295,14,12,Propaganda,8
+3,135,26296,14,12,Evidence Collection,0
+3,136,26347,14,12,Keeper of the Flame,8
+3,137,264,15,12,Until Death Do Us Part,0
+3,138,273,15,10,Resupplying the Excavation,12
+3,139,298,15,10,Excavation Progress Report,0
+3,140,301,15,10,Report to Ironforge,0
+3,141,302,15,10,Powder to Ironband,8
+3,142,309,15,12,Protecting the Shipment,2
+3,143,353,15,9,Stormpike's Delivery,0
+3,144,454,15,10,After the Ambush,8
+3,145,848,15,10,Fungal Spores,8
+3,146,869,15,13,To Track a Thief,622596
+3,147,891,15,13,A Captain's Vengeance,8
+3,148,1097,15,9,Elmore's Task,8
+3,149,2039,15,12,Find Bingles,8
+3,150,3922,15,10,Nugget Slugs,8
+3,151,5664,15,15,<UNUSED>,8
+3,152,5665,15,15,<UNUSED>,8
+3,153,5666,15,15,<UNUSED>,8
+3,154,5667,15,15,<UNUSED>,8
+3,155,5668,15,15,<NYI> A Blessing of Light,8
+3,156,5669,15,15,<NYI> A Blessing of Light,8
+3,157,5670,15,15,<NYI> A Blessing of Light,8
+3,158,5671,15,15,<NYI> A Blessing of Light,8
+3,159,5688,15,15,<NYI> <TXT> A Touch of Voodoo,8
+3,160,5689,15,15,<NYI> A Touch of Voodoo,8
+3,161,5690,15,15,<NYI> <TXT> A Touch of Voodoo,8
+3,162,5691,15,15,<NYI> <TXT> In the Dark it was Created,8
+3,163,5692,15,15,<NYI> In the Dark It was Created,8
+3,164,5693,15,15,<NYI> In the Dark It was Created,8
+3,165,5713,15,10,One Shot.  One Kill.,2
+3,166,8289,15,10,Talismans of Merit,328
+3,167,8290,15,10,Vanquish the Invaders,64
+3,168,8295,15,10,Quell the Silverwing Usurpers,64
+3,169,8296,15,10,Mark of Honor,328
+3,170,9159,15,11,Curbing the Plague,136
+3,171,9171,15,12,Culinary Crunch,136
+3,172,9173,15,15,Retaking Windrunner Spire,136
+3,173,9175,15,15,The Lady's Necklace,128
+3,174,9177,15,15,Journey to Undercity,128
+3,175,9180,15,15,Journey to Undercity,128
+3,176,9632,15,15,Newfound Allies,128
+3,177,9641,15,13,Irradiated Crystal Shards,136
+3,178,9642,15,13,More Irradiated Crystal Shards,136
+3,179,9643,15,14,Constrictor Vines,136
+3,180,9693,15,10,What Argus Means to Me,136
+3,181,9694,15,10,Blood Watch,136
+3,182,11934,15,15,Unlocking Your Potential [PH],128
+3,183,12517,15,10,Rogues Deck,256
+3,184,13542,15,13,Against the Wind,8
+3,185,13543,15,13,Three Hammers to Break,8
+3,186,13547,15,13,Coaxing the Spirits,2097160
+3,187,13570,15,10,Remembrance of Auberdine,8
+3,188,13573,15,13,Malfurion's Return,262152
+3,189,13575,15,13,The Land Is in Their Blood,262152
+3,190,13576,15,13,Mutual Aid,8
+3,191,13579,15,13,Protector of Ameth'Aran,262152
+3,192,13581,15,13,The Blackwood Pledge,262152
+3,193,13582,15,13,Elune's Fire,8
+3,194,13591,15,10,Disturbing Connections,8
+3,195,13601,15,13,In Aid of the Refugees,262152
+3,196,13605,15,13,The Last Refugee,2
+3,197,13652,15,10,Defense of the Stonewrought Dam,8
+3,198,13991,15,13,The Purloined Payroll,8
+3,199,14066,15,13,Investigate the Wreckage,98316
+3,200,14067,15,13,The Stolen Silver,524288
+3,201,14072,15,13,Flushing Out Verog,8
+3,202,14231,15,10,Useless quest record,8
+3,203,24458,15,13,A Hello to Arms,0
+3,204,24881,15,5,Classic Random 5-15 (1st),136
+3,205,24889,15,5,Classic Random 5-15 (Nth),136
+3,206,26297,15,12,The Dawning of a New Day,8
+3,207,26319,15,12,Secrets Revealed,262152
+3,208,26320,15,12,A Vision of the Past,10
+3,209,26322,15,12,Rise of the Brotherhood,5242882
+3,210,26348,15,12,The Coast Isn't Clear,8
+3,211,26349,15,12,The Coastal Menace,8
+3,212,26365,15,14,Hero's Call: Redridge Mountains!,262152
+3,213,26370,15,12,Return to Sentinel Hill,262152
+3,214,26371,15,12,The Legend of Captain Grayson,262152
+3,215,26379,15,14,In Aid of the Refugees,8
+3,216,851,16,13,Verog the Dervish,8
+3,217,866,16,9,Root Samples,8
+3,218,875,16,12,Harpy Lieutenants,8
+3,219,877,16,10,The Stagnant Oasis,0
+3,220,887,16,14,Southsea Freebooters,8
+3,221,895,16,14,WANTED: Cap'n Garvey,8
+3,222,896,16,10,Miner's Fortune,8
+3,223,902,16,10,Samophlange,0
+3,224,1618,16,1,Gearing Redridge,8
+3,225,9161,16,15,The Traitor's Shadow,136
+3,226,9162,16,15,Hints of the Past,128
+3,227,9166,16,11,Deliver the Plans to An'telas,128
+3,228,9169,16,11,Deactivate An'owyn,136
+3,229,9172,16,15,Report to Magister Kaendris,128
+3,230,9216,16,15,Rotting Hearts,136
+3,231,9217,16,15,More Rotting Hearts,128
+3,232,9282,16,15,The Farstrider Enclave,136
+3,233,9487,16,15,Arcane Reavers,136
+3,234,9488,16,15,A Simple Robe,128
+3,235,9550,16,13,A Map to Where?,128
+3,236,9557,16,13,Deciphering the Book,128
+3,237,9561,16,13,Nolkai's Words,648
+3,238,9580,16,14,The Bear Necessities,136
+3,239,9647,16,14,Culling the Flutterers,136
+3,240,9695,16,14,The Sun King's Command,128
+3,241,9696,16,14,Translations...,128
+3,242,9698,16,14,Audience with the Prophet,128
+3,243,9699,16,14,Truth or Fiction,128
+3,244,9700,16,14,I Shoot Magic Into the Darkness,140
+3,245,9779,16,14,Intercepting the Message,136
+3,246,10372,16,16,A Discreet Inquiry,136
+3,247,13558,16,13,Call Down the Thunder,8
+3,248,13577,16,13,The Last Wildkin,262152
+3,249,13583,16,13,The Wildkin's Oath,262152
+3,250,13584,16,13,Calming the Earth,8
+3,251,13639,16,14,Resupplying the Excavation,12
+3,252,13647,16,12,Joining the Hunt,8
+3,253,13650,16,12,Keep Your Hands Off The Goods!,8
+3,254,13655,16,8,Explorers' League Document (2 of 6),8
+3,255,13656,16,8,Explorers' League Document (1 of 6),8
+3,256,13657,16,8,Explorers' League Document (3 of 6),8
+3,257,13658,16,8,Explorers' League Document (4 of 6),8
+3,258,13660,16,8,Explorers' League Document (5 of 6),8
+3,259,14003,16,14,Samophlange Repair,0
+3,260,14004,16,14,Return to Samophlanger,0
+3,261,14006,16,14,Read the Manual,8
+3,262,14034,16,14,Club Foote,8
+3,263,14038,16,14,Love it or Limpet,8486912
+3,264,14042,16,14,Ammo Kerblammo,524288
+3,265,14045,16,14,Find Baron Longshore,8
+3,266,14046,16,14,The Baron's Demands,128
+3,267,14049,16,14,A Most Unusual Map,8
+3,268,14050,16,14,Gazlowe's Fortune,8
+3,269,14052,16,14,Take it up with Tony,8
+3,270,14056,16,14,Glomp is Sitting On It,8
+3,271,14057,16,14,Guns. We Need Guns.,8
+3,272,14068,16,14,Waptor Twapping,0
+3,273,14478,16,12,Operation Fishgut,8
+3,274,14479,16,12,There Are Many Like It,8
+3,275,24435,16,12,Mop Up,8
+3,276,24436,16,12,Halo Drops,0
+3,277,24437,16,12,"First Come, First Served",0
+3,278,24455,16,12,Rapid Deployment,8
+3,279,867,17,15,Harpy Raiders,8
+3,280,9176,17,15,The Twin Ziggurats,136
+3,281,9193,17,14,Investigate the Amani Catacombs,132
+3,282,9199,17,14,Troll Juju,136
+3,283,9212,17,14,Escape from the Catacombs,130
+3,284,9548,17,13,Pilfered Equipment,136
+3,285,9549,17,13,Artifacts of the Blacksilt,136
+3,286,9646,17,9,WANTED: Deathclaw,136
+3,287,9703,17,15,The Cryo-Core,136
+3,288,10063,17,13,"Explorers' League, Is That Something for Gnomes?",128
+3,289,10065,17,16,Cutting a Path,136
+3,290,13578,17,13,Aroom's Farewell,8
+3,291,13580,17,13,Soothing the Elements,8
+3,292,13585,17,13,Sworn to Protect,262152
+3,293,13586,17,13,The Emerald Dream,262280
+3,294,13587,17,13,The Waking Nightmare,8
+3,295,13588,17,13,The Eye of All Storms,8
+3,296,13659,17,8,Explorers' League Document (6 of 6),8
+3,297,13940,17,13,Leaving the Dream,262152
+3,298,14063,17,14,"Mutiny, Mon!",0
+3,299,14130,17,15,Friends Come In All Colors,8
+3,300,14131,17,15,A Little Pick-me-up,8
+3,301,14132,17,15,That's Just Rude!,8
+3,302,14323,17,15,Absorbent,65536
+3,303,14324,17,15,Full of Hot Water,8
+3,304,14345,17,15,Wash Out,8
+3,305,14407,17,15,Azshara Blues,8
+3,306,14431,17,15,The Blackmaw Scar,8
+3,307,14432,17,15,A Pale Brew,8
+3,308,14433,17,15,Diplomacy by Another Means,8
+3,309,14435,17,15,The Blackmaw Doublecross,128
+3,310,14480,17,12,Extermination,131080
+3,311,14484,17,12,Head of the Snake,131080
+3,312,14485,17,12,Ticker Required,131080
+3,313,14486,17,12,Handling the Goods,131080
+3,314,14487,17,12,Still Beating Heart,131080
+3,315,24448,17,12,Field Promotion,8
+3,316,24449,17,12,Shore Leave,262152
+3,317,855,18,15,Centaur Bracers,8
+3,318,858,18,13,Ignition,8
+3,319,859,18,13,<UNUSED>,8
+3,320,863,18,13,The Escape,2
+3,321,865,18,14,It's Gotta be the Horn,8
+3,322,876,18,12,Serena Bloodfeather,8
+3,323,959,18,14,Trouble at the Docks,8
+3,324,1006,18,10,What Lies Beyond,8
+3,325,1582,18,8,Moonglow Vest,8
+3,326,9214,18,15,Shadowpine Weaponry,136
+3,327,9218,18,15,Spinal Dust,136
+3,328,9219,18,15,More Spinal Dust,128
+3,329,9276,18,15,Attack on Zeb'Tela,136
+3,330,9281,18,15,Clearing the Way,136
+3,331,9569,18,13,Containing the Threat,128
+3,332,9578,18,15,Searching for Galaen,136
+3,333,9579,18,15,Galaen's Fate,136
+3,334,9585,18,10,The Final Sample,128
+3,335,9649,18,15,Ysera's Tears,136
+3,336,9671,18,15,Urgent Delivery,136
+3,337,9672,18,15,The Bloodcurse Legacy,128
+3,338,9674,18,15,The Bloodcursed Naga,136
+3,339,9682,18,15,The Hopeless Ones...,136
+3,340,9687,18,15,Restoring Sanctity,136
+3,341,9706,18,15,Galaen's Journal - The Fate of Vindicator Saruan,128
+3,342,9711,18,15,Matis the Cruel,130
+3,343,9740,18,16,The Sun Gate,136
+3,344,9741,18,16,Critters of the Void,136
+3,345,9746,18,16,Limits of Physical Exhaustion,136
+3,346,9748,18,16,Don't Drink the Water,128
+3,347,9750,18,15,UNUSED Urgent Delivery,136
+3,348,9751,18,15,The Bloodcurse Legacy,136
+3,349,10064,18,16,Talk to the Hand,136
+3,350,10066,18,16,"Oh, the Tangled Webs They Weave",0
+3,351,10549,18,16,REUSE,136
+3,352,13661,18,8,Heartfelt Appreciation,8
+3,353,13881,18,16,Consumed,12
+3,354,13882,18,16,The Seeds of Life,8
+3,355,13891,18,16,The Devourer of Darkshore,0
+3,356,13902,18,17,Mounting the Offensive,262152
+3,357,13907,18,16,Sweeping Clean the Ruins,8
+3,358,13909,18,16,Got Some Flotsam?,8
+3,359,13910,18,16,A New Home,8
+3,360,13911,18,16,The Absent-Minded Prospector,2
+3,361,13912,18,16,Swamped Secrets,8
+3,362,13918,18,16,The Titans' Terminal,0
+3,363,13925,18,16,An Ounce of Prevention,0
+3,364,14073,18,16,Deathgate's Reinforcements,8
+3,365,14226,18,15,Trouble Under Foot,0
+3,366,14230,18,15,Manual Labor,8
+3,367,14249,18,15,Shear Will,8
+3,368,14250,18,15,Renewable Resource,0
+3,369,14263,18,15,Waste of Thyme,8
+3,370,14296,18,15,Watch Your Step,1048584
+3,371,14299,18,15,Xylem's Asylum,8
+3,372,14300,18,15,The Trial of Fire,8
+3,373,14340,18,15,Dressed to Impress,262146
+3,374,14413,18,15,The Pinnacle of Learning,0
+3,375,14428,18,16,Amberwind's Journal,8
+3,376,14429,18,16,Arcane De-Construction,8
+3,377,14430,18,16,Hacking the Construct,10
+3,378,24478,18,15,The Trial of Frost,8
+3,379,24479,18,15,The Trial of Shadow,8
+3,380,852,19,15,Hezrul Bloodmark,8
+3,381,6442,19,14,Naga at the Zoram Strand,8
+3,382,6543,19,17,The Warsong Reports,0
+3,383,8368,19,10,Battle of Warsong Gulch,8
+3,384,8372,19,10,Fight for Warsong Gulch,8
+3,385,8386,19,10,Fight for Warsong Gulch,264
+3,386,8389,19,10,Battle of Warsong Gulch,264
+3,387,8846,19,10,Five Signets for War Supplies,0
+3,388,8851,19,10,Five Signets for War Supplies,0
+3,389,9275,19,16,A Little Dash of Seasoning,128
+3,390,9277,19,15,Assault on Zeb'Nowa,136
+3,391,9669,19,16,The Missing Expedition,136
+3,392,9670,19,16,They're Alive! Maybe...,136
+3,393,9683,19,15,Ending the Bloodcurse,136
+3,394,9688,19,16,Into the Dream,136
+3,395,9749,19,16,They're Alive! Maybe...,136
+3,396,10067,19,16,Fouled Water Spirits,136
+3,397,13525,19,17,What's Happening to the Blackwood Furbolg?,8
+3,398,13526,19,17,The Bear's Paw,8
+3,399,13544,19,17,The Bear's Blessing,8
+3,400,13545,19,17,Cleansing the Afflicted,8
+3,401,13546,19,17,The Defiler,8
+3,402,13572,19,17,Jadefire Braziers,8
+3,403,13885,19,16,In Defense of Darkshore,0
+3,404,13892,19,17,Leave No Tracks,327688
+3,405,13893,19,17,Soggoth and Kronn,262152
+3,406,13895,19,17,The Slumbering Ancients,262152
+3,407,13896,19,17,Unearthed Knowledge,262152
+3,408,13897,19,17,The Battle for Darkshore,8
+3,409,13948,19,17,Stepping Up Surveillance,8
+3,410,13953,19,17,Naga In Our Midst,262152
+3,411,14261,19,15,Ice Cold,8
+3,412,14297,19,15,Pro-liberation,8
+3,413,14389,19,15,Wasn't It Obvious?,65548
+3,414,14390,19,15,Easy is Boring,851970
+3,415,14391,19,15,Turning the Tables,786432
+3,416,14392,19,15,"Farewell, Minnow",8
+3,417,24467,19,15,Fade to Black,8
+3,418,988,20,10,<UNUSED>,8
+3,419,1005,20,10,What Lurks Beyond,8
+3,420,1133,20,18,Journey to Astranaar,8
+3,421,4021,20,11,Counterattack!,0
+3,422,9151,20,17,The Sanctum of the Sun,136
+3,423,9164,20,17,Captives at Deatholme,131200
+3,424,9170,20,17,Dar'Khan's Lieutenants,136
+3,425,9215,20,9,Bring Me Kel'gash's Head!,136
+3,426,9220,20,17,War on Deatholme,136
+3,427,9753,20,18,What We Know...,136
+3,428,9756,20,18,What We Don't Know...,128
+3,429,9759,20,18,Ending Their World,130
+3,430,9760,20,18,Vindicator's Rest,136
+3,431,9761,20,18,Clearing the Way,136
+3,432,9762,20,18,The Unwritten Prophecy,136
+3,433,9877,20,17,A Restorative Draught,136
+3,434,10377,20,20,Nothing to Fear,136
+3,435,10378,20,20,Consume Magic,136
+3,436,11127,20,15,<NYI>Thunderbrew Secrets,8
+3,437,13866,20,18,To The Ramparts!,8
+3,438,13898,20,17,The Tides Turn Against Us,8
+3,439,13899,20,17,The Darkscale Warlord,262152
+3,440,13900,20,17,The Offering to Azshara,8
+3,441,14079,20,20,Learn to Ride in Elwynn Forest,262144
+3,442,14081,20,20,Learn to Ride in the Eversong Woods,262144
+3,443,14082,20,20,Learn to Ride at the Exodar,0
+3,444,14083,20,20,Learn to Ride in Dun Morogh,262144
+3,445,14084,20,20,Learn to Ride in Dun Morogh,262144
+3,446,14085,20,20,Learn to Ride in Darnassus,262144
+3,447,14086,20,20,Learn to Ride in Orgrimmar,262144
+3,448,14087,20,20,Learn to Ride in Mulgore,262144
+3,449,14088,20,20,Learn to Ride in Durotar,262144
+3,450,14089,20,20,Learn to Ride in Tirisfal Glades,262144
+3,451,14462,20,18,Where's My Head?,8
+3,452,14464,20,18,Lightning Strike Assassination,8
+3,453,14475,20,18,Grounded!,8
+3,454,14476,20,18,Rigged to Blow,8
+3,455,14477,20,18,Push the Button!,10
+3,456,24430,20,18,Blacken the Skies,8
+3,457,24433,20,18,Let Them Feast on Fear,8
+3,458,24434,20,18,Commando Drop,8
+3,459,24439,20,18,The Conquest of Azshara,8
+3,460,24463,20,18,Probing into Ashenvale,8
+3,461,24497,20,18,Airborne Again,8
+3,462,25395,20,18,The Stolen Keg,8
+3,463,25721,20,18,Fight the Flood,8
+3,464,25722,20,18,"Sedimentary, My Dear",8
+3,465,25723,20,18,Thresh Out of Luck,8
+3,466,25725,20,18,Fenbush Berries,8
+3,467,25726,20,18,A Dumpy Job,8
+3,468,25727,20,18,Drungeld Glowerglare,8
+3,469,25736,20,18,The Floodsurge Core,262152
+3,470,25770,20,18,Keg Run,8
+3,471,26137,20,18,Checking on the Boys,8
+3,472,26408,20,17,Ashes in Ashenvale,8
+3,473,6503,21,19,Ashenvale Outrunners,8
+3,474,6547,21,17,Warsong Scout Update,8
+3,475,9156,21,9,Wanted: Knucklerot and Luzran,136
+3,476,9167,21,15,The Traitor's Destruction,136
+3,477,9328,21,15,Hero of the Sin'dorei,128
+3,478,9621,21,15,Envoy to the Horde,128
+3,479,9626,21,15,Meeting the Warchief,128
+3,480,9627,21,15,Allegiance to the Horde,136
+3,481,9689,21,19,Razormaw,128
+3,482,9811,21,15,Friend of the Sin'dorei,128
+3,483,9812,21,15,Envoy to the Horde,128
+3,484,9813,21,15,Meeting the Warchief,128
+3,485,13594,21,19,Don't Forget the Horde,8388616
+3,486,13595,21,19,Of Their Own Design,131080
+3,487,13602,21,19,Naga of the Strand,8
+3,488,13612,21,19,Mor'shan Defense,8
+3,489,13613,21,19,Rescue the Fallen,8
+3,490,13615,21,19,Empty Quivers,8
+3,491,13617,21,19,West to the Strand,262152
+3,492,13618,21,19,Find Gorat!,8
+3,493,13619,21,19,Final Report,8
+3,494,13620,21,19,"To Dinah, at Once!",8
+3,495,13621,21,19,Gorat's Vengeance,8
+3,496,13623,21,19,Delivery for Orendil,262144
+3,497,13624,21,19,A Squad of Your Own,1048576
+3,498,13626,21,19,Respect for the Fallen,0
+3,499,13628,21,19,Got Wood?,8
+3,500,13630,21,19,The Reason Why,8
+4,1,13632,21,19,Rear Guard Duty,8
+4,2,13640,21,19,Management Material,8
+4,3,13642,21,19,Bathed in Light,0
+4,4,13651,21,19,Needs a Little Lubrication,8
+4,5,13653,21,19,Crisis at Splintertree,8
+4,6,13683,21,19,Stopping the Rituals,8
+4,7,13698,21,19,Explosives Shredding,8
+4,8,13712,21,19,To the Rescue!,8
+4,9,13730,21,19,Playing With Felfire,8
+4,10,13766,21,19,Closure is Only Natural,0
+4,11,13792,21,19,The Shadewalker,262152
+4,12,13796,21,19,The Forest Heart,8
+4,13,13801,21,19,Dead Elves Walking,8
+4,14,13869,21,19,Recover the Remains,8
+4,15,25211,21,18,Cleaning Hovel,8
+4,16,25733,21,18,"Get Out Of Here, Stalkers",8388616
+4,17,25734,21,18,Down In Thelgen Rock,8
+4,18,25735,21,18,Incendicite Ore,8
+4,19,25777,21,18,Onwards to Menethil,262152
+4,20,25780,21,19,Assault on Menethil Keep,8
+4,21,26443,21,19,Diabolical Plans,262144
+4,22,26444,21,19,Destroy the Legion,8
+4,23,26446,21,19,Reclaiming Felfire Hill,0
+4,24,26447,21,19,Diabolical Plans,262144
+4,25,26448,21,19,Destroy the Legion,8
+4,26,989,22,10,<UNUSED>,8
+4,27,1442,22,20,Seeking the Kor Gem,264
+4,28,1655,22,20,Bailor's Ore Shipment,264
+4,29,6441,22,19,Satyr Horns,8
+4,30,6563,22,17,The Essence of Aku'Mai,8
+4,31,11917,22,16,Striking Back,4104
+4,32,13644,22,19,That Which Has Risen,8
+4,33,13751,22,19,Tell No One!,8
+4,34,13797,22,19,Dirty Deeds,8
+4,35,13798,22,19,Rain of Destruction,0
+4,36,13803,22,19,Blood of the Weak,0
+4,37,13805,22,19,Pierce Their Heart!,0
+4,38,13806,22,19,Demon Duty,8
+4,39,13808,22,19,Mission Improbable,8
+4,40,13815,22,19,Making Stumps,0
+4,41,13841,22,19,All Apologies,0
+4,42,13848,22,19,Bad News Bear-er,8
+4,43,13865,22,19,Wet Work,8
+4,44,13870,22,19,As Good as it Gets,8
+4,45,13871,22,19,Security!,8
+4,46,13873,22,19,Sheelah's Last Wish,8388616
+4,47,13875,22,19,Gurtar's Request,0
+4,48,13883,22,19,Lousy Pieces of Ship,8
+4,49,13890,22,19,Keep the Fires Burning,8
+4,50,13901,22,19,Deep Despair,8
+4,51,13920,22,19,Before You Go...,8
+4,52,13923,22,19,To Hellscream's Watch,8
+4,53,25235,22,20,Vulgar Vul'Gol,8
+4,54,25800,22,19,When Life Gives You Crabs,8
+4,55,25801,22,19,Claws from the Deep,8
+4,56,25802,22,19,Reclaiming Goods,520
+4,57,25803,22,19,The Search Continues,520
+4,58,25804,22,19,Search More Hovels,8
+4,59,25805,22,19,Return the Statuette,0
+4,60,25815,22,20,The Third Fleet,8
+4,61,25816,22,20,Cursed to Roam,8
+4,62,25817,22,20,The Cursed Crew,8
+4,63,25820,22,20,A Mother's Worries,8
+4,64,26445,22,19,Never Again!,8
+4,65,26449,22,19,Never Again!,8
+4,66,2,23,19,Sharptalon's Claw,0
+4,67,216,23,21,Between a Rock and a Thistlefur,8
+4,68,6462,23,21,Troll Charm,8
+4,69,6641,23,19,Vorsha the Lasher,2
+4,70,13645,23,19,To Raene Wolfrunner,262144
+4,71,13646,23,19,Astranaar Bound,262152
+4,72,13842,23,19,Dread Head Redemption,8
+4,73,13849,23,20,Astranaar's Burning!,0
+4,74,13853,23,20,Return Fire,8
+4,75,13867,23,21,Culling the Furbolg Threat,8
+4,76,13868,23,21,Corrupting Influence?,262144
+4,77,13872,23,21,Worgen Wisdom,262144
+4,78,13874,23,21,A Not-So-Charmed Life,8
+4,79,13877,23,21,Go With The Flow,262152
+4,80,13879,23,21,Thunder Peak,8
+4,81,13880,23,21,Hot Lava,0
+4,82,13884,23,21,Put Out The Fire,3145736
+4,83,13919,23,19,A Trip to the Moonwell,262146
+4,84,13921,23,19,He Who Would Be Forgiven,786432
+4,85,13922,23,19,In the Hands of the Perverse,8
+4,86,13924,23,19,All's Well,262144
+4,87,13928,23,21,Recover the Fallen,1048584
+4,88,13935,23,21,Defend the Tree!,128
+4,89,13936,23,21,Tweedle's Dumb,8
+4,90,13942,23,21,Set Us Up the Bomb,8
+4,91,13943,23,21,Breathing Room,8
+4,92,13944,23,21,"Small Hands, Short Fuse",8
+4,93,13947,23,21,Blastranaar!,8
+4,94,13958,23,21,Condition Critical!,8
+4,95,13974,23,21,Tweedle's Tiny Package,8
+4,96,14018,23,19,He Who Would Be Forgiven,262152
+4,97,25818,23,20,Lifting the Curse,8
+4,98,25819,23,20,The Eye of Paleth,262144
+4,99,25849,23,21,When Archaeology Attacks,8
+4,100,25850,23,21,Strike the Earth!,8
+4,101,25853,23,21,Tooling Around,8
+4,102,25854,23,21,I'll Call Him Bitey,8388616
+4,103,25855,23,21,Gizmos and Gadgets,8
+4,104,25856,23,21,Crocolisk Hides,8
+4,105,25857,23,21,Hunting Horrorjaw,8
+4,106,25864,23,21,Dinosaur Crisis,8
+4,107,25865,23,21,The Mosshide Job,8
+4,108,25866,23,21,Dark Iron Trappers,8388616
+4,109,25867,23,21,Gnoll Escape,8388616
+4,110,25868,23,21,Yorla Darksnare,8
+4,111,23,24,19,Ursangous's Paw,0
+4,112,24,24,19,Shadumbra's Head,0
+4,113,976,24,19,Supplies to Auberdine,2
+4,114,6482,24,19,Freedom to Ruul,2
+4,115,6544,24,20,Torek's Assault,2
+4,116,13802,24,22,The Goblin with Two Brains,8
+4,117,13876,24,21,Too Far Gone,8
+4,118,13886,24,21,Vortex,128
+4,119,13888,24,21,Vortex,128
+4,120,13962,24,22,Stalemate,8
+4,121,13977,24,21,Mass Production,8
+4,122,25939,24,22,For Peat's Sake,8
+4,123,26138,24,22,Ferilon Leafborn,262152
+4,124,26189,24,22,The Angerfang Menace,8388616
+4,125,26195,24,22,Who Wards The Greenwarden,262152
+4,126,25,25,23,Simmer Down Now,8
+4,127,185,25,24,Tiger Hunting,8
+4,128,190,25,24,Panther Hunting,8
+4,129,194,25,24,Raptor Hunting,8
+4,130,583,25,24,Welcome to the Jungle,8
+4,131,999,25,10,When Dreams Turn to Nightmares,8
+4,132,1500,25,10,Waking Naralex,8
+4,133,5681,25,25,<UNUSED>,8
+4,134,5682,25,25,<UNUSED>,8
+4,135,5683,25,25,<UNUSED>,8
+4,136,5684,25,25,<UNUSED>,8
+4,137,5685,25,25,<NYI> <TXT> The Light Protects You,8
+4,138,5686,25,25,<NYI> The Light Protects You,8
+4,139,5687,25,25,<NYI> The Light Protects You,8
+4,140,5701,25,25,<NYI> <TXT> The Rites of Old,8
+4,141,5702,25,25,<NYI> The Rites of Old,8
+4,142,5703,25,25,<NYI> The Rites of Old,8
+4,143,5704,25,25,<NYI> <TXT> Undead Priest Robe,8
+4,144,5705,25,25,<NYI> No Longer a Shadow,8
+4,145,5706,25,25,<NYI> No Longer a Shadow,8
+4,146,6546,25,17,Warsong Outrider Update,8
+4,147,6621,25,23,King of the Foulweald,0
+4,148,7788,25,20,Vanquish the Invaders!,64
+4,149,7789,25,20,Quell the Silverwing Usurpers,64
+4,150,7921,25,20,Talismans of Merit,320
+4,151,7925,25,20,Mark of Honor,256
+4,152,8155,25,20,Arathi Basin Resources!,64
+4,153,8158,25,20,More Resource Crates,256
+4,154,8162,25,20,Cut Arathor Supply Lines,64
+4,155,8165,25,20,More Resource Crates,256
+4,156,8168,25,20,The Battle for Arathi Basin!,72
+4,157,8171,25,20,The Battle for Arathi Basin!,72
+4,158,9388,25,1,Flickering Flames in Kalimdor,8
+4,159,9389,25,1,Flickering Flames in the Eastern Kingdoms,8
+4,160,12798,25,20,Swords Deck,256
+4,161,13913,25,24,They Took Our Gnomes,10
+4,162,13964,25,23,To the Spire,262152
+4,163,13965,25,23,Check in on the Edunes,262152
+4,164,13967,25,23,Thinning the... Herd?,8
+4,165,13976,25,23,Three Friends of the Forest,262152
+4,166,13979,25,23,The Goblin Braintrust,8
+4,167,13980,25,23,They're Out There!,8
+4,168,13981,25,23,They Set Them Up The Bomb!,2359304
+4,169,13983,25,23,Building Your Own Coffin,8
+4,170,13985,25,23,Clear the Shrine,8
+4,171,13987,25,23,The Last Stand,8
+4,172,24882,25,15,Classic Random 15-25 (1st),136
+4,173,24890,25,15,Classic Random 15-25 (Nth),136
+4,174,25607,25,24,Ze Gnomecorder,8
+4,175,25613,25,24,Do Yourself a Favor,262152
+4,176,25614,25,24,The Only Way Down is in a Body Bag,8
+4,177,25615,25,24,Return to Stardust,262152
+4,178,25926,25,23,Mired in Hatred,8
+4,179,25927,25,23,The Threat of Flame,8
+4,180,26120,25,23,The Crazed Dragonmaw,8
+4,181,26127,25,23,The Twilight's Hammer Revealed,8
+4,182,26128,25,23,The Battle of Thandol Span,65544
+4,183,26139,25,23,Into Arathi,786432
+4,184,26196,25,23,Longbraid the Grim,8
+4,185,26269,25,24,The Green Hills of Stranglethorn,8
+4,186,26278,25,24,The Defense of Grom'gol: Raptor Risk,8
+4,187,26279,25,24,The Defense of Grom'gol: Ogre Oppression,8
+4,188,26280,25,24,The Defense of Grom'gol: Murloc Menace,8
+4,189,26281,25,24,The Defense of Grom'gol: Trollish Thievery,8
+4,190,26317,25,24,A Lashtail Hatchling,524288
+4,191,26321,25,24,I Think She's Hungry,65544
+4,192,26327,25,23,Anvilmar the Hero,262152
+4,193,26340,25,24,The Hunt,8
+4,194,26407,25,24,Mosh'Ogg Handiwork,0
+4,195,26416,25,24,"Well, Come to the Jungle",8
+4,196,26417,25,24,Northern Stranglethorn: The Fallen Empire,8
+4,197,9436,26,24,Bloodscalp Insight,8
+4,198,9457,26,24,An Unusual Patron,8
+4,199,13982,26,23,In a Bind,8
+4,200,13989,26,19,King of the Foulweald,128
+4,201,25616,26,24,Hellscream's Legacy,8
+4,202,25621,26,24,Field Test: Gnomecorder,2424836
+4,203,25622,26,24,"Burn, Baby, Burn!",1769472
+4,204,25640,26,24,Bombs Away: Windshear Mine!,262152
+4,205,25642,26,24,Don't Look Them in the Eyes,8
+4,206,25646,26,24,Windshear Mine Cleanup,8
+4,207,25647,26,24,Illegible Orc Letter,8
+4,208,25649,26,24,Minx'll Fix It,8
+4,209,25650,26,24,Orders from High Command,8
+4,210,25652,26,24,Commandeer That Balloon!,8
+4,211,25662,26,25,Free Our Sisters,8
+4,212,25945,26,24,"We're Here to Do One Thing, Maybe Two...",8
+4,213,25999,26,24,Barrier to Entry,8
+4,214,26001,26,24,The Missing Blastgineer,262152
+4,215,26002,26,24,Alliance Attack Plans,8
+4,216,26003,26,24,Lessons from the Lost Isles,3145736
+4,217,26004,26,24,Krom'gar Fortress,8
+4,218,26035,26,24,Worth Its Weight in Gold,8
+4,219,26036,26,24,Wand over Fist,8
+4,220,26093,26,24,Northfold Manor,8
+4,221,26298,26,24,Hunt for Yenniku,8
+4,222,26299,26,24,Headhunting,8
+4,223,26323,26,24,Favored Skull,2097160
+4,224,26325,26,24,A Nose for This Sort of Thing,2097160
+4,225,26330,26,24,Who's a Big Troll?,8
+4,226,26332,26,24,Skullsplitter Mojo,2097160
+4,227,26334,26,24,Bloodlord Mandokir,2097160
+4,228,26343,26,25,Supply and Demand,8
+4,229,824,27,23,Je'neu of the Earthen Ring,0
+4,230,1918,27,23,The Befouled Element,0
+4,231,25669,27,25,Rumble in the Lumber... Mill,0
+4,232,25673,27,25,Just Ask Alice,8
+4,233,25728,27,25,Mr. P's Wild Ride,1048584
+4,234,25729,27,25,Gerenzo the Traitor,589824
+4,235,25730,27,25,BEWARE OF CRAGJAW!,8
+4,236,25739,27,25,If the Horde Don't Get You...,8
+4,237,25741,27,25,Preparations for the Future,8
+4,238,26009,27,24,Seek and Destroy,4104
+4,239,26010,27,24,Ashes to Ashes,8
+4,240,26011,27,24,Enemy of the Horde: Marshal Paltrow,8
+4,241,26016,27,24,Orders from Base Camp,262152
+4,242,26020,27,24,Report to Bombgutz,262152
+4,243,26022,27,25,First Blood,8
+4,244,26023,27,25,The Forsaken Trollbane,262152
+4,245,26025,27,25,The Traitor Orc,8
+4,246,26026,27,24,Dream of a Better Tomorrow,8
+4,247,26027,27,25,Call to Arms,8
+4,248,26028,27,24,Mr. D's Wild Ride,1048584
+4,249,26029,27,25,The Real Threat,8
+4,250,26030,27,25,Sigil of Strom,8
+4,251,26031,27,25,Sigil of Thoradin,8
+4,252,26032,27,25,Sigil of Arathor,8
+4,253,26033,27,25,Trol'kalar,524288
+4,254,26037,27,24,Trelane's Defenses,8
+4,255,26038,27,24,Attack on the Tower,8
+4,256,26043,27,24,BEWARE OF CRAGJAW!,8
+4,257,26044,27,24,Where Are the Parts?,262152
+4,258,26045,27,24,I Got Your Parts Right Here...,8
+4,259,26046,27,24,Between a Rock and a Hard Place,8
+4,260,26047,27,24,And That's Why They Call Them Peons...,8
+4,261,26048,27,24,Spare Parts Up In Here!,8
+4,262,26053,27,25,Clearing the Highlands,8
+4,263,26058,27,24,In Defense of Krom'gar Fortress,8
+4,264,26063,27,25,The Queen and Her Court,8
+4,265,26081,27,25,Alina's Reward,8650760
+4,266,26083,27,25,Hello Lolo,8
+4,267,26084,27,25,Hammerfall,262152
+4,268,26300,27,24,Nezzliok Will Know,8
+4,269,26301,27,24,Speaking with Nezzliok,8
+4,270,26302,27,24,Chasing Yenniku's Fate,8
+4,271,26338,27,25,Population Con-Troll,8
+4,272,26344,27,25,Some Assembly Required,8
+4,273,26346,27,25,Myzrael's Tale,8
+4,274,26350,27,24,Priestess Hu'rala,8
+4,275,26351,27,24,Mind Vision,8
+4,276,26359,27,24,See Raptor,8
+4,277,26428,27,25,To Steal From Thieves,8
+4,278,188,28,24,Tiger Mastery,8
+4,279,193,28,24,Panther Mastery,8
+4,280,197,28,24,Raptor Mastery,8
+4,281,25671,28,25,Thinning the Horde,4104
+4,282,25765,28,26,Tell 'Em Koko Sent You,262152
+4,283,25766,28,25,Arcane Legacy,8
+4,284,25767,28,25,Capturing Memories,8
+4,285,25768,28,26,Bombs Away: Mirkfallon Post!,262152
+4,286,25769,28,26,Fallowmere Beckons,262152
+4,287,25793,28,26,The Deep Reaches,262152
+4,288,25806,28,26,They Put the Assass in... Never Mind,65536
+4,289,25808,28,26,Is This Thing On?,8
+4,290,25809,28,26,Leave No Man Behind! ,8
+4,291,25811,28,26,Shuttin Her Down,8
+4,292,25821,28,26,A Special Kind of Job,262152
+4,293,25822,28,26,Armaments for War,8
+4,294,25823,28,26,The Unrelenting Horde,8
+4,295,25837,28,26,A Proper Peace Offerin',8
+4,296,25875,28,26,Gnome on the Inside,262152
+4,297,25876,28,26,It's Up There!,8
+4,298,25877,28,26,No Time for Goodbyes!,262152
+4,299,25878,28,26,Schemin' That Sabotage,131080
+4,300,25879,28,26,The Lumbering Oaf Problem,8
+4,301,26024,28,26,Wanted!  Marez Cowl,8
+4,302,26049,28,26,The Princess Unleashed,8
+4,303,26050,28,26,Goggle Boggle,2
+4,304,26051,28,26,Sunken Treasure,1048576
+4,305,26052,28,26,Speak to Shakes,0
+4,306,26055,28,26,Drowned Sorrows,1048584
+4,307,26059,28,26,Eyes and Ears: Malaka'jin,262152
+4,308,26060,28,26,Da Voodoo: Stormer Heart,8
+4,309,26061,28,26,Da Voodoo: Ram Horns,8
+4,310,26062,28,26,Da Voodoo: Resonite Crystal,8
+4,311,26064,28,26,Fight On Their Stomachs,8
+4,312,26079,28,26,Wanted!  Otto and Falconcrest,8
+4,313,26095,28,26,Stromgarde Badges,8
+4,314,26107,28,26,Raising Spirits,8
+4,315,26108,28,26,Guile of the Raptor,8
+4,316,26110,28,26,Just Like Old Times,8
+4,317,26113,28,26,Quae and Kinelory,8
+4,318,26114,28,26,Quae Trusts You,8
+4,319,26116,28,26,Kinelory Strikes,2
+4,320,26117,28,26,For Southshore,262152
+4,321,26303,28,24,The Mind's Eye,8
+4,322,26336,28,26,Shakes O'Breen,262152
+4,323,26345,28,25,Excelsior,8
+4,324,26352,28,26,Cozzle's Plan,8
+4,325,26399,28,26,The Mosh'Ogg Bounty,8
+4,326,26400,28,26,The Universal Key,8
+4,327,26403,28,26,Venture Company Mining,8388616
+4,328,26412,28,26,The Mosh'Ogg Bounty,8
+4,329,208,29,24,Big Game Hunter,8
+4,330,270,29,20,The Doomed Fleet,8
+4,331,8370,29,20,Conquering Arathi Basin,8
+4,332,8374,29,20,Claiming Arathi Basin,8
+4,333,8384,29,20,Claiming Arathi Basin,264
+4,334,8390,29,20,Conquering Arathi Basin,264
+4,335,8399,29,20,Fight for Warsong Gulch,8
+4,336,8404,29,20,Fight for Warsong Gulch,264
+4,337,8426,29,20,Battle of Warsong Gulch,8
+4,338,8431,29,20,Battle of Warsong Gulch,264
+4,339,8847,29,20,Ten Signets for War Supplies,0
+4,340,8852,29,20,Ten Signets for War Supplies,0
+4,341,25834,29,26,Death by Proxy,262152
+4,342,25844,29,26,Sating the Savage Beast,8
+4,343,25845,29,26,Terms of Service,262152
+4,344,25846,29,26,"Grundig Darkcloud, Chieftain of the Grimtotem",8
+4,345,25880,29,26,Warn Master Thal'darah,1310728
+4,346,25889,29,26,Save the Children!,8
+4,347,25891,29,26,Last Ditch Effort,1048586
+4,348,25912,29,26,Seen Better Days,8
+4,349,25913,29,26,Putting Them to Rest,8
+4,350,25914,29,26,Back to the Depths!,8
+4,351,26039,29,27,The Princess Trapped,8
+4,352,26041,29,27,Stones of Binding,8
+4,353,26042,29,27,Breaking the Keystone,8
+4,354,26066,29,26,Reinforcements...,8
+4,355,26304,29,27,Nighttime in the Jungle,8
+4,356,26305,29,24,Saving Yenniku,8
+4,357,26341,29,27,The Stone Shards,8650760
+4,358,26360,29,24,Mind Control,8
+4,359,26362,29,24,Be Raptor,8
+4,360,26386,29,24,Surkhan,8
+4,361,26405,29,27,Zul'Mamwe Mambo,8
+4,362,335,30,25,A Noble Brew,8
+4,363,336,30,25,A Noble Brew,0
+4,364,637,30,25,Sully Balloo's Letter,0
+4,365,647,30,28,MacKreel's Moonshine,1
+4,366,987,30,30,<UNUSED>,8
+4,367,1431,30,30,Alliance Relations,8
+4,368,1432,30,30,Alliance Relations,8
+4,369,1453,30,27,Reclaimers' Business in Desolace,8
+4,370,1454,30,27,The Karnitol Shipwreck,8
+4,371,1455,30,27,The Karnitol Shipwreck,8
+4,372,1456,30,27,The Karnitol Shipwreck,0
+4,373,1659,30,30,<UNUSED>,8
+4,374,1660,30,30,<UNUSED>,8
+4,375,2951,30,25,The Sparklematic 5200!,262408
+4,376,2952,30,25,The Sparklematic 5200!,8
+4,377,2953,30,25,More Sparklematic Action,8
+4,378,3023,30,30,<UNUSED>,8
+4,379,4601,30,25,The Sparklematic 5200!,8
+4,380,4602,30,25,The Sparklematic 5200!,8
+4,381,4603,30,25,More Sparklematic Action,8
+4,382,4604,30,25,More Sparklematic Action,8
+4,383,4605,30,25,The Sparklematic 5200!,8
+4,384,4606,30,25,The Sparklematic 5200!,8
+4,385,6504,30,23,The Lost Pages,8
+4,386,6922,30,21,Baron Aquanis,0
+4,387,7675,30,30,Icy Blue Mechanostrider Replacement,0
+4,388,7676,30,30,White Mechanostrider Replacement,0
+4,389,14184,30,27,My Time Has Passed,8
+4,390,14188,30,27,Avenge Furien!,0
+4,391,14189,30,27,Translation,0
+4,392,14191,30,27,Furien's Footsteps,65536
+4,393,14193,30,27,Nothing a Couple of Melons Won't Fix,65544
+4,394,14223,30,27,Peace of Mind,65544
+4,395,14360,30,27,Nothing a Couple of Melons Won't Fix,589824
+4,396,14361,30,27,Peace of Mind,65544
+4,397,14384,30,27,Rerouted!,8
+4,398,14387,30,27,Lay of the Land,8
+4,399,24504,30,28,Clear the High Road,8
+4,400,24505,30,28,Holdout at Hunter's Hill,8
+4,401,24512,30,28,Warriors' Redemption,8
+4,402,24513,30,28,Eye for an Eye,8
+4,403,24514,30,28,Raptor Scraps,8
+4,404,24862,30,28,Running the Gauntlet,8
+4,405,24863,30,28,Breaking the Siege,8
+4,406,24921,30,28,Report to Aubrey,8
+4,407,24934,30,28,Repel Boarders!,8
+4,408,24938,30,28,The Guns of Northwatch,8
+4,409,24939,30,28,Run Out the Guns,8
+4,410,24941,30,28,Langridge Shot,8
+4,411,24943,30,28,Re-Take the Courtyard,8
+4,412,24944,30,28,Back in the Fight,0
+4,413,24948,30,28,Lifting the Siege,0
+4,414,25191,30,28,Survey the Destruction,10
+4,415,25197,30,28,The Admiral Won't Back Down,8
+4,416,25284,30,28,Feeding the Fear,8
+4,417,25847,30,26,Grimtotem Supremacy,8
+4,418,25848,30,26,Downfall,8
+4,419,25851,30,26,Dances with Grimtotem,262152
+4,420,25852,30,26,All's Clear,8
+4,421,25925,30,26,Thal'darah's Vengeance,8
+4,422,25930,30,26,Ascending the Vale,196620
+4,423,25931,30,26,Brood of Seldarria,131080
+4,424,25934,30,26,World First: Gnomegen,8
+4,425,25935,30,26,Hungry Pups,8
+4,426,25938,30,27,Help for Desolace,262152
+4,427,26067,30,26,Jin'Zil's Blessing,8
+4,428,26068,30,26,Kobold Fury!,10
+4,429,26069,30,28,Nura Pathfinder,262152
+4,430,26073,30,26,All's Quiet on the Southern Front,262152
+4,431,26074,30,26,Beginning of the End,8
+4,432,26075,30,26,The Turd Problem,8
+4,433,26076,30,26,Spy Infestation,8
+4,434,26077,30,26,Final Delivery,8
+4,435,26082,30,26,To Battlescar!,8
+4,436,26097,30,26,Proof of Lies,8
+4,437,26098,30,26,Betrayal at the Grove,8
+4,438,26099,30,26,Is This Justice?,10
+4,439,26100,30,26,The General is Dead,262152
+4,440,26101,30,26,Might Makes Right,262152
+4,441,26115,30,26,To Be Horde...,8
+4,442,26134,30,27,Nothing Left for You Here,262152
+4,443,26404,30,29,Above My Pay Grade,8
+4,444,26429,30,28,Crush the Witherbark,8
+4,445,26433,30,26,The Holy Water of Clarity,8
+4,446,26434,30,26,Primal Reagents of Power,8388616
+4,447,26450,30,29,If They're Just Going to Leave Them Lying Around...,8
+4,448,14195,31,27,All Becoming Clearer,524288
+4,449,14196,31,27,Firestarter,65536
+4,450,14198,31,27,Rider on the Storm,524288
+4,451,14213,31,27,Ten Pounds of Flesh,8
+4,452,14217,31,27,Satyrical Offerings,8
+4,453,14219,31,27,To the Hilt!,10
+4,454,14225,31,27,You'll Know It When You See It,65544
+4,455,14227,31,27,Putting Their Heads Together,8
+4,456,14232,31,27,Ears Are Burning,0
+4,457,14246,31,27,Early Adoption,8
+4,458,14247,31,27,Stubborn Lands,8
+4,459,14251,31,27,New Beginnings,8
+4,460,14252,31,27,Good Gold For Bad Tail,8
+4,461,14253,31,27,Fletch Me Some Plumage!,8
+4,462,14254,31,27,Heavy Metal,8
+4,463,14255,31,27,Ethel Rethor,8
+4,464,14354,31,27,Elune's Gifts,8
+4,465,14357,31,27,To the Hilt!,10
+4,466,14358,31,27,Ten Pounds of Flesh,8
+4,467,14359,31,27,Blessings From Above,8
+4,468,14362,31,27,Ears Are Burning,0
+4,469,14363,31,27,You'll Know It When You See It,65544
+4,470,14364,31,27,Putting Their Heads Together,8
+4,471,14365,31,27,Ethel Rethor,8
+4,472,24515,31,29,Signals in the Sky,8
+4,473,24517,31,29,Put the Fear in Them,8
+4,474,24518,31,29,The Low Road,0
+4,475,24519,31,29,Stalling the Survey,8
+4,476,24525,31,29,Keeping the Dogs at Bay,8
+4,477,24539,31,29,When Plants Attack,8
+4,478,24542,31,29,A Curious Bloom,8
+4,479,24565,31,29,Biological Intervention,8
+4,480,24566,31,29,Sowing a Solution,0
+4,481,24570,31,29,Adder Subtraction,8
+4,482,24571,31,29,Lashvine Seeds,8
+4,483,24956,31,28,Silencing Rageroar,8
+4,484,25000,31,29,Teegan's People,8
+4,485,25002,31,29,Scavenged,8
+4,486,25008,31,29,Filthy Animals,8
+4,487,25015,31,29,Make 'em Squeal,8
+4,488,25022,31,29,A Failure to Communicate,8
+4,489,25027,31,29,You Flicked a Fine Vine to Leaf Me,0
+4,490,25028,31,29,Trouble From the Ground Up,8
+4,491,25034,31,29,To the Front!,8
+4,492,25036,31,29,Teegan's Troubles,8
+4,493,25186,31,29,Futile Resistance,8
+4,494,26210,31,29,"Gammerita, Mon!",8
+4,495,26211,31,29,"Snapjaws, Mon!",8
+4,496,26212,31,29,Lard Lost His Lunch,8
+4,497,26225,31,29,Pupellyverbos Port,8
+4,498,26430,31,29,Revantusk Village,8
+4,499,1362,32,30,The Kolkar of Desolace,8
+4,500,1384,32,30,Raid on the Kolkar,8
+5,1,1386,32,30,Assault on the Kolkar,8
+5,2,2751,32,32,Barbaric Battlements,8
+5,3,2752,32,32,On Iron Pauldrons,8
+5,4,2971,32,23,<UNUSED>,2
+5,5,5501,32,29,Bone Collector,8
+5,6,11947,32,29,Striking Back,4104
+5,7,14256,32,28,The Emerging Threat,8
+5,8,14257,32,28,Slitherblade Slaughter,8
+5,9,14260,32,28,Going Deep,131080
+5,10,14264,32,28,Wetter Than Wet,8
+5,11,14268,32,28,Deep Impact,327688
+5,12,14282,32,28,Mystery Solved,524288
+5,13,14284,32,28,A Revenant's Vengeance,8
+5,14,14292,32,28,The Enemy of Our Enemy,8
+5,15,14301,32,28,Return and Report,8
+5,16,14302,32,28,Official Assessment,8
+5,17,14305,32,29,A Time to Reap,8
+5,18,14306,32,29,Pulling Weeds,8
+5,19,14307,32,29,Stubborn Winds,8
+5,20,14309,32,29,Calming the Kodo,8
+5,21,14311,32,29,Taking Part,8
+5,22,14312,32,29,An Introduction Is In Order,8
+5,23,14314,32,29,Breakout!,8388616
+5,24,14316,32,29,Cenarion Property,8
+5,25,14338,32,29,Ghost Walker Post,8
+5,26,14341,32,29,Smeed's Harnesses,8
+5,27,24529,32,30,Bad to Worse,8
+5,28,24534,32,30,Speaking Their Language,8
+5,29,24543,32,30,A Family Divided,8
+5,30,24546,32,30,A Line in the Dirt,8
+5,31,24551,32,30,Meet the New Boss,8
+5,32,24569,32,30,Siegebreaker,8
+5,33,24574,32,29,To Harvest Chaos,8
+5,34,24601,32,29,The Nightmare Scar,8
+5,35,24807,32,29,Winnoa Pineforest,8
+5,36,25041,32,30,Lion's Pride,8
+5,37,25042,32,30,Marching On Our Stomachs,8
+5,38,25043,32,30,Fields of Blood,8
+5,39,25044,32,30,Diplomacy By Another Means,65536
+5,40,25045,32,30,A Line in the Dirt,8
+5,41,25057,32,30,Clap 'Em In Irons,0
+5,42,25059,32,30,The Taurajo Briefs,8
+5,43,25198,32,29,Winnoa Pineforest,8
+5,44,26223,32,29,Stalking the Stalkers,8
+5,45,26224,32,29,Hunt the Savages,8
+5,46,26238,32,30,The Savage Dwarves,8
+5,47,26240,32,30,Stomp To My Beat,8
+5,48,26263,32,30,Thornar Thunderclash,8
+5,49,26267,32,30,Skulk Rock Clean-Up,8388616
+5,50,26268,32,30,Skulk Rock Supplies,8
+5,51,26283,32,30,Prime Slime,8
+5,52,26435,32,26,I'm A Huge Liar and a Fraud,262152
+5,53,1368,33,30,Gelkis Alliance,8
+5,54,1369,33,30,Broken Tears,8
+5,55,1433,33,30,Alliance Relations,8
+5,56,1434,33,25,Befouled by Satyr,8
+5,57,1436,33,30,Alliance Relations,8
+5,58,1441,33,30,<UNUSED>,8
+5,59,5741,33,30,Sceptre of Light,8
+5,60,5821,33,28,Bodyguard for Hire,2
+5,61,8458,33,25,<UNUSED>,8
+5,62,14304,33,29,Blood Theory,8
+5,63,14318,33,29,Delicate Negotiations,8
+5,64,14325,33,29,Will Work For Food,8
+5,65,14327,33,29,My Word is My Bond,8
+5,66,14339,33,29,Delivery Device,8
+5,67,24552,33,31,Lion's Pride,8
+5,68,24568,33,31,To the Walls!,8
+5,69,24572,33,30,Taking Back Taurajo,8
+5,70,24573,33,30,Honoring the Dead,0
+5,71,24577,33,30,Desolation Hold Inspection,65544
+5,72,24591,33,30,Changing of the Gar'dul,65536
+5,73,25074,33,30,Meet Me at Triumph,8
+5,74,25075,33,31,Pick-a-Part,8
+5,75,25079,33,31,Powder Play,8
+5,76,25080,33,31,Batteries Not Yet Included,8
+5,77,26282,33,31,The Favor of Akil'darah,8
+5,78,26306,33,31,Start Taking Back,8
+5,79,26307,33,31,Death to the Vilebranch,8
+5,80,26308,33,31,It's Ours Now,8
+5,81,26309,33,31,Dark Vessels,8
+5,82,26310,33,31,All That Skitters,8
+5,83,26357,33,31,Faces of Evil,8
+5,84,26363,33,31,Summit of Fate,8
+5,85,26366,33,31,Heads Up,8
+5,86,26367,33,31,Ongo'longo's Revenge,8
+5,87,26368,33,31,Venomous Secrets,8
+5,88,26369,33,31,Hunt the Keeper,8
+5,89,26432,33,31,The Fall of Jintha'Alor,262152
+5,90,525,34,30,Further Mysteries,0
+5,91,534,34,29,<UNUSED>,8
+5,92,2945,34,24,Grime-Encrusted Ring,256
+5,93,2947,34,24,Return of the Ring,0
+5,94,2949,34,24,Return of the Ring,0
+5,95,5421,34,30,Fish in a Bucket,8
+5,96,5561,34,30,Kodo Roundup,0
+5,97,6132,34,30,Get Me Out of Here!,2
+5,98,7863,34,25,Sentinel Basic Care Package,0
+5,99,7866,34,25,Outrider Basic Care Package,0
+5,100,8260,34,25,Arathor Basic Care Package,0
+5,101,8263,34,25,Defiler's Basic Care Package,0
+5,102,14328,34,29,Three Princes,8
+5,103,14329,34,29,Not So Fast!,65544
+5,104,14337,34,30,Shadowprey Village,8
+5,105,14343,34,30,Maurin's Concoction,8
+5,106,14346,34,30,Cleansing Our Crevasse,8
+5,107,14372,34,31,Thargad's Camp,8
+5,108,14378,34,31,Hunting Brendol,8
+5,109,14379,34,31,Rock Lobstrock!,8
+5,110,14380,34,31,An Impactful Discovery,8
+5,111,14381,34,30,Cleansing Our Crevasse,8
+5,112,24603,34,32,Don't Stop Bereavin',8
+5,113,24604,34,32,Concern for Mankrik,8
+5,114,24606,34,32,Blood of the Barrens,8
+5,115,24608,34,32,Mangletooth,8
+5,116,24618,34,32,Claim the Battle Scar,12
+5,117,24619,34,32,Parts-is-Parts,0
+5,118,24620,34,32,Hearts-is-Hearts,8
+5,119,24621,34,32,Smarts-is-Smarts,8
+5,120,24631,34,32,Flightmare,0
+5,121,24632,34,32,Tauren Vengeance,8
+5,122,24634,34,32,Intelligence Warfare,8
+5,123,24637,34,32,The Butcher of Taurajo,8
+5,124,24654,34,32,Silithissues,0
+5,125,24667,34,32,Firestone Point,0
+5,126,24824,34,32,The Disturbed Earth,8
+5,127,24883,34,24,Classic Random 24-34 (1st),136
+5,128,24891,34,24,Classic Random 24-34 (Nth),136
+5,129,25081,34,32,Claim the Battlescar,12
+5,130,25082,34,32,Working the Bugs Out,8
+5,131,25084,34,32,A Growing Threat,8
+5,132,25085,34,32,Mangletooth,8
+5,133,25086,34,32,Firestone Point,8
+5,134,25087,34,32,Report to Twinbraid,8
+5,135,25102,34,32,No Bull,8
+5,136,25104,34,32,Digsite Status,8
+5,137,25106,34,32,Hands Off Me Dig!,8
+5,138,25108,34,32,Feegly the Exiled,8
+5,139,25120,34,32,Marley's Final Flight,0
+5,140,25151,34,32,He Needs Ale!,8
+5,141,25153,34,32,Bael'dun Rescue,8
+5,142,25163,34,32,Who Did This?,8
+5,143,25174,34,32,Twinbraid Needs to Know,8
+5,144,25175,34,32,The Bad News,8
+5,145,26381,34,32,The Eye of Shadra,8
+5,146,26382,34,32,Can't Make An Omelette Without...,8
+5,147,26384,34,31,Darkcleric Marnal,8
+5,148,26387,34,32,Starvation Diet,8
+5,149,26406,34,32,The Fang of Shadra,8
+5,150,485,35,30,Find OOX-09/HL!,0
+5,151,836,35,30,Rescue OOX-09/HL!,8388610
+5,152,1201,35,30,Theramore Spies,8
+5,153,1202,35,30,The Theramore Docks,8
+5,154,1370,35,30,Stealing Supplies,8
+5,155,1371,35,30,Gizmo for Warug,8
+5,156,2948,35,24,Gnome Improvement,256
+5,157,2950,35,24,Nogg's Ring Redo,256
+5,158,5581,35,31,Portals of the Legion,0
+5,159,5694,35,35,<UNUSED>,8
+5,160,5695,35,35,<UNUSED>,8
+5,161,5696,35,35,<UNUSED>,8
+5,162,5697,35,35,<UNUSED>,8
+5,163,5698,35,35,<NYI> <TXT> A Small Amount of Hope,8
+5,164,5699,35,35,<NYI> A Small Amount of Hope,8
+5,165,5700,35,35,<NYI> A Small Amount of Hope,8
+5,166,5707,35,35,<NYI> <TXT> Flirting With Darkness,8
+5,167,5708,35,35,<NYI> Flirting With Darkness,8
+5,168,5709,35,35,<NYI> Flirting With Darkness,8
+5,169,5710,35,35,<NYI> <TXT> Troll Priest Robe,8
+5,170,5711,35,35,<NYI> The Lost Ways,8
+5,171,5712,35,35,<NYI> The Lost Ways,8
+5,172,5943,35,29,Gizelton Caravan,2
+5,173,6142,35,31,Clam Bait,8
+5,174,7871,35,30,Vanquish the Invaders!,64
+5,175,7874,35,30,Quell the Silverwing Usurpers,64
+5,176,7887,35,30,Talismans of Merit,320
+5,177,7924,35,30,Mark of Honor,256
+5,178,8156,35,30,Arathi Basin Resources!,64
+5,179,8159,35,30,More Resource Crates,256
+5,180,8161,35,30,Cut Arathor Supply Lines,64
+5,181,8164,35,30,More Resource Crates,256
+5,182,8167,35,30,The Battle for Arathi Basin!,72
+5,183,8170,35,30,The Battle for Arathi Basin!,72
+5,184,12518,35,30,Mages Deck,256
+5,185,14330,35,30,Behind Closed Doors,8
+5,186,14332,35,30,Time For Change,8
+5,187,14333,35,29,While You're Here,65544
+5,188,14334,35,30,Blubbergut,8
+5,189,14335,35,31,Chipping In,8
+5,190,14342,35,31,Infernal Encroachment,8
+5,191,14344,35,30,Jugkar's Undoing,65544
+5,192,14373,35,31,Infernal Encroachment,8
+5,193,14374,35,31,Portals of the Legion,0
+5,194,14376,35,30,Jugkar's Undoing,65544
+5,195,14393,35,31,Into the Fray!,8
+5,196,14394,35,31,Death to Agogridon,8
+5,197,14410,35,31,The Wilds of Feralas,262152
+5,198,14411,35,31,Feralas Breadcrumb [PH],8
+5,199,14414,35,31,Feralas Breadcrumb [PH],8
+5,200,24633,35,33,Mahka's Plea,10
+5,201,24653,35,33,Echoes of Agamaggan,8
+5,202,24684,35,32,A Weezil in the Henhouse,8
+5,203,24685,35,32,Dwarf Fortress,8
+5,204,24747,35,32,Sabotage!,8
+5,205,25182,35,32,Kill 'em All!,8
+5,206,25183,35,32,...And Bury the Rest,8
+5,207,25185,35,32,The Deed Is Done,8
+5,208,25292,35,32,Next of Kin,0
+5,209,26418,35,32,The Shell of Shadra,8
+5,210,26419,35,32,Shadra the Venom Queen,8
+5,211,1204,36,33,Mudrock Soup and Bugs,8
+5,212,1258,36,33,... and Bugs,8
+5,213,2753,36,32,Trampled Under Foot,8
+5,214,2754,36,32,Horns of Frenzy,8
+5,215,2755,36,32,Joys of Omosh,2
+5,216,6143,36,32,Other Fish to Fry,8
+5,217,25051,36,34,Darkmist Extermination,8
+5,218,25208,36,34,Tell Silvia,8388616
+5,219,25209,36,34,The Gordunni Threat,8
+5,220,25210,36,34,Signs of Change,8
+5,221,25230,36,34,More Than Illness,8
+5,222,25237,36,34,Tears of Stone,8388616
+5,223,25241,36,34,"The Land, Corrupted",8388616
+5,224,25250,36,34,Sealing the Dream,8
+5,225,25339,36,34,Vengeance on the Northspring,8
+5,226,25340,36,34,Dark Heart,8
+5,227,25341,36,34,The Gordunni Orb,8
+5,228,25386,36,34,To Stonemaul Hold,262152
+5,229,25394,36,34,More Than Illness,8
+5,230,25396,36,34,Tears of Stone,8388616
+5,231,25397,36,34,"The Land, Corrupted",8388616
+5,232,25398,36,34,Sealing the Dream,8
+5,233,25447,36,34,Signs of Change,8
+5,234,25448,36,34,The Northspring Menace,8
+5,235,25449,36,34,The Mark of Quality,8
+5,236,25452,36,34,The Mark of Quality,8
+5,237,25654,36,34,Dark Heart,8
+5,238,26402,36,34,General Shandris Feathermoon,262152
+5,239,1222,37,30,Stinky's Escape,2
+5,240,1270,37,30,Stinky's Escape,2
+5,241,1271,37,30,Feast at the Blue Recluse,8
+5,242,1373,37,30,Ongeku,8
+5,243,1375,37,30,Khan Shaka,8
+5,244,1460,37,30,<UNUSED>,8
+5,245,1461,37,30,<UNUSED>,8
+5,246,4785,37,31,Fine Gold Thread,8
+5,247,9437,37,33,Twilight of the Dawn Runner,8
+5,248,11212,37,37,Tabetha's Farm,8
+5,249,11213,37,37,Check Up on Tabetha,8
+5,250,25252,37,34,Rulers of Dire Maul,8
+5,251,25304,37,35,The Battle of Sardor,262152
+5,252,25305,37,35,Never Look Back,8
+5,253,25329,37,34,Might of the Stonemaul,8388616
+5,254,25333,37,35,Might of the Sentinels,8
+5,255,25338,37,35,Treant Muisek,0
+5,256,25342,37,35,Talk to Swar'jan,262152
+5,257,25344,37,34,Ogre Abduction,8
+5,258,25345,37,35,Faerie Dragon Muisek,0
+5,259,25346,37,35,Mountain Giant Muisek,0
+5,260,25350,37,35,The Lost Apprentice,8
+5,261,25368,37,35,Verinias the Twisted,8
+5,262,25391,37,35,Weapons of Spirit,0
+5,263,25399,37,35,Hatecrest Forces,8
+5,264,25400,37,35,The Gordunni Threat,8
+5,265,25401,37,35,The Gordunni Orb,8
+5,266,25402,37,35,Estulan's Examination,8
+5,267,25403,37,34,Ogre Abduction,8
+5,268,25406,37,35,Gordok Guards,8
+5,269,25407,37,35,Forces of Nature: Wisps,8
+5,270,25409,37,35,Forces of Nature: Hippogryphs,8
+5,271,25410,37,35,Forces of Nature: Treants,8
+5,272,25422,37,35,The Darkmist Legacy,8388616
+5,273,25423,37,35,Ancient Suffering,8388616
+5,274,25450,37,34,Improved Quality,8
+5,275,25451,37,35,Pristine Yeti Hide,0
+5,276,25453,37,34,Improved Quality,8
+5,277,25454,37,34,Perfect Yeti Hide,0
+5,278,25458,37,35,General Skessesh,8
+5,279,25463,37,35,Report to Silvia,262152
+5,280,25465,37,35,Still With The Zapped Giants,0
+5,281,25466,37,35,Even More Fuel for the Zapping,8
+5,282,25468,37,35,Forces of Nature: Faerie Dragons,8388616
+5,283,25469,37,35,Forces of Nature: Mountain Giants,8
+5,284,25475,37,35,Find OOX-22/FE!,0
+5,285,25476,37,35,Rescue OOX-22/FE!,8388610
+5,286,25641,37,35,The Flow of Muisek,8
+5,287,25643,37,35,The Darkmist Ruins,262152
+5,288,25645,37,35,Return to Sage Palerunner,8
+5,289,26401,37,35,Return to Vestia,8
+5,290,1393,38,30,Galen's Escape,2
+5,291,6027,38,30,Book of the Ancients,0
+5,292,25336,38,35,Testing the Vessel,0
+5,293,25337,38,35,Hippogryph Muisek,0
+5,294,25361,38,36,A New Cloak's Sheen,8
+5,295,25362,38,36,A Grim Discovery,8
+5,296,25363,38,36,War on the Woodpaw,8
+5,297,25364,38,36,Alpha Strike,8
+5,298,25365,38,36,Woodpaw Investigation,8
+5,299,25366,38,36,The Battle Plans,128
+5,300,25367,38,36,Zukk'ash Infestation,8
+5,301,25369,38,36,Stinglasher,8
+5,302,25387,38,36,To Camp Mojache,8
+5,303,495,39,34,The Crown of Will,8
+5,304,1392,39,29,Noboru the Cudgel,0
+5,305,6003,39,30,<nyi> <txt> Green With Envy,8
+5,306,6134,39,34,Ghost-o-plasm Round Up,0
+5,307,8391,39,30,Claiming Arathi Basin,264
+5,308,8393,39,30,Claiming Arathi Basin,8
+5,309,8400,39,30,Fight for Warsong Gulch,8
+5,310,8405,39,30,Fight for Warsong Gulch,264
+5,311,8427,39,30,Battle of Warsong Gulch,8
+5,312,8432,39,30,Battle of Warsong Gulch,264
+5,313,8436,39,30,Conquering Arathi Basin,8
+5,314,8440,39,30,Conquering Arathi Basin,264
+5,315,8848,39,30,Fifteen Signets for War Supplies,0
+5,316,8853,39,30,Fifteen Signets for War Supplies,0
+5,317,11208,39,35,Delivery for Drazzit,0
+5,318,11211,39,38,Help for Mudsprocket,8
+5,319,11215,39,39,Help Mudsprocket,8
+5,320,25373,39,37,The Hilltop Threat,8
+5,321,25374,39,37,Sasquatch Sighting,8
+5,322,25375,39,37,Taming The Tamers,8
+5,323,25426,39,37,War on the Woodpaw,8
+5,324,25427,39,37,Alpha Strike,8
+5,325,25429,39,37,Zukk'ash Infestation,8
+5,326,25431,39,37,Stinglasher,8
+5,327,25432,39,37,"It's Not ""Ogre"" Yet",8
+5,328,25433,39,37,Sasquatch Sighting,8
+5,329,25434,39,37,Taming The Tamers,8
+5,330,543,40,30,The Perenolde Tiara,8
+5,331,612,40,32,<UNUSED>,8
+5,332,1467,40,30,Reagents for Reclaimers Inc.,0
+5,333,1662,40,40,<UNUSED>,8
+5,334,1663,40,40,<UNUSED>,8
+5,335,1664,40,40,<UNUSED>,8
+5,336,2278,40,35,The Platinum Discs,2
+5,337,2280,40,35,The Platinum Discs,0
+5,338,3581,40,40,<UNUSED>,8
+5,339,4485,40,40,The Tome of Nobility,8
+5,340,4486,40,40,The Tome of Nobility,8
+5,341,4976,40,35,Returning the Cleansed Orb,0
+5,342,25349,40,38,Twisted Sisters,8
+5,343,25356,40,38,To the Summit,8
+5,344,25378,40,38,Ysondre's Call,262152
+5,345,25379,40,38,Taerar's Fall,10
+5,346,25383,40,38,Ysondre's Farewell,8
+5,347,25436,40,38,Spiteful Sisters,8
+5,348,25437,40,38,Ysondre's Call,262152
+5,349,25438,40,38,Ysondre's Farewell,8
+5,350,25478,40,38,To the Summit,8
+5,351,25479,40,38,To New Thalanaar,8
+5,352,25481,40,38,To New Thalanaar,8
+5,353,25486,40,38,The Grimtotem are Coming,8
+5,354,25487,40,38,The Grimtotem are Coming,8
+5,355,25488,40,38,Two If By Boat,1048584
+5,356,25489,40,38,Two If By Boat,1048584
+5,357,25504,40,38,Do Me a Favor?,262152
+5,358,25505,40,38,Do Me a Favor?,262152
+5,359,25515,40,38,Down in the Deeps,9437192
+5,360,25516,40,38,Down in the Deeps,9437192
+5,361,25517,40,38,Bar Fight!,8
+5,362,25518,40,38,Bar Fight!,8
+5,363,25524,40,38,In the Outhouse,2228232
+5,364,25526,40,38,In the Outhouse,2228232
+5,365,25532,40,38,Pirate Accuracy Increasing,65544
+5,366,25533,40,38,Pirate Accuracy Increasing,327688
+5,367,25542,40,38,"Circle the Wagons... er, Boats",1572864
+5,368,25543,40,38,"Circle the Wagons... er, Boats",1572864
+5,369,25561,40,38,"Circle the Wagons... er, Boats",8
+5,370,25562,40,38,"Circle the Wagons... er, Boats",8
+5,371,1168,41,37,Army of the Black Dragon,8
+5,372,1205,41,35,Deadmire,8
+5,373,2199,41,37,Lore for a Price,262152
+5,374,3622,41,41,<UNUSED>,8
+5,375,3623,41,41,<UNUSED>,8
+5,376,3624,41,41,<UNUSED>,8
+5,377,25585,41,38,Quiet the Cannons,8
+5,378,25586,41,38,Quiet the Cannons,8
+5,379,25588,41,38,A Little Payback,8
+5,380,25589,41,38,A Little Payback,8
+5,381,25590,41,38,Where's Wizzle?,8
+5,382,25596,41,38,Where's Synge?,8
+5,383,25609,41,38,Sunken Treasure,8
+5,384,25610,41,38,Sunken Treasure,8
+5,385,25660,41,38,Haunted,262152
+5,386,25744,41,38,Negotiations,262152
+5,387,25745,41,38,Negotiations,262152
+5,388,25756,41,38,Get Zherin!,8
+5,389,25757,41,38,Get Koalbeard!,8
+5,390,25778,41,38,Fake Gold for Black Gold,262152
+5,391,25779,41,38,Fake Gold for Black Gold,262152
+5,392,25790,41,38,Back to Crazzle,262152
+5,393,25791,41,38,Back to Riznek,262152
+5,394,25796,41,38,Eminent Domain,8388616
+5,395,25797,41,38,Eminent Domain,8388616
+5,396,25798,41,38,Defend the Drill,8388610
+5,397,25799,41,38,Defend the Drill,8388610
+5,398,1380,42,30,Khan Hratha,8
+5,399,1381,42,30,Khan Hratha,8
+5,400,3375,42,37,Replacement Phial,8
+5,401,3515,42,45,<UNUSED>,8
+5,402,3516,42,45,<UNUSED>,8
+5,403,25627,42,38,Two-Tusk Takedown,8
+5,404,25628,42,38,Two-Tusk Takedown,8
+5,405,25661,42,38,With a Little Help...,8
+5,406,25672,42,38,Carcass Collection,1048584
+5,407,25704,42,38,The Mad Magus,8
+5,408,25762,42,38,The Ancient Brazier,131080
+5,409,25774,42,38,Fool's Gold,8
+5,410,25775,42,38,Fool's Gold,8
+5,411,25813,42,38,Go Blow that Horn,8
+5,412,25814,42,38,Go Blow that Horn,8
+5,413,25825,42,38,Deliver the Goods,8650752
+5,414,25826,42,38,Deliver the Goods,8650752
+5,415,25835,42,38,Free Freewind Post,262152
+5,416,25836,42,38,Free Freewind Post,262152
+5,417,25869,42,38,Grimtotem in the Post,8
+5,418,25870,42,38,Grimtotem in the Post,8
+5,419,25871,42,38,Save the Sentinel,8
+5,420,25872,42,38,The Brave and the Bold,8
+5,421,11948,43,39,Striking Back,4104
+5,422,25873,43,38,Horn of the Traitor,8
+5,423,25874,43,38,Horn of the Traitor,8
+5,424,7864,44,35,Sentinel Standard Care Package,0
+5,425,7867,44,35,Outrider Standard Care Package,0
+5,426,8261,44,35,Arathor Standard Care Package,0
+5,427,8264,44,35,Defiler's Standard Care Package,0
+5,428,2850,45,30,Wild Leather Helmet,8
+5,429,2851,45,30,Wild Leather Boots,8
+5,430,2856,45,30,Wild Leather Vest,8
+5,431,2857,45,30,Wild Leather Helmet,8
+5,432,2859,45,30,Wild Leather Leggings,8
+5,433,3064,45,40,<NYI> <TXT> Pirate Hats,8
+5,434,3422,45,45,<UNUSED>,8
+5,435,3423,45,45,<UNUSED>,8
+5,436,3424,45,45,<UNUSED>,8
+5,437,6607,45,34,"Nat Pagle, Angler Extreme",8
+5,438,6608,45,35,You Too Good.,8
+5,439,6609,45,35,I Got Nothin' Left!,8
+5,440,6610,45,35,Clamlette Surprise,8
+5,441,6611,45,35,To Gadgetzan You Go!,8
+5,442,6612,45,35,I Know A Guy...,8
+5,443,6623,45,35,Horde Trauma,8
+5,444,6625,45,35,Alliance Trauma,8
+5,445,7872,45,40,Vanquish the Invaders!,64
+5,446,7875,45,40,Quell the Silverwing Usurpers,64
+5,447,7888,45,40,Talismans of Merit,328
+5,448,7923,45,40,Mark of Honor,256
+5,449,8154,45,40,Arathi Basin Resources!,64
+5,450,8157,45,40,More Resource Crates,256
+5,451,8160,45,40,Cut Arathor Supply Lines,64
+5,452,8163,45,40,More Resource Crates,256
+5,453,8166,45,40,The Battle for Arathi Basin!,72
+5,454,8169,45,40,The Battle for Arathi Basin!,72
+5,455,13311,45,40,Demons Deck,256
+5,456,24884,45,35,Classic Random 40-45 (1st),136
+5,457,24892,45,35,Classic Random 40-45 (Nth),136
+5,458,24906,45,43,Seaside Salvage,8
+5,459,24907,45,43,Puddle Stomping,8
+5,460,24910,45,43,Rocket Rescue,8
+5,461,25021,45,43,Blood to Thrive,8
+5,462,25025,45,43,Sang'thraze the Deflector,8
+5,463,25026,45,43,Darkest Mojo,8
+5,464,25048,45,43,Seaside Salvage,8
+5,465,25049,45,43,Puddle Stomping,8
+5,466,25050,45,43,Rocket Rescue,8
+5,467,25091,45,43,Sandsorrow Watch,8
+5,468,25111,45,43,Scavengers Scavenged,8
+5,469,25112,45,43,Butcherbot,8
+5,470,25115,45,43,Blisterpaw Butchery,1048584
+5,471,24927,46,44,Dead Man's Chest,8
+5,472,24928,46,44,To The Ground!,8
+5,473,24947,46,44,Momentum,8
+5,474,24949,46,44,Booty Duty,8
+5,475,24950,46,44,Captain Dreadbeard,8
+5,476,25032,46,44,Secrets in the Oasis,8388616
+5,477,25052,46,44,Dead Man's Chest,8
+5,478,25053,46,44,To The Ground!,8388616
+5,479,25054,46,44,Lootin' Plunder,8
+5,480,25103,46,44,Bootlegger Outpost,8
+5,481,25121,46,44,Momentum,262152
+5,482,25166,46,44,Captain Dreadbeard,8
+5,483,25521,46,44,I'm With Scorpid,8
+5,484,25522,46,44,Gargantapid,8
+5,485,25534,46,44,Going Off-Task,8388616
+5,486,25541,46,44,Filling Our Pockets,8
+5,487,3642,47,30,The Pledge of Secrecy,262144
+5,488,5535,47,45,Spiritual Unrest,8
+5,489,5536,47,45,A Land Filled with Hatred,8
+5,490,24905,47,45,Returning a Favor,8
+5,491,24931,47,45,Gazer Tag,8
+5,492,24932,47,45,Cutting Losses,8
+5,493,24933,47,45,Chicken of the Desert,8
+5,494,24951,47,45,A Great Idea,8
+5,495,24953,47,45,Just Trying to Kill Some Bugs,8
+5,496,25061,47,45,Land's End,8
+5,497,25072,47,45,A Few Good Goblins,8
+5,498,25556,47,46,Into Zul'Farrak,262152
+5,499,648,48,43,Rescue OOX-17/TN!,8388610
+5,500,3401,48,53,<UNUSED>,8
+6,1,3403,48,53,<UNUSED>,8
+6,2,3404,48,53,<UNUSED>,8
+6,3,3405,48,55,<UNUSED>,8
+6,4,3425,48,48,<UNUSED>,8
+6,5,24955,48,45,Un-Chartered,8
+6,6,24957,48,45,Get The Centipaarty Started,8
+6,7,24963,48,45,Maul 'Em With Kindness,8
+6,8,25001,48,45,Sandscraper,8
+6,9,25014,48,46,Sandscraper's Treasure,8
+6,10,25018,48,46,Andoren Will Know,8
+6,11,25060,48,46,"Define ""Crazy""",8
+6,12,25062,48,46,What We Came For,8
+6,13,25063,48,46,Terrapination,8
+6,14,25065,48,46,"You Too, Brute?",8388616
+6,15,5205,49,49,<UNUSED>,8
+6,16,5209,49,49,<UNUSED>,8
+6,17,8392,49,40,Claiming Arathi Basin,264
+6,18,8394,49,40,Claiming Arathi Basin,8
+6,19,8401,49,40,Fight for Warsong Gulch,8
+6,20,8406,49,40,Fight for Warsong Gulch,264
+6,21,8428,49,40,Battle of Warsong Gulch,8
+6,22,8433,49,40,Battle of Warsong Gulch,264
+6,23,8437,49,40,Conquering Arathi Basin,8
+6,24,8441,49,40,Conquering Arathi Basin,264
+6,25,8849,49,40,Twenty Signets for War Supplies,0
+6,26,8854,49,40,Twenty Signets for War Supplies,0
+6,27,25017,49,46,Ancient Obstacles,8
+6,28,25019,49,46,Laying Claim,8388616
+6,29,25020,49,46,Fragments of Language,8388616
+6,30,25067,49,47,Thunderdrome: The Ginormus!,10
+6,31,25068,49,46,The Crumbling Past,8
+6,32,25069,49,46,The Secrets of Uldum,262152
+6,33,25070,49,47,What Lies Within,8
+6,34,25094,49,47,Thunderdrome: Zumonga!,10
+6,35,25095,49,47,Thunderdrome: Sarinexx!,2
+6,36,25107,49,46,The Grand Tablet,8
+6,37,25420,49,47,Ancient Obstacles,8
+6,38,25421,49,47,The Grand Tablet,8
+6,39,25513,49,47,Thunderdrome: Grudge Match!,2
+6,40,25559,49,47,Laying Claim,8
+6,41,25565,49,47,Fragments of Language,8
+6,42,25566,49,47,The Secrets of Uldum,8
+6,43,25591,49,47,Thunderdrome: Grudge Match!,2
+6,44,2963,50,45,Portents of Uldum,8
+6,45,2965,50,45,Portents of Uldum,8
+6,46,3721,50,40,An OOX of Your Own,8
+6,47,7737,50,46,Gaining Even More Acceptance,8
+6,48,8237,50,50,REUSE,8
+6,49,9316,50,50,[TXT] Goblin Savages,8
+6,50,13662,50,46,Gaining Acceptance,8
+6,51,11952,51,49,Striking Back,4104
+6,52,24686,51,49,Carried on the Waves,8
+6,53,24687,51,49,Bouquets of Death,8
+6,54,24689,51,49,Flowing to the North,8
+6,55,24719,51,49,Claws of White,8
+6,56,24731,51,49,The Fare of Lar'korwi,8
+6,57,24854,51,49,Finding Stormclaw,8
+6,58,24865,51,49,Is This Stuff Still Good?,8
+6,59,24866,51,49,An Abandoned Research Camp,8
+6,60,3517,52,45,Stealing Knowledge,8
+6,61,3518,52,45,Delivery to Magatha,0
+6,62,3529,52,45,<UNUSED>,8
+6,63,3530,52,45,<UNUSED>,8
+6,64,3531,52,45,<UNUSED>,8
+6,65,3541,52,45,Delivery to Jes'rimon,0
+6,66,3542,52,45,Delivery to Andron Gant,0
+6,67,3561,52,45,Delivery to Archmage Xylem,0
+6,68,3563,52,45,Jes'rimon's Payment to Jediga,0
+6,69,3564,52,45,Andron's Payment to Jediga,0
+6,70,3565,52,45,Xylem's Payment to Jediga,0
+6,71,4512,52,48,A Little Slime Goes a Long Way,0
+6,72,8152,52,50,REUSE,0
+6,73,11454,52,48,Seek the Saboteurs,8
+6,74,24691,52,49,Peculiar Delicacies,8
+6,75,24693,52,49,Mossy Pile,8
+6,76,24697,52,50,How to Make Meat Fresh Again,1
+6,77,24700,52,49,Hard to Harvest,8
+6,78,24702,52,49,Here Lies Dadanga,2097160
+6,79,24714,52,50,Chasing A-Me 01,262152
+6,80,24715,52,50,Repairing A-Me 01,8
+6,81,24717,52,49,The Apes of Un'Goro,8
+6,82,24720,52,49,Crystals of Power,8
+6,83,24732,52,49,The Scent of Lar'korwi,8
+6,84,24734,52,49,Lost!,8
+6,85,24735,52,49,A Little Help From My Friends,2
+6,86,24737,52,49,Super Sticky,8
+6,87,24740,52,49,Volcanic Activity,8
+6,88,24742,52,49,Finding the Source,8
+6,89,24855,52,49,Aberrant Flora,8
+6,90,24911,52,49,Tropical Paradise Beckons,8
+6,91,24926,52,50,Serving A-Me 01,8
+6,92,3601,53,47,Kim'jael Indeed!,8
+6,93,4493,53,50,March of the Silithid,8
+6,94,4494,53,50,March of the Silithid,8
+6,95,5534,53,47,"Kim'jael's ""Missing"" Equipment",8
+6,96,13850,53,48,Toxic Tolerance,8
+6,97,13887,53,48,Venomhide Eggs,8
+6,98,13889,53,48,"Hungry, Hungry Hatchling",4104
+6,99,13903,53,48,Gorishi Grub,4104
+6,100,13904,53,48,"Poached, Scrambled, Or Raw?",4104
+6,101,13905,53,48,Searing Roc Feathers,4104
+6,102,13906,53,48,They Grow Up So Fast,0
+6,103,13914,53,48,Searing Roc Feathers,4104
+6,104,13915,53,48,"Hungry, Hungry Hatchling",4104
+6,105,13916,53,48,"Poached, Scrambled, Or Raw?",4104
+6,106,13917,53,48,Gorishi Grub,4104
+6,107,24688,53,49,Zen'Aliri,8
+6,108,24690,53,49,Blazerunner,8
+6,109,24692,53,49,The Fledgling Colossus,8
+6,110,24698,53,51,Adventures in Archaeology,8
+6,111,24701,53,49,Marshal's Refuse,8
+6,112,24718,53,49,The Mighty U'cha,8
+6,113,24721,53,49,The Eastern Pylon,10
+6,114,24722,53,49,The Northern Pylon,10
+6,115,24730,53,51,Roll the Bones,8
+6,116,24733,53,49,The Bait for Lar'korwi,8
+6,117,24736,53,49,Shizzle's Flyer,8
+6,118,24794,53,49,Speak With Spraggle,8
+6,119,4510,54,50,Calm Before the Storm,0
+6,120,4511,54,50,Calm Before the Storm,0
+6,121,4513,54,48,A Little Slime Goes a Long Way,0
+6,122,24699,54,49,Gormashh the Glutinous,8
+6,123,24703,54,51,An Important Lesson,10
+6,124,24704,54,51,The Evil Dragons of Un'Goro Crater,65544
+6,125,24705,54,51,Damsels Were Made to be Saved,65544
+6,126,24706,54,51,The Spirits of Golakka Hot Springs,2097160
+6,127,24708,54,51,The Fossil-Finder 3000,8
+6,128,996,55,48,Corrupted Windblossom,264
+6,129,998,55,48,Corrupted Windblossom,264
+6,130,1514,55,48,Corrupted Windblossom,264
+6,131,2523,55,48,Corrupted Songflower,264
+6,132,2878,55,48,Corrupted Songflower,264
+6,133,3363,55,48,Corrupted Songflower,264
+6,134,3383,55,48,<UNUSED>,8
+6,135,3384,55,48,<UNUSED>,8
+6,136,3421,55,45,Return Trip,8
+6,137,3503,55,45,Meeting with the Master,0
+6,138,4083,55,40,The Spectral Chalice,8
+6,139,4103,55,48,Salve via Hunting,8
+6,140,4104,55,48,Salve via Mining,8
+6,141,4105,55,48,Salve via Gathering,8
+6,142,4106,55,48,Salve via Skinning,8
+6,143,4107,55,48,Salve via Disenchanting,8
+6,144,4108,55,48,Salve via Hunting,8
+6,145,4109,55,48,Salve via Mining,8
+6,146,4110,55,48,Salve via Gathering,8
+6,147,4111,55,48,Salve via Skinning,8
+6,148,4112,55,48,Salve via Disenchanting,8
+6,149,4113,55,48,Corrupted Songflower,264
+6,150,4114,55,48,Corrupted Songflower,264
+6,151,4115,55,48,Corrupted Windblossom,264
+6,152,4116,55,48,Corrupted Songflower,264
+6,153,4117,55,48,Corrupted Whipper Root,264
+6,154,4118,55,48,Corrupted Songflower,264
+6,155,4119,55,48,Corrupted Night Dragon,264
+6,156,4221,55,48,Corrupted Windblossom,264
+6,157,4222,55,48,Corrupted Windblossom,264
+6,158,4343,55,48,Corrupted Windblossom,264
+6,159,4401,55,48,Corrupted Songflower,264
+6,160,4403,55,48,Corrupted Windblossom,264
+6,161,4443,55,48,Corrupted Whipper Root,264
+6,162,4444,55,48,Corrupted Whipper Root,264
+6,163,4445,55,48,Corrupted Whipper Root,256
+6,164,4446,55,48,Corrupted Whipper Root,264
+6,165,4447,55,48,Corrupted Night Dragon,264
+6,166,4448,55,48,Corrupted Night Dragon,264
+6,167,4461,55,48,Corrupted Whipper Root,264
+6,168,4462,55,48,Corrupted Night Dragon,264
+6,169,4463,55,50,Libram of Rumination,8
+6,170,4464,55,48,Corrupted Songflower,264
+6,171,4465,55,48,Corrupted Songflower,264
+6,172,4466,55,48,Corrupted Windblossom,264
+6,173,4467,55,48,Corrupted Windblossom,8
+6,174,4481,55,50,Libram of Constitution,8
+6,175,4482,55,50,Libram of Tenacity,8
+6,176,4483,55,50,Libram of Resilience,8
+6,177,4484,55,50,Libram of Voracity,8
+6,178,5882,55,48,Salve via Hunting,8
+6,179,5883,55,48,Salve via Mining,8
+6,180,5884,55,48,Salve via Gathering,8
+6,181,5885,55,48,Salve via Skinning,8
+6,182,5886,55,48,Salve via Disenchanting,8
+6,183,5887,55,48,Salve via Hunting,8
+6,184,5888,55,48,Salve via Mining,8
+6,185,5889,55,48,Salve via Gathering,8
+6,186,5890,55,48,Salve via Skinning,8
+6,187,5891,55,48,Salve via Disenchanting,8
+6,188,6031,55,50,Runecloth,8
+6,189,6032,55,50,Sacred Cloth,8
+6,190,6841,55,54,<UNUSED>,8
+6,191,7810,55,1,Arena Master,0
+6,192,7838,55,0,Arena Grandmaster,8
+6,193,7873,55,50,Vanquish the Invaders!,64
+6,194,7876,55,50,Quell the Silverwing Usurpers,64
+6,195,7886,55,50,Talismans of Merit,256
+6,196,7922,55,50,Mark of Honor,256
+6,197,8080,55,50,Arathi Basin Resources!,64
+6,198,8081,55,50,More Resource Crates,256
+6,199,8105,55,50,The Battle for Arathi Basin!,72
+6,200,8120,55,50,The Battle for Arathi Basin!,72
+6,201,8123,55,50,Cut Arathor Supply Lines,72
+6,202,8124,55,50,More Resource Crates,256
+6,203,8277,55,54,Deadly Desert Venom,8
+6,204,8280,55,54,Securing the Supply Lines,8
+6,205,8470,55,45,Deadwood Ritual Totem,0
+6,206,8481,55,45,The Root of All Evil,0
+6,207,9272,55,49,Dressing the Part,8
+6,208,10531,55,50,The Battle for Arathi Basin!,72
+6,209,12593,55,55,In Service Of The Lich King,128
+6,210,12619,55,55,The Emblazoned Runeblade,136
+6,211,12625,55,55,Dominion Over Acherus,136
+6,212,12626,55,55,Company of the Damned,128
+6,213,12636,55,55,The Eye Of Acherus,136
+6,214,12641,55,55,Death Comes From On High,136
+6,215,12657,55,55,The Might Of The Scourge,136
+6,216,12670,55,55,The Scarlet Harvest,136
+6,217,12678,55,55,"If Chaos Drives, Let Suffering Hold The Reins",136
+6,218,12679,55,55,Tonight We Dine In Havenshire,136
+6,219,12680,55,55,Grand Theft Palomino,65672
+6,220,12687,55,55,Into the Realm of Shadows,65666
+6,221,12697,55,55,Gothik the Harvester,136
+6,222,12698,55,55,The Gift That Keeps On Giving,128
+6,223,12700,55,55,An Attack Of Opportunity,136
+6,224,12701,55,55,Massacre At Light's Point,136
+6,225,12706,55,55,Victory At Death's Breach!,128
+6,226,12711,55,55,Abandoned Mail,128
+6,227,12714,55,55,The Will Of The Lich King,136
+6,228,12715,55,55,The Crypt of Remembrance,136
+6,229,12716,55,55,The Plaguebringer's Request,136
+6,230,12717,55,55,Noth's Special Brew,262272
+6,231,12718,55,55,More Skulls For Brew,136
+6,232,12719,55,55,Nowhere To Run And Nowhere To Hide,136
+6,233,12720,55,55,How To Win Friends And Influence Enemies,130
+6,234,12722,55,55,Lambs To The Slaughter,136
+6,235,12723,55,55,Behind Scarlet Lines,136
+6,236,12724,55,55,The Path Of The Righteous Crusader,136
+6,237,12725,55,55,Brothers In Death,136
+6,238,12727,55,55,Bloody Breakout,128
+6,239,12733,55,55,Death's Challenge,136
+6,240,12738,55,55,A Cry For Vengeance!,136
+6,241,12739,55,55,A Special Surprise,128
+6,242,12742,55,55,A Special Surprise,128
+6,243,12743,55,55,A Special Surprise,128
+6,244,12744,55,55,A Special Surprise,128
+6,245,12745,55,55,A Special Surprise,128
+6,246,12746,55,55,A Special Surprise,65664
+6,247,12747,55,55,A Special Surprise,128
+6,248,12748,55,55,A Special Surprise,128
+6,249,12749,55,55,A Special Surprise,128
+6,250,12750,55,55,A Special Surprise,128
+6,251,12751,55,55,A Sort Of Homecoming,136
+6,252,12754,55,55,Ambush At The Overlook,128
+6,253,12755,55,55,A Meeting With Fate,128
+6,254,12756,55,55,The Scarlet Onslaught Emerges,128
+6,255,12757,55,55,Scarlet Armies Approach...,128
+6,256,12778,55,55,The Scarlet Apocalypse,136
+6,257,12779,55,55,An End To All Things...,65664
+6,258,12800,55,55,The Lich King's Command,136
+6,259,12801,55,55,The Light of Dawn,128
+6,260,12842,55,55,Runeforging: Preparation For Battle,138
+6,261,12848,55,55,The Endless Hunger,128
+6,262,12849,55,55,"The Power Of Blood, Frost And Unholy",128
+6,263,12850,55,55,Report To Scourge Commander Thalanor,136
+6,264,13165,55,55,Taking Back Acherus,256
+6,265,13166,55,55,The Battle For The Ebon Hold,128
+6,266,13188,55,55,Where Kings Walk,128
+6,267,13189,55,55,Warchief's Blessing,262528
+6,268,24694,55,51,The Shaper's Terrace,8
+6,269,24695,55,51,Ever Watching From Above,8
+6,270,24707,55,51,The Ballad of Maximillian,1048584
+6,271,24709,55,51,A Tale of Two Shovels,8
+6,272,24723,55,51,The Western Pylon,10
+6,273,24724,55,51,Crystal Restore,8
+6,274,24725,55,51,Crystal Charge,8
+6,275,24726,55,51,Crystal Force,8
+6,276,24727,55,51,Crystal Spire,8
+6,277,24728,55,51,Crystal Ward,8
+6,278,24729,55,51,Crystal Yield,8
+6,279,24885,55,45,Classic Random 46-55 (1st),136
+6,280,24893,55,45,Classic Random 46-55 (Nth),136
+6,281,24913,55,53,Remember the Light,1048584
+6,282,25674,55,54,Futile Pride,8
+6,283,25675,55,54,Ogre Combat,8
+6,284,25676,55,54,Heartstrike,8
+6,285,25677,55,54,It's All Mine,8
+6,286,25678,55,54,Pick Your Fate,8
+6,287,25679,55,54,Into the Mountain,8
+6,288,25680,55,54,That's Not Us,8
+6,289,25681,55,54,Some People Just Need Killing,8
+6,290,25682,55,54,Mission Complete,8
+6,291,25683,55,54,The Dreadmaul Furnace,262152
+6,292,25684,55,54,Attune the Bloodstone,8
+6,293,25685,55,54,The First Step,8
+6,294,25686,55,54,Blood Ritual,10
+6,295,25687,55,54,Not Just Any Body,8
+6,296,25688,55,54,The Altar of Storms,8
+6,297,25690,55,54,A Bloodmage's Gotta Eat Too,8
+6,298,25708,55,54,Our Fallen Friends,8
+6,299,25709,55,54,Curtail the Darktail,8
+6,300,25710,55,54,Minor Distractions,8
+6,301,25711,55,54,Eliminate the Okril'lon,8
+6,302,25712,55,54,Nethergarde Reigns,8
+6,303,25713,55,54,Remove Their Arms,8
+6,304,25714,55,54,Watcher Mahar Ba,262152
+6,305,25715,55,54,A Closer Look,12
+6,306,25716,55,54,Cultists at our Doorstep,8
+6,307,25771,55,54,One Draenei's Junk...,262144
+6,308,25772,55,54,Kum'isha's Endeavors,262400
+6,309,26157,55,54,Kasim Sharim,8
+6,310,26158,55,54,Attune the Bloodstone,8
+6,311,26159,55,54,The First Step,8
+6,312,26160,55,54,Blood Ritual,10
+6,313,26167,55,54,The Amulet of Allistarj,8
+6,314,26168,55,54,The Amulet of Sevine,8
+6,315,26169,55,54,The Amulet of Grol,8
+6,316,26172,55,54,A Bloodmage's Gotta Eat Too,8
+6,317,3506,56,44,Betrayed,8
+6,318,5506,56,50,<UNUSED>,264
+6,319,5512,56,50,<UNUSED>,8
+6,320,8278,56,54,Noggle's Last Hope,8
+6,321,8279,56,54,The Twilight Lexicon,8
+6,322,8281,56,54,Stepping Up Security,8
+6,323,8282,56,54,Noggle's Lost Satchel,8
+6,324,8283,56,54,"Wanted - Deathclasp, Terror of the Sands",8
+6,325,8284,56,54,The Twilight Mystery,8
+6,326,8285,56,54,The Deserter,0
+6,327,8287,56,54,A Terrible Purpose,0
+6,328,8304,56,54,Dearest Natalia,8
+6,329,8306,56,54,Into The Maw of Madness,0
+6,330,8307,56,54,Desert Recipe,0
+6,331,8308,56,54,Brann Bronzebeard's Lost Letter,0
+6,332,8309,56,54,Glyph Chasing,0
+6,333,8310,56,54,Breaking the Code,8
+6,334,8313,56,54,Sharing the Knowledge,0
+6,335,8314,56,54,Unraveling the Mystery,0
+6,336,8315,56,54,The Calling,64
+6,337,8316,56,54,Armaments of War,0
+6,338,8317,56,54,Kitchen Assistance,0
+6,339,8318,56,54,Secret Communication,8
+6,340,8319,56,54,Encrypted Twilight Texts,8
+6,341,8320,56,54,Twilight Geolords,8
+6,342,8321,56,54,Vyral the Vile,8
+6,343,8323,56,54,True Believers,8
+6,344,8324,56,54,Still Believing,8
+6,345,8376,56,54,Armaments of War,64
+6,346,8377,56,54,Armaments of War,0
+6,347,8378,56,54,Armaments of War,0
+6,348,8379,56,54,Armaments of War,0
+6,349,8380,56,54,Armaments of War,0
+6,350,8381,56,54,Armaments of War,8
+6,351,8382,56,54,Armaments of War,0
+6,352,8471,56,50,Winterfall Ritual Totem,0
+6,353,8501,56,54,Target: Hive'Ashi Stingers,256
+6,354,8502,56,54,Target: Hive'Ashi Workers,256
+6,355,8539,56,54,Target: Hive'Zora Hive Sisters,256
+6,356,8687,56,54,Target: Hive'Zora Tunnelers,256
+6,357,8770,56,54,Target: Hive'Ashi Defenders,256
+6,358,8771,56,54,Target: Hive'Ashi Sandstalkers,256
+6,359,8772,56,54,Target: Hive'Zora Waywatchers,256
+6,360,8773,56,54,Target: Hive'Zora Reavers,256
+6,361,8774,56,54,Target: Hive'Regal Ambushers,256
+6,362,8775,56,54,Target: Hive'Regal Spitfires,256
+6,363,8776,56,54,Target: Hive'Regal Slavemakers,256
+6,364,8777,56,54,Target: Hive'Regal Burrowers,256
+6,365,9415,56,54,Report to Marshal Bluewall,8
+6,366,9416,56,54,Report to General Kirika,8
+6,367,9419,56,54,Scouring the Desert,72
+6,368,9422,56,54,Scouring the Desert,72
+6,369,25689,56,54,Time is Short,262152
+6,370,25691,56,54,The Charred Granite of the Dark Portal,8
+6,371,25692,56,54,The Vile Blood of Demons,8
+6,372,25693,56,54,Enhancing the Stone,8
+6,373,25694,56,54,Protecting Our Rear,8
+6,374,25695,56,54,Watching Our Back,8
+6,375,25697,56,54,The Amulet of Allistarj,8
+6,376,25698,56,54,The Amulet of Sevine,8
+6,377,25699,56,54,The Amulet of Grol,8
+6,378,25700,56,54,Loramus Thalipedes Awaits,10
+6,379,26161,56,54,Not Just Any Body,8
+6,380,26162,56,54,The Altar of Storms,8
+6,381,26163,56,54,Time is Short,262152
+6,382,26164,56,54,The Charred Granite of the Dark Portal,8
+6,383,26165,56,54,The Vile Blood of Demons,8
+6,384,26166,56,54,Enhancing the Stone,8
+6,385,26170,56,54,The Final Ritual,10
+6,386,26173,56,54,Protecting Our Rear,8
+6,387,26174,56,54,Watching Our Back,8
+6,388,3382,57,48,A Crew Under Fire,258
+6,389,25696,57,55,The Sunveil Excursion,8
+6,390,25701,57,54,"You Are Rakh'likh, Demon",8
+6,391,25702,57,55,Home... Gone... Naga...,8
+6,392,25703,57,54,Atrocities,8
+6,393,25705,57,54,False Idols,8
+6,394,25706,57,55,Neptool's Revenge,8
+6,395,25707,57,55,The Future of the Rockpool,1900544
+6,396,26171,57,54,"You Are Rakh'likh, Demon",8
+6,397,26175,57,55,Surwich,262152
+6,398,5303,58,55,<UNUSED>,8
+6,399,5304,58,55,<UNUSED>,8
+6,400,5516,58,53,<UNUSED>,8
+6,401,5520,58,53,<UNUSED>,8
+6,402,5523,58,53,<UNUSED>,8
+6,403,6842,58,54,<UNUSED>,8
+6,404,10452,58,55,DON'T USE [PH] Fel Orc 1,136
+6,405,10453,58,55,DON'T USE [PH] Fel Orc bread,136
+6,406,10482,58,58,Fel Orc Scavengers,136
+6,407,10483,58,58,Ill Omens,136
+6,408,10484,58,58,Cursed Talismans,136
+6,409,25717,58,55,The Demons and the Druid,8
+6,410,25718,58,55,How Best to Proceed,8
+6,411,25719,58,55,Demoniac Vessel,8
+6,412,26184,58,55,Wormthorn's Dream,8
+6,413,26185,58,55,Advice from the Cenarion Circle,8
+6,414,26186,58,55,Demoniac Vessel,8
+6,415,8395,59,50,Claiming Arathi Basin,8
+6,416,8397,59,50,Claiming Arathi Basin,264
+6,417,8402,59,50,Fight for Warsong Gulch,8
+6,418,8407,59,50,Fight for Warsong Gulch,264
+6,419,8429,59,50,Battle of Warsong Gulch,8
+6,420,8434,59,50,Battle of Warsong Gulch,264
+6,421,8438,59,50,Conquering Arathi Basin,8
+6,422,8442,59,50,Conquering Arathi Basin,264
+6,423,25720,59,55,The Downfall of Marl Wormthorn,8
+6,424,26187,59,55,The Downfall of Marl Wormthorn,8
+6,425,1036,60,55,"Avast Ye, Scallywag",8
+6,426,4621,60,55,"Avast Ye, Admiral!",8
+6,427,4970,60,58,Frostsaber Provisions,8200
+6,428,5201,60,58,Winterfall Intrusion,8200
+6,429,5981,60,58,Rampaging Giants,8200
+6,430,6642,60,60,"Favor Amongst the Brotherhood, Dark Iron Ore",8
+6,431,6643,60,60,"Favor Amongst the Brotherhood, Fiery Core",8
+6,432,6644,60,60,"Favor Amongst the Brotherhood, Lava Core",8
+6,433,6645,60,60,"Favor Amongst the Brotherhood, Core Leather",8
+6,434,6646,60,60,"Favor Amongst the Brotherhood, Blood of the Mountain",8
+6,435,6701,60,24,Syndicate Emblems,8
+6,436,6847,60,51,Master Ryson's All Seeing Eye,74
+6,437,6848,60,50,Master Ryson's All Seeing Eye,74
+6,438,6861,60,51,Zinfizzlex's Portable Shredder Unit,72
+6,439,6862,60,51,Zinfizzlex's Portable Shredder Unit,72
+6,440,7181,60,51,The Legend of Korrak,64
+6,441,7202,60,51,Korrak the Bloodrager,64
+6,442,7221,60,51,Speak with Prospector Stonehewer,72
+6,443,7222,60,51,Speak with Voggah Deathgrip,72
+6,444,7361,60,200,Favor Amongst the Darkspear,72
+6,445,7362,60,200,Ally of the Tauren,72
+6,446,7363,60,200,The Human Condition,72
+6,447,7364,60,200,Gnomeregan Bounty,72
+6,448,7365,60,200,Staghelm's Requiem,72
+6,449,7366,60,200,The Archbishop's Mercy,72
+6,450,7381,60,51,The Return of Korrak,64
+6,451,7382,60,50,Korrak the Everliving,64
+6,452,7401,60,200,Wanted: DWARVES!,72
+6,453,7402,60,200,Wanted: ORCS!,72
+6,454,7421,60,200,Darkspear Defense,72
+6,455,7422,60,200,Tuft it Out,72
+6,456,7423,60,200,I've Got A Fever For More Bone Chips,72
+6,457,7424,60,200,What the Hoof?,72
+6,458,7425,60,200,Staghelm's Mojo Jamboree,72
+6,459,7426,60,200,One Man's Love,72
+6,460,7427,60,200,Wanted: MORE DWARVES!,72
+6,461,7428,60,200,Wanted: MORE ORCS!,72
+6,462,7490,60,60,Victory for the Horde,0
+6,463,7491,60,60,For All To See,8
+6,464,7493,60,60,The Journey Has Just Begun,8
+6,465,7495,60,60,Victory for the Alliance,0
+6,466,7496,60,60,Celebrating Good Times,0
+6,467,7497,60,60,The Journey Has Just Begun,8
+6,468,7498,60,54,Garona: A Study on Stealth and Treachery,0
+6,469,7499,60,54,Codex of Defense,0
+6,470,7500,60,54,The Arcanist's Cookbook,0
+6,471,7501,60,54,The Light and How To Swing It,0
+6,472,7502,60,54,Harnessing Shadows,0
+6,473,7503,60,54,The Greatest Race of Hunters,0
+6,474,7504,60,54,Holy Bologna: What the Light Won't Tell You,0
+6,475,7506,60,54,The Emerald Dream...,0
+6,476,7604,60,60,A Binding Contract,0
+6,477,7761,60,55,Blackhand's Command,64
+6,478,7781,60,60,The Lord of Blackrock,0
+6,479,7782,60,60,The Lord of Blackrock,0
+6,480,7783,60,60,The Lord of Blackrock,0
+6,481,7784,60,60,The Lord of Blackrock,0
+6,482,7785,60,60,Examine the Vessel,0
+6,483,7786,60,60,Thunderaan the Windseeker,64
+6,484,7787,60,60,"Rise, Thunderfury!",0
+6,485,7791,60,12,A Donation of Wool,0
+6,486,7792,60,12,A Donation of Wool,0
+6,487,7793,60,26,A Donation of Silk,0
+6,488,7794,60,40,A Donation of Mageweave,0
+6,489,7795,60,50,A Donation of Runecloth,0
+6,490,7796,60,50,Additional Runecloth,0
+6,491,7798,60,26,A Donation of Silk,0
+6,492,7799,60,40,A Donation of Mageweave,0
+6,493,7800,60,50,A Donation of Runecloth,0
+6,494,7801,60,50,Additional Runecloth,0
+6,495,7802,60,12,A Donation of Wool,0
+6,496,7803,60,26,A Donation of Silk,0
+6,497,7804,60,40,A Donation of Mageweave,0
+6,498,7805,60,50,A Donation of Runecloth,0
+6,499,7806,60,50,Additional Runecloth,0
+6,500,7807,60,12,A Donation of Wool,0
+7,1,7808,60,26,A Donation of Silk,0
+7,2,7809,60,40,A Donation of Mageweave,0
+7,3,7811,60,50,A Donation of Runecloth,0
+7,4,7812,60,50,Additional Runecloth,0
+7,5,7813,60,12,A Donation of Wool,0
+7,6,7814,60,26,A Donation of Silk,0
+7,7,7817,60,40,A Donation of Mageweave,0
+7,8,7818,60,50,A Donation of Runecloth,0
+7,9,7819,60,50,Additional Runecloth,0
+7,10,7820,60,12,A Donation of Wool,0
+7,11,7821,60,26,A Donation of Silk,0
+7,12,7822,60,40,A Donation of Mageweave,0
+7,13,7823,60,50,A Donation of Runecloth,0
+7,14,7824,60,50,A Donation of Runecloth,0
+7,15,7825,60,50,Additional Runecloth,0
+7,16,7826,60,12,A Donation of Wool,0
+7,17,7827,60,26,A Donation of Silk,0
+7,18,7831,60,40,A Donation of Mageweave,0
+7,19,7832,60,50,Additional Runecloth,0
+7,20,7833,60,12,A Donation of Wool,0
+7,21,7834,60,26,A Donation of Silk,0
+7,22,7835,60,40,A Donation of Mageweave,0
+7,23,7836,60,50,A Donation of Runecloth,0
+7,24,7837,60,50,Additional Runecloth,0
+7,25,7848,60,55,Attunement to the Core,64
+7,26,7904,60,6,<UNUSED>,8
+7,27,8001,60,60,Warsong Outriders <NYI> <TXT>,0
+7,28,8002,60,60,Silverwing Sentinels <NYI> <TXT>,0
+7,29,8041,60,58,Strength of Mount Mugamba,64
+7,30,8042,60,58,Strength of Mount Mugamba,0
+7,31,8043,60,58,Strength of Mount Mugamba,64
+7,32,8044,60,58,The Rage of Mugamba,64
+7,33,8045,60,58,The Heathen's Brand,0
+7,34,8046,60,58,The Heathen's Brand,64
+7,35,8047,60,58,The Heathen's Brand,64
+7,36,8048,60,58,The Hero's Brand,64
+7,37,8049,60,58,The Eye of Zuldazar,0
+7,38,8050,60,58,The Eye of Zuldazar,64
+7,39,8051,60,58,The Eye of Zuldazar,64
+7,40,8052,60,58,The All-Seeing Eye of Zuldazar,64
+7,41,8053,60,58,Paragons of Power: The Freethinker's Armguards,8
+7,42,8054,60,58,Paragons of Power: The Freethinker's Belt,8
+7,43,8055,60,58,Paragons of Power: The Freethinker's Breastplate,8
+7,44,8056,60,58,Paragons of Power: The Augur's Bracers,8
+7,45,8057,60,58,Paragons of Power: The Haruspex's Bracers,8
+7,46,8058,60,58,Paragons of Power: The Vindicator's Armguards,8
+7,47,8059,60,58,Paragons of Power: The Demoniac's Wraps,8
+7,48,8060,60,58,Paragons of Power: The Illusionist's Wraps,8
+7,49,8061,60,58,Paragons of Power: The Confessor's Wraps,8
+7,50,8062,60,58,Paragons of Power: The Predator's Bracers,8
+7,51,8063,60,58,Paragons of Power: The Madcap's Bracers,8
+7,52,8064,60,58,Paragons of Power: The Haruspex's Belt,8
+7,53,8065,60,58,Paragons of Power: The Haruspex's Tunic,8
+7,54,8066,60,58,Paragons of Power: The Predator's Belt,8
+7,55,8067,60,58,Paragons of Power: The Predator's Mantle,8
+7,56,8068,60,58,Paragons of Power: The Illusionist's Mantle,8
+7,57,8069,60,58,Paragons of Power: The Illusionist's Robes,8
+7,58,8070,60,58,Paragons of Power: The Confessor's Bindings,8
+7,59,8071,60,58,Paragons of Power: The Confessor's Mantle,8
+7,60,8072,60,58,Paragons of Power: The Madcap's Mantle,8
+7,61,8073,60,58,Paragons of Power: The Madcap's Tunic,8
+7,62,8074,60,58,Paragons of Power: The Augur's Belt,8
+7,63,8075,60,58,Paragons of Power: The Augur's Hauberk,8
+7,64,8076,60,58,Paragons of Power: The Demoniac's Mantle,8
+7,65,8077,60,58,Paragons of Power: The Demoniac's Robes,8
+7,66,8078,60,58,Paragons of Power: The Vindicator's Belt,8
+7,67,8079,60,58,Paragons of Power: The Vindicator's Breastplate,8
+7,68,8101,60,58,The Pebble of Kajaro,0
+7,69,8102,60,58,The Pebble of Kajaro,64
+7,70,8103,60,58,The Pebble of Kajaro,64
+7,71,8104,60,58,The Jewel of Kajaro,64
+7,72,8106,60,58,Kezan's Taint,0
+7,73,8107,60,58,Kezan's Taint,64
+7,74,8108,60,58,Kezan's Taint,64
+7,75,8109,60,58,Kezan's Unstoppable Taint,64
+7,76,8110,60,58,Enchanted South Seas Kelp,0
+7,77,8111,60,58,Enchanted South Seas Kelp,64
+7,78,8112,60,58,Enchanted South Seas Kelp,64
+7,79,8113,60,58,Pristine Enchanted South Seas Kelp,64
+7,80,8114,60,60,Control Four Bases,10
+7,81,8115,60,60,Control Five Bases,10
+7,82,8116,60,58,Vision of Voodress,0
+7,83,8117,60,58,Vision of Voodress,64
+7,84,8118,60,58,Vision of Voodress,64
+7,85,8119,60,58,The Unmarred Vision of Voodress,64
+7,86,8121,60,60,Take Four Bases,10
+7,87,8122,60,60,Take Five Bases,10
+7,88,8141,60,58,Zandalarian Shadow Talisman,64
+7,89,8142,60,58,Zandalarian Shadow Talisman,64
+7,90,8143,60,58,Zandalarian Shadow Talisman,64
+7,91,8144,60,58,Zandalarian Shadow Mastery Talisman,64
+7,92,8145,60,58,The Maelstrom's Tendril,64
+7,93,8146,60,58,The Maelstrom's Tendril,64
+7,94,8147,60,58,The Maelstrom's Tendril,64
+7,95,8148,60,58,Maelstrom's Wrath,64
+7,96,8183,60,58,The Heart of Hakkar,0
+7,97,8184,60,58,Presence of Might,64
+7,98,8185,60,58,Syncretist's Sigil,64
+7,99,8186,60,58,Death's Embrace,64
+7,100,8187,60,58,Falcon's Call,64
+7,101,8188,60,58,Vodouisant's Vigilant Embrace,64
+7,102,8189,60,58,Presence of Sight,64
+7,103,8190,60,58,Hoodoo Hex,64
+7,104,8191,60,58,Prophetic Aura,64
+7,105,8192,60,58,Animist's Caress,64
+7,106,8195,60,58,"Zulian, Razzashi, and Hakkari Coins",264
+7,107,8196,60,58,Essence Mangoes,8
+7,108,8201,60,58,A Collection of Heads,64
+7,109,8227,60,58,Nat's Measuring Tape,0
+7,110,8238,60,58,"Gurubashi, Vilebranch, and Witherbark Coins",264
+7,111,8239,60,58,"Sandfury, Skullsplitter, and Bloodscalp Coins",256
+7,112,8240,60,58,A Bijou for Zanza,10
+7,113,8243,60,58,Zanza's Potent Potables,0
+7,114,8244,60,58,<UNUSED>,0
+7,115,8245,60,58,<UNUSED>,0
+7,116,8246,60,58,Signets of the Zandalar,8
+7,117,8249,60,50,Junkboxes Needed,8
+7,118,8266,60,10,Ribbons of Sacrifice,0
+7,119,8267,60,10,Ribbons of Sacrifice,0
+7,120,8268,60,10,Ribbons of Sacrifice,0
+7,121,8269,60,10,Ribbons of Sacrifice,0
+7,122,8291,60,60,Vanquish the Invaders!,64
+7,123,8292,60,60,Talismans of Merit,328
+7,124,8293,60,60,Mark of Honor,328
+7,125,8294,60,60,Quell the Silverwing Usurpers,64
+7,126,8297,60,60,Arathi Basin Resources!,64
+7,127,8298,60,60,More Resource Crates,328
+7,128,8299,60,60,Cut Arathor Supply Lines,64
+7,129,8300,60,60,More Resource Crates,328
+7,130,8369,60,51,Invaders of Alterac Valley,8
+7,131,8375,60,51,Remember Alterac Valley!,8
+7,132,8383,60,51,Remember Alterac Valley!,264
+7,133,8387,60,51,Invaders of Alterac Valley,264
+7,134,8396,60,60,Claiming Arathi Basin,8
+7,135,8398,60,60,Claiming Arathi Basin,264
+7,136,8403,60,60,Fight for Warsong Gulch,8
+7,137,8408,60,60,Fight for Warsong Gulch,264
+7,138,8430,60,60,Battle of Warsong Gulch,8
+7,139,8435,60,60,Battle of Warsong Gulch,264
+7,140,8439,60,60,Conquering Arathi Basin,8
+7,141,8443,60,60,Conquering Arathi Basin,264
+7,142,8446,60,60,Shrouded in Nightmare,64
+7,143,8447,60,60,Waking Legends,66
+7,144,8492,60,1,The Alliance Needs Copper Bars!,8
+7,145,8493,60,1,The Alliance Needs More Copper Bars!,0
+7,146,8494,60,1,The Alliance Needs Iron Bars!,8
+7,147,8495,60,1,The Alliance Needs More Iron Bars!,0
+7,148,8499,60,1,The Alliance Needs Thorium Bars!,8
+7,149,8500,60,1,The Alliance Needs More Thorium Bars!,0
+7,150,8503,60,1,The Alliance Needs Stranglekelp!,8
+7,151,8504,60,1,The Alliance Needs More Stranglekelp!,0
+7,152,8505,60,1,The Alliance Needs Purple Lotus!,8
+7,153,8506,60,1,The Alliance Needs More Purple Lotus!,0
+7,154,8509,60,1,The Alliance Needs Arthas' Tears!,8
+7,155,8510,60,1,The Alliance Needs More Arthas' Tears!,0
+7,156,8511,60,1,The Alliance Needs Light Leather!,8
+7,157,8512,60,1,The Alliance Needs More Light Leather!,0
+7,158,8513,60,1,The Alliance Needs Medium Leather!,8
+7,159,8514,60,1,The Alliance Needs More Medium Leather!,0
+7,160,8515,60,1,The Alliance Needs Thick Leather!,8
+7,161,8516,60,1,The Alliance Needs More Thick Leather!,0
+7,162,8517,60,1,The Alliance Needs Linen Bandages!,8
+7,163,8518,60,1,The Alliance Needs More Linen Bandages!,0
+7,164,8520,60,1,The Alliance Needs Silk Bandages!,8
+7,165,8521,60,1,The Alliance Needs More Silk Bandages!,0
+7,166,8522,60,1,The Alliance Needs Runecloth Bandages!,8
+7,167,8523,60,1,The Alliance Needs More Runecloth Bandages!,0
+7,168,8524,60,1,The Alliance Needs Rainbow Fin Albacore!,8
+7,169,8525,60,1,The Alliance Needs More Rainbow Fin Albacore!,0
+7,170,8526,60,1,The Alliance Needs Roast Raptor!,8
+7,171,8527,60,1,The Alliance Needs More Roast Raptor!,0
+7,172,8528,60,1,The Alliance Needs Spotted Yellowtail!,8
+7,173,8529,60,1,The Alliance Needs More Spotted Yellowtail!,0
+7,174,8530,60,1,The Alliance Needs Singed Corestones!,8
+7,175,8531,60,1,The Alliance Needs More Singed Corestones!,0
+7,176,8532,60,1,The Horde Needs Copper Bars!,8
+7,177,8533,60,1,The Horde Needs More Copper Bars!,0
+7,178,8542,60,1,The Horde Needs Tin Bars!,8
+7,179,8543,60,1,The Horde Needs More Tin Bars!,0
+7,180,8544,60,60,Conqueror's Spaulders,8
+7,181,8545,60,1,The Horde Needs Mithril Bars!,8
+7,182,8546,60,1,The Horde Needs More Mithril Bars!,0
+7,183,8549,60,1,The Horde Needs Peacebloom!,8
+7,184,8550,60,1,The Horde Needs More Peacebloom!,0
+7,185,8556,60,60,Signet of Unyielding Strength,8
+7,186,8557,60,60,Drape of Unyielding Strength,8
+7,187,8558,60,60,Sickle of Unyielding Strength,8
+7,188,8559,60,60,Conqueror's Greaves,8
+7,189,8560,60,60,Conqueror's Legguards,8
+7,190,8561,60,60,Conqueror's Crown,8
+7,191,8562,60,60,Conqueror's Breastplate,8
+7,192,8571,60,40,<UNUSED> Armor Kits,8
+7,193,8579,60,60,Mortal Champions,0
+7,194,8580,60,1,The Horde Needs Firebloom!,8
+7,195,8581,60,1,The Horde Needs More Firebloom!,0
+7,196,8582,60,1,The Horde Needs Purple Lotus!,8
+7,197,8583,60,1,The Horde Needs More Purple Lotus!,0
+7,198,8588,60,1,The Horde Needs Heavy Leather!,8
+7,199,8589,60,1,The Horde Needs More Heavy Leather!,0
+7,200,8590,60,1,The Horde Needs Thick Leather!,8
+7,201,8591,60,1,The Horde Needs More Thick Leather!,0
+7,202,8592,60,60,Tiara of the Oracle,8
+7,203,8593,60,60,Trousers of the Oracle,8
+7,204,8594,60,60,Mantle of the Oracle,8
+7,205,8595,60,60,Mortal Champions,256
+7,206,8596,60,60,Footwraps of the Oracle,8
+7,207,8600,60,1,The Horde Needs Rugged Leather!,8
+7,208,8601,60,1,The Horde Needs More Rugged Leather!,0
+7,209,8602,60,60,Stormcaller's Pauldrons,8
+7,210,8603,60,60,Vestments of the Oracle,8
+7,211,8604,60,1,The Horde Needs Wool Bandages!,8
+7,212,8605,60,1,The Horde Needs More Wool Bandages!,0
+7,213,8607,60,1,The Horde Needs Mageweave Bandages!,8
+7,214,8608,60,1,The Horde Needs More Mageweave Bandages!,0
+7,215,8609,60,1,The Horde Needs Runecloth Bandages!,8
+7,216,8610,60,1,The Horde Needs More Runecloth Bandages!,0
+7,217,8611,60,1,The Horde Needs Lean Wolf Steaks!,8
+7,218,8612,60,1,The Horde Needs More Lean Wolf Steaks!,0
+7,219,8613,60,1,The Horde Needs Spotted Yellowtail!,8
+7,220,8614,60,1,The Horde Needs More Spotted Yellowtail!,0
+7,221,8615,60,1,The Horde Needs Baked Salmon!,8
+7,222,8616,60,1,The Horde Needs More Baked Salmon!,0
+7,223,8617,60,1,The Horde Needs Singed Corestones!,8
+7,224,8618,60,1,The Horde Needs More Singed Corestones!,0
+7,225,8621,60,60,Stormcaller's Footguards,8
+7,226,8622,60,60,Stormcaller's Hauberk,8
+7,227,8623,60,60,Stormcaller's Diadem,8
+7,228,8624,60,60,Stormcaller's Leggings,8
+7,229,8625,60,60,Enigma Shoulderpads,8
+7,230,8626,60,60,Striker's Footguards,8
+7,231,8627,60,60,Avenger's Breastplate,8
+7,232,8628,60,60,Avenger's Crown,8
+7,233,8629,60,60,Avenger's Legguards,8
+7,234,8630,60,60,Avenger's Pauldrons,8
+7,235,8631,60,60,Enigma Leggings,8
+7,236,8632,60,60,Enigma Circlet,8
+7,237,8633,60,60,Enigma Robes,8
+7,238,8634,60,60,Enigma Boots,8
+7,239,8637,60,60,Deathdealer's Boots,8
+7,240,8638,60,60,Deathdealer's Vest,8
+7,241,8639,60,60,Deathdealer's Helm,8
+7,242,8640,60,60,Deathdealer's Leggings,8
+7,243,8641,60,60,Deathdealer's Spaulders,8
+7,244,8655,60,60,Avenger's Greaves,8
+7,245,8656,60,60,Striker's Hauberk,8
+7,246,8657,60,60,Striker's Diadem,8
+7,247,8658,60,60,Striker's Leggings,8
+7,248,8659,60,60,Striker's Pauldrons,8
+7,249,8660,60,60,Doomcaller's Footwraps,8
+7,250,8661,60,60,Doomcaller's Robes,8
+7,251,8662,60,60,Doomcaller's Circlet,8
+7,252,8663,60,60,Doomcaller's Trousers,8
+7,253,8664,60,60,Doomcaller's Mantle,8
+7,254,8665,60,60,Genesis Boots,8
+7,255,8666,60,60,Genesis Vest,8
+7,256,8667,60,60,Genesis Helm,8
+7,257,8668,60,60,Genesis Trousers,8
+7,258,8669,60,60,Genesis Shoulderpads,8
+7,259,8689,60,60,Shroud of Infinite Wisdom,8
+7,260,8690,60,60,Cloak of the Gathering Storm,8
+7,261,8691,60,60,Drape of Vaulted Secrets,8
+7,262,8692,60,60,Cloak of Unending Life,8
+7,263,8693,60,60,Cloak of Veiled Shadows,8
+7,264,8694,60,60,Shroud of Unspoken Names,8
+7,265,8695,60,60,Cape of Eternal Justice,8
+7,266,8696,60,60,Cloak of the Unseen Path,8
+7,267,8697,60,60,Ring of Infinite Wisdom,8
+7,268,8698,60,60,Ring of the Gathering Storm,8
+7,269,8699,60,60,Band of Vaulted Secrets,8
+7,270,8700,60,60,Band of Unending Life,8
+7,271,8701,60,60,Band of Veiled Shadows,8
+7,272,8702,60,60,Ring of Unspoken Names,8
+7,273,8703,60,60,Ring of Eternal Justice,8
+7,274,8704,60,60,Signet of the Unseen Path,8
+7,275,8705,60,60,Gavel of Infinite Wisdom,8
+7,276,8706,60,60,Hammer of the Gathering Storm,8
+7,277,8707,60,60,Blade of Vaulted Secrets,8
+7,278,8708,60,60,Mace of Unending Life,8
+7,279,8709,60,60,Dagger of Veiled Shadows,8
+7,280,8710,60,60,Kris of Unspoken Names,8
+7,281,8711,60,60,Blade of Eternal Justice,8
+7,282,8712,60,60,Scythe of the Unseen Path,8
+7,283,8747,60,60,The Path of the Protector,0
+7,284,8748,60,60,The Path of the Protector,64
+7,285,8749,60,60,The Path of the Protector,64
+7,286,8750,60,60,The Path of the Protector,64
+7,287,8751,60,60,The Protector of Kalimdor,64
+7,288,8752,60,60,The Path of the Conqueror,0
+7,289,8753,60,60,The Path of the Conqueror,64
+7,290,8754,60,60,The Path of the Conqueror,64
+7,291,8755,60,60,The Path of the Conqueror,64
+7,292,8756,60,60,The Qiraji Conqueror,64
+7,293,8757,60,60,The Path of the Invoker,0
+7,294,8758,60,60,The Path of the Invoker,64
+7,295,8759,60,60,The Path of the Invoker,64
+7,296,8760,60,60,The Path of the Invoker,64
+7,297,8761,60,60,The Grand Invoker,64
+7,298,8764,60,60,The Changing of Paths - Protector No More,64
+7,299,8765,60,60,The Changing of Paths - Invoker No More,64
+7,300,8766,60,60,The Changing of Paths - Conqueror No More,64
+7,301,8784,60,60,Secrets of the Qiraji,320
+7,302,8789,60,60,Imperial Qiraji Armaments,328
+7,303,8790,60,60,Imperial Qiraji Regalia,328
+7,304,8791,60,60,The Fall of Ossirian,64
+7,305,8792,60,1,The Horde Needs Your Help!,8
+7,306,8793,60,1,The Horde Needs Your Help!,8
+7,307,8794,60,1,The Horde Needs Your Help!,8
+7,308,8795,60,1,The Alliance Needs Your Help!,8
+7,309,8796,60,1,The Alliance Needs Your Help!,8
+7,310,8797,60,1,The Alliance Needs Your Help!,8
+7,311,8801,60,60,C'Thun's Legacy,64
+7,312,8802,60,60,The Savior of Kalimdor,64
+7,313,8811,60,1,One Commendation Signet,0
+7,314,8812,60,1,One Commendation Signet,0
+7,315,8813,60,1,One Commendation Signet,0
+7,316,8814,60,1,One Commendation Signet,0
+7,317,8815,60,1,One Commendation Signet,0
+7,318,8816,60,1,One Commendation Signet,0
+7,319,8817,60,1,One Commendation Signet,0
+7,320,8818,60,1,One Commendation Signet,0
+7,321,8819,60,1,Ten Commendation Signets,0
+7,322,8820,60,1,Ten Commendation Signets,0
+7,323,8821,60,1,Ten Commendation Signets,0
+7,324,8822,60,1,Ten Commendation Signets,0
+7,325,8823,60,1,Ten Commendation Signets,0
+7,326,8824,60,1,Ten Commendation Signets,0
+7,327,8825,60,1,Ten Commendation Signets,0
+7,328,8826,60,1,Ten Commendation Signets,0
+7,329,8830,60,1,One Commendation Signet,0
+7,330,8831,60,1,Ten Commendation Signets,0
+7,331,8832,60,1,One Commendation Signet,0
+7,332,8833,60,1,Ten Commendation Signets,0
+7,333,8834,60,1,One Commendation Signet,0
+7,334,8835,60,1,Ten Commendation Signets,0
+7,335,8836,60,1,One Commendation Signet,0
+7,336,8837,60,1,Ten Commendation Signets,0
+7,337,8838,60,1,One Commendation Signet,0
+7,338,8839,60,1,Ten Commendation Signets,0
+7,339,8840,60,1,One Commendation Signet,0
+7,340,8841,60,1,Ten Commendation Signets,0
+7,341,8842,60,1,One Commendation Signet,0
+7,342,8843,60,1,Ten Commendation Signets,0
+7,343,8844,60,1,One Commendation Signet,0
+7,344,8845,60,1,Ten Commendation Signets,0
+7,345,8850,60,50,Thirty Signets for War Supplies,0
+7,346,8855,60,50,Thirty Signets for War Supplies,0
+7,347,9208,60,58,The Savage Guard - Arcanum of Protection,64
+7,348,9209,60,58,The Savage Guard - Arcanum of Rapidity,64
+7,349,9210,60,58,The Savage Guard - Arcanum of Focus,64
+7,350,9231,60,1,reuse,8
+7,351,9250,60,60,Frame of Atiesh,64
+7,352,9251,60,60,"Atiesh, the Befouled Greatstaff",64
+7,353,9257,60,60,"Atiesh, Greatstaff of the Guardian",0
+7,354,9269,60,60,"Atiesh, Greatstaff of the Guardian",0
+7,355,9270,60,60,"Atiesh, Greatstaff of the Guardian",0
+7,356,9271,60,60,"Atiesh, Greatstaff of the Guardian",0
+7,357,9284,60,1,Aldor Faction Test,136
+7,358,9285,60,1,Consortium Faction Test,136
+7,359,9286,60,1,Scryers Faction Test,136
+7,360,9296,60,1,reuse,8
+7,361,9297,60,1,reuse,8
+7,362,9298,60,1,reuse,8
+7,363,9362,60,60,Warlord Krellian,8
+7,364,9408,60,55,Forgotten Heroes,128
+7,365,9635,60,58,The Zapthrottle Mote Extractor!,136
+7,366,9636,60,58,The Zapthrottle Mote Extractor!,136
+7,367,9745,60,60,<DEPRECATED>Suppressing the Flame,136
+7,368,9880,60,55,Hellfire Penninsula: -pn - A - ToWoW - Hellfire Turnin Cap,128
+7,369,9881,60,55,Hellfire Penninsula: -pn - H - ToWoW - Hellfire Turnin Cap,128
+7,370,9908,60,55,Hellfire Penninsula: -pn - A - ToWoW - Hellfire Turnin,128
+7,371,9909,60,55,Hellfire Penninsula: -pn - H - ToWoW - Hellfire Turnin,128
+7,372,10046,60,54,Through the Dark Portal,136
+7,373,10106,60,55,Hellfire Fortifications,4232
+7,374,10110,60,55,Hellfire Fortifications,4232
+7,375,10242,60,58,Spinebreaker Post,128
+7,376,10254,60,55,Force Commander Danath,136
+7,377,10340,60,58,Shatter Point,136
+7,378,10344,60,58,Wing Commander Gryphongar,136
+7,379,10352,60,12,A Donation of Wool,0
+7,380,10354,60,26,A Donation of Silk,0
+7,381,10356,60,40,A Donation of Mageweave,0
+7,382,10357,60,50,A Donation of Runecloth,0
+7,383,10358,60,50,Additional Runecloth,0
+7,384,10359,60,12,A Donation of Wool,0
+7,385,10360,60,26,A Donation of Silk,0
+7,386,10361,60,40,A Donation of Mageweave,0
+7,387,10362,60,50,A Donation of Runecloth,0
+7,388,10363,60,50,Additional Runecloth,0
+7,389,10449,60,58,Apothecary Zelana,128
+7,390,10450,60,58,Bonechewer Blood,136
+7,391,10485,60,58,Warlord of the Bleeding Hollow,136
+7,392,10500,60,1,The Horde Needs Your Help!,8
+7,393,10501,60,1,The Alliance Needs Your Help!,8
+7,394,10538,60,58,Boiling Blood,136
+7,395,10693,60,1,One Commendation Signet,0
+7,396,10694,60,1,Ten Commendation Signets,0
+7,397,10695,60,1,One Commendation Signet,0
+7,398,10696,60,1,Ten Commendation Signets,0
+7,399,10697,60,1,One Commendation Signet,0
+7,400,10698,60,1,Ten Commendation Signets,0
+7,401,10699,60,1,One Commendation Signet,0
+7,402,10700,60,1,Ten Commendation Signets,0
+7,403,10809,60,58,Wanted: Worg Master Kruush,136
+7,404,10895,60,58,Zeth'Gor Must Burn!,128
+7,405,11953,60,56,Striking Back,4104
+7,406,13408,60,55,Hellfire Fortifications,136
+7,407,13409,60,55,Hellfire Fortifications,136
+7,408,13410,60,55,Hellfire Fortifications,136
+7,409,13411,60,55,Hellfire Fortifications,136
+7,410,24886,60,55,Classic Random 56-60 (1st),136
+7,411,24894,60,55,Classic Random 56-60 (Nth),136
