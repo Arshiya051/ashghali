@@ -412,7 +412,7 @@ WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 179115 AND A
 
 INSERT INTO gameobject (id,map,zoneId,areaId,spawnMask,phaseMask,position_x,position_y,position_z,orientation,rotation0,rotation1,rotation2,rotation3,spawntimesecs,animprogress,state)
 SELECT 180667,469,2677,2677,1,1,-7526.18,-924.875,458.823,0.444532,0,0,0.22044,0.9754,600,100,1 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 180667 AND ABS(position_x - (-7526.18)) < 0.01 AND ABS(position_y - (-924.875)) < 0.01) AND ABS(position_z - (458.823)) < 0.01;
+WHERE NOT EXISTS (SELECT 1 FROM gameobject WHERE map = 469 AND id = 180667);
 
 -- Verification summary: expected counts match the source map-469 snapshot.
 SELECT
