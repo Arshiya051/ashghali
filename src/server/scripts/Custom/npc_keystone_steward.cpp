@@ -11,11 +11,41 @@
 
 namespace
 {
-    uint32 const KEYSTONE_NPC_ACTION_BRC = GOSSIP_ACTION_INFO_DEF + 1;
-    uint32 const KEYSTONE_NPC_ACTION_STONECORE = GOSSIP_ACTION_INFO_DEF + 2;
-    uint32 const KEYSTONE_NPC_ACTION_VORTEX = GOSSIP_ACTION_INFO_DEF + 5;
+    uint32 const KEYSTONE_NPC_ACTION_DUNGEON_BASE = 300000;
     uint32 const KEYSTONE_NPC_ACTION_RESTORE = GOSSIP_ACTION_INFO_DEF + 3;
     uint32 const KEYSTONE_NPC_ACTION_CLAIM = GOSSIP_ACTION_INFO_DEF + 4;
+
+    struct KeystoneStewardDungeon
+    {
+        uint16 mapId;
+        char const* name;
+    };
+
+    // The three excluded/problematic dungeons (568, 755, 859) deliberately
+    // remain out of the player-facing selection list.
+    KeystoneStewardDungeon const KeystoneStewardDungeons[] =
+    {
+        { 645, "Blackrock Caverns" },
+        { 725, "The Stonecore" },
+        { 657, "The Vortex Pinnacle" },
+        { 33,  "Shadowfang Keep" },
+        { 36,  "The Deadmines" },
+        { 643, "Throne of the Tides" },
+        { 644, "Halls of Origination" },
+        { 670, "Grim Batol" },
+        { 938, "End Time" },
+        { 939, "Well of Eternity" },
+        { 940, "Hour of Twilight" }
+    };
+
+    bool IsKeystoneStewardDungeon(uint16 mapId)
+    {
+        for (uint32 i = 0; i < sizeof(KeystoneStewardDungeons) / sizeof(KeystoneStewardDungeons[0]); ++i)
+            if (KeystoneStewardDungeons[i].mapId == mapId)
+                return true;
+
+        return false;
+    }
 
     Item* FindRegisteredKeystoneItem(Player* player, uint32 itemGuid)
     {
@@ -31,7 +61,7 @@ namespace
             return NULL;
 
         for (uint32 entry = KEYSTONE_FIRST_CATALOG_ITEM_ENTRY;
-            entry < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + 57; ++entry)
+            entry < KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + KEYSTONE_CATALOG_ITEM_COUNT; ++entry)
         {
             if (!player->GetItemCount(entry, true))
                 continue;
@@ -118,8 +148,19 @@ namespace
 
     bool GrantInitialKeystone(Player* player, uint16 requestedMap)
     {
-        if (!player || !KeystoneGetItemEntry(requestedMap, KEYSTONE_LEVEL_MIN))
+        if (!player || !IsKeystoneStewardDungeon(requestedMap) ||
+            !KeystoneGetItemEntry(requestedMap, KEYSTONE_LEVEL_MIN))
             return false;
+
+        QueryResult enabled = CharacterDatabase.PQuery(
+            "SELECT map_id FROM keystone_dungeon_config WHERE map_id = %u AND enabled = 1",
+            uint32(requestedMap));
+
+        if (!enabled)
+        {
+            player->GetSession()->SendNotification("This Keystone dungeon is not currently enabled.");
+            return false;
+        }
 
         QueryResult existing = CharacterDatabase.PQuery(
             "SELECT item_guid, map_id, keystone_level, is_depleted, active_run_id "
@@ -246,15 +287,32 @@ public:
         }
         else if (!pendingReward)
         {
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-                "Receive a Keystone +2 for Blackrock Caverns",
-                GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_BRC);
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-                "Receive a Keystone +2 for The Stonecore",
-                GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_STONECORE);
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-                "Receive a Keystone +2 for The Vortex Pinnacle",
-                GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_VORTEX);
+            QueryResult enabledDungeons = CharacterDatabase.PQuery(
+                "SELECT map_id FROM keystone_dungeon_config "
+                "WHERE enabled = 1 AND map_id IN (645, 725, 657, 33, 36, 643, 644, 670, 938, 939, 940) "
+                "ORDER BY FIELD(map_id, 645, 725, 657, 33, 36, 643, 644, 670, 938, 939, 940)");
+
+            uint32 shown = 0;
+            if (enabledDungeons)
+            {
+                do
+                {
+                    uint16 mapId = enabledDungeons->Fetch()[0].GetUInt16();
+                    if (!IsKeystoneStewardDungeon(mapId))
+                        continue;
+
+                    std::ostringstream label;
+                    label << "Choose " << KeystoneGetDungeonName(mapId) << " - Keystone +2";
+                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, label.str(),
+                        GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_DUNGEON_BASE + uint32(mapId));
+                    ++shown;
+                }
+                while (enabledDungeons->NextRow());
+            }
+
+            if (!shown)
+                player->GetSession()->SendNotification(
+                    "No Keystone +2 dungeons are currently enabled. Please contact a Game Master.");
         }
 
         player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
@@ -276,12 +334,15 @@ public:
         if (sender != GOSSIP_SENDER_MAIN)
             return true;
 
-        if (action == KEYSTONE_NPC_ACTION_BRC)
-            GrantInitialKeystone(player, KEYSTONE_MAP_BLACKROCK_CAVERNS);
-        else if (action == KEYSTONE_NPC_ACTION_STONECORE)
-            GrantInitialKeystone(player, KEYSTONE_MAP_STONECORE);
-        else if (action == KEYSTONE_NPC_ACTION_VORTEX)
-            GrantInitialKeystone(player, KEYSTONE_MAP_VORTEX_PINNACLE);
+        if (action >= KEYSTONE_NPC_ACTION_DUNGEON_BASE &&
+            action < KEYSTONE_NPC_ACTION_DUNGEON_BASE + 1000)
+        {
+            uint16 mapId = uint16(action - KEYSTONE_NPC_ACTION_DUNGEON_BASE);
+            if (!IsKeystoneStewardDungeon(mapId))
+                player->GetSession()->SendNotification("Invalid Keystone dungeon selection.");
+            else
+                GrantInitialKeystone(player, mapId);
+        }
         else if (action == KEYSTONE_NPC_ACTION_CLAIM)
         {
             QueryResult pending = CharacterDatabase.PQuery(
