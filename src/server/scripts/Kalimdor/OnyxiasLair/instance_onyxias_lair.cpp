@@ -43,7 +43,7 @@ public:
 
     struct instance_onyxias_lair_InstanceMapScript : public InstanceScript
     {
-        instance_onyxias_lair_InstanceMapScript(Map* map) : InstanceScript(map) {}
+        instance_onyxias_lair_InstanceMapScript(Map* map) : InstanceScript(map) { SetBossNumber(MAX_ENCOUNTER); }
 
         //Eruption is a BFS graph problem
         //One map to remember all floor, one map to keep floor that still need to erupt and one queue to know what needs to be removed
@@ -55,14 +55,12 @@ public:
         uint32 ManyWhelpsCounter;
         uint32 EruptTimer;
 
-        uint8  Encounter[MAX_ENCOUNTER];
 
         bool   AchievManyWhelpsHandleIt;
         bool   AchievSheDeepBreathMore;
 
         void Initialize()
         {
-            memset(&Encounter, 0, sizeof(Encounter));
 
             OnyxiasGUID = 0;
             OnyxiaLiftoffTimer = 0;
@@ -71,6 +69,10 @@ public:
             AchievSheDeepBreathMore = true;
 
             EruptTimer = 0;
+            FloorEruptionGUID[0].clear();
+            FloorEruptionGUID[1].clear();
+            while (!FloorEruptionGUIDQueue.empty())
+                FloorEruptionGUIDQueue.pop();
         }
 
         void OnCreatureCreate(Creature* creature)
@@ -150,7 +152,7 @@ public:
             switch (Type)
             {
                 case DATA_ONYXIA:
-                    Encounter[0] = Data;
+                    SetBossState(DATA_ONYXIA, EncounterState(Data));
                     if (Data == IN_PROGRESS)
                         SetData(DATA_SHE_DEEP_BREATH_MORE, IN_PROGRESS);
                     break;
@@ -195,7 +197,7 @@ public:
             switch (Type)
             {
                 case DATA_ONYXIA:
-                    return Encounter[0];
+                    return GetBossState(DATA_ONYXIA);
             }
 
             return 0;
@@ -210,6 +212,46 @@ public:
             }
 
             return 0;
+        }
+
+        std::string GetSaveData()
+        {
+            OUT_SAVE_INST_DATA;
+
+            std::ostringstream saveStream;
+            saveStream << "O N " << GetBossSaveData();
+
+            OUT_SAVE_INST_DATA_COMPLETE;
+            return saveStream.str();
+        }
+
+        void Load(char const* data)
+        {
+            if (!data)
+            {
+                OUT_LOAD_INST_DATA_FAIL;
+                return;
+            }
+
+            OUT_LOAD_INST_DATA(data);
+
+            char dataHead1, dataHead2;
+            std::istringstream loadStream(data);
+            loadStream >> dataHead1 >> dataHead2;
+
+            if (dataHead1 == 'O' && dataHead2 == 'N')
+            {
+                uint32 state;
+                loadStream >> state;
+                if (state == IN_PROGRESS || state > SPECIAL)
+                    state = NOT_STARTED;
+
+                SetBossState(DATA_ONYXIA, EncounterState(state));
+            }
+            else
+                OUT_LOAD_INST_DATA_FAIL;
+
+            OUT_LOAD_INST_DATA_COMPLETE;
         }
 
         void Update(uint32 Diff)
@@ -229,12 +271,25 @@ public:
                 if (EruptTimer <= Diff)
                 {
                     uint32 treeHeight = 0;
-                    do
+                    while (!FloorEruptionGUIDQueue.empty())
                     {
-                        treeHeight = (*FloorEruptionGUID[1].find(FloorEruptionGUIDQueue.front())).second;
-                        FloorEruption(FloorEruptionGUIDQueue.front());
+                        uint64 floorGuid = FloorEruptionGUIDQueue.front();
                         FloorEruptionGUIDQueue.pop();
-                    } while (!FloorEruptionGUIDQueue.empty() && (*FloorEruptionGUID[1].find(FloorEruptionGUIDQueue.front())).second == treeHeight);
+
+                        std::map<uint64, uint32>::iterator floorItr = FloorEruptionGUID[1].find(floorGuid);
+                        if (floorItr == FloorEruptionGUID[1].end())
+                            continue;
+
+                        treeHeight = floorItr->second;
+                        FloorEruption(floorGuid);
+
+                        if (FloorEruptionGUIDQueue.empty())
+                            break;
+
+                        std::map<uint64, uint32>::iterator nextItr = FloorEruptionGUID[1].find(FloorEruptionGUIDQueue.front());
+                        if (nextItr == FloorEruptionGUID[1].end() || nextItr->second != treeHeight)
+                            break;
+                    }
                     EruptTimer = 1000;
                 }
                 else
