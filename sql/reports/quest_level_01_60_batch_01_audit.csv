@@ -1,4 +1,4 @@
-Batch,QuestID,QuestLevel,Title,Action,Reason
+Batch,QuestID,QuestLevel,"Title",Action,Reason
 1,16,1,"Give Gerard a Drink",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,579,1,"Stormwind Library",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,796,1,"<UNUSED>",MARK_UNAVAILABLE,Explicit UNUSED/NYI/TXT/deprecated/old placeholder
@@ -77,7 +77,7 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,14449,1,"The First Step",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14450,1,"Random Drop Test Progressive",MARK_UNAVAILABLE,Explicit test or copied test record
 1,14451,1,"Random Drop Flat Rate",MARK_UNAVAILABLE,Explicit test or copied test record
-1,24460,1,"Out of Order",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,24460,1,"Out of Order",MARK_UNAVAILABLE,Explicit test quest: objective text names Paul's Test Questgiver.
 1,24469,1,"Hold the Line!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24644,1,"Troll Introduction Complete",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24959,1,"Fresh out of the Grave",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -122,14 +122,14 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,14281,2,"Arcane Missiles",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14283,2,"A Rejuvenating Touch",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14452,2,"Rite of Strength",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,14454,2,"The Captured Warrior",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,14454,2,"The Captured Warrior",MARK_UNAVAILABLE,Tauren Warrior class quest did not make it out of the Cataclysm beta.
 1,14458,2,"Go to Adana",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24443,2,"The Captured Hunter",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,24444,2,"The Captured Shaman",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,24445,2,"The Captured Druid",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,24446,2,"The Captured Sunwalker",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,24447,2,"The Captured Seer",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,24462,2,"Operation Item Get",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,24444,2,"The Captured Shaman",MARK_UNAVAILABLE,The Captured Shaman is no longer available in Cataclysm.
+1,24445,2,"The Captured Druid",MARK_UNAVAILABLE,The Captured Druid is no longer available in Cataclysm.
+1,24446,2,"The Captured Sunwalker",MARK_UNAVAILABLE,The Captured Sunwalker is no longer available in Cataclysm.
+1,24447,2,"The Captured Seer",MARK_UNAVAILABLE,The Captured Seer is no longer available in Cataclysm.
+1,24462,2,"Operation Item Get",MARK_UNAVAILABLE,Explicit test quest: objective text names Paul's Test Questgiver.
 1,24464,2,"Track Beasts",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
 1,24465,2,"Mark of the Wild",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
 1,24466,2,"Battle Shout",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
@@ -141,7 +141,7 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,24477,2,"Dwarven Artifacts",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24481,2,"Rockbiter Weapon",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
 1,24482,2,"Power Word: Fortitude",MARK_UNAVAILABLE,Cataclysm quest reference says no longer available
-1,24485,2,"Seal of Righteousness",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,24485,2,"Seal of Righteousness",MARK_UNAVAILABLE,Tauren Paladin quest did not make it out of the Cataclysm beta.
 1,24486,2,"Make Hay While the Sun Shines",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24607,2,"The Rise of the Darkspear",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,24639,2,"The Basics: Hitting Things",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -402,7 +402,7 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,14221,5,"""Never Surrender",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14222,5,"Last Stand",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14313,5,"Among Humans Again",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,14319,5,"Further Treatment",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,14319,5,"Further Treatment",MARK_UNAVAILABLE,Gilneas quest did not make it out of the Cataclysm beta; no longer available.
 1,14320,5,"In Need of Ingredients",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14321,5,"Invasion",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,14336,5,"Kill or Be Killed",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
@@ -459,7 +459,7 @@ Batch,QuestID,QuestLevel,Title,Action,Reason
 1,9062,6,"Soaked Pages",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,9064,6,"Taking the Fall",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,9066,6,"Swift Discipline",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
-1,9260,6,"Investigate the Scourge of Stormwind",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
+1,9260,6,"Investigate the Scourge of Stormwind",MARK_UNAVAILABLE,Removed Scourge Invasion quest; no longer available in Cataclysm.
 1,9352,6,"Darnassian Intrusions",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,9452,6,"Red Snapper - Very Tasty!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
 1,9453,6,"Find Acteon!",REQUIRES_FULL_AUDIT,Not changed; requires content and in-game path verification
