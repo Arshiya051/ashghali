@@ -32,10 +32,13 @@ Code changes made
   The new SQL migration restores five verified door spawns on map 469.
 - Razorgore:
   - Added Orb of Domination interaction (GO 177808), blocked while Grethok 12557 is alive, while Razorgore is already possessed, during player Mind Exhaustion 23958, and after Razorgore is DONE.
-  - The core does not implement the GOOBER Dragon Orb 19869 chain in SpellEffects, so the script casts the DBC-targeted Possess spell 19832 directly (its local spell_script_target row targets Razorgore 12435).
+  - The core does not implement the GOOBER Dragon Orb 19869 chain in SpellEffects, so the script casts the DBC-targeted Possess spell 19832 directly (its local spell_script_target row targets Razorgore 12435). Possession is blocked if the player has an active pet, already has Mind Exhaustion 23958, or Razorgore is already possessed.
   - Added an AuraScript for Possess 19832 that applies Mind Exhaustion 23958 to the controlling player when possession ends.
   - Added Destroy Egg spell hook for 19873 and unique GUID-based egg destruction tracking.
-  - Added staged activation of existing nearby defender entries and transition to phase two after all registered eggs are destroyed.
+  - Added staged activation of existing nearby defender entries plus recurring reinforcement waves from eight verified map-469 positions. Dynamic waves begin after 45 seconds, repeat every 12-17 seconds, and enforce 40-orc/12-dragon caps.
+  - Adds attack Razorgore during possession; dynamic summons are tracked and cleaned up on phase transition or wipe.
+  - Added the original premature-death explosion path (20037 -> 20038) and a delayed evade/reset when Razorgore would die before all eggs are destroyed.
+  - On egg completion, Razorgore exits Possess, removes the visual, heals to full, and enters the final phase.
   - Clears destroyed-egg tracking on Razorgore FAIL/NOT_STARTED.
   - Added migration sql/fixes/2026-12-22_blackwing_lair_restore_eggs_and_doors.sql to restore 30 verified 177807 egg spawns. Import this migration before runtime testing; the source snapshot itself remains unchanged.
 - Vaelastrasz: Burning Adrenaline fallback target is guarded to mana users.
@@ -53,7 +56,7 @@ Remaining blockers / validation
 - Import sql/fixes/2026-12-22_blackwing_lair_restore_eggs_and_doors.sql and verify exactly 30 eggs plus the five restored door spawns exist on map 469. The migration uses map-469 coordinates from the AzerothCore world database; it has not yet been applied to the user's live world1 database.
 - Two additional template entries (176965 and 179364) have no verified spawn rows in the consulted world database. Their door links are harmless if absent; do not invent positions.
 - Verify the Orb of Domination possession/ability bar, the 90-second Possess duration, Mind Exhaustion 23958 after release, and whether spell 19873 actually consumes/disables each egg in the running 4.3.4 core. The local SQL target rows are effect index 1 for 19832 and effect index 0 for 19873; live SpellScript/AuraScript target behavior still needs confirmation.
-- Validate Razorgore defender wave timing, wipe cleanup, and phase-two transition with all 30 eggs.
+- Validate Razorgore defender wave timing/caps, premature-death explosion, wipe cleanup, Possess duration/cooldown, and phase-two transition with all 30 eggs.
 - Validate Nefarian phase-three resurrection, class calls, Tail Lash, Victor recovery after wipe, and encounter completion.
 - Review remaining trash SmartAI behavior and verify all boss mechanics/loot in game. Static audit confirms 222 spawns/34 entries and matching templates, but does not prove every SmartAI spell/action behaves correctly.
 - No VS2013 compilation or live-server test has been performed. The source branch now contains the egg/door restoration migration, but the migration must be imported and runtime behavior must be verified before merge.
