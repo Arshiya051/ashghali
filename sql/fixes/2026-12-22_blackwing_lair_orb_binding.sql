@@ -28,3 +28,16 @@ SELECT COUNT(*) AS egg_spawns,
        CASE WHEN COUNT(*) = 30 THEN 'OK' ELSE 'MISSING_EGG_SPAWNS' END AS validation
 FROM gameobject
 WHERE map = 469 AND id = 177807;
+
+-- Verify the canonical BWL door templates and whether spawn rows are present.
+SELECT entry, name, type, ScriptName
+FROM gameobject_template
+WHERE entry IN (176965, 179115, 179116, 179117, 179364, 179365, 176966)
+ORDER BY entry;
+
+SELECT id AS gameobject_entry, COUNT(*) AS map_469_spawns
+FROM gameobject
+WHERE map = 469
+  AND id IN (177807, 176965, 179115, 179116, 179117, 179364, 179365, 176966)
+GROUP BY id
+ORDER BY id;
