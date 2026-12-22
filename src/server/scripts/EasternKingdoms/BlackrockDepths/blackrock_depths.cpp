@@ -1323,6 +1323,32 @@ public:
     };
 };
 
+// npc_lothos_riftwaker - Molten Core entrance transport
+class npc_lothos_riftwaker : public CreatureScript
+{
+public:
+    npc_lothos_riftwaker() : CreatureScript("npc_lothos_riftwaker") { }
+
+    bool OnGossipHello(Player* player, Creature* creature)
+    {
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "Transport me to the Molten Core.", GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
+        player->SEND_GOSSIP_MENU(6933, creature->GetGUID());
+        return true;
+    }
+
+    bool OnGossipSelect(Player* player, Creature* creature, uint32 sender, uint32 action)
+    {
+        player->CLOSE_GOSSIP_MENU();
+
+        if (sender != GOSSIP_SENDER_MAIN || action != GOSSIP_ACTION_INFO_DEF + 1)
+            return false;
+
+        // Molten Core entrance coordinates (map 409).
+        player->TeleportTo(409, 1096.0f, -467.0f, -104.6f, 3.64f);
+        return true;
+    }
+};
+
 void AddSC_blackrock_depths()
 {
     new go_shadowforge_brazier();
@@ -1332,6 +1358,7 @@ void AddSC_blackrock_depths()
     new npc_kharan_mighthammer();
     new npc_lokhtos_darkbargainer();
     new npc_rocknot();
+    new npc_lothos_riftwaker();
     // Fix us
     /*new npc_dughal_stormwing();
       new npc_tobias_seecher();
