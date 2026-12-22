@@ -107,10 +107,13 @@ class boss_rajaxx : public CreatureScript
 
             void Reset()
             {
-                _Reset();
+                bool encounterDone = instance && instance->GetBossState(DATA_RAJAXX) == DONE;
+                if (!encounterDone)
+                    _Reset();
+
                 enraged = false;
 
-                if (instance && instance->GetBossState(DATA_RAJAXX) != DONE)
+                if (!encounterDone)
                 {
                     me->SetReactState(REACT_PASSIVE);
                     me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
