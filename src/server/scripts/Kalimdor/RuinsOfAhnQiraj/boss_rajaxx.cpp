@@ -67,7 +67,6 @@ enum Actions
 enum RajaxxArmy
 {
     SPELL_AURA_OF_COMMAND   = 25516,
-    NPC_GENERAL_ANDOROV     = 15471,
     NPC_COLONEL_ZERRAN      = 15385,
     NPC_MAJOR_PAKKON        = 15388,
     NPC_MAJOR_YEGGETH       = 15386,
