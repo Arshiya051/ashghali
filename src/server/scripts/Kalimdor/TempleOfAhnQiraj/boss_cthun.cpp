@@ -205,7 +205,11 @@ public:
 
             //Reset Phase
             if (instance)
+            {
                 instance->SetData(DATA_CTHUN_PHASE, PHASE_NOT_STARTED);
+                if (instance->GetBossState(DATA_ENCOUNTER_CTHUN) == IN_PROGRESS)
+                    instance->SetBossState(DATA_ENCOUNTER_CTHUN, FAIL);
+            }
 
             //to avoid having a following void zone
             Creature* pPortal= me->FindNearestCreature(MOB_CTHUN_PORTAL, 10);
@@ -217,7 +221,10 @@ public:
         {
             DoZoneInCombat();
             if (instance)
+            {
                 instance->SetData(DATA_CTHUN_PHASE, PHASE_EYE_GREEN_BEAM);
+                instance->SetBossState(DATA_ENCOUNTER_CTHUN, IN_PROGRESS);
+            }
         }
 
         void SpawnEyeTentacle(float x, float y)
@@ -860,7 +867,10 @@ public:
         void JustDied(Unit* /*killer*/)
         {
             if (instance)
+            {
                 instance->SetData(DATA_CTHUN_PHASE, PHASE_CTHUN_DONE);
+                instance->SetBossState(DATA_ENCOUNTER_CTHUN, DONE);
+            }
         }
 
         void DamageTaken(Unit* /*done_by*/, uint32 &damage)
