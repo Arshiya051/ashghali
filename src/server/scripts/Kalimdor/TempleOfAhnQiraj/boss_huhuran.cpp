@@ -83,6 +83,7 @@ public:
             if (instance)
                 instance->SetBossState(DATA_ENCOUNTER_HUHURAN, IN_PROGRESS);
         }
+            DoZoneInCombat();
 
         void JustDied(Unit* /*killer*/)
         {
