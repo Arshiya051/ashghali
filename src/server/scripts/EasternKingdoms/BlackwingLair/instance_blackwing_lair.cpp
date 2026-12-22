@@ -82,6 +82,9 @@ public:
         {
             switch (bossId)
             {
+                case DATA_VAELASTRASZ:
+                    return GetBossState(DATA_RAZORGORE) == DONE;
+
                 case DATA_BROODLORD:
                     return GetBossState(DATA_VAELASTRASZ) == DONE;
 
