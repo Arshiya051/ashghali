@@ -54,7 +54,8 @@ enum Spells
 enum Events
 {
     EVENT_DISARM            = 1,
-    EVENT_THUNDERCRASH      = 2
+    EVENT_THUNDERCRASH      = 2,
+    EVENT_SUMMON            = 3
 };
 
 enum Actions
@@ -125,6 +126,7 @@ class boss_rajaxx : public CreatureScript
 
                 events.ScheduleEvent(EVENT_DISARM, 10000);
                 events.ScheduleEvent(EVENT_THUNDERCRASH, 12000);
+                events.ScheduleEvent(EVENT_SUMMON, 20000);
             }
 
             void DoAction(int32 const action)
@@ -173,9 +175,6 @@ class boss_rajaxx : public CreatureScript
                 if (!UpdateVictim())
                     return;
 
-                if (me->GetDistance(me->GetVictim()) > 60.0f && me->GetDistance(me->GetVictim()) < 120.0f)
-                    DoCastVictim(20477);
-
                 events.Update(diff);
 
                 if (me->HasUnitState(UNIT_STATE_CASTING))
@@ -192,6 +191,11 @@ class boss_rajaxx : public CreatureScript
                         case EVENT_THUNDERCRASH:
                             DoCast(me, SPELL_THUNDERCRASH);
                             events.ScheduleEvent(EVENT_THUNDERCRASH, 21000);
+                            break;
+                        case EVENT_SUMMON:
+                            if (me->GetDistance(me->GetVictim()) > 60.0f && me->GetDistance(me->GetVictim()) < 120.0f)
+                                DoCastVictim(20477);
+                            events.ScheduleEvent(EVENT_SUMMON, 20000);
                             break;
                         default:
                             break;
