@@ -88,8 +88,6 @@ private:
     uint32 _ragingAffixTimer;
     std::set<uint64> _ragingAffectedCreatures;
     std::set<uint64> _scaledCreatures;
-    // End Time selects two of four optional shrine bosses per run.
-    std::set<uint8> _completedEndTimeShrines;
 };
 
 #endif
