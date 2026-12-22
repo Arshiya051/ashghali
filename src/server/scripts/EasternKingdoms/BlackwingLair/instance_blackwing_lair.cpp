@@ -7,6 +7,19 @@
 #include "GameObject.h"
 #include <set>
 
+// Door entries and encounter links verified against the BWL gameobject templates.
+static DoorData const doorData[] =
+{
+    { 176965, DATA_RAZORGORE,   DOOR_TYPE_PASSAGE, 0 },
+    { 179364, DATA_VAELASTRASZ, DOOR_TYPE_PASSAGE, 0 },
+    { 179365, DATA_BROODLORD,   DOOR_TYPE_PASSAGE, 0 },
+    { 179115, DATA_FIREMAW,     DOOR_TYPE_PASSAGE, 0 },
+    { 179115, DATA_EBONROC,     DOOR_TYPE_PASSAGE, 0 },
+    { 179115, DATA_FLAMEGOR,    DOOR_TYPE_PASSAGE, 0 },
+    { 179117, DATA_CHROMAGGUS,  DOOR_TYPE_PASSAGE, 0 },
+    { 0, 0, DOOR_TYPE_ROOM, 0 }
+};
+
 class instance_blackwing_lair : public InstanceMapScript
 {
 public:
@@ -17,6 +30,7 @@ public:
         instance_blackwing_lair_InstanceMapScript(InstanceMap* map) : InstanceScript(map)
         {
             SetBossNumber(MAX_BWL_ENCOUNTERS);
+            LoadDoorData(doorData);
             EggGuids.clear();
             DestroyedEggGuids.clear();
         }
@@ -24,8 +38,23 @@ public:
 
         void OnGameObjectCreate(GameObject* go)
         {
-            if (go && go->GetEntry() == 177807)
+            if (!go)
+                return;
+
+            InstanceScript::OnGameObjectCreate(go);
+            AddDoor(go, true);
+
+            if (go->GetEntry() == 177807)
                 EggGuids.insert(go->GetGUID());
+        }
+
+        void OnGameObjectRemove(GameObject* go)
+        {
+            if (!go)
+                return;
+
+            InstanceScript::OnGameObjectRemove(go);
+            AddDoor(go, false);
         }
 
         uint32 GetData(uint32 type) const
