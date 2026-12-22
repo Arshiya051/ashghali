@@ -6,8 +6,16 @@
 DELETE FROM gameobject_template_scripts
 WHERE id = 179148;
 
+UPDATE gameobject_template
+SET ScriptName = 'go_chromaggus_lever'
+WHERE entry = 179148;
+
 -- Verification: no stale DB script rows remain; C++ handles the lever.
 SELECT id, delay, command, datalong, datalong2, buddy_entry, search_radius, comments
 FROM gameobject_template_scripts
 WHERE id = 179148
 ORDER BY delay;
+
+SELECT entry, name, ScriptName
+FROM gameobject_template
+WHERE entry = 179148;
