@@ -47,7 +47,8 @@ enum Spells
     SPELL_CLEAVE            = 22540,
     SPELL_WARSTOMP          = 24375,
     SPELL_FIREBALLVOLLEY    = 22425,
-    SPELL_CONFLAGRATION     = 23023
+    SPELL_CONFLAGRATION     = 23023,
+    SPELL_EXPLODE_ORB       = 20037
 };
 
 class boss_razorgore : public CreatureScript
@@ -70,6 +71,9 @@ public:
         uint32 Conflagration_Timer;
         bool SecondPhase;
         bool PhaseOneActive;
+        bool EggsExploded;
+        bool ResetAfterExplosion;
+        uint32 ExplosionResetTimer;
         uint32 AddWaveTimer;
         uint32 NextAddIndex;
         std::vector<uint64> AddGuids;
@@ -85,6 +89,9 @@ public:
             NextAddIndex = 0;
             AddWaveTimer = 1000;
             PhaseOneActive = false;
+            EggsExploded = false;
+            ResetAfterExplosion = false;
+            ExplosionResetTimer = 0;
             Cleave_Timer = 15000;                               //These times are probably wrong
             WarStomp_Timer = 35000;
             FireballVolley_Timer = 7000;
@@ -102,10 +109,29 @@ DoZoneInCombat();
 
         void JustDied(Unit* /*killer*/)
         {
-            
             if (InstanceScript* instance = me->GetInstanceScript())
-                instance->SetBossState(DATA_RAZORGORE, DONE);
-Talk(SAY_DEATH);
+                instance->SetBossState(DATA_RAZORGORE, SecondPhase ? DONE : FAIL);
+
+            Talk(SAY_DEATH);
+        }
+
+        void DamageTaken(Unit* /*attacker*/, uint32& damage)
+        {
+            if (SecondPhase || EggsExploded || damage < me->GetHealth())
+                return;
+
+            InstanceScript* instance = me->GetInstanceScript();
+            if (!instance || instance->GetBossState(DATA_RAZORGORE) != IN_PROGRESS)
+                return;
+
+            // Killing Razorgore before all eggs are destroyed triggers the
+            // original room-wide explosion and resets the encounter.
+            damage = 0;
+            EggsExploded = true;
+            instance->SetBossState(DATA_RAZORGORE, FAIL);
+            DoCast(me, SPELL_EXPLODE_ORB, true);
+            ResetAfterExplosion = true;
+            ExplosionResetTimer = 1000;
         }
 
         void JustReachedHome()
@@ -146,6 +172,19 @@ Talk(SAY_DEATH);
 
         void UpdateAI(const uint32 diff)
         {
+            if (ResetAfterExplosion)
+            {
+                if (ExplosionResetTimer <= diff)
+                {
+                    ResetAfterExplosion = false;
+                    EnterEvadeMode();
+                }
+                else
+                    ExplosionResetTimer -= diff;
+
+                return;
+            }
+
             if (PhaseOneActive && !SecondPhase)
             {
                 if (AddWaveTimer <= diff)
