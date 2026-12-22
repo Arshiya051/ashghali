@@ -59,6 +59,31 @@ public:
             AddDoor(go, false);
         }
 
+        bool CheckRequiredBosses(uint32 bossId, Player const* /*player*/ = NULL) const
+        {
+            switch (bossId)
+            {
+                case DATA_BROODLORD:
+                    return GetBossState(DATA_VAELASTRASZ) == DONE;
+
+                case DATA_FIREMAW:
+                case DATA_EBONROC:
+                case DATA_FLAMEGOR:
+                    return GetBossState(DATA_BROODLORD) == DONE;
+
+                case DATA_CHROMAGGUS:
+                    return GetBossState(DATA_FIREMAW) == DONE &&
+                           GetBossState(DATA_EBONROC) == DONE &&
+                           GetBossState(DATA_FLAMEGOR) == DONE;
+
+                case DATA_NEFARIAN:
+                    return GetBossState(DATA_CHROMAGGUS) == DONE;
+
+                default:
+                    return true;
+            }
+        }
+
         uint32 GetData(uint32 type) const
         {
             if (type == DATA_EGGS_TOTAL)
