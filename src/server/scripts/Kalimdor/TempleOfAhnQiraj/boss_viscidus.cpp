@@ -189,10 +189,13 @@ class boss_viscidus : public CreatureScript
             {
                 summons.DespawnAll();
                 ScriptedAI::EnterEvadeMode();
+                if (instance && instance->GetBossState(DATA_ENCOUNTER_VISCIDUS) == IN_PROGRESS)
+                    instance->SetBossState(DATA_ENCOUNTER_VISCIDUS, FAIL);
             }
 
             void JustDied(Unit* /*killer*/)
             {
+                _JustDied();
                 DoCast(me, SPELL_VISCIDUS_SUICIDE);
                 summons.DespawnAll();
             }
