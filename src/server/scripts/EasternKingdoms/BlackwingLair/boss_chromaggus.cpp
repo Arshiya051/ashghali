@@ -80,7 +80,7 @@ public:
         // to an unrelated object in this database. Resolve the side door by
         // entry so the lever works with auto-generated spawn GUIDs.
         if (GameObject* door = go->FindNearestGameObject(179116, 70.0f))
-            if (door->GetGoState() != GO_STATE_ACTIVE)
+            if (door->GetGoState() == GO_STATE_READY)
                 door->UseDoorOrButton(0, false, player);
 
         if (Creature* chromaggus = go->FindNearestCreature(14020, 70.0f, true))
