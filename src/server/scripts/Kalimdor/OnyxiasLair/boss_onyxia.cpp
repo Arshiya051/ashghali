@@ -351,7 +351,12 @@ public:
         {
             uint8 MaxCount = sizeof(MoveData)/sizeof(OnyxMove);
 
-            uint8 iTemp = urand(0, MaxCount-1);
+            if (MaxCount < 2)
+                return;
+
+            // Pick from N-1 candidates, then skip the current point.
+            // Picking from 0..N-1 can produce the out-of-range value N.
+            uint8 iTemp = urand(0, MaxCount-2);
 
             if (iTemp >= MovePoint)
                 ++iTemp;
