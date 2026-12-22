@@ -19,7 +19,7 @@ Database audit
 - The eight bosses have 340 total loot rows and 309 distinct positive item IDs. All positive item IDs were checked against item_template; apparent missing IDs 2, 3, 4 and 5 are placeholder/currency-style rows. Negative reference-loot groups used by boss loot rows were found in reference_loot_template.
 - Only four gameobject spawns exist on map 469 in the supplied snapshot: 180667 (Draconic for Dummies), 177387 (Alchemy Lab), 179118 (Throne), and 177808 (Orb of Domination). Thus the orb is the only one of these four that belongs to the BWL event.
 - Gameobject templates exist for the canonical BWL event objects, including Black Dragon Egg 177807 and the major portcullis entries 176965, 179115, 179116, 179117, 179364, 179365, and 176966. However, the supplied gameobject spawn snapshot has zero 177807 eggs and zero spawns for those portcullis entries. The canonical Razorgore event requires 30 eggs. No egg or door coordinates were fabricated.
-- The existing spell_script_target row for spell 19873 targets gameobject entry 177807 with effect index 0. The Destroy Egg SpellScript is registered for that spell.
+- The existing spell_script_target rows target Razorgore 12435 from Possess 19832 (effect index 1) and Black Dragon Egg 177807 from Destroy Egg 19873 (effect index 0). Both spells are now registered to their SpellScript/AuraScript handlers.
 
 Code changes made
 - Implemented and registered instance_blackwing_lair for map 469 with eight encounter slots and B W save/load persistence. Invalid and IN_PROGRESS states are normalized on load.
@@ -29,7 +29,9 @@ Code changes made
   179115 -> Firemaw/Ebonroc/Flamegor; 179117 -> Chromaggus.
   These links will become active when authoritative door spawn rows are restored to map 469.
 - Razorgore:
-  - Added Orb of Domination interaction (GO 177808), blocked while Grethok 12557 is alive and after Razorgore is DONE.
+  - Added Orb of Domination interaction (GO 177808), blocked while Grethok 12557 is alive, while Razorgore is already possessed, during player Mind Exhaustion 23958, and after Razorgore is DONE.
+  - The core does not implement the GOOBER Dragon Orb 19869 chain in SpellEffects, so the script casts the DBC-targeted Possess spell 19832 directly (its local spell_script_target row targets Razorgore 12435).
+  - Added an AuraScript for Possess 19832 that applies Mind Exhaustion 23958 to the controlling player when possession ends.
   - Added Destroy Egg spell hook for 19873 and unique GUID-based egg destruction tracking.
   - Added staged activation of existing nearby defender entries and transition to phase two after all registered eggs are destroyed.
   - Clears destroyed-egg tracking on Razorgore FAIL/NOT_STARTED.
@@ -48,7 +50,7 @@ Code changes made
 Remaining blockers / validation
 - Restore exactly 30 authoritative Black Dragon Egg (177807) spawns on map 469. The source database snapshot contains no coordinates for them; use a trusted 4.3.4/compatible BWL world database or a verified map extraction. Do not invent coordinates.
 - Restore the missing BWL portcullis/door spawn rows using authoritative spawn data. Templates and instance door links are present, but there are no corresponding map 469 spawn rows in the supplied snapshot.
-- Verify the Orb of Domination possession/ability bar and spell 19873 actually consume/disable each egg in the running 4.3.4 core. The local SQL target row is effect index 0; live SpellScript target behavior still needs confirmation.
+- Verify the Orb of Domination possession/ability bar, the 90-second Possess duration, Mind Exhaustion 23958 after release, and whether spell 19873 actually consumes/disables each egg in the running 4.3.4 core. The local SQL target rows are effect index 1 for 19832 and effect index 0 for 19873; live SpellScript/AuraScript target behavior still needs confirmation.
 - Validate Razorgore defender wave timing, wipe cleanup, and phase-two transition with all 30 eggs.
 - Validate Nefarian phase-three resurrection, class calls, Tail Lash, Victor recovery after wipe, and encounter completion.
 - Review remaining trash SmartAI behavior and verify all boss mechanics/loot in game. Static audit confirms 222 spawns/34 entries and matching templates, but does not prove every SmartAI spell/action behaves correctly.
