@@ -25,6 +25,7 @@ EndScriptData */
 
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "blackwing_lair.h"
 
 enum Say
 {
@@ -112,15 +113,27 @@ public:
 
         void JustDied(Unit* /*killer*/)
         {
-            Talk(SAY_DEATH);
+            
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_NEFARIAN, DONE);
+Talk(SAY_DEATH);
         }
 
         void EnterCombat(Unit* who)
         {
-            Talk(SAY_RANDOM);
+            
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_NEFARIAN, IN_PROGRESS);
+Talk(SAY_RANDOM);
 
             DoCast(who, SPELL_SHADOWFLAME_INITIAL);
             DoZoneInCombat();
+        }
+
+        void JustReachedHome()
+        {
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_NEFARIAN, FAIL);
         }
 
         void UpdateAI(const uint32 diff)
