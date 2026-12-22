@@ -290,10 +290,13 @@ public:
                         break;
                     case 11:
                         if (PointData)
+                        {
+                            IsMoving = true;
                             me->GetMotionMaster()->MovePoint(PointData->LocId, PointData->fX, PointData->fY, PointData->fZ);
-                            me->GetMotionMaster()->Clear(false);
-                            me->GetMotionMaster()->MoveIdle();
-                            break;
+                        }
+                        else
+                            IsMoving = false;
+                        break;
 
                     default:
                         IsMoving = false;
@@ -451,7 +454,8 @@ public:
                             me->InterruptNonMeleeSpells(false);
 
                         Talk(EMOTE_BREATH);
-                        DoCast(me, PointData->SpellId);
+                        if (PointData)
+                            DoCast(me, PointData->SpellId);
                         DeepBreathTimer = 70000;
                     }
                 }
