@@ -1,0 +1,96 @@
+VANILLA RAID AUDIT — STAGE 1
+=============================
+Raid: Molten Core
+Map ID: 409
+Working branch: audit/vanilla-molten-core
+Base branch: main
+
+SCOPE REVIEWED
+--------------
+C++ boss scripts:
+- boss_lucifron.cpp
+- boss_magmadar.cpp
+- boss_gehennas.cpp
+- boss_garr.cpp
+- boss_shazzrah.cpp
+- boss_baron_geddon.cpp
+- boss_sulfuron_harbinger.cpp
+- boss_golemagg.cpp
+- boss_majordomo_executus.cpp
+- boss_ragnaros.cpp
+- instance_molten_core.cpp
+- molten_core.h
+
+Database files reviewed:
+- obj_creature_template.sql
+- obj_creature.sql
+- obj_creature_loot_template.sql
+- obj_reference_loot_template.sql
+- obj_item_template.sql
+- obj_gameobject.sql
+- obj_gameobject_template.sql
+- obj_instance_template.sql
+- obj_instance_encounters.sql
+- obj_areatrigger_teleport.sql
+- obj_game_tele.sql
+- obj_access_requirement.sql
+- obj_gossip_menu.sql
+- obj_gossip_menu_option.sql
+- obj_smart_scripts.sql
+- obj_spell_names.sql
+- ScriptLoader.cpp
+
+DATABASE / REGISTRATION FINDINGS
+--------------------------------
+- Instance map 409 is registered to instance_molten_core.
+- All 10 Molten Core bosses have creature_template records, matching ScriptName values, and are registered by ScriptLoader.cpp.
+- All 10 boss entries have one creature spawn on map 409.
+- Garr has 7 Firesworn spawns (entry 12099), using mob_firesworn.
+- Gehennas has 2 Flamewaker guards (entry 11661), with SmartAI spell events.
+- Sulfuron has 4 Flamewaker Priests (entry 11662), using mob_flamewaker_priest.
+- The Molten Core cache (gameobject 179703) has a map 409 spawn.
+- The 10 bosses have creature_loot_template rows:
+  Lucifron 35; Magmadar 37; Gehennas 33; Garr 42; Shazzrah 33;
+  Baron Geddon 36; Sulfuron 21; Golemagg 42; Majordomo 12; Ragnaros 81.
+- All item IDs and negative reference-loot IDs used by these boss loot rows were found in item_template / reference_loot_template.
+- The 51 distinct spell IDs declared in the reviewed C++ scripts were found in spell_names.sql. This confirms spell-name records exist; in-game spell behavior still requires runtime testing.
+- Lothos Riftwaker (entry 14387) has a world spawn, gossip menu 5750, gossip option, and ScriptName npc_lothos_riftwaker in SQL. Before this stage, no matching implementation/registration was found in the script source/loader.
+- Entry 14387 is outside the raid on map 0. The entry triggers 2886, 3528, and 3529 lead to map 409; trigger 2890 returns to map 230.
+- access_requirement contains map 409 with minimum level 50.
+
+CODE FIXES ON THIS BRANCH
+-------------------------
+1. Added npc_lothos_riftwaker to BlackrockDepths script registration. It presents a gossip option and teleports the player to the Molten Core entrance on map 409 using the coordinates already present in areatrigger_teleport.
+2. Hardened Majordomo gossip selection: only the expected sender/action is accepted, Majordomo must be DONE, and Ragnaros must not already be DONE.
+3. Baron Geddon: Armageddon was being re-cast on every AI update below 2% health, interrupting its own cast. Added a one-shot state reset on boss Reset.
+4. Garr: Firesworn eruption was cast and the add despawned immediately. Changed the explosion to a triggered cast before despawn.
+5. Ragnaros: corrected the Magma Blast range check so the ranged spell is used when the victim is outside melee range.
+6. Ragnaros: corrected the Sons of Flame early-emerge threshold from more than 8 deaths to 8 or more, matching the eight summoned Sons.
+
+INSTANCE SAVE / RESET REVIEW
+----------------------------
+- instance_molten_core uses SetBossNumber(MAX_ENCOUNTER) for all 10 encounters.
+- Save data includes all boss states under the "M C" header.
+- Load converts IN_PROGRESS and invalid states to NOT_STARTED.
+- The eight prerequisite boss states are counted during load; Majordomo is scheduled for restoration if those eight are DONE and Ragnaros is not DONE.
+- Majordomo completion schedules the Cache of the Firelord respawn.
+- This is a source-level review only. Actual restart, wipe, raid reset, corpse/respawn, and lockout behavior must be confirmed on a running server.
+
+REMAINING RUNTIME / MECHANIC TESTS
+----------------------------------
+- Test Lothos gossip and actual entry into a fresh and existing raid instance.
+- Test each boss aggro, spell target selection, cast completion, evade/reset, death credit, and loot window.
+- Test Garr's seven Firesworn explosions and add availability after a wipe/reset.
+- Test Majordomo's eight-add encounter, post-defeat gossip, Ragnaros summon, and restart recovery between each transition.
+- Test Ragnaros submerge, all eight Sons dying, timed emergence, and ranged Magma Blast.
+- Magmadar's source still documents the ground conflagration mechanic as NYI. Its expected spell/effect and target behavior must be confirmed against the supplied 4.3.4 DBC/client data before implementing it.
+- Gehennas' old source comment says adds are NYI, but its two guards are present and use SmartAI. Confirm their actual in-game behavior.
+- Do not treat spell-name presence as proof that every effect, target, or aura works correctly in this 4.3.4 core.
+
+SQL CHANGES
+-----------
+No world1 SQL data was changed in this stage. Existing boss, spawn, loot, teleport, and instance records were checked and the identified Lothos issue was fixed in C++ to match the existing ScriptName/menu data.
+
+BUILD COMPATIBILITY
+-------------------
+Changes use the existing ScriptedGossip / BossAI APIs and C++ style already present in this source. The branch has not been compiled with Visual Studio 2013 in this environment; a local VS2013 build and in-game validation are still required before merge.
