@@ -50,7 +50,9 @@ public:
 
     struct boss_fankrissAI : public ScriptedAI
     {
-        boss_fankrissAI(Creature* creature) : ScriptedAI(creature) {}
+        boss_fankrissAI(Creature* creature) : ScriptedAI(creature), instance(creature->GetInstanceScript()) {}
+
+        InstanceScript* instance;
 
         uint32 MortalWound_Timer;
         uint32 SpawnHatchlings_Timer;
@@ -95,6 +97,20 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
+            if (instance)
+                instance->SetBossState(DATA_ENCOUNTER_FANKRISS, IN_PROGRESS);
+        }
+
+        void JustDied(Unit* /*killer*/)
+        {
+            if (instance)
+                instance->SetBossState(DATA_ENCOUNTER_FANKRISS, DONE);
+        }
+
+        void JustReachedHome()
+        {
+            if (instance && instance->GetBossState(DATA_ENCOUNTER_FANKRISS) == IN_PROGRESS)
+                instance->SetBossState(DATA_ENCOUNTER_FANKRISS, FAIL);
         }
 
         void UpdateAI(const uint32 diff)
