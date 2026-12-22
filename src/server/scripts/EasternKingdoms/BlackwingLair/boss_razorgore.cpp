@@ -27,6 +27,7 @@ EndScriptData */
 #include "ScriptedCreature.h"
 #include "GameObject.h"
 #include "InstanceScript.h"
+#include "SpellScript.h"
 #include "blackwing_lair.h"
 #include "Player.h"
 
@@ -66,6 +67,7 @@ public:
         uint32 WarStomp_Timer;
         uint32 FireballVolley_Timer;
         uint32 Conflagration_Timer;
+        bool SecondPhase;
 
         void Reset()
         {
@@ -73,6 +75,7 @@ public:
             WarStomp_Timer = 35000;
             FireballVolley_Timer = 7000;
             Conflagration_Timer = 12000;
+            SecondPhase = false;
         }
 
         void EnterCombat(Unit* /*who*/)
@@ -97,8 +100,22 @@ Talk(SAY_DEATH);
                 instance->SetBossState(DATA_RAZORGORE, FAIL);
         }
 
+        void DoAction(int32 action)
+        {
+            if (action == ACTION_PHASE_TWO && !SecondPhase)
+            {
+                SecondPhase = true;
+                me->RemoveAurasDueToSpell(42013);
+                me->SetReactState(REACT_AGGRESSIVE);
+                DoZoneInCombat();
+            }
+        }
+
         void UpdateAI(const uint32 diff)
         {
+            if (!SecondPhase)
+                return;
+
             if (!UpdateVictim())
                 return;
 
@@ -146,6 +163,47 @@ Talk(SAY_DEATH);
 };
 
 
+
+class spell_razorgore_destroy_egg : public SpellScriptLoader
+{
+public:
+    spell_razorgore_destroy_egg() : SpellScriptLoader("spell_razorgore_destroy_egg") { }
+
+    class spell_razorgore_destroy_egg_SpellScript : public SpellScript
+    {
+        PrepareSpellScript(spell_razorgore_destroy_egg_SpellScript);
+
+        void HandleEgg(SpellEffIndex /*effIndex*/)
+        {
+            GameObject* egg = GetHitGObj();
+            if (!egg || egg->GetEntry() != 177807)
+                return;
+
+            InstanceScript* instance = GetCaster()->GetInstanceScript();
+            if (!instance)
+                return;
+
+            instance->SetData64(DATA_EGG_DESTROYED, egg->GetGUID());
+
+            uint32 total = instance->GetData(DATA_EGGS_TOTAL);
+            uint32 destroyed = instance->GetData(DATA_EGGS_DESTROYED);
+            if (total && destroyed >= total)
+                GetCaster()->GetAI()->DoAction(ACTION_PHASE_TWO);
+        }
+
+        void Register()
+        {
+            OnEffectHit += SpellEffectFn(spell_razorgore_destroy_egg_SpellScript::HandleEgg, EFFECT_0, SPELL_EFFECT_ACTIVATE_OBJECT);
+        }
+    };
+
+    SpellScript* GetSpellScript() const
+    {
+        return new spell_razorgore_destroy_egg_SpellScript();
+    }
+};
+
+
 class go_orb_of_domination : public GameObjectScript
 {
 public:
@@ -180,4 +238,5 @@ void AddSC_boss_razorgore()
 {
     new boss_razorgore();
     new go_orb_of_domination();
+    new spell_razorgore_destroy_egg();
 }
