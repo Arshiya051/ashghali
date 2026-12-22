@@ -49,6 +49,6 @@ Remaining validation
 - Import sql/fixes/2026-12-22_aq20_rajaxx_army_event.sql and verify entry 15471 has AIName='' and ScriptName='npc_general_andorov'.
 - Verify gossip start, all seven wave compositions, captain SmartAI spells, transition to Rajaxx, Rajaxx loot and encounter DONE state.
 - Test wipe/restart at each wave and verify all surviving summons are cleaned up and Andorov can restart the event.
-- Verify Andorov survival/death behavior. If Andorov dies during the event, his current AI marks the encounter FAIL; because the NPC is summoned by Kurinnaxx's death script, a live retry after Andorov's death may require an explicit respawn/recovery path.
+- Andorov death and restart recovery are now handled by the AQ20 instance script: after Kurinnaxx is DONE and Rajaxx is not DONE, the instance checks for a living Andorov and summons a replacement at the same verified source coordinate if he is missing/dead. The check runs on player entry and every five seconds, allowing a retry after Andorov dies and restoring him after a server restart. Verify this lifecycle in-game.
 - Confirm the exact original wave spawn locations and escort path from authoritative map data if retail spatial fidelity is required.
 - No VS2013 compilation or live-server test has been performed. AQ20 is functionally implemented in source but not yet runtime-verified.
