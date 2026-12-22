@@ -74,8 +74,7 @@ Code changes
    - Bug Trio members engage the raid zone when the encounter starts.
 
 Remaining issues / runtime verification
-- No VS2013 compile or live server test has been performed. All changes remain
-  unverified at runtime and this branch is not merge-ready.
+- No VS2013 compile or live server test has been performed. The cumulative source review is complete enough for a controlled first integration build, but production merge/runtime certification must wait for the build, SQL import, and in-game validation.
 - The supplied item_template snapshot lacks loot item IDs 190045 and 90045.
   Verify whether these are intended custom item entries; otherwise repair the
   affected loot rows with an approved replacement.
