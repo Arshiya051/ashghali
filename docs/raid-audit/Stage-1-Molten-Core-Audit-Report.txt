@@ -89,6 +89,7 @@ REMAINING RUNTIME / MECHANIC TESTS
 - Magmadar's source still documents the ground conflagration mechanic as NYI. Its expected spell/effect and target behavior must be confirmed against the supplied 4.3.4 DBC/client data before implementing it.
 - Gehennas' old source comment says adds are NYI, but its two guards are present and use SmartAI. Confirm their actual in-game behavior.
 - Do not treat spell-name presence as proof that every effect, target, or aura works correctly in this 4.3.4 core.
+- The repository's data/dbc/Spell.dbc and SpellEffect.dbc entries are Git LFS pointer files in the fetched repository view, not the binary DBC payloads. Therefore exact DBC implicit-target/effect validation cannot be claimed from this review; the spell IDs were checked against spell_names.sql and target/effect behavior remains a runtime/DBC verification item.
 
 SQL CHANGES
 -----------
