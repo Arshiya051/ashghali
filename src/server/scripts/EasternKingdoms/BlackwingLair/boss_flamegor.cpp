@@ -25,6 +25,7 @@ EndScriptData */
 
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "blackwing_lair.h"
 
 enum Emotes
 {
@@ -65,7 +66,23 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
-            DoZoneInCombat();
+            
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_FLAMEGOR, IN_PROGRESS);
+DoZoneInCombat();
+        }
+
+        void JustDied(Unit* /*killer*/)
+        {
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_FLAMEGOR, DONE);
+        }
+
+
+        void JustReachedHome()
+        {
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_FLAMEGOR, FAIL);
         }
 
         void UpdateAI(const uint32 diff)
