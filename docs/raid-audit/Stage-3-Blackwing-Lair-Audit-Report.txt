@@ -44,12 +44,12 @@ Code changes made
 - Ebonroc: corrected Shadow of Ebonroc repeat timer from 25-350 seconds to 25-35 seconds.
 - Chromaggus: EnterCombat now calls DoZoneInCombat; the prior instant-kill workaround was replaced with Chromatic Mutation 23174.
 - Chromaggus lever 179148 now has a C++ GameObjectScript that resolves side door 179116 by entry and moves Chromaggus to the center. Removed the stale DB script that referenced GUID 48738 (an unrelated map-571 object in this database) and unsupported command 25; added SQL to bind the lever template to go_chromaggus_lever.
-- Nefarian: Tail Lash 23364 is cast from self so DBC area targeting can resolve behind-caster targets. Class-call selection now chooses a class actually represented in Nefarian's hostile player threat list.
+- Nefarian: Tail Lash 23364 is cast from self so DBC area targeting can resolve behind-caster targets. Class-call selection now chooses a class actually represented in Nefarian's hostile player threat list. Replaced the old mid-air spawn/instant combat with the verified nine-point map-469 flight path from the sky spawn to the platform landing point; Nefarian becomes attackable and starts combat only after landing, with a 45-second safe fallback.
 - Victor Nefarius:
   - Both drakonid spawn positions now retain corpses for up to 10 minutes, allowing phase-three Bone Construct resurrection.
   - Only successfully summoned drakonids increment the 42-add event counter.
   - Nefarian's GUID is recorded immediately after a successful summon, even if no hostile target is available at that instant.
-  - Nefarian despawn/death monitoring now runs before Victor's victim check, so a wipe that removes Victor's threat target cannot strand the event.
+  - Nefarian despawn/death monitoring now runs before Victor's victim check, so a wipe that removes Victor's threat target cannot strand the event; a despawned Nefarian also sets the encounter to FAIL before Victor resets.
   - Phase three reanimates the retained dead drakonids as Bone Constructs; Nefarian death cleans up the tracked summons.
 
 Remaining blockers / validation
@@ -58,7 +58,7 @@ Remaining blockers / validation
 - Validate Razorgore defender wave timing/caps, premature-death explosion, wipe cleanup, Possess duration/cooldown, and phase-two transition with all 30 eggs.
 - Validate Vaelastrasz Burning Adrenaline 23620 in the running core: the self-cast target, periodic maximum-health reduction, ally explosion 23478, and rear-cone Tail Swipe 15847 positioning.
 - Validate Chromaggus lever/side-door movement and the lever's reset behavior after a wipe.
-- Validate Nefarian phase-three resurrection, class calls, Tail Lash, Victor recovery after wipe, and encounter completion.
+- Validate Nefarian's nine-point fly-in/landing, phase-three resurrection, class calls, Tail Lash, Victor recovery after wipe, and encounter completion.
 - Victor's database has the SAY_VAEL_INTRO text group, but the current event script does not trigger that nonessential intro line; this is a dialogue-only polish item, not a progression blocker.
 - Review remaining trash SmartAI behavior and verify all boss mechanics/loot in game. Static audit confirms 222 spawns/34 entries and matching templates, but does not prove every SmartAI spell/action behaves correctly.
 - No VS2013 compilation or live-server test has been performed. The source branch now contains the egg/door restoration migration, but the migration must be imported and runtime behavior must be verified before merge.
