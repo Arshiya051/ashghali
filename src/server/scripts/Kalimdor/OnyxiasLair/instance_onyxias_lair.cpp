@@ -176,8 +176,7 @@ public:
                     break;
             }
 
-            if (Type < MAX_ENCOUNTER && Data == DONE)
-                SaveToDB();
+            // InstanceScript::SetBossState handles encounter persistence.
         }
 
         void SetData64(uint32 Type, uint64 Data)
@@ -243,7 +242,7 @@ public:
             {
                 uint32 state;
                 loadStream >> state;
-                if (state == IN_PROGRESS || state > SPECIAL)
+                if (state == IN_PROGRESS || state > TO_BE_DECIDED)
                     state = NOT_STARTED;
 
                 SetBossState(DATA_ONYXIA, EncounterState(state));
