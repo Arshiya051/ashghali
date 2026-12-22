@@ -1,0 +1,51 @@
+Stage 2 - Onyxia's Lair Audit
+Date: 2026-12-22
+Repository: Arshiya051/ashghali
+Branch: audit/vanilla-onyxia-lair
+Base: audit/vanilla-molten-core
+
+Scope
+- Reviewed Onyxia boss AI, Onyxia instance script and header.
+- Reviewed the Kalimdor script CMake inclusion.
+- Reviewed the supplied world1 SQL snapshots for creature templates, creature spawns, loot, gameobjects, instance template/encounter metadata, access requirements, area triggers, gossip and spell names.
+- This is a source/SQL audit only. No VS2013 build or live-server test has been performed.
+
+Database findings
+- Map 249 is registered in instance_template with ScriptName instance_onyxias_lair.
+- AreaTrigger 2848 routes into map 249.
+- Access requirements are configured for level 80 for both instance modes.
+- One static Onyxia spawn exists: GUID 155021, entry 10184, map 249.
+- Eleven static Onyxian Lair Guard spawns (entry 36561) exist on map 249.
+- 119 Onyxia Egg gameobject spawns (entry 176511) exist on map 249.
+- Creature template entry 10184 uses ScriptName boss_onyxia and lootid 10184.
+- Onyxia has 43 loot rows and 42 distinct item IDs; every referenced positive item ID was found in item_template.
+- Creature templates exist for Onyxian Whelp (11262) and Onyxian Lair Guard (36561).
+- Existing Onyxia template/loot are level-80 era values (boss template level 83, whelp/guard level 80, high-level loot). They were intentionally not converted to level-60 values because that would alter the server's existing progression and itemization.
+- No SQL migration was required by the verified findings in this pass.
+
+Source issues found and addressed
+1. Flight waypoint selection could generate MovePoint index 8. The old algorithm selected from 0..N-1 and then incremented values at/above the current point; when the current point was 7, it could produce 8, for which GetMoveData returned NULL. Selection now samples 0..N-2 before skipping the current point.
+2. MovementInform case 11 issued MovePoint and immediately cleared the motion generator and idled, cancelling the intended movement. The clear/idle calls were removed; movement is now tracked through IsMoving and allowed to complete.
+3. Deep Breath movement did not mark IsMoving when the spell-hit transition began. It now marks movement active so the phase-two scheduler does not overlap another movement.
+4. Reset after a wipe in phase two/three could leave Onyxia with flight/gravity/hover state enabled. Reset now restores ground movement flags and normal flight speed.
+5. The instance floor eruption queue dereferenced map::find results without checking them. It now checks every queued GUID before accessing its tree level and skips stale entries safely.
+6. The instance script previously kept its encounter state only in a local Encounter array while calling SaveToDB without implementing GetSaveData/Load. It now uses SetBossNumber/SetBossState/GetBossState and serializes one encounter using the "O N" header. Invalid/in-progress saved states are normalized to NOT_STARTED on load.
+7. The old explicit SaveToDB call was removed because encounter persistence is now handled through InstanceScript::SetBossState.
+
+Registration/build integration
+- Kalimdor/CMakeLists.txt includes Kalimdor/OnyxiasLair/*.cpp and *.h through file(GLOB_RECURSE), so both Onyxia source files are included by the existing build configuration. No separate hand-maintained script loader entry is required by this repository layout.
+
+Remaining review/test points
+- Confirm Onyxia's Deep Breath spell effects and all directional spell variants against the actual 4.3.4 DBC payload and in-game behavior. The SQL spell_names table confirms names only, not effect/target correctness.
+- The script's own header comment still records the historical lack of a ground visual for Deep Breath and the absence of phase-three egg/whelp behavior. These should be verified against the intended encounter version before changing mechanics.
+- Verify egg hatching and the relationship between entry 176511, spell 17647, and dynamic entry 176510 in a live instance.
+- Verify boss evade/reset from ground, flight, and phase-three states; phase transitions at 60% and 40%; directional Deep Breath targeting; floor eruption propagation; whelp/guard summon counts; achievement criteria; loot; and instance restart recovery.
+- Confirm whether the intended server behavior is the existing level-80 Onyxia encounter or a level-60 classic ruleset. No level/loot conversion was made.
+- The source has not yet been compiled with Visual Studio 2013. Do not treat this audit as runtime certification.
+
+Change summary
+- Modified:
+  - src/server/scripts/Kalimdor/OnyxiasLair/boss_onyxia.cpp
+  - src/server/scripts/Kalimdor/OnyxiasLair/instance_onyxias_lair.cpp
+- Added:
+  - docs/raid-audit/Stage-2-Onyxias-Lair-Audit-Report.txt
