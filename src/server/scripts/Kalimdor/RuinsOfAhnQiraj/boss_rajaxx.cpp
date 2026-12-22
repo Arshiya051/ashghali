@@ -159,10 +159,22 @@ class boss_rajaxx : public CreatureScript
                 _EnterCombat();
             }
 
+            void DamageTaken(Unit* /*attacker*/, uint32& /*damage*/)
+            {
+                if (!enraged && HealthBelowPct(30))
+                {
+                    DoCast(me, SPELL_FRENZY);
+                    enraged = true;
+                }
+            }
+
             void UpdateAI(const uint32 diff)
             {
                 if (!UpdateVictim())
                     return;
+
+                if (me->GetDistance(me->GetVictim()) > 60.0f && me->GetDistance(me->GetVictim()) < 120.0f)
+                    DoCastVictim(20477);
 
                 events.Update(diff);
 
