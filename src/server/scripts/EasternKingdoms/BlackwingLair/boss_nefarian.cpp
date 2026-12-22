@@ -139,10 +139,14 @@ public:
                 NefarianLandingPath[1][1], NefarianLandingPath[1][2], false);
         }
 
-        void FinishLanding()
+        void FinishLanding(bool forcePosition = false)
         {
             if (!Landing)
                 return;
+
+            me->GetMotionMaster()->Clear();
+            if (forcePosition)
+                me->NearTeleportTo(-7502.00f, -1256.50f, 476.758f, 2.17473f);
 
             Landing = false;
             LandingTimer = 0;
@@ -213,7 +217,7 @@ Talk(SAY_RANDOM);
             if (Landing)
             {
                 if (LandingTimer <= diff)
-                    FinishLanding();
+                    FinishLanding(true);
                 else
                     LandingTimer -= diff;
 
