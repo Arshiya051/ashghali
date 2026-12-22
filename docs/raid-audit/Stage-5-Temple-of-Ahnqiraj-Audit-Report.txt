@@ -60,6 +60,15 @@ Code changes
      the Charge timer a second time; it now decrements Enrage_Timer correctly.
    - Added Fankriss's randomized aggro voice line using the five existing
      sound IDs already declared in the script.
+6. Final safety pass:
+   - Vem's Enrage timer now stops decrementing once Enrage has fired, avoiding
+     unsigned timer underflow after the one-shot mechanic completes.
+   - Twin Emperor linked-death handling now uses an explicit guard to prevent
+     recursive death propagation between the two bosses.
+   - Shared-health damage is clamped by the other emperor's current health;
+     the previous unsigned subtraction could wrap when mirrored damage was
+     greater than remaining health and incorrectly leave the brother alive.
+
 7. Raid engagement:
    - Fankriss, Huhuran, Ouro and Sartura now explicitly engage the raid zone.
    - Bug Trio members engage the raid zone when the encounter starts.
