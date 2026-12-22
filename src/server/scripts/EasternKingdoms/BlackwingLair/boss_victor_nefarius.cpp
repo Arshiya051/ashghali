@@ -395,11 +395,12 @@ public:
 
                     //Spawn Creature and force it to start attacking a random target
                     Spawned = me->SummonCreature(CreatureID, ADD_X1, ADD_Y1, ADD_Z1, 5.000f, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 600000);
-                    target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true);
-                    if (target && Spawned)
+                    if (Spawned)
                     {
-                        Spawned->AI()->AttackStart(target);
+                        ++SpawnedAdds;
                         Spawned->setFaction(103);
+                        if (target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true))
+                            Spawned->AI()->AttackStart(target);
                     }
 
                     //1 in 3 chance it will be a chromatic
@@ -408,14 +409,13 @@ public:
                     else
                         CreatureID = DrakType2;
 
-                    ++SpawnedAdds;
-
                     Spawned = me->SummonCreature(CreatureID, ADD_X2, ADD_Y2, ADD_Z2, 5.000f, TEMPSUMMON_CORPSE_TIMED_DESPAWN, 600000);
-                    target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true);
-                    if (target && Spawned)
+                    if (Spawned)
                     {
-                        Spawned->AI()->AttackStart(target);
+                        ++SpawnedAdds;
                         Spawned->setFaction(103);
+                        if (target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true))
+                            Spawned->AI()->AttackStart(target);
                     }
 
                     //Begin phase 2 by spawning Nefarian and what not
