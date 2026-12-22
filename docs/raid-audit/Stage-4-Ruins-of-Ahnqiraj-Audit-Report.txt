@@ -37,6 +37,8 @@ Implementation added
 - After wave seven, Rajaxx becomes selectable/attackable and engages players. He is kept passive and non-attackable before the army event, preventing players from bypassing the waves.
 - A wipe that makes Andorov evade cleans up living wave summons and sets the encounter to FAIL, allowing the gossip start option to be used again. If the activated Rajaxx evades, his AI now propagates FAIL back to Andorov so the event controller can reset and offer a retry.
 - Rajaxx reset handling preserves a completed encounter instead of allowing BossAI::_Reset to clear DONE on respawn.
+- Restored Rajaxx's 30% Enrage (8269) and the long-range anti-kite summon (20477) with a 20-second event timer, since assigning the C++ ScriptName supersedes the template's SmartAI spell list.
+- Fixed Kurinnaxx's Thrash repeat timer: EVENT_TRASH previously rescheduled EVENT_WIDE_SLASH, causing Thrash to fire only once and adding an unintended Wide Slash event.
 
 Spawn placement limitation
 - The supplied world1 snapshot has no map-509 spawn records or spawn-group definitions for the seven army waves.
