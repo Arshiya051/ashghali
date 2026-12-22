@@ -53,7 +53,9 @@ public:
 
     struct boss_sarturaAI : public ScriptedAI
     {
-        boss_sarturaAI(Creature* creature) : ScriptedAI(creature) {}
+        boss_sarturaAI(Creature* creature) : ScriptedAI(creature), instance(creature->GetInstanceScript()) {}
+
+        InstanceScript* instance;
 
         uint32 WhirlWind_Timer;
         uint32 WhirlWindRandom_Timer;
@@ -85,11 +87,15 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
+            if (instance)
+                instance->SetBossState(DATA_ENCOUNTER_SARTURA, IN_PROGRESS);
             Talk(SAY_AGGRO);
         }
 
          void JustDied(Unit* /*killer*/)
          {
+             if (instance)
+                 instance->SetBossState(DATA_ENCOUNTER_SARTURA, DONE);
              Talk(SAY_DEATH);
          }
 
