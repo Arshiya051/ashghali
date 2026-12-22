@@ -64,7 +64,7 @@ Remaining blockers / validation
 - Review remaining trash SmartAI behavior and verify all boss mechanics/loot in game. Static audit confirms 222 spawns/34 entries and matching templates, but does not prove every SmartAI spell/action behaves correctly.
 - No VS2013 compilation or live-server test has been performed. The source branch now contains the egg/door restoration migration, but the migration must be imported and runtime behavior must be verified before merge.
 
-Do not merge or compile this branch yet. Continue the five-raid audit sequence first.
+The five-stage source audit sequence has now been completed on the cumulative branch. A controlled first VS2013 integration compile may proceed. This is not runtime certification: import the listed migrations and complete the in-game checks before production merge.
 
 
 Final follow-up: Resolved after the initial audit: added sql/fixes/2026-12-22_blackwing_lair_restore_all_gameobjects.sql with 102 static GameObject spawns from the AzerothCore WotLK map-469 database, including all 30 eggs and the orb. All 36 distinct entry IDs were checked against this repository's gameobject_template and no template is missing. The migration contains 102 balanced NOT EXISTS guards. Added the Chromaggus lever migration as well. Remaining: import migrations and live-test the egg/orb/door layout, Razorgore phase transitions, and Nefarian skeleton lifecycle. The coordinates come from the cited WotLK map-469 database and still require in-game geometry validation on this 4.3.4 client/core.
