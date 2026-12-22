@@ -190,7 +190,7 @@ class npc_general_andorov : public CreatureScript
 
         struct npc_general_andorovAI : public ScriptedAI
         {
-            npc_general_andorovAI(Creature* creature) : ScriptedAI(creature)
+            npc_general_andorovAI(Creature* creature) : ScriptedAI(creature), summons(creature)
             {
                 instance = me->GetInstanceScript();
                 _started = false;
