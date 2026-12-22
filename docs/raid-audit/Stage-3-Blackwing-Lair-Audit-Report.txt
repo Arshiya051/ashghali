@@ -1,0 +1,57 @@
+Stage 3 - Blackwing Lair Audit
+Date: 2026-12-22
+Repository: Arshiya051/ashghali
+Branch: audit/vanilla-blackwing-lair
+Base: audit/vanilla-onyxia-lair
+
+Scope reviewed
+- instance_blackwing_lair.cpp
+- boss_razorgore.cpp
+- boss_vaelastrasz.cpp
+- boss_broodlord_lashlayer.cpp
+- boss_firemaw.cpp
+- boss_ebonroc.cpp
+- boss_flamegor.cpp
+- boss_chromaggus.cpp
+- boss_nefarian.cpp
+- EasternKingdoms/CMakeLists.txt
+- world1 SQL snapshots: creature_template, creature, creature_loot_template, item_template, reference_loot_template, instance_template, instance_encounters, areatrigger_teleport, access_requirement, gameobject, gameobject_template, smart_scripts, spell_names, creature_text.
+
+Important findings
+1. The BWL instance script file is only a stub: it contains includes and no InstanceMapScript implementation, no AddSC_instance_blackwing_lair registration function, no encounter state, no save/load, no GUID tracking, and no door/cache handling.
+2. The instance_template row for map 469 names instance_blackwing_lair, but the reviewed source file does not implement that script.
+3. The world1 creature spawn snapshot has static spawns for seven BWL bosses: Razorgore (12435), Vaelastrasz (13020), Broodlord (12017), Firemaw (11983), Ebonroc (14601), Flamegor (11981), Chromaggus (14020). No static Nefarian (11583) spawn was found. The reviewed boss_nefarian.cpp does not summon itself; the spawn path must be traced through the remaining event/DB scripts before changing it.
+4. Razorgore's source explicitly states phase one (Grethok the Controller / orb-control event) is NYI. Its current AI only implements phase two after the boss is already fighting. This is a raid-blocking gap.
+5. Nefarian's source explicitly leaves Tail Lash disabled (NYI) and phase three only sets a boolean and talks; no skeleton raising/summon implementation exists in this file. Class calls are randomly selected rather than based on classes in the hostile list.
+6. Vaelastrasz's source comments that Burning Adrenaline is not correctly supported by the core. The script attempts to select a mana user, but if its limited retries fail it could still apply the spell to a non-mana target. The target guard has been tightened.
+7. Ebonroc's Shadow of Ebonroc repeat timer used urand(25000, 350000), allowing an unintended nearly six-minute gap. Corrected to 25-35 seconds.
+8. Chromaggus had an empty EnterCombat handler. It now calls DoZoneInCombat so the whole raid is pulled into combat when the encounter starts.
+9. Several scripts retain comments that their timers are guesses or that core support is missing. These are not silently changed without confirming the intended 4.3.4 spell effects and encounter behavior.
+
+Database findings
+- Map 469 uses instance script name instance_blackwing_lair.
+- Entrance AreaTrigger 3726 routes into map 469.
+- Access requirement row exists for map 469 (minimum level 60).
+- Eight boss creature_template rows exist and their ScriptName values match the eight boss scripts.
+- Seven of those eight bosses have static map 469 spawns. Nefarian has no static spawn in the supplied obj_creature.sql snapshot.
+- Four BWL gameobject spawns were found on map 469, including the orb/egg/event objects. Full event linkage still requires tracing the controller/orb scripts and object data.
+- The eight bosses have loot rows in creature_loot_template. Positive item IDs were checked against item_template; apparent missing IDs 2, 3, 4 and 5 are placeholder/currency-style rows rather than normal equipment IDs. Negative reference-loot groups used by the boss loot rows were found in reference_loot_template.
+- No BWL-specific rows were found in instance_encounters. This may affect encounter journal/lockout metadata depending on this core's expectations; it is not by itself proof that loot or boss combat fails.
+
+Changes made in this stage
+- boss_ebonroc.cpp: corrected Shadow of Ebonroc timer range from 25-350 seconds to 25-35 seconds.
+- boss_vaelastrasz.cpp: only applies the ranged Burning Adrenaline cast if the selected fallback target is actually a mana user.
+- boss_chromaggus.cpp: EnterCombat now calls DoZoneInCombat.
+- Added this audit report.
+
+Not yet resolved / must remain open
+- Implement and register a real Blackwing Lair InstanceScript with eight encounter states, save/load, door/gameobject handling, and boss-state integration. The current stub is not acceptable as a finished raid implementation.
+- Trace Nefarian's intended spawn trigger and restore a reliable spawn path without creating duplicates.
+- Implement and verify Razorgore phase one (Grethok, orb possession/control, egg destruction, add waves, transitions, reset).
+- Implement and verify Nefarian phase three skeleton summons and Tail Lash behavior.
+- Verify class-call effects, Chromaggus brood afflictions/breath alternation, Vael Burning Adrenaline behavior, and all boss evade/reset/loot.
+- Check every BWL trash creature and event gameobject, not only boss rows.
+- Confirm all eight encounter states and restart recovery after an actual server restart.
+- No VS2013 compilation or live-server test has been performed.
+
+Do not merge or compile this branch yet. This is an in-progress audit, not a finished BWL implementation.
