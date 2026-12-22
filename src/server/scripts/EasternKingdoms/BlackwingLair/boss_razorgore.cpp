@@ -133,7 +133,7 @@ Talk(SAY_DEATH);
             {
                 PhaseOneActive = false;
                 SecondPhase = true;
-                me->RemoveAurasDueToSpell(42013);
+                me->RemoveAurasDueToSpell(19832);
                 me->SetReactState(REACT_AGGRESSIVE);
                 DoZoneInCombat();
 
@@ -278,9 +278,11 @@ public:
                 razorgore->GetInstanceScript()->GetBossState(DATA_RAZORGORE) == DONE)
                 return true;
 
+            // The GOOBER's configured spell is Dragon Orb (19869).
+            // It is the canonical entry point for Possess (19832), including
+            // the 90-second control duration and Mind Exhaustion handling.
             razorgore->AI()->DoAction(ACTION_PHASE_ONE);
-            razorgore->Attack(player, true);
-            player->CastSpell(razorgore, 42013, false);
+            player->CastSpell(player, 19869, false);
         }
 
         return true;
