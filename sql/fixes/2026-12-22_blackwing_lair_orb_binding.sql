@@ -1,7 +1,9 @@
 -- Blackwing Lair: bind the Orb of Domination to its interaction script.
 -- The spell target row for Destroy Egg (19873 -> GO 177807) already exists.
 INSERT IGNORE INTO spell_script_names (spell_id, ScriptName)
-VALUES (19873, 'spell_razorgore_destroy_egg');
+VALUES
+    (19832, 'spell_razorgore_possess'),
+    (19873, 'spell_razorgore_destroy_egg');
 
 UPDATE gameobject_template
 SET ScriptName = 'go_orb_of_domination'
@@ -14,7 +16,9 @@ WHERE entry IN (177807, 177808);
 
 SELECT spell_id, ScriptName
 FROM spell_script_names
-WHERE spell_id = 19873 AND ScriptName = 'spell_razorgore_destroy_egg';
+WHERE spell_id IN (19832, 19873)
+  AND ScriptName IN ('spell_razorgore_possess', 'spell_razorgore_destroy_egg')
+ORDER BY spell_id;
 
 -- Verification: the supplied snapshot currently has no Black Dragon Egg
 -- spawns on map 469; the canonical encounter requires 30 eggs.
