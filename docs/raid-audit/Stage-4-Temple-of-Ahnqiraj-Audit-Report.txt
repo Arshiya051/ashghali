@@ -1,0 +1,85 @@
+Stage 4 — Temple of Ahn'Qiraj (AQ40) Audit
+Date: 2026-12-22
+Repository: Arshiya051/ashghali
+Branch: audit/vanilla-temple-ahnqiraj
+Base: audit/vanilla-ruins-ahnqiraj
+
+Scope reviewed
+- instance_temple_of_ahnqiraj.cpp and temple_of_ahnqiraj.h
+- boss_bug_trio.cpp, boss_cthun.cpp, boss_fankriss.cpp, boss_huhuran.cpp,
+  boss_ouro.cpp, boss_sartura.cpp, boss_skeram.cpp, boss_twinemperors.cpp,
+  boss_viscidus.cpp, mob_anubisath_sentinel.cpp
+- Kalimdor CMake inclusion and ScriptLoader registration
+- world1 creature templates/spawns/loot, reference loot, gameobject templates/spawns,
+  instance template, instance encounters, area triggers, access requirements,
+  smart scripts, creature text, spell name table and spell_dbc snapshots
+
+Database audit
+- Map 531 instance_template row exists and references instance_temple_of_ahnqiraj.
+- Entrance AreaTrigger 4010 routes to map 531.
+- Access requirement exists with minimum level 50.
+- 531 creature spawn rows across 47 entries were found; every spawned entry has a creature_template.
+- All 12 AQ40 boss creature entries have templates and static spawns, including the Eye of C'Thun; C'Thun body entry 15727 is present as a spawn.
+- 18 gameobject spawns were found, all belonging to the two Obsidian Chunk templates 181068/181069; all templates resolve. Encounter portals/tentacles/temporary objects are created by scripts.
+- 252 boss loot rows were found across the audited boss entries. Two positive item IDs (190045 and 90045) do not exist in the supplied item_template snapshot. They are left unchanged because they may be intended custom rewards and deleting them would silently alter loot design. They must be resolved before claiming the loot database is clean.
+- No coordinates or unverified static gameobject spawns were fabricated.
+
+Code changes
+1. AQ40 instance persistence:
+   - SetBossNumber(MAX_ENCOUNTER) added for nine encounters.
+   - Added "A Q" save/load data using GetBossSaveData.
+   - Invalid and IN_PROGRESS states are recovered as NOT_STARTED after restart.
+   - Existing GUID tracking and custom phase data remain intact.
+2. Encounter-state integration:
+   - Added encounter slots for Skeram, Bug Trio, Sartura, Fankriss, Huhuran,
+     Twin Emperors, Viscidus, Ouro and C'Thun.
+   - Connected Skeram and Viscidus BossAI indices to the new encounter slots.
+   - Added explicit IN_PROGRESS/DONE/FAIL state handling for Bug Trio, Sartura,
+     Fankriss, Huhuran, Ouro, Twin Emperors and C'Thun.
+   - Bug Trio completion now requires all three deaths; wipe handling clears
+     the death count and Vem/Kri/Yauj flags.
+3. Ouro:
+   - Fixed unsigned timer underflow while submerged. Ability timers now pause
+     instead of decrementing while the boss is hidden.
+   - Prevented melee attacks while submerged.
+   - Reset restores faction and selectable state.
+   - Removed cast/removal of Dirt Mound Passive 26092 because this spell is
+     absent from both spell_names and the supplied spell_dbc snapshot; visual
+     submerge remains represented by the existing invisible/untargetable state.
+4. Skeram:
+   - Guarded True Fulfillment against an empty random-target result.
+   - Completed BossAI reset/death/fail callbacks for the real boss without
+     incorrectly marking mirror-image deaths as encounter completion.
+5. Viscidus:
+   - Guarded DamageTaken against a null attacker.
+   - Ensured at least one glob is created if the boss enters the split phase
+     at very low health.
+   - Completed BossAI wipe/death state callbacks.
+6. Raid engagement:
+   - Fankriss, Huhuran, Ouro and Sartura now explicitly engage the raid zone.
+   - Bug Trio members engage the raid zone when the encounter starts.
+
+Remaining issues / runtime verification
+- No VS2013 compile or live server test has been performed. All changes remain
+  unverified at runtime and this branch is not merge-ready.
+- The supplied item_template snapshot lacks loot item IDs 190045 and 90045.
+  Verify whether these are intended custom item entries; otherwise repair the
+  affected loot rows with an approved replacement.
+- Ouro still has no verified submerge display/model in the supplied DBC; the
+  current visual is invisible/untargetable. Do not invent a display ID.
+- Fankriss scripted sound lines remain unimplemented.
+- Anubisath Sentinel Shadow Storm still uses the current core spell target
+  behavior; the script's original note says it should exclude melee-range
+  targets. A dedicated spell-target implementation needs DBC/core validation.
+- Viscidus room radius 40 and current spawn-centered glob coordinates are not
+  independently verified against authoritative map data. No coordinate changes
+  were made.
+- Validate all encounter state transitions, lootability, Bug Trio wipe recovery,
+  C'Thun eye-to-body handoff, Twin Emperor shared health/death, Viscidus glob
+  phase and Ouro submerge/emerge in game.
+
+Status
+- AQ40 code and database audit pass is in progress; not declared complete.
+- Do not merge yet. The five-raid programme is not complete until this stage's
+  unresolved database/runtime items are closed and the final VS2013 build and
+  in-game test are performed after all five raid reviews.
