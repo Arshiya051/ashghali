@@ -19,7 +19,7 @@
 /* ScriptData
 SDName: Boss_Chromaggus
 SD%Complete: 95
-SDComment: Chromatic Mutation disabled due to lack of core support
+SDComment: Chromatic Mutation 23174 restored when all five brood afflictions are present; verify in game
 SDCategory: Blackwing Lair
 EndScriptData */
 
