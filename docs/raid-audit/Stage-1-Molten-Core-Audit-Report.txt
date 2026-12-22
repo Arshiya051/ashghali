@@ -44,7 +44,7 @@ DATABASE / REGISTRATION FINDINGS
 --------------------------------
 - Instance map 409 is registered to instance_molten_core.
 - All 10 Molten Core bosses have creature_template records, matching ScriptName values, and are registered by ScriptLoader.cpp.
-- All 10 boss entries have one creature spawn on map 409.
+- The base dump has one static creature spawn for each of the 10 boss entries on map 409. The two progression-controlled entries (Majordomo and Ragnaros) are removed by the new migration because the instance scripts create them dynamically.
 - Garr has 7 Firesworn spawns (entry 12099), using mob_firesworn.
 - Gehennas has 2 Flamewaker guards (entry 11661), with SmartAI spell events.
 - Sulfuron has 4 Flamewaker Priests (entry 11662), using mob_flamewaker_priest.
