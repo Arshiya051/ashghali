@@ -25,6 +25,7 @@ EndScriptData */
 
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "blackwing_lair.h"
 #include "ScriptedGossip.h"
 #include "Player.h"
 
@@ -149,11 +150,27 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
-            DoCast(me, SPELL_ESSENCEOFTHERED);
+            
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_VAELASTRASZ, IN_PROGRESS);
+DoCast(me, SPELL_ESSENCEOFTHERED);
             DoZoneInCombat();
             me->SetHealth(me->CountPctFromMaxHealth(30));
             // now drop damage requirement to be able to take loot
             me->ResetPlayerDamageReq();
+        }
+
+        void JustDied(Unit* /*killer*/)
+        {
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_VAELASTRASZ, DONE);
+        }
+
+
+        void JustReachedHome()
+        {
+            if (InstanceScript* instance = me->GetInstanceScript())
+                instance->SetBossState(DATA_VAELASTRASZ, FAIL);
         }
 
         void UpdateAI(const uint32 diff)
