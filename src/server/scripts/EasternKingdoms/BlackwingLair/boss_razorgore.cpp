@@ -164,6 +164,9 @@ DoZoneInCombat();
         {
             if (action == ACTION_PHASE_ONE && !SecondPhase && !PhaseOneActive)
             {
+                if (InstanceScript* instance = me->GetInstanceScript())
+                    instance->SetBossState(DATA_RAZORGORE, IN_PROGRESS);
+
                 PhaseOneActive = true;
                 AddWaveTimer = 1000;
                 DynamicWaveTimer = 45000;
