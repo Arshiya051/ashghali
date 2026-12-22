@@ -234,6 +234,14 @@ public:
             NefarianGUID = 0;
             NefCheckTime = 2000;
 
+            // Restore Victor to his database spawn after a phase-two wipe.
+            // The previous event phase teleports him to HIDE_X/HIDE_Y/HIDE_Z,
+            // roots him, and applies invisibility.
+            me->RemoveAurasDueToSpell(33356);
+            me->RemoveAurasDueToSpell(8149);
+            me->ClearUnitState(UNIT_STATE_FLEEING);
+            me->NearTeleportTo(-7587.76f, -1261.43f, 482.21f, 0.61f);
+            me->SetReactState(REACT_AGGRESSIVE);
             me->SetUInt32Value(UNIT_NPC_FLAGS, 1);
             me->setFaction(35);
             me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
