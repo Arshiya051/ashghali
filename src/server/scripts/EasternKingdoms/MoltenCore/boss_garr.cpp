@@ -124,7 +124,8 @@ class mob_firesworn : public CreatureScript
                 if (int32(health) - int32(damage) < int32(health10pct))
                 {
                     damage = 0;
-                    DoCastVictim(SPELL_ERUPTION);
+                    // The add despawns immediately, so the explosion must be triggered.
+                    DoCastVictim(SPELL_ERUPTION, true);
                     me->DespawnOrUnsummon();
                 }
             }
