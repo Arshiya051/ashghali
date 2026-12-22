@@ -1,0 +1,99 @@
+PARS-WOW 4.3.4 — WRATH OF THE LICH KING RAID AUDIT
+Repository: Arshiya051/ashghali
+Source scope: src/server/scripts (main branch)
+Purpose: staged functional audit of raid boss phases, loot, and encounter completion.
+
+STATUS KEY
+[CATALOGUED] Raid/boss script is present in the source tree.
+[REVIEW] Code-level phase, loot, and completion behavior still needs verification.
+[FIXED] Only use after a concrete defect is corrected and validated.
+This file is an inventory, not a claim that every encounter has already passed testing.
+
+1) Vault of Archavon
+- boss_archavon.cpp — Archavon the Stone Watcher
+- boss_emalon.cpp — Emalon the Storm Watcher
+- boss_koralon.cpp — Koralon the Flame Watcher
+- boss_toravon.cpp — Toravon the Ice Watcher
+- instance_vault_of_archavon.cpp — instance progression / encounter state
+
+2) The Obsidian Sanctum
+- boss_sartharion.cpp — Sartharion (including drake adds / hard-mode context)
+- instance_obsidian_sanctum.cpp — instance progression / encounter state
+
+3) The Eye of Eternity
+- boss_malygos.cpp — Malygos
+- instance_eye_of_eternity.cpp — instance progression / encounter state
+
+4) Naxxramas
+- boss_anubrekhan.cpp — Anub'Rekhan
+- boss_faerlina.cpp — Grand Widow Faerlina
+- boss_maexxna.cpp — Maexxna
+- boss_noth.cpp — Noth the Plaguebringer
+- boss_heigan.cpp — Heigan the Unclean
+- boss_loatheb.cpp — Loatheb
+- boss_patchwerk.cpp — Patchwerk
+- boss_grobbulus.cpp — Grobbulus
+- boss_gluth.cpp — Gluth
+- boss_thaddius.cpp — Thaddius (Feugen / Stalagg support)
+- boss_razuvious.cpp — Instructor Razuvious
+- boss_gothik.cpp — Gothik the Harvester
+- boss_four_horsemen.cpp — The Four Horsemen
+- boss_sapphiron.cpp — Sapphiron
+- boss_kelthuzad.cpp — Kel'Thuzad
+- instance_naxxramas.cpp — instance progression / encounter state
+
+5) Ulduar
+- boss_flame_leviathan.cpp — Flame Leviathan
+- boss_ignis.cpp — Ignis the Furnace Master
+- boss_razorscale.cpp — Razorscale
+- boss_xt002.cpp — XT-002 Deconstructor
+- boss_assembly_of_iron.cpp — Assembly of Iron (Steelbreaker / Runemaster Molgeim / Stormcaller Brundir)
+- boss_kologarn.cpp — Kologarn
+- boss_auriaya.cpp — Auriaya
+- boss_hodir.cpp — Hodir
+- boss_thorim.cpp — Thorim
+- boss_freya.cpp — Freya
+- boss_mimiron.cpp — Mimiron
+- boss_general_vezax.cpp — General Vezax
+- boss_yoggsaron.cpp — Yogg-Saron
+- boss_algalon_the_observer.cpp — Algalon the Observer
+- instance_ulduar.cpp — instance progression, vehicle/event state, hard modes, and teleporter unlocks
+
+6) Trial of the Crusader
+- boss_northrend_beasts.cpp — Northrend Beasts (Gormok / Acidmaw / Dreadscale / Icehowl)
+- boss_lord_jaraxxus.cpp — Lord Jaraxxus
+- boss_faction_champions.cpp — Faction Champions
+- boss_twin_valkyr.cpp — Twin Val'kyr (Eydis Darkbane / Fjola Lightbane)
+- boss_anubarak_trial.cpp — Anub'arak
+- instance_trial_of_the_crusader.cpp — encounter order / tribute chest / completion
+
+7) Icecrown Citadel
+- boss_lord_marrowgar.cpp — Lord Marrowgar
+- boss_lady_deathwhisper.cpp — Lady Deathwhisper
+- boss_deathbringer_saurfang.cpp — Deathbringer Saurfang
+- boss_festergut.cpp — Festergut
+- boss_rotface.cpp — Rotface
+- boss_professor_putricide.cpp — Professor Putricide
+- boss_blood_prince_council.cpp — Blood Prince Council
+- boss_blood_queen_lana_thel.cpp — Blood-Queen Lana'thel
+- boss_valithria_dreamwalker.cpp — Valithria Dreamwalker
+- boss sindragosa.cpp (implementation filename: boss_sindragosa.cpp) — Sindragosa
+- boss_the_lich_king.cpp — The Lich King
+- instance_icecrown_citadel.cpp — wing progression / gates / loot / completion
+
+8) Ruby Sanctum
+- boss_baltharus_the_warborn.cpp — Baltharus the Warborn
+- boss_saviana_ragefire.cpp — Saviana Ragefire
+- boss_general_zarithrian.cpp — General Zarithrian
+- boss_halion.cpp — Halion
+- instance_ruby_sanctum.cpp — instance progression / phase realm coordination / completion
+
+AUDIT ORDER (repeat for every boss)
+1. Reset/initial state and prerequisite events.
+2. Phase transitions, split realms, vehicles, waves, and timers.
+3. Wipe/reset cleanup, summons, auras, and encounter state.
+4. Loot, bonus/heroic loot, and one-time kill credit.
+5. Instance DONE state, doors/chests/teleports, and saved progression.
+
+NEXT STEP
+Audit each raid against its boss scripts and instance script. Ulduar and Icecrown Citadel need extra attention for multi-stage encounters, hard modes, vehicle/event dependencies, and completion gates. Validate fixes with the VS2013 build and in-game tests.
