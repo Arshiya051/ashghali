@@ -59,6 +59,9 @@ class boss_skeram : public CreatureScript
 
             void Reset()
             {
+                if (!me->isSummon())
+                    _Reset();
+
                 _flag = 0;
                 _hpct = 75.0f;
                 me->SetVisible(true);
@@ -72,6 +75,9 @@ class boss_skeram : public CreatureScript
             void EnterEvadeMode()
             {
                 ScriptedAI::EnterEvadeMode();
+                if (!me->isSummon() && instance && instance->GetBossState(DATA_ENCOUNTER_SKERAM) == IN_PROGRESS)
+                    instance->SetBossState(DATA_ENCOUNTER_SKERAM, FAIL);
+
                 if (me->isSummon())
                     ((TempSummon*)me)->UnSummon();
             }
@@ -116,7 +122,10 @@ class boss_skeram : public CreatureScript
             void JustDied(Unit* /*killer*/)
             {
                 if (!me->isSummon())
+                {
+                    _JustDied();
                     Talk(SAY_DEATH);
+                }
                 else
                     me->RemoveCorpse();
             }
