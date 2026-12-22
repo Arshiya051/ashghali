@@ -344,6 +344,8 @@ public:
                     if (!nefarian)
                     {
                         NefarianGUID = 0;
+                        if (InstanceScript* instance = me->GetInstanceScript())
+                            instance->SetBossState(DATA_NEFARIAN, FAIL);
                         EnterEvadeMode();
                         return;
                     }
