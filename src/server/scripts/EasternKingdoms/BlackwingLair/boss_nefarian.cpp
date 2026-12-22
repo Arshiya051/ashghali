@@ -26,6 +26,7 @@ EndScriptData */
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "blackwing_lair.h"
+#include "Player.h"
 
 enum Say
 {
@@ -189,48 +190,47 @@ Talk(SAY_RANDOM);
             //ClassCall_Timer
             if (ClassCall_Timer <= diff)
             {
-                //Cast a random class call
-                //On official it is based on what classes are currently on the hostil list
-                //but we can't do that yet so just randomly call one
-
-                switch (urand(0, 8))
+                // Retail/classic behavior selects only a class represented
+                // in Nefarian's current hostile player list.
+                std::vector<uint8> hostileClasses;
+                ThreatContainer::StorageType threatlist = me->getThreatManager().getThreatList();
+                for (ThreatContainer::StorageType::const_iterator itr = threatlist.begin(); itr != threatlist.end(); ++itr)
                 {
-                    case 0:
-                        Talk(SAY_MAGE);
-                        DoCast(me, SPELL_MAGE);
-                        break;
-                    case 1:
-                        Talk(SAY_WARRIOR);
-                        DoCast(me, SPELL_WARRIOR);
-                        break;
-                    case 2:
-                        Talk(SAY_DRUID);
-                        DoCast(me, SPELL_DRUID);
-                        break;
-                    case 3:
-                        Talk(SAY_PRIEST);
-                        DoCast(me, SPELL_PRIEST);
-                        break;
-                    case 4:
-                        Talk(SAY_PALADIN);
-                        DoCast(me, SPELL_PALADIN);
-                        break;
-                    case 5:
-                        Talk(SAY_SHAMAN);
-                        DoCast(me, SPELL_SHAMAN);
-                        break;
-                    case 6:
-                        Talk(SAY_WARLOCK);
-                        DoCast(me, SPELL_WARLOCK);
-                        break;
-                    case 7:
-                        Talk(SAY_HUNTER);
-                        DoCast(me, SPELL_HUNTER);
-                        break;
-                    case 8:
-                        Talk(SAY_ROGUE);
-                        DoCast(me, SPELL_ROGUE);
-                        break;
+                    if (!(*itr) || !(*itr)->getSource())
+                        continue;
+
+                    Unit* unit = Unit::GetUnit(*me, (*itr)->getUnitGuid());
+                    if (!unit || unit->GetTypeId() != TYPEID_PLAYER)
+                        continue;
+
+                    uint8 playerClass = ((Player*)unit)->getClass();
+                    if (std::find(hostileClasses.begin(), hostileClasses.end(), playerClass) == hostileClasses.end())
+                        hostileClasses.push_back(playerClass);
+                }
+
+                if (!hostileClasses.empty())
+                {
+                    switch (hostileClasses[urand(0, hostileClasses.size() - 1)])
+                    {
+                        case CLASS_MAGE:
+                            Talk(SAY_MAGE); DoCast(me, SPELL_MAGE); break;
+                        case CLASS_WARRIOR:
+                            Talk(SAY_WARRIOR); DoCast(me, SPELL_WARRIOR); break;
+                        case CLASS_DRUID:
+                            Talk(SAY_DRUID); DoCast(me, SPELL_DRUID); break;
+                        case CLASS_PRIEST:
+                            Talk(SAY_PRIEST); DoCast(me, SPELL_PRIEST); break;
+                        case CLASS_PALADIN:
+                            Talk(SAY_PALADIN); DoCast(me, SPELL_PALADIN); break;
+                        case CLASS_SHAMAN:
+                            Talk(SAY_SHAMAN); DoCast(me, SPELL_SHAMAN); break;
+                        case CLASS_WARLOCK:
+                            Talk(SAY_WARLOCK); DoCast(me, SPELL_WARLOCK); break;
+                        case CLASS_HUNTER:
+                            Talk(SAY_HUNTER); DoCast(me, SPELL_HUNTER); break;
+                        case CLASS_ROGUE:
+                            Talk(SAY_ROGUE); DoCast(me, SPELL_ROGUE); break;
+                    }
                 }
 
                 ClassCall_Timer = 35000 + (rand() % 5000);
@@ -241,6 +241,8 @@ Talk(SAY_RANDOM);
             {
                 Phase3 = true;
                 Talk(SAY_RAISE_SKELETONS);
+                // Spell 23363 is the DBC's Drakonid corpse summon trigger.
+                DoCast(me, SPELL_BONECONTRUST);
             }
 
             DoMeleeAttackIfReady();
