@@ -234,11 +234,16 @@ public:
             } else KnockBack_Timer -= diff;
 
             //Enrage_Timer
-            if (!Enraged && Enrage_Timer <= diff)
+            if (!Enraged)
             {
-                DoCast(me, SPELL_ENRAGE);
-                Enraged = true;
-            } else Enrage_Timer -= diff;
+                if (Enrage_Timer <= diff)
+                {
+                    DoCast(me, SPELL_ENRAGE);
+                    Enraged = true;
+                }
+                else
+                    Enrage_Timer -= diff;
+            }
 
             DoMeleeAttackIfReady();
         }
