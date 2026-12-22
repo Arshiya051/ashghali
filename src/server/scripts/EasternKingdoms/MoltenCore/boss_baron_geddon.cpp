@@ -55,8 +55,14 @@ class boss_baron_geddon : public CreatureScript
 
         struct boss_baron_geddonAI : public BossAI
         {
-            boss_baron_geddonAI(Creature* creature) : BossAI(creature, BOSS_BARON_GEDDON)
+            boss_baron_geddonAI(Creature* creature) : BossAI(creature, BOSS_BARON_GEDDON), _armageddonStarted(false)
             {
+            }
+
+            void Reset()
+            {
+                BossAI::Reset();
+                _armageddonStarted = false;
             }
 
             void EnterCombat(Unit* victim)
@@ -74,9 +80,13 @@ class boss_baron_geddon : public CreatureScript
 
                 events.Update(diff);
 
-                // If we are <2% hp cast Armageddon
+                // Armageddon must only be started once; repeated casts interrupt it.
+                if (_armageddonStarted)
+                    return;
+
                 if (!HealthAbovePct(2))
                 {
+                    _armageddonStarted = true;
                     me->InterruptNonMeleeSpells(true);
                     DoCast(me, SPELL_ARMAGEDDON);
                     Talk(EMOTE_SERVICE);
@@ -111,6 +121,9 @@ class boss_baron_geddon : public CreatureScript
 
                 DoMeleeAttackIfReady();
             }
+
+        private:
+            bool _armageddonStarted;
         };
 
         CreatureAI* GetAI(Creature* creature) const
