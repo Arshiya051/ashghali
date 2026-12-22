@@ -243,7 +243,7 @@ class npc_general_andorov : public CreatureScript
                 Position center;
                 me->GetPosition(&center);
 
-                // Use Andorov's verified in-database encounter position as the anchor.
+                // Use the existing Andorov summon position from boss_kurinnaxx.cpp as the anchor.
                 // Random points are resolved by the map terrain/navmesh.
                 for (uint8 i = 0; i < wave.Needlers; ++i)
                     SummonWaveCreature(NPC_SWARMGUARD_NEEDLER, center);
@@ -270,8 +270,9 @@ class npc_general_andorov : public CreatureScript
                 }
             }
 
-            void SummonedCreatureDies(Creature* /*summon*/, Unit* /*killer*/)
+            void SummonedCreatureDies(Creature* summon, Unit* /*killer*/)
             {
+                summons.Despawn(summon);
                 if (!_started || _cleaning || !_waveRemaining)
                     return;
 
@@ -301,6 +302,7 @@ class npc_general_andorov : public CreatureScript
 
             void SummonedCreatureDespawn(Creature* summon)
             {
+                summons.Despawn(summon);
                 if (_started && !_cleaning && summon->isAlive())
                     FailEvent();
             }
