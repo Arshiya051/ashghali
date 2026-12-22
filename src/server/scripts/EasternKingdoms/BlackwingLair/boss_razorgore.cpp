@@ -18,7 +18,7 @@
 
 /* ScriptData
 SDName: Boss_Razorgore
-SD%Complete: 50
+SD%Complete: 90
 SDComment: Razorgore phase one orb, egg, defender waves, and reset flow implemented; verify in-game
 SDCategory: Blackwing Lair
 EndScriptData */
