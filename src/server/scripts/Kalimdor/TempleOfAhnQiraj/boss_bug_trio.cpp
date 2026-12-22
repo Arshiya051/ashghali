@@ -238,7 +238,7 @@ public:
             {
                 DoCast(me, SPELL_ENRAGE);
                 Enraged = true;
-            } else Charge_Timer -= diff;
+            } else Enrage_Timer -= diff;
 
             DoMeleeAttackIfReady();
         }
