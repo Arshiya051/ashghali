@@ -291,9 +291,9 @@ public:
                     case 11:
                         if (PointData)
                             me->GetMotionMaster()->MovePoint(PointData->LocId, PointData->fX, PointData->fY, PointData->fZ);
-                            me->GetMotionMaster()->Clear(false);
+                        else
                             me->GetMotionMaster()->MoveIdle();
-                            break;
+                        break;
 
                     default:
                         IsMoving = false;
