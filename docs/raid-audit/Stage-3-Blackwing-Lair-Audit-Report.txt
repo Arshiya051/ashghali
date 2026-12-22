@@ -55,7 +55,9 @@ Remaining blockers / validation
 - Import sql/fixes/2026-12-22_blackwing_lair_restore_all_gameobjects.sql and verify the full map-469 object count (102), 30 eggs, and 38 suppression devices. The migration has not yet been applied to the user's live world1 database.
 - Verify the Orb of Domination possession/ability bar, the 90-second Possess duration, Mind Exhaustion 23958 after release, and whether spell 19873 actually consumes/disables each egg in the running 4.3.4 core. The local SQL target rows are effect index 1 for 19832 and effect index 0 for 19873; live SpellScript/AuraScript target behavior still needs confirmation.
 - Validate Razorgore defender wave timing/caps, premature-death explosion, wipe cleanup, Possess duration/cooldown, and phase-two transition with all 30 eggs.
+- Validate Vaelastrasz Burning Adrenaline 23620 in the running core: the self-cast target, periodic maximum-health reduction, and ally explosion 23478.
 - Validate Nefarian phase-three resurrection, class calls, Tail Lash, Victor recovery after wipe, and encounter completion.
+- Victor's database has the SAY_VAEL_INTRO text group, but the current event script does not trigger that nonessential intro line; this is a dialogue-only polish item, not a progression blocker.
 - Review remaining trash SmartAI behavior and verify all boss mechanics/loot in game. Static audit confirms 222 spawns/34 entries and matching templates, but does not prove every SmartAI spell/action behaves correctly.
 - No VS2013 compilation or live-server test has been performed. The source branch now contains the egg/door restoration migration, but the migration must be imported and runtime behavior must be verified before merge.
 
