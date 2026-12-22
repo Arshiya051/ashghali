@@ -90,6 +90,7 @@ public:
             if (instance)
                 instance->SetBossState(DATA_ENCOUNTER_SARTURA, IN_PROGRESS);
             Talk(SAY_AGGRO);
+            DoZoneInCombat();
         }
 
          void JustDied(Unit* /*killer*/)
