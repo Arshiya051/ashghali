@@ -136,7 +136,7 @@ public:
             me->SetDisableGravity(true);
             me->SetSpeed(MOVE_FLIGHT, 2.0f);
             me->GetMotionMaster()->MovePoint(2, NefarianLandingPath[1][0],
-                NefarianLandingPath[1][1], NefarianLandingPath[1][2]);
+                NefarianLandingPath[1][1], NefarianLandingPath[1][2], false);
         }
 
         void FinishLanding()
@@ -172,7 +172,7 @@ public:
             me->GetMotionMaster()->MovePoint(nextPoint,
                 NefarianLandingPath[nextPoint - 1][0],
                 NefarianLandingPath[nextPoint - 1][1],
-                NefarianLandingPath[nextPoint - 1][2]);
+                NefarianLandingPath[nextPoint - 1][2], false);
         }
 
         void KilledUnit(Unit* Victim)
