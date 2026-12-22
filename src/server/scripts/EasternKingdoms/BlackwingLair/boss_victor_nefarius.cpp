@@ -59,9 +59,10 @@ enum Creatures
 #define ADD_Z1    476.800476f
 #define ADD_Z2    476.796570f
 
-#define NEF_X     -7445
-#define NEF_Y     -1332
-#define NEF_Z     536
+#define NEF_X     -7348.85f
+#define NEF_Y     -1495.13f
+#define NEF_Z     552.515f
+#define NEF_O     2.19016f
 
 #define HIDE_X   -7592
 #define HIDE_Y   -1264
@@ -444,14 +445,12 @@ public:
                         me->AddUnitState(UNIT_STATE_FLEEING);
 
                         //Spawn nef and have him attack a random target
-                        Creature* Nefarian = me->SummonCreature(CREATURE_NEFARIAN, NEF_X, NEF_Y, NEF_Z, 0, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 120000);
+                        Creature* Nefarian = me->SummonCreature(CREATURE_NEFARIAN, NEF_X, NEF_Y, NEF_Z, NEF_O, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 180000);
                         if (Nefarian)
                         {
                             NefarianGUID = Nefarian->GetGUID();
                             Nefarian->setFaction(103);
-
-                            if (target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true))
-                                Nefarian->AI()->AttackStart(target);
+                            Nefarian->AI()->DoAction(ACTION_NEFARIAN_BEGIN_LANDING);
                         }
                         else
                         {
