@@ -22,3 +22,9 @@ SELECT id, COUNT(*) AS spawn_count
 FROM gameobject
 WHERE map = 469 AND id IN (177807, 177808)
 GROUP BY id;
+
+-- Canonical Razorgore encounter requires 30 Black Dragon Eggs.
+SELECT COUNT(*) AS egg_spawns,
+       CASE WHEN COUNT(*) = 30 THEN 'OK' ELSE 'MISSING_EGG_SPAWNS' END AS validation
+FROM gameobject
+WHERE map = 469 AND id = 177807;
