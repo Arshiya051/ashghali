@@ -128,6 +128,9 @@ struct boss_twinemperorsAI : public ScriptedAI
 
     void JustDied(Unit* /*killer*/)
     {
+        if (instance)
+            instance->SetBossState(DATA_ENCOUNTER_TWIN_EMPERORS, DONE);
+
         Creature* pOtherBoss = GetOtherBoss();
         if (pOtherBoss)
         {
@@ -140,6 +143,12 @@ struct boss_twinemperorsAI : public ScriptedAI
             DoPlaySoundToSet(me, IAmVeklor() ? SOUND_VL_DEATH : SOUND_VN_DEATH);
     }
 
+    void JustReachedHome()
+    {
+        if (instance && instance->GetBossState(DATA_ENCOUNTER_TWIN_EMPERORS) == IN_PROGRESS)
+            instance->SetBossState(DATA_ENCOUNTER_TWIN_EMPERORS, FAIL);
+    }
+
     void KilledUnit(Unit* /*victim*/)
     {
         DoPlaySoundToSet(me, IAmVeklor() ? SOUND_VL_KILL : SOUND_VN_KILL);
@@ -147,6 +156,9 @@ struct boss_twinemperorsAI : public ScriptedAI
 
     void EnterCombat(Unit* who)
     {
+        if (instance)
+            instance->SetBossState(DATA_ENCOUNTER_TWIN_EMPERORS, IN_PROGRESS);
+
         DoZoneInCombat();
         Creature* pOtherBoss = GetOtherBoss();
         if (pOtherBoss)
