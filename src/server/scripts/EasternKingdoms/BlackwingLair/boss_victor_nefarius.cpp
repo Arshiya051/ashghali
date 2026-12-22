@@ -377,9 +377,15 @@ public:
                 {
                     Unit* Nefarian = Unit::GetCreature((*me), NefarianGUID);
 
-                    //If nef is dead then we die to so the players get out of combat
-                    //and cannot repeat the event
-                    if (!Nefarian || !Nefarian->isAlive())
+                    // A wiped attempt despawns Nefarian after his out-of-combat
+                    // timeout. Restore Victor so the raid can retry. If Nefarian
+                    // actually died, keep the original anti-repeat behavior.
+                    if (!Nefarian)
+                    {
+                        NefarianGUID = 0;
+                        EnterEvadeMode();
+                    }
+                    else if (!Nefarian->isAlive())
                     {
                         NefarianGUID = 0;
                         me->DespawnOrUnsummon();
