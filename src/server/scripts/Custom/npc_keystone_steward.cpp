@@ -55,7 +55,7 @@ namespace
         return player->GetItemByGuid(MAKE_NEW_GUID(itemGuid, 0, HIGHGUID_ITEM));
     }
 
-    Item* FindAnyKeystoneItem(Player* player, uint16& mapId, uint8& level)
+    Item* FindAnyKeystoneItem(Player* player)
     {
         if (!player)
             return NULL;
@@ -67,20 +67,12 @@ namespace
                 continue;
 
             Item* item = player->GetItemByEntry(entry);
-            if (item && KeystoneDecodeItemEntry(entry, mapId, level))
+            if (item && KeystoneIsCatalogItem(entry))
                 return item;
         }
 
         if (player->GetItemCount(KEYSTONE_LEGACY_ITEM_ENTRY, true))
-        {
-            Item* legacy = player->GetItemByEntry(KEYSTONE_LEGACY_ITEM_ENTRY);
-            if (legacy)
-            {
-                mapId = 0;
-                level = 2;
-                return legacy;
-            }
-        }
+            return player->GetItemByEntry(KEYSTONE_LEGACY_ITEM_ENTRY);
 
         return NULL;
     }
@@ -240,8 +232,8 @@ namespace
         }
 
         uint16 mapId = requestedMap;
-        uint8 level = 2;
-        Item* keyItem = FindAnyKeystoneItem(player, mapId, level);
+        uint8 level = KEYSTONE_LEVEL_MIN;
+        Item* keyItem = FindAnyKeystoneItem(player);
 
         if (!keyItem)
         {
@@ -255,11 +247,6 @@ namespace
         }
         else
         {
-            if (!mapId)
-            {
-                mapId = requestedMap;
-                level = 2;
-            }
             uint32 const entry = KeystoneGetItemEntry(mapId, level);
             if (!entry)
                 return false;
@@ -467,11 +454,7 @@ public:
             }
             else
             {
-                uint16 orphanMap = 0;
-                uint8 orphanLevel = 0;
-                Item* rewardItem = FindAnyKeystoneItem(player, orphanMap, orphanLevel);
-                (void)orphanMap;
-                (void)orphanLevel;
+                Item* rewardItem = FindAnyKeystoneItem(player);
                 if (!rewardItem && player->AddItem(entry, 1))
                     rewardItem = player->GetItemByEntry(entry);
 
