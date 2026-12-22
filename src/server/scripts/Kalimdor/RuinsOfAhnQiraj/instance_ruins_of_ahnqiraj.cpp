@@ -37,6 +37,8 @@ class instance_ruins_of_ahnqiraj : public InstanceMapScript
                 _ayamissGUID    = 0;
                 _ossirianGUID   = 0;
                 _paralyzedGUID  = 0;
+                _andorovGUID    = 0;
+                _andorovCheckTimer = 5000;
             }
 
             void OnCreatureCreate(Creature* creature)
@@ -48,6 +50,9 @@ class instance_ruins_of_ahnqiraj : public InstanceMapScript
                         break;
                     case NPC_RAJAXX:
                         _rajaxxGUID = creature->GetGUID();
+                        break;
+                    case NPC_GENERAL_ANDOROV:
+                        _andorovGUID = creature->GetGUID();
                         break;
                     case NPC_MOAM:
                         _moamGUID = creature->GetGUID();
@@ -62,6 +67,40 @@ class instance_ruins_of_ahnqiraj : public InstanceMapScript
                         _ossirianGUID = creature->GetGUID();
                         break;
                 }
+            }
+
+            void OnPlayerEnter(Player* /*player*/)
+            {
+                EnsureAndorovAvailable();
+            }
+
+            void Update(uint32 diff)
+            {
+                if (_andorovCheckTimer <= diff)
+                {
+                    _andorovCheckTimer = 5000;
+                    EnsureAndorovAvailable();
+                }
+                else
+                    _andorovCheckTimer -= diff;
+            }
+
+            void EnsureAndorovAvailable()
+            {
+                if (GetBossState(DATA_KURINNAXX) != DONE || GetBossState(DATA_RAJAXX) == DONE)
+                    return;
+
+                Creature* andorov = instance->GetCreature(_andorovGUID);
+                if (andorov && andorov->isAlive())
+                    return;
+
+                Creature* rajaxx = instance->GetCreature(_rajaxxGUID);
+                if (!rajaxx)
+                    return;
+
+                Position const andorovPosition(-8886.75f, 1648.11f, 21.41f, 6.09f);
+                if (Creature* summon = rajaxx->SummonCreature(NPC_GENERAL_ANDOROV, andorovPosition, TEMPSUMMON_MANUAL_DESPAWN, 0))
+                    _andorovGUID = summon->GetGUID();
             }
 
             bool SetBossState(uint32 bossId, EncounterState state)
@@ -152,6 +191,8 @@ class instance_ruins_of_ahnqiraj : public InstanceMapScript
             uint64 _ayamissGUID;
             uint64 _ossirianGUID;
             uint64 _paralyzedGUID;
+            uint64 _andorovGUID;
+            uint32 _andorovCheckTimer;
         };
 
         InstanceScript* GetInstanceScript(InstanceMap* map) const
