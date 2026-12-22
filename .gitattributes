@@ -2,3 +2,4 @@
 *.DBC filter=lfs diff=lfs merge=lfs -text
 data/maps/** filter=lfs diff=lfs merge=lfs -text
 data/vmaps/** filter=lfs diff=lfs merge=lfs -text
+data/Buildings/** filter=lfs diff=lfs merge=lfs -text
