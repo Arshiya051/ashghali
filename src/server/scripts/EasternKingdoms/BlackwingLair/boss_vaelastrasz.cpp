@@ -272,11 +272,9 @@ DoCast(me, SPELL_ESSENCEOFTHERED);
             //TailSwipe_Timer
             if (TailSwipe_Timer <= diff)
             {
-                //Only cast if we are behind
-                /*if (!me->HasInArc(M_PI, me->GetVictim()))
-                {
-                DoCastVictim(SPELL_TAILSWIPE);
-                }*/
+                // Tail Swipe only hits players behind Vaelastrasz.
+                if (!me->HasInArc(M_PI, me->GetVictim()))
+                    DoCastVictim(SPELL_TAILSWIPE);
 
                 TailSwipe_Timer = 20000;
             } else TailSwipe_Timer -= diff;
