@@ -43,6 +43,17 @@ public:
                 DestroyedEggGuids.insert(value);
         }
 
+        bool SetBossState(uint32 bossId, EncounterState state)
+        {
+            if (!InstanceScript::SetBossState(bossId, state))
+                return false;
+
+            if (bossId == DATA_RAZORGORE && (state == FAIL || state == NOT_STARTED))
+                DestroyedEggGuids.clear();
+
+            return true;
+        }
+
         std::string GetSaveData()
         {
             std::ostringstream saveStream;
