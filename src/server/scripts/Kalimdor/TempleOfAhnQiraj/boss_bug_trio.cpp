@@ -78,6 +78,7 @@ public:
         {
             if (instance)
                 instance->SetBossState(DATA_ENCOUNTER_BUG_TRIO, IN_PROGRESS);
+            DoZoneInCombat();
         }
 
         void JustDied(Unit* /*killer*/)
@@ -193,6 +194,7 @@ public:
         {
             if (instance)
                 instance->SetBossState(DATA_ENCOUNTER_BUG_TRIO, IN_PROGRESS);
+            DoZoneInCombat();
         }
 
         void JustReachedHome()
@@ -301,6 +303,7 @@ public:
         {
             if (instance)
                 instance->SetBossState(DATA_ENCOUNTER_BUG_TRIO, IN_PROGRESS);
+            DoZoneInCombat();
         }
 
         void JustReachedHome()
