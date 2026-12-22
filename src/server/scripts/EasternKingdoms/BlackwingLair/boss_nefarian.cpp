@@ -243,8 +243,10 @@ Talk(SAY_RANDOM);
             {
                 Phase3 = true;
                 Talk(SAY_RAISE_SKELETONS);
-                // Spell 23363 is the DBC's Drakonid corpse summon trigger.
-                DoCast(me, SPELL_BONECONTRUST);
+                // Victor Nefarius retains the drakonids killed in phase one.
+                // Reanimate those exact corpses as Bone Constructs.
+                if (Creature* victor = me->FindNearestCreature(10162, 250.0f, true))
+                    victor->AI()->DoAction(ACTION_BONE_CONSTRUCT_START_ATTACK);
             }
 
             DoMeleeAttackIfReady();
