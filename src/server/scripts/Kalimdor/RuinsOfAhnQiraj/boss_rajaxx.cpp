@@ -59,7 +59,8 @@ enum Events
 
 enum Actions
 {
-    ACTION_RAJAXX_START     = 1
+    ACTION_RAJAXX_START       = 1,
+    ACTION_RAJAXX_EVENT_FAIL  = 2
 };
 
 enum RajaxxArmy
@@ -143,6 +144,16 @@ class boss_rajaxx : public CreatureScript
                 _JustDied();
             }
 
+            void JustReachedHome()
+            {
+                _JustReachedHome();
+                if (instance)
+                    instance->SetBossState(DATA_RAJAXX, FAIL);
+
+                if (Creature* andorov = me->FindNearestCreature(NPC_GENERAL_ANDOROV, 500.0f, true))
+                    andorov->AI()->DoAction(ACTION_RAJAXX_EVENT_FAIL);
+            }
+
             void EnterCombat(Unit* /*victim*/)
             {
                 _EnterCombat();
@@ -212,6 +223,12 @@ class npc_general_andorov : public CreatureScript
                 DoCast(me, SPELL_AURA_OF_COMMAND, true);
                 if (!_started)
                     _waveRemaining = 0;
+            }
+
+            void DoAction(int32 const action)
+            {
+                if (action == ACTION_RAJAXX_EVENT_FAIL)
+                    FailEvent();
             }
 
             void StartEvent()
