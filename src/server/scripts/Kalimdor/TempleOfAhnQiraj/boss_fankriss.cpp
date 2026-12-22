@@ -99,8 +99,8 @@ public:
         {
             if (instance)
                 instance->SetBossState(DATA_ENCOUNTER_FANKRISS, IN_PROGRESS);
-        }
             DoZoneInCombat();
+        }
 
         void JustDied(Unit* /*killer*/)
         {
