@@ -63,4 +63,4 @@ Known unresolved external-data/runtime items
 - AQ40 loot IDs 190045 and 90045 are absent from the supplied item_template snapshot; resolve against the live/custom item database.
 - AQ40 Ouro submerge display/model and Anubisath Sentinel Shadow Storm target contract need authoritative 4.3.4 DBC evidence. No guessed display ID or speculative spell target override is included.
 - AQ40 Viscidus room radius/glob positions and AQ20 original Rajaxx wave lanes need authoritative map data or in-game verification.
-- No VS2013 compile or live-server test has yet been performed. The source branch is ready for the user's first integration build only after the external-data blockers above are reconciled; do not describe it as runtime-certified.
+- No VS2013 compile or live-server test has yet been performed. The cumulative source branch is ready for a controlled first VS2013 integration build. The AQ40 custom loot IDs and DBC/map fidelity items are runtime/database validation blockers, not known compile blockers. Do not describe the branch as runtime-certified.
