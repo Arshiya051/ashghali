@@ -4,6 +4,8 @@
 
 #include "ScriptPCH.h"
 #include "blackwing_lair.h"
+#include "GameObject.h"
+#include <set>
 
 class instance_blackwing_lair : public InstanceMapScript
 {
@@ -15,6 +17,30 @@ public:
         instance_blackwing_lair_InstanceMapScript(InstanceMap* map) : InstanceScript(map)
         {
             SetBossNumber(MAX_BWL_ENCOUNTERS);
+            EggGuids.clear();
+            DestroyedEggGuids.clear();
+        }
+
+
+        void OnGameObjectCreate(GameObject* go)
+        {
+            if (go && go->GetEntry() == 177807)
+                EggGuids.insert(go->GetGUID());
+        }
+
+        uint32 GetData(uint32 type) const
+        {
+            if (type == DATA_EGGS_TOTAL)
+                return uint32(EggGuids.size());
+            if (type == DATA_EGGS_DESTROYED)
+                return uint32(DestroyedEggGuids.size());
+            return 0;
+        }
+
+        void SetData64(uint32 type, uint64 value)
+        {
+            if (type == DATA_EGG_DESTROYED && EggGuids.find(value) != EggGuids.end())
+                DestroyedEggGuids.insert(value);
         }
 
         std::string GetSaveData()
@@ -48,6 +74,9 @@ public:
                 SetBossState(i, EncounterState(state));
             }
         }
+        private:
+            std::set<uint64> EggGuids;
+            std::set<uint64> DestroyedEggGuids;
     };
 
     InstanceScript* GetInstanceScript(InstanceMap* map) const
