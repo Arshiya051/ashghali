@@ -91,10 +91,8 @@ Remaining issues / runtime verification
   phase and Ouro submerge/emerge in game.
 
 Status
-- AQ40 code and database audit pass is in progress; not declared complete.
-- Do not merge yet. The five-raid programme is not complete until this stage's
-  unresolved database/runtime items are closed and the final VS2013 build and
-  in-game test are performed after all five raid reviews.
+- All five raid source-audit stages are now represented on this cumulative branch.
+- A controlled first VS2013 integration build may proceed. Final production merge/runtime certification still requires the compile result, SQL migration import, and in-game validation of the unresolved data/mechanics listed above.
 
 Cross-stage final audit findings
 - Corrected the BWL comprehensive GameObject restore migration: 101 position_z predicates had been placed outside NOT EXISTS, preventing inserts when the object was absent. The checks are now inside NOT EXISTS. The 102nd static object remains intentionally guarded by map + entry.
