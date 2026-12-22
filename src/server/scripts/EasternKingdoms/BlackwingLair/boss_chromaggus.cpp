@@ -61,6 +61,36 @@ enum Spells
     SPELL_ENRAGE                                           = 28747
 };
 
+class go_chromaggus_lever : public GameObjectScript
+{
+public:
+    go_chromaggus_lever() : GameObjectScript("go_chromaggus_lever") { }
+
+    bool OnGossipHello(Player* player, GameObject* go)
+    {
+        InstanceScript* instance = go->GetInstanceScript();
+        if (instance)
+        {
+            uint32 state = instance->GetBossState(DATA_CHROMAGGUS);
+            if (state == IN_PROGRESS || state == DONE)
+                return true;
+        }
+
+        // The old DB script opened a door by a hard-coded GUID that belongs
+        // to an unrelated object in this database. Resolve the side door by
+        // entry so the lever works with auto-generated spawn GUIDs.
+        if (GameObject* door = go->FindNearestGameObject(179116, 70.0f))
+            if (door->GetGoState() != GO_STATE_ACTIVE)
+                door->UseDoorOrButton(0, false, player);
+
+        if (Creature* chromaggus = go->FindNearestCreature(14020, 70.0f, true))
+            chromaggus->GetMotionMaster()->MovePoint(0, -7484.91f, -1072.98f, 476.55f);
+
+        return true;
+    }
+};
+
+
 class boss_chromaggus : public CreatureScript
 {
 public:
@@ -312,4 +342,5 @@ DoZoneInCombat();
 void AddSC_boss_chromaggus()
 {
     new boss_chromaggus();
+    new go_chromaggus_lever();
 }
