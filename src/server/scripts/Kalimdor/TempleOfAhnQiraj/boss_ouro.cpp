@@ -71,6 +71,9 @@ public:
 
             Enrage = false;
             Submerged = false;
+            me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
+            me->RemoveAurasDueToSpell(SPELL_DIRTMOUND_PASSIVE);
+            me->setFaction(14);
         }
 
         void EnterCombat(Unit* /*who*/)
@@ -85,57 +88,79 @@ public:
                 return;
 
             //Sweep_Timer
-            if (!Submerged && Sweep_Timer <= diff)
+            if (!Submerged)
             {
-                DoCastVictim(SPELL_SWEEP);
-                Sweep_Timer = urand(15000, 30000);
-            } else Sweep_Timer -= diff;
+                if (Sweep_Timer <= diff)
+                {
+                    DoCastVictim(SPELL_SWEEP);
+                    Sweep_Timer = urand(15000, 30000);
+                }
+                else
+                    Sweep_Timer -= diff;
+            }
 
             //SandBlast_Timer
-            if (!Submerged && SandBlast_Timer <= diff)
+            if (!Submerged)
             {
-                DoCastVictim(SPELL_SANDBLAST);
-                SandBlast_Timer = urand(20000, 35000);
-            } else SandBlast_Timer -= diff;
+                if (SandBlast_Timer <= diff)
+                {
+                    DoCastVictim(SPELL_SANDBLAST);
+                    SandBlast_Timer = urand(20000, 35000);
+                }
+                else
+                    SandBlast_Timer -= diff;
+            }
 
             //Submerge_Timer
-            if (!Submerged && Submerge_Timer <= diff)
+            if (!Submerged)
             {
-                //Cast
-                me->HandleEmoteCommand(EMOTE_ONESHOT_SUBMERGE);
-                me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                me->setFaction(35);
-                DoCast(me, SPELL_DIRTMOUND_PASSIVE);
+                if (Submerge_Timer <= diff)
+                {
+                    me->HandleEmoteCommand(EMOTE_ONESHOT_SUBMERGE);
+                    me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
+                    me->setFaction(35);
+                    DoCast(me, SPELL_DIRTMOUND_PASSIVE);
 
-                Submerged = true;
-                Back_Timer = urand(30000, 45000);
-            } else Submerge_Timer -= diff;
+                    Submerged = true;
+                    Back_Timer = urand(30000, 45000);
+                }
+                else
+                    Submerge_Timer -= diff;
+            }
 
             //ChangeTarget_Timer
-            if (Submerged && ChangeTarget_Timer <= diff)
+            if (Submerged)
             {
-                Unit* target = NULL;
-                target = SelectTarget(SELECT_TARGET_RANDOM, 0);
+                if (ChangeTarget_Timer <= diff)
+                {
+                    if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 0))
+                        DoTeleportTo(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
 
-                if (target)
-                    DoTeleportTo(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
-
-                ChangeTarget_Timer = urand(10000, 20000);
-            } else ChangeTarget_Timer -= diff;
+                    ChangeTarget_Timer = urand(10000, 20000);
+                }
+                else
+                    ChangeTarget_Timer -= diff;
+            }
 
             //Back_Timer
-            if (Submerged && Back_Timer <= diff)
+            if (Submerged)
             {
-                me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                me->setFaction(14);
+                if (Back_Timer <= diff)
+                {
+                    me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
+                    me->setFaction(14);
+                    me->RemoveAurasDueToSpell(SPELL_DIRTMOUND_PASSIVE);
+                    DoCastVictim(SPELL_GROUND_RUPTURE);
 
-                DoCastVictim(SPELL_GROUND_RUPTURE);
+                    Submerged = false;
+                    Submerge_Timer = urand(60000, 120000);
+                }
+                else
+                    Back_Timer -= diff;
+            }
 
-                Submerged = false;
-                Submerge_Timer = urand(60000, 120000);
-            } else Back_Timer -= diff;
-
-            DoMeleeAttackIfReady();
+            if (!Submerged)
+                DoMeleeAttackIfReady();
         }
     };
 
