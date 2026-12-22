@@ -160,6 +160,8 @@ DoZoneInCombat();
                 PhaseOneActive = false;
                 SecondPhase = true;
                 me->RemoveAurasDueToSpell(19832);
+                me->RemoveAurasDueToSpell(23014);
+                me->SetHealth(me->GetMaxHealth());
                 me->SetReactState(REACT_AGGRESSIVE);
                 DoZoneInCombat();
 
