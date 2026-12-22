@@ -18,8 +18,8 @@
 
 /* ScriptData
 SDName: Boss_Victor_Nefarius
-SD%Complete: 90
-SDComment: Nefarian phase-two summon, drakonid retention, Bone Construct resurrection, and wipe recovery implemented; intro dialogue remains
+SD%Complete: 95
+SDComment: 42-add event, Nefarian fly-in handoff, retained corpses, Bone Construct resurrection, and wipe recovery implemented; intro dialogue remains
 SDCategory: Blackwing Lair
 EndScriptData */
 
