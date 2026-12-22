@@ -51,7 +51,9 @@ public:
 
     struct boss_huhuranAI : public ScriptedAI
     {
-        boss_huhuranAI(Creature* creature) : ScriptedAI(creature) {}
+        boss_huhuranAI(Creature* creature) : ScriptedAI(creature), instance(creature->GetInstanceScript()) {}
+
+        InstanceScript* instance;
 
         uint32 Frenzy_Timer;
         uint32 Wyvern_Timer;
@@ -78,6 +80,20 @@ public:
 
         void EnterCombat(Unit* /*who*/)
         {
+            if (instance)
+                instance->SetBossState(DATA_ENCOUNTER_HUHURAN, IN_PROGRESS);
+        }
+
+        void JustDied(Unit* /*killer*/)
+        {
+            if (instance)
+                instance->SetBossState(DATA_ENCOUNTER_HUHURAN, DONE);
+        }
+
+        void JustReachedHome()
+        {
+            if (instance && instance->GetBossState(DATA_ENCOUNTER_HUHURAN) == IN_PROGRESS)
+                instance->SetBossState(DATA_ENCOUNTER_HUHURAN, FAIL);
         }
 
         void UpdateAI(const uint32 diff)
