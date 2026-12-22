@@ -69,6 +69,20 @@ enum Spells
     SPELL_ROGUE                 = 23414     //Paralise
 };
 
+// Verified map-469 flight path used by Nefarian's phase-two landing.
+static float const NefarianLandingPath[9][4] =
+{
+    { -7348.85f, -1495.13f, 552.515f, 2.19016f },
+    { -7348.54f, -1494.18f, 552.515f, 2.19016f },
+    { -7392.87f, -1475.70f, 544.619f, 2.19016f },
+    { -7423.42f, -1437.66f, 535.314f, 2.19016f },
+    { -7445.25f, -1402.11f, 523.842f, 2.19016f },
+    { -7460.38f, -1372.60f, 513.092f, 2.19016f },
+    { -7479.81f, -1331.76f, 498.759f, 2.19016f },
+    { -7492.58f, -1295.35f, 488.091f, 2.19016f },
+    { -7502.00f, -1256.50f, 476.758f, 2.17473f }
+};
+
 class boss_nefarian : public CreatureScript
 {
 public:
@@ -92,9 +106,13 @@ public:
         bool Phase3;
 
         uint32 DespawnTimer;
+        bool Landing;
+        uint32 LandingTimer;
 
         void Reset()
         {
+            Landing = false;
+            LandingTimer = 0;
             ShadowFlame_Timer = 12000;                          // These times are probably wrong
             BellowingRoar_Timer = 30000;
             VeilOfShadow_Timer = 15000;
@@ -104,6 +122,57 @@ public:
             Phase3 = false;
 
             DespawnTimer = 5000;
+        }
+
+        void DoAction(int32 action)
+        {
+            if (action != ACTION_NEFARIAN_BEGIN_LANDING || Landing)
+                return;
+
+            Landing = true;
+            LandingTimer = 45000;
+            me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
+            me->SetCanFly(true);
+            me->SetDisableGravity(true);
+            me->SetSpeed(MOVE_FLIGHT, 2.0f);
+            me->GetMotionMaster()->MovePoint(1, NefarianLandingPath[1][0],
+                NefarianLandingPath[1][1], NefarianLandingPath[1][2]);
+        }
+
+        void FinishLanding()
+        {
+            if (!Landing)
+                return;
+
+            Landing = false;
+            LandingTimer = 0;
+            me->SetDisableGravity(false);
+            me->SetCanFly(false);
+            me->SetSpeed(MOVE_FLIGHT, 1.0f);
+            me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
+            me->SetReactState(REACT_AGGRESSIVE);
+
+            DoZoneInCombat();
+            if (Unit* target = SelectTarget(SELECT_TARGET_RANDOM, 0, 100, true))
+                AttackStart(target);
+        }
+
+        void MovementInform(uint32 type, uint32 pointId)
+        {
+            if (!Landing || type != POINT_MOTION_TYPE)
+                return;
+
+            if (pointId >= 9)
+            {
+                FinishLanding();
+                return;
+            }
+
+            uint32 nextPoint = pointId + 1;
+            me->GetMotionMaster()->MovePoint(nextPoint,
+                NefarianLandingPath[nextPoint - 1][0],
+                NefarianLandingPath[nextPoint - 1][1],
+                NefarianLandingPath[nextPoint - 1][2]);
         }
 
         void KilledUnit(Unit* Victim)
@@ -141,6 +210,17 @@ Talk(SAY_RANDOM);
 
         void UpdateAI(const uint32 diff)
         {
+            if (Landing)
+            {
+                if (LandingTimer <= diff)
+                    FinishLanding();
+                else
+                    LandingTimer -= diff;
+
+                if (Landing)
+                    return;
+            }
+
             if (DespawnTimer <= diff)
             {
                 if (!UpdateVictim())
