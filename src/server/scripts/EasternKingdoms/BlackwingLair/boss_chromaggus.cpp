@@ -278,16 +278,9 @@ DoZoneInCombat();
                                 && unit->HasAura(SPELL_BROODAF_BRONZE)
                                 && unit->HasAura(SPELL_BROODAF_GREEN))
                             {
-                                //target->RemoveAllAuras();
-                                //DoCast(target, SPELL_CHROMATIC_MUT_1);
-
-                                //Chromatic mutation is causing issues
-                                //Assuming it is caused by a lack of core support for Charm
-                                //So instead we instant kill our target
-
-                                //WORKAROUND
-                                if (unit->GetTypeId() == TYPEID_PLAYER)
-                                    unit->CastSpell(unit, 5, false);
+                                // Apply the actual Chromatic Mutation spell.
+                                // Never substitute a raid mechanic with Death Touch.
+                                DoCast(unit, SPELL_CHROMATIC_MUT_1, true);
                             }
                         }
                     }
