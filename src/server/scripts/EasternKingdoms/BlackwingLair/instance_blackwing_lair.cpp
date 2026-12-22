@@ -1,27 +1,62 @@
 /*
- * Copyright (C) 2013-2015 DeathCore <http://www.noffearrdeathproject.net/>
- * Copyright (C) 2006-2009 ScriptDev2 <https://scriptdev2.svn.sourceforge.net/>
- *
- * This program is free software; you can redistribute it and/or modify it
- * under the terms of the GNU General Public License as published by the
- * Free Software Foundation; either version 2 of the License, or (at your
- * option) any later version.
- *
- * This program is distributed in the hope that it will be useful, but WITHOUT
- * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
- * more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program. If not, see <http://www.gnu.org/licenses/>.
+ * Blackwing Lair instance state and persistence.
  */
 
-/* ScriptData
-SDName: Instance_Blackwing_Lair
-SD%Complete: 0
-SDComment:
-SDCategory: Blackwing Lair
-EndScriptData */
+#include "ScriptPCH.h"
+#include "blackwing_lair.h"
 
-#include "ScriptMgr.h"
-#include "InstanceScript.h"
+class instance_blackwing_lair : public InstanceMapScript
+{
+public:
+    instance_blackwing_lair() : InstanceMapScript("instance_blackwing_lair", 469) { }
+
+    struct instance_blackwing_lair_InstanceMapScript : public InstanceScript
+    {
+        instance_blackwing_lair_InstanceMapScript(InstanceMap* map) : InstanceScript(map)
+        {
+            SetBossNumber(MAX_BWL_ENCOUNTERS);
+        }
+
+        std::string GetSaveData()
+        {
+            std::ostringstream saveStream;
+            saveStream << "B W" << GetBossSaveData();
+            return saveStream.str();
+        }
+
+        void Load(const char* data)
+        {
+            if (!data)
+                return;
+
+            char dataHead1, dataHead2;
+            std::istringstream loadStream(data);
+            loadStream >> dataHead1 >> dataHead2;
+
+            if (dataHead1 != 'B' || dataHead2 != 'W')
+                return;
+
+            for (uint32 i = 0; i < MAX_BWL_ENCOUNTERS; ++i)
+            {
+                uint32 state;
+                if (!(loadStream >> state))
+                    return;
+
+                if (state == IN_PROGRESS || state > SPECIAL)
+                    state = NOT_STARTED;
+
+                SetBossState(i, EncounterState(state));
+            }
+        }
+    };
+
+    InstanceScript* GetInstanceScript(InstanceMap* map) const
+    {
+        return new instance_blackwing_lair_InstanceMapScript(map);
+    }
+};
+
+void AddSC_instance_blackwing_lair()
+{
+    new instance_blackwing_lair();
+}
