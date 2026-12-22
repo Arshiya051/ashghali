@@ -179,8 +179,9 @@ Talk(SAY_RANDOM);
             //TailLash_Timer
             if (TailLash_Timer <= diff)
             {
-                //Cast NYI since we need a better check for behind target
-                //DoCastVictim(SPELL_TAILLASH);
+                // Tail Lash is an area spell centered on Nefarian; let the DBC
+                // spell target definition select units behind the caster.
+                DoCast(me, SPELL_TAILLASH);
 
                 TailLash_Timer = 10000;
             } else TailLash_Timer -= diff;
