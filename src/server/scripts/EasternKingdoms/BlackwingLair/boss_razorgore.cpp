@@ -312,7 +312,7 @@ public:
             // Use the DBC-targeted Possess spell directly. The GOOBER's
             // Dragon Orb (19869) chain is not implemented in this core's
             // SpellEffects, while 19832 has an explicit target row for 12435.
-            if (player->HasAura(23958))
+            if (player->HasAura(23958) || razorgore->HasAura(19832))
                 return true;
 
             razorgore->AI()->DoAction(ACTION_PHASE_ONE);
