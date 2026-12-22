@@ -27,6 +27,8 @@ EndScriptData */
 #include "ScriptedCreature.h"
 #include "blackwing_lair.h"
 #include "Player.h"
+#include <algorithm>
+#include <vector>
 
 enum Say
 {
@@ -210,7 +212,7 @@ Talk(SAY_RANDOM);
 
                 if (!hostileClasses.empty())
                 {
-                    switch (hostileClasses[urand(0, hostileClasses.size() - 1)])
+                    switch (hostileClasses[urand(0, uint32(hostileClasses.size() - 1))])
                     {
                         case CLASS_MAGE:
                             Talk(SAY_MAGE); DoCast(me, SPELL_MAGE); break;
