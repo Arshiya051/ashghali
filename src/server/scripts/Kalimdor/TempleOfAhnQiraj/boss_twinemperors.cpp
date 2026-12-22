@@ -79,6 +79,7 @@ struct boss_twinemperorsAI : public ScriptedAI
     bool AfterTeleport;
     uint32 AfterTeleportTimer;
     bool DontYellWhenDead;
+    bool DeathLinkHandled;
     uint32 Abuse_Bug_Timer, BugsTimer;
     bool tspellcasted;
     uint32 EnrageTimer;
@@ -98,6 +99,7 @@ struct boss_twinemperorsAI : public ScriptedAI
         BugsTimer = 2000;
         me->ClearUnitState(UNIT_STATE_STUNNED);
         DontYellWhenDead = false;
+        DeathLinkHandled = false;
         EnrageTimer = 15*60000;
     }
 
@@ -112,18 +114,26 @@ struct boss_twinemperorsAI : public ScriptedAI
     void DamageTaken(Unit* /*done_by*/, uint32 &damage)
     {
         Unit* pOtherBoss = GetOtherBoss();
-        if (pOtherBoss)
+        if (!pOtherBoss || !pOtherBoss->isAlive() || !me->GetMaxHealth())
+            return;
+
+        float dPercent = float(damage) / float(me->GetMaxHealth());
+        uint32 otherDamage = uint32(dPercent * float(pOtherBoss->GetMaxHealth()));
+        uint32 otherHealth = pOtherBoss->GetHealth();
+
+        if (otherDamage >= otherHealth)
         {
-            float dPercent = ((float)damage) / ((float)me->GetMaxHealth());
-            int odmg = (int)(dPercent * ((float)pOtherBoss->GetMaxHealth()));
-            int ohealth = pOtherBoss->GetHealth()-odmg;
-            pOtherBoss->SetHealth(ohealth > 0 ? ohealth : 0);
-            if (ohealth <= 0)
+            if (boss_twinemperorsAI* otherAI = CAST_AI(boss_twinemperorsAI, pOtherBoss->AI()))
             {
-                pOtherBoss->setDeathState(JUST_DIED);
-                pOtherBoss->SetFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
+                otherAI->DeathLinkHandled = true;
+                otherAI->DontYellWhenDead = true;
             }
+            pOtherBoss->SetHealth(0);
+            pOtherBoss->setDeathState(JUST_DIED);
+            pOtherBoss->SetFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
         }
+        else
+            pOtherBoss->SetHealth(otherHealth - otherDamage);
     }
 
     void JustDied(Unit* /*killer*/)
@@ -132,14 +142,18 @@ struct boss_twinemperorsAI : public ScriptedAI
             instance->SetBossState(DATA_ENCOUNTER_TWIN_EMPERORS, DONE);
 
         Creature* pOtherBoss = GetOtherBoss();
-        if (pOtherBoss)
+        if (!DeathLinkHandled && pOtherBoss && pOtherBoss->isAlive())
         {
+            if (boss_twinemperorsAI* otherAI = CAST_AI(boss_twinemperorsAI, pOtherBoss->AI()))
+            {
+                otherAI->DeathLinkHandled = true;
+                otherAI->DontYellWhenDead = true;
+            }
             pOtherBoss->SetHealth(0);
             pOtherBoss->setDeathState(JUST_DIED);
             pOtherBoss->SetFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
-            CAST_AI(boss_twinemperorsAI, pOtherBoss->AI())->DontYellWhenDead = true;
         }
-        if (!DontYellWhenDead)                              // I hope AI is not threaded
+        if (!DontYellWhenDead)
             DoPlaySoundToSet(me, IAmVeklor() ? SOUND_VL_DEATH : SOUND_VN_DEATH);
     }
 
