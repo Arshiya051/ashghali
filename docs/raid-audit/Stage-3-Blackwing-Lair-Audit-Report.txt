@@ -40,7 +40,7 @@ Code changes made
   - On egg completion, Razorgore exits Possess, removes the visual, heals to full, and enters the final phase.
   - Clears destroyed-egg tracking on Razorgore FAIL/NOT_STARTED.
   - Added migrations sql/fixes/2026-12-22_blackwing_lair_restore_eggs_and_doors.sql and sql/fixes/2026-12-22_blackwing_lair_restore_all_gameobjects.sql. The comprehensive all-gameobjects migration supersedes the focused egg/door migration and is idempotent if both are imported; import only the comprehensive migration for a clean rollout.
-- Vaelastrasz: Burning Adrenaline fallback target is guarded to mana users.
+- Vaelastrasz: Burning Adrenaline fallback target is guarded to mana users; rear-cone Tail Swipe 15847 is restored and only casts when the current victim is behind the boss.
 - Ebonroc: corrected Shadow of Ebonroc repeat timer from 25-350 seconds to 25-35 seconds.
 - Chromaggus: EnterCombat now calls DoZoneInCombat; the prior instant-kill workaround was replaced with Chromatic Mutation 23174.
 - Chromaggus lever 179148 now has a C++ GameObjectScript that resolves side door 179116 by entry and moves Chromaggus to the center. Removed the stale DB script that referenced GUID 48738 (an unrelated map-571 object in this database) and unsupported command 25; added SQL to bind the lever template to go_chromaggus_lever.
@@ -56,7 +56,7 @@ Remaining blockers / validation
 - Import sql/fixes/2026-12-22_blackwing_lair_restore_all_gameobjects.sql and verify the full map-469 object count (102), 30 eggs, and 38 suppression devices. The migration has not yet been applied to the user's live world1 database.
 - Verify the Orb of Domination possession/ability bar, the 90-second Possess duration, Mind Exhaustion 23958 after release, and whether spell 19873 actually consumes/disables each egg in the running 4.3.4 core. The local SQL target rows are effect index 1 for 19832 and effect index 0 for 19873; live SpellScript/AuraScript target behavior still needs confirmation.
 - Validate Razorgore defender wave timing/caps, premature-death explosion, wipe cleanup, Possess duration/cooldown, and phase-two transition with all 30 eggs.
-- Validate Vaelastrasz Burning Adrenaline 23620 in the running core: the self-cast target, periodic maximum-health reduction, and ally explosion 23478.
+- Validate Vaelastrasz Burning Adrenaline 23620 in the running core: the self-cast target, periodic maximum-health reduction, ally explosion 23478, and rear-cone Tail Swipe 15847 positioning.
 - Validate Chromaggus lever/side-door movement and the lever's reset behavior after a wipe.
 - Validate Nefarian phase-three resurrection, class calls, Tail Lash, Victor recovery after wipe, and encounter completion.
 - Victor's database has the SAY_VAEL_INTRO text group, but the current event script does not trigger that nonessential intro line; this is a dialogue-only polish item, not a progression blocker.
