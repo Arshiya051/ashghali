@@ -5,53 +5,53 @@ Branch: audit/vanilla-blackwing-lair
 Base: audit/vanilla-onyxia-lair
 
 Scope reviewed
-- instance_blackwing_lair.cpp
-- boss_razorgore.cpp
-- boss_vaelastrasz.cpp
-- boss_broodlord_lashlayer.cpp
-- boss_firemaw.cpp
-- boss_ebonroc.cpp
-- boss_flamegor.cpp
-- boss_chromaggus.cpp
-- boss_nefarian.cpp
-- EasternKingdoms/CMakeLists.txt
-- world1 SQL snapshots: creature_template, creature, creature_loot_template, item_template, reference_loot_template, instance_template, instance_encounters, areatrigger_teleport, access_requirement, gameobject, gameobject_template, smart_scripts, spell_names, creature_text.
+- All eight boss scripts, Victor Nefarius event script, instance script, BWL header, ScriptLoader registration, and EasternKingdoms CMake inclusion.
+- world1 SQL snapshots: creature_template, creature, creature_loot_template, item_template, reference_loot_template, instance_template, instance_encounters, areatrigger_teleport, access_requirement, gameobject, gameobject_template, smart_scripts, spell_script_target, spell_script_names, spell_names, creature_text.
 
-Important findings
-1. Initially the BWL instance script was only a stub. This stage now adds an InstanceMapScript for map 469, eight boss-state slots, B W save/load persistence, and an AddSC_instance_blackwing_lair registration declaration/call in ScriptLoader.cpp. Boss scripts still need to be wired to the instance states; door/cache GUID handling is not yet implemented.
-2. The instance_template row for map 469 names instance_blackwing_lair, but the reviewed source file does not implement that script.
-3. The world1 creature spawn snapshot has static spawns for seven BWL bosses: Razorgore (12435), Vaelastrasz (13020), Broodlord (12017), Firemaw (11983), Ebonroc (14601), Flamegor (11981), Chromaggus (14020). Nefarian (11583) is intentionally spawned by Victor Nefarius (entry 10162) after the 42-add phase in boss_victor_nefarius.cpp at the configured NEF_X/NEF_Y/NEF_Z position; adding a static Nefarian spawn would risk duplication.
-4. Razorgore's source explicitly states phase one (Grethok the Controller / orb-control event) is NYI. Its current AI only implements phase two after the boss is already fighting. This is a raid-blocking gap.
-5. Nefarian's source explicitly leaves Tail Lash disabled (NYI) and phase three only sets a boolean and talks; no skeleton raising/summon implementation exists in this file. Class calls are randomly selected rather than based on classes in the hostile list.
-6. Vaelastrasz's source comments that Burning Adrenaline is not correctly supported by the core. The script attempts to select a mana user, but if its limited retries fail it could still apply the spell to a non-mana target. The target guard has been tightened.
-7. Ebonroc's Shadow of Ebonroc repeat timer used urand(25000, 350000), allowing an unintended nearly six-minute gap. Corrected to 25-35 seconds.
-8. Chromaggus had an empty EnterCombat handler. It now calls DoZoneInCombat so the whole raid is pulled into combat when the encounter starts.
-9. Several scripts retain comments that their timers are guesses or that core support is missing. These are not silently changed without confirming the intended 4.3.4 spell effects and encounter behavior.
-
-Database findings
+Database audit
 - Map 469 uses instance script name instance_blackwing_lair.
 - Entrance AreaTrigger 3726 routes into map 469.
 - Access requirement row exists for map 469 (minimum level 60).
-- Eight boss creature_template rows exist and their ScriptName values match the eight boss scripts.
-- Seven of those eight bosses have static map 469 spawns. Nefarian has no static spawn in the supplied obj_creature.sql snapshot.
-- Four BWL gameobject spawns were found on map 469, including the orb/egg/event objects. Full event linkage still requires tracing the controller/orb scripts and object data.
-- The eight bosses have loot rows in creature_loot_template. Positive item IDs were checked against item_template; apparent missing IDs 2, 3, 4 and 5 are placeholder/currency-style rows rather than normal equipment IDs. Negative reference-loot groups used by the boss loot rows were found in reference_loot_template.
-- No BWL-specific rows were found in instance_encounters. This may affect encounter journal/lockout metadata depending on this core's expectations; it is not by itself proof that loot or boss combat fails.
+- All eight boss templates exist and their ScriptName values match the eight boss scripts:
+  Razorgore 12435, Vaelastrasz 13020, Broodlord 12017, Firemaw 11983, Ebonroc 14601, Flamegor 11981, Chromaggus 14020, Nefarian 11583.
+- Seven bosses have static map 469 spawns. Nefarian is intentionally spawned by Victor Nefarius after the 42-add phase; do not add a static Nefarian spawn.
+- The map 469 creature snapshot contains 222 spawns across 34 distinct creature entries. Every spawned entry has a creature_template row. The main Razorgore defender entries 12416, 12420, 12422, 12457, 12458, and 12459 are present.
+- The eight bosses have 340 total loot rows and 309 distinct positive item IDs. All positive item IDs were checked against item_template; apparent missing IDs 2, 3, 4 and 5 are placeholder/currency-style rows. Negative reference-loot groups used by boss loot rows were found in reference_loot_template.
+- Only four gameobject spawns exist on map 469 in the supplied snapshot: 180667 (Draconic for Dummies), 177387 (Alchemy Lab), 179118 (Throne), and 177808 (Orb of Domination). Thus the orb is the only one of these four that belongs to the BWL event.
+- Gameobject templates exist for the canonical BWL event objects, including Black Dragon Egg 177807 and the major portcullis entries 176965, 179115, 179116, 179117, 179364, 179365, and 176966. However, the supplied gameobject spawn snapshot has zero 177807 eggs and zero spawns for those portcullis entries. The canonical Razorgore event requires 30 eggs. No egg or door coordinates were fabricated.
+- The existing spell_script_target row for spell 19873 targets gameobject entry 177807 with effect index 0. The Destroy Egg SpellScript is registered for that spell.
 
-Changes made in this stage
-- boss_ebonroc.cpp: corrected Shadow of Ebonroc timer range from 25-350 seconds to 25-35 seconds.
-- boss_vaelastrasz.cpp: only applies the ranged Burning Adrenaline cast if the selected fallback target is actually a mana user.
-- boss_chromaggus.cpp: EnterCombat now calls DoZoneInCombat.
-- Added this audit report.\n- Added blackwing_lair.h with eight encounter identifiers.\n- Implemented and registered instance_blackwing_lair for map 469 with eight encounter slots and restart-safe boss-state serialization.\n- Traced Nefarian's spawn path to Victor Nefarius's phase transition; no static Nefarian spawn should be added.
+Code changes made
+- Implemented and registered instance_blackwing_lair for map 469 with eight encounter slots and B W save/load persistence. Invalid and IN_PROGRESS states are normalized on load.
+- Connected all eight boss AIs to the instance encounter states (IN_PROGRESS, DONE, FAIL).
+- Added instance door registration through LoadDoorData/AddDoor for the canonical BWL passage entries:
+  176965 -> Razorgore; 179364 -> Vaelastrasz; 179365 -> Broodlord;
+  179115 -> Firemaw/Ebonroc/Flamegor; 179117 -> Chromaggus.
+  These links will become active when authoritative door spawn rows are restored to map 469.
+- Razorgore:
+  - Added Orb of Domination interaction (GO 177808), blocked while Grethok 12557 is alive and after Razorgore is DONE.
+  - Added Destroy Egg spell hook for 19873 and unique GUID-based egg destruction tracking.
+  - Added staged activation of existing nearby defender entries and transition to phase two after all registered eggs are destroyed.
+  - Clears destroyed-egg tracking on Razorgore FAIL/NOT_STARTED.
+  - Important dependency: no 177807 spawns exist in the supplied database, so egg total is currently zero and the phase-two completion condition deliberately does not fire. Restore 30 authoritative egg spawn rows before testing this encounter.
+- Vaelastrasz: Burning Adrenaline fallback target is guarded to mana users.
+- Ebonroc: corrected Shadow of Ebonroc repeat timer from 25-350 seconds to 25-35 seconds.
+- Chromaggus: EnterCombat now calls DoZoneInCombat; the prior instant-kill workaround was replaced with Chromatic Mutation 23174.
+- Nefarian: Tail Lash 23364 is cast from self so DBC area targeting can resolve behind-caster targets. Class-call selection now chooses a class actually represented in Nefarian's hostile player threat list.
+- Victor Nefarius:
+  - Both drakonid spawn positions now retain corpses for up to 10 minutes, allowing phase-three Bone Construct resurrection.
+  - Only successfully summoned drakonids increment the 42-add event counter.
+  - Nefarian's GUID is recorded immediately after a successful summon, even if no hostile target is available at that instant.
+  - Nefarian despawn/death monitoring now runs before Victor's victim check, so a wipe that removes Victor's threat target cannot strand the event.
+  - Phase three reanimates the retained dead drakonids as Bone Constructs; Nefarian death cleans up the tracked summons.
 
-Not yet resolved / must remain open
-- Wire all eight boss AI transitions into the new InstanceScript (IN_PROGRESS, DONE, FAIL/NOT_STARTED), add verified door/gameobject state handling, and test save/load. The instance framework exists, but it is not yet a complete encounter controller.
-- Trace Nefarian's intended spawn trigger and restore a reliable spawn path without creating duplicates.
-- Verify Razorgore phase-one timed defender waves, controlled ability bar / possession expiry / phase transition. The scripts now handle orb possession, egg hit tracking, unique 30-egg completion and wipe reset, but the supplied database currently has zero egg spawns, so the encounter cannot complete until the 30 authoritative egg spawn rows are restored.
-- Verify Nefarian phase-three resurrection of killed Drakonids as Bone Constructs, corpse retention, reactivation/attack, cleanup on wipe, and Tail Lash in-game. The C++ lifecycle is now implemented but not compiled or runtime-tested.
-- Verify class-call effects, Chromaggus brood afflictions/breath alternation, Vael Burning Adrenaline behavior, and all boss evade/reset/loot.
-- Repair BWL static gameobject content: the supplied world1 snapshot contains only four gameobject spawns on map 469 and zero Black Dragon Egg (177807) spawns; the canonical encounter requires 30 eggs. Exact egg spawn positions are absent from the supplied DB snapshot, so no fabricated coordinates were inserted. Door/portcullis and egg placement must be restored from an authoritative map/DB source. Also complete the all-trash and event-object audit.
-- Confirm all eight encounter states and restart recovery after an actual server restart.
-- No VS2013 compilation or live-server test has been performed. The Orb script, instance integration, class-call changes, SpellScript interactions, and summon reanimation lifecycle remain unverified in the live 4.3.4 runtime. Do not treat this stage as complete or merge-ready.
+Remaining blockers / validation
+- Restore exactly 30 authoritative Black Dragon Egg (177807) spawns on map 469. The source database snapshot contains no coordinates for them; use a trusted 4.3.4/compatible BWL world database or a verified map extraction. Do not invent coordinates.
+- Restore the missing BWL portcullis/door spawn rows using authoritative spawn data. Templates and instance door links are present, but there are no corresponding map 469 spawn rows in the supplied snapshot.
+- Verify the Orb of Domination possession/ability bar and spell 19873 actually consume/disable each egg in the running 4.3.4 core. The local SQL target row is effect index 0; live SpellScript target behavior still needs confirmation.
+- Validate Razorgore defender wave timing, wipe cleanup, and phase-two transition with all 30 eggs.
+- Validate Nefarian phase-three resurrection, class calls, Tail Lash, Victor recovery after wipe, and encounter completion.
+- Review remaining trash SmartAI behavior and verify all boss mechanics/loot in game. Static audit confirms 222 spawns/34 entries and matching templates, but does not prove every SmartAI spell/action behaves correctly.
+- No VS2013 compilation or live-server test has been performed. This branch is still not merge-ready while required spawn data is missing and runtime behavior is unverified.
 
-Do not merge or compile this branch yet. This is an in-progress audit, not a finished BWL implementation.
+Do not merge or compile this branch yet. Continue the five-raid audit sequence first.
