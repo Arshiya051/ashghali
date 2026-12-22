@@ -12,6 +12,7 @@ Database audit
 - Map 469 uses instance script name instance_blackwing_lair.
 - Entrance AreaTrigger 3726 routes into map 469.
 - Access requirement row exists for map 469 (minimum level 60).
+- All eight BWL instance_encounters rows are present (610-617), and each creditEntry matches its boss creature entry; Nefarian is marked as the final encounter for dungeon 50.
 - All eight boss templates exist and their ScriptName values match the eight boss scripts:
   Razorgore 12435, Vaelastrasz 13020, Broodlord 12017, Firemaw 11983, Ebonroc 14601, Flamegor 11981, Chromaggus 14020, Nefarian 11583.
 - Seven bosses have static map 469 spawns. Nefarian is intentionally spawned by Victor Nefarius after the 42-add phase; do not add a static Nefarian spawn.
