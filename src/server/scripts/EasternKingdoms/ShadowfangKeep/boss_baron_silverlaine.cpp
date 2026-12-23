@@ -60,7 +60,7 @@ class boss_baron_silverlaine : public CreatureScript
 {
     struct boss_baron_silverlaineAI : public BossAI
     {
-        boss_baron_silverlaineAI(Creature * creature) : BossAI(creature, BOSS_BARON_SILVERLAINE) 
+        boss_baron_silverlaineAI(Creature * creature) : BossAI(creature, DATA_BARON_SILVERLAINE_EVENT) 
         {
             instance = creature->GetInstanceScript();
         }

@@ -77,7 +77,7 @@ class boss_commander_springvale : public CreatureScript
 {
     struct boss_commander_springvaleAI : public BossAI
     {
-        boss_commander_springvaleAI(Creature * creature) : BossAI(creature, BOSS_COMMANDER_SPRINGVALE) { }
+        boss_commander_springvaleAI(Creature * creature) : BossAI(creature, DATA_COMMANDER_SPRINGVALE_EVENT) { }
 
         std::list<uint64> SummonList;
 
@@ -117,6 +117,8 @@ class boss_commander_springvale : public CreatureScript
             events.ScheduleEvent(EVENT_POWER, 1000);
             if (IsHeroic())
                 events.ScheduleEvent(EVENT_SUMMONS, 40000);
+
+            _EnterCombat();
         }
 
         void JustSummoned(Creature* pSummon)
@@ -148,6 +150,10 @@ class boss_commander_springvale : public CreatureScript
             instance->DoRemoveAurasDueToSpellOnPlayers(SPELL_WORD_OF_SHAME);
             if (Achievement && IsHeroic())
                 instance->DoCompleteAchievement(ACHIEVEMENT_TO_THE_GROUND);
+
+            // Notify InstanceScript that this encounter is complete.
+            // Keystone progress is driven by SetBossState(DONE).
+            _JustDied();
         }
 
         void UpdateAI(uint32 const diff) 
