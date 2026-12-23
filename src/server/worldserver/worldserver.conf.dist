@@ -2823,13 +2823,14 @@ Appender.CharDump=2,2,3,%s.log
 Appender.Arenas=2,2,3,Arena.log
 Appender.SQLDev=2,2,3,SQLDev.log
 Appender.SQLDriver=2,2,3,SQLDriver.log
+Appender.MovementDiagnostics=2,3,3,MovementDiagnostics.log,a
 
 #    Appenders
 #        Description: List of Appenders to read from config
 #                     (Using spaces as separator).
 #        Default:     "Console Server GM DBErrors Char RA Warden Chat"
 
-Appenders=Console Server GM DBErrors Char RA Warden Chat
+Appenders=Console Server GM DBErrors Char RA Warden Chat MovementDiagnostics
 
 #  Logger config values: Given a logger "name"
 #    Logger.name
@@ -2909,6 +2910,7 @@ Logger.Character=34,3,Char
 Logger.Arenas=35,3,Arenas
 Logger.SQLDriver=36,5,SQLDriver
 Logger.SQLDev=37,3,SQLDev
+Logger.MovementDiagnostics=45,3,MovementDiagnostics
 Logger.CharDump=38,3,CharDump
 Logger.Load=40,3,Console Server
 Logger.Opcodes=41,6,Console Server
