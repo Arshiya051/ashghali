@@ -56,7 +56,14 @@ bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool fo
     _sourceUnit->GetPosition(x, y, z);
 
     if (!Trinity::IsValidMapCoord(destX, destY, destZ) || !Trinity::IsValidMapCoord(x, y, z))
+    {
+        sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
+            "[PATH_INVALID_COORD] guid=%u name=%s type=%u map=%u instance=%u combat=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
+            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(),
+            _sourceUnit->GetMapId(), _sourceUnit->GetInstanceId(), _sourceUnit->isInCombat(),
+            x, y, z, destX, destY, destZ);
         return false;
+    }
 
     Vector3 dest(destX, destY, destZ);
     SetEndPosition(dest);
@@ -73,6 +80,14 @@ bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool fo
     if (!_navMesh || !_navMeshQuery || _sourceUnit->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING) ||
         !HaveTile(start) || !HaveTile(dest))
     {
+        bool haveStartTile = _navMesh && HaveTile(start);
+        bool haveDestTile = _navMesh && HaveTile(dest);
+        sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
+            "[PATHFINDING_UNAVAILABLE] guid=%u name=%s type=%u map=%u instance=%u combat=%u ignorePath=%u navMesh=%u query=%u startTile=%u destTile=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
+            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(),
+            _sourceUnit->GetMapId(), _sourceUnit->GetInstanceId(), _sourceUnit->isInCombat(),
+            _sourceUnit->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING), _navMesh != NULL,
+            _navMeshQuery != NULL, haveStartTile, haveDestTile, x, y, z, destX, destY, destZ);
         BuildShortcut();
         _type = PathType(PATHFIND_NORMAL | PATHFIND_NOT_USING_PATH);
         return true;
@@ -81,6 +96,14 @@ bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool fo
     UpdateFilter();
 
     BuildPolyPath(start, dest);
+    if (_type != PATHFIND_NORMAL)
+        sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
+            "[PATH_RESULT] guid=%u name=%s type=%u map=%u instance=%u combat=%u pathType=%u points=%u pathLength=%.3f start=(%.3f,%.3f,%.3f) requested=(%.3f,%.3f,%.3f) actualEnd=(%.3f,%.3f,%.3f)",
+            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(),
+            _sourceUnit->GetMapId(), _sourceUnit->GetInstanceId(), _sourceUnit->isInCombat(),
+            uint32(_type), uint32(_pathPoints.size()), GetPathLength(),
+            x, y, z, destX, destY, destZ,
+            _actualEndPosition.x, _actualEndPosition.y, _actualEndPosition.z);
     return true;
 }
 
