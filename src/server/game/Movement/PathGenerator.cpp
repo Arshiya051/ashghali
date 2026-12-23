@@ -54,12 +54,13 @@ bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool fo
 {
     float x, y, z;
     _sourceUnit->GetPosition(x, y, z);
+    uint32 entry = _sourceUnit->GetTypeId() == TYPEID_UNIT ? _sourceUnit->ToCreature()->GetEntry() : 0;
 
     if (!Trinity::IsValidMapCoord(destX, destY, destZ) || !Trinity::IsValidMapCoord(x, y, z))
     {
         sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
-            "[PATH_INVALID_COORD] guid=%u name=%s type=%u map=%u instance=%u combat=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
-            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(),
+            "[PATH_INVALID_COORD] guid=%u name=%s type=%u entry=%u map=%u instance=%u combat=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
+            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(), entry,
             _sourceUnit->GetMapId(), _sourceUnit->GetInstanceId(), _sourceUnit->isInCombat(),
             x, y, z, destX, destY, destZ);
         return false;
@@ -86,8 +87,8 @@ bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool fo
         bool hasNavMesh = _navMesh != NULL;
         bool hasQuery = _navMeshQuery != NULL;
         sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
-            "[PATHFINDING_UNAVAILABLE] guid=%u name=%s type=%u map=%u instance=%u combat=%u ignorePath=%u navMesh=%u query=%u startTile=%u destTile=%u missingNavMesh=%u missingQuery=%u missingStartTile=%u missingDestTile=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
-            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(),
+            "[PATHFINDING_UNAVAILABLE] guid=%u name=%s type=%u entry=%u map=%u instance=%u combat=%u ignorePath=%u navMesh=%u query=%u startTile=%u destTile=%u missingNavMesh=%u missingQuery=%u missingStartTile=%u missingDestTile=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
+            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(), entry,
             _sourceUnit->GetMapId(), _sourceUnit->GetInstanceId(), _sourceUnit->isInCombat(),
             ignorePath, hasNavMesh, hasQuery, haveStartTile, haveDestTile,
             !hasNavMesh, !hasQuery, !haveStartTile, !haveDestTile, x, y, z, destX, destY, destZ);
@@ -101,8 +102,8 @@ bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool fo
     BuildPolyPath(start, dest);
     if (_type != PATHFIND_NORMAL)
         sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
-            "[PATH_RESULT] guid=%u name=%s type=%u map=%u instance=%u combat=%u pathType=%u points=%u pathLength=%.3f start=(%.3f,%.3f,%.3f) requested=(%.3f,%.3f,%.3f) actualEnd=(%.3f,%.3f,%.3f)",
-            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(),
+            "[PATH_RESULT] guid=%u name=%s type=%u entry=%u map=%u instance=%u combat=%u pathType=%u points=%u pathLength=%.3f start=(%.3f,%.3f,%.3f) requested=(%.3f,%.3f,%.3f) actualEnd=(%.3f,%.3f,%.3f)",
+            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(), entry,
             _sourceUnit->GetMapId(), _sourceUnit->GetInstanceId(), _sourceUnit->isInCombat(),
             uint32(_type), uint32(_pathPoints.size()), GetPathLength(),
             x, y, z, destX, destY, destZ,
@@ -197,8 +198,8 @@ void PathGenerator::BuildPolyPath(Vector3 const& startPos, Vector3 const& endPos
         bool canFly = isCreature && _sourceUnit->ToCreature()->CanFly();
         bool canSwim = isCreature && _sourceUnit->ToCreature()->canSwim();
         sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
-            "[PATH_POLY_MISSING] guid=%u name=%s type=%u map=%u instance=%u combat=%u startPolyValid=%u endPolyValid=%u canFly=%u canSwim=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
-            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(),
+            "[PATH_POLY_MISSING] guid=%u name=%s type=%u entry=%u map=%u instance=%u combat=%u startPolyValid=%u endPolyValid=%u canFly=%u canSwim=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
+            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(), entry,
             _sourceUnit->GetMapId(), _sourceUnit->GetInstanceId(), _sourceUnit->isInCombat(),
             startPoly != INVALID_POLYREF, endPoly != INVALID_POLYREF, canFly, canSwim,
             startPos.x, startPos.y, startPos.z, endPos.x, endPos.y, endPos.z);
