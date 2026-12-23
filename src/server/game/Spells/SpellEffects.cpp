@@ -1230,8 +1230,8 @@ void Spell::EffectTeleportUnits(SpellEffIndex /*effIndex*/)
         {
             Map* map = unitTarget->GetMap();
             if (!map || !map->isInLineOfSight(unitTarget->GetPositionX(), unitTarget->GetPositionY(),
-                unitTarget->GetPositionZ() + unitTarget->GetCollisionHeight() * 0.5f,
-                x, y, z + unitTarget->GetCollisionHeight() * 0.5f, unitTarget->GetPhaseMask()))
+                unitTarget->GetPositionZ() + 1.0f,
+                x, y, z + 1.0f, unitTarget->GetPhaseMask()))
                 return;
 
             PathGenerator path(unitTarget);
