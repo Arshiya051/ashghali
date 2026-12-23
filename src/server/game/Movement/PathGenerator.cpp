@@ -202,7 +202,7 @@ void PathGenerator::BuildPolyPath(Vector3 const& startPos, Vector3 const& endPos
             _sourceUnit->GetMapId(), _sourceUnit->GetInstanceId(), _sourceUnit->isInCombat(),
             startPoly != INVALID_POLYREF, endPoly != INVALID_POLYREF, canFly, canSwim,
             startPos.x, startPos.y, startPos.z, endPos.x, endPos.y, endPos.z);
-        sLog->outDebug(LOG_FILTER_MAPS, "++ BuildPolyPath :: (startPoly == 0 || endPoly == 0)\\n");
+        sLog->outDebug(LOG_FILTER_MAPS, "++ BuildPolyPath :: (startPoly == 0 || endPoly == 0)\n");
         BuildShortcut();
         bool path = canFly;
         bool waterPath = canSwim;
