@@ -2823,7 +2823,7 @@ Appender.CharDump=2,2,3,%s.log
 Appender.Arenas=2,2,3,Arena.log
 Appender.SQLDev=2,2,3,SQLDev.log
 Appender.SQLDriver=2,2,3,SQLDriver.log
-Appender.MovementDiagnostics=2,3,3,MovementDiagnostics.log,a
+Appender.MovementDiagnostics=2,3,3,MovementDiagnostics.log,a,104857600
 
 #    Appenders
 #        Description: List of Appenders to read from config
