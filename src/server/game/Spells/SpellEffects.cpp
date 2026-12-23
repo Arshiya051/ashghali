@@ -1216,70 +1216,14 @@ void Spell::EffectTeleportUnits(SpellEffIndex /*effIndex*/)
         orientation = m_targets.GetUnitTarget()->GetOrientation();
     sLog->outDebug(LOG_FILTER_SPELLS_AURAS, "Spell::EffectTeleportUnits - teleport unit to %u %f %f %f %f\n", mapid, x, y, z, orientation);
 
+    // Lets remove here (Druids) Shapeshift Auras
+    if (unitTarget->IsInFeralForm())
+        unitTarget->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+
     if (mapid == unitTarget->GetMapId())
-    {
-        // Short self-teleports (Blink and similar abilities) are ground
-        // relocations, not unrestricted world teleports. Require both a
-        // collision-free line and a valid navigable path so they cannot pass
-        // through buildings, mountains, or unloaded/non-walkable terrain.
-        if (unitTarget == m_caster && unitTarget->GetDistance(x, y, z) <= 40.0f)
-        {
-            Map* map = unitTarget->GetMap();
-            if (!map || !map->isInLineOfSight(unitTarget->GetPositionX(), unitTarget->GetPositionY(),
-                unitTarget->GetPositionZ() + 1.0f,
-                x, y, z + 1.0f, unitTarget->GetPhaseMask()))
-            {
-                sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
-                    "[SHORT_TELEPORT_BLOCKED_LOS] spell=%u unitGuid=%u name=%s map=%u from=(%.3f,%.3f,%.3f) to=(%.3f,%.3f,%.3f)",
-                    m_spellInfo->Id, unitTarget->GetGUIDLow(), unitTarget->GetName().c_str(),
-                    unitTarget->GetMapId(), unitTarget->GetPositionX(), unitTarget->GetPositionY(),
-                    unitTarget->GetPositionZ(), x, y, z);
-                return;
-            }
-
-            PathGenerator path(unitTarget);
-            if (!path.CalculatePath(x, y, z))
-            {
-                sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
-                    "[SHORT_TELEPORT_PATH_FAILED] spell=%u unitGuid=%u name=%s map=%u from=(%.3f,%.3f,%.3f) to=(%.3f,%.3f,%.3f)",
-                    m_spellInfo->Id, unitTarget->GetGUIDLow(), unitTarget->GetName().c_str(),
-                    unitTarget->GetMapId(), unitTarget->GetPositionX(), unitTarget->GetPositionY(),
-                    unitTarget->GetPositionZ(), x, y, z);
-                return;
-            }
-
-            PathType pathType = path.GetPathType();
-            if (pathType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_SHORTCUT | PATHFIND_INCOMPLETE))
-            {
-                sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
-                    "[SHORT_TELEPORT_BLOCKED_PATH] spell=%u unitGuid=%u name=%s map=%u pathType=%u from=(%.3f,%.3f,%.3f) to=(%.3f,%.3f,%.3f)",
-                    m_spellInfo->Id, unitTarget->GetGUIDLow(), unitTarget->GetName().c_str(),
-                    unitTarget->GetMapId(), uint32(pathType), unitTarget->GetPositionX(),
-                    unitTarget->GetPositionY(), unitTarget->GetPositionZ(), x, y, z);
-                return;
-            }
-
-            // Snap to the validated navigation endpoint rather than trusting
-            // a client-provided point that may lie just off the walkable mesh.
-            Vector3 const& safeDestination = path.GetActualEndPosition();
-            x = safeDestination.x;
-            y = safeDestination.y;
-            z = safeDestination.z;
-        }
-
-        // Do not remove shapeshift auras unless the teleport is actually valid.
-        if (unitTarget->IsInFeralForm())
-            unitTarget->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
-
         unitTarget->NearTeleportTo(x, y, z, orientation, unitTarget == m_caster);
-    }
     else if (unitTarget->GetTypeId() == TYPEID_PLAYER)
-    {
-        if (unitTarget->IsInFeralForm())
-            unitTarget->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
-
         unitTarget->ToPlayer()->TeleportTo(mapid, x, y, z, orientation, unitTarget == m_caster ? TELE_TO_SPELL : 0);
-    }
 
     // post effects for TARGET_DEST_DB
     switch (m_spellInfo->Id)
@@ -5248,16 +5192,15 @@ void Spell::EffectCharge(SpellEffIndex /*effIndex*/)
 
     if (effectHandleMode == SPELL_EFFECT_HANDLE_LAUNCH_TARGET)
     {
-        PathType pathType = m_preGeneratedPath.GetPathType();
-        if (!(pathType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_SHORTCUT | PATHFIND_INCOMPLETE)))
-            m_caster->GetMotionMaster()->MoveCharge(m_preGeneratedPath);
+        if (m_preGeneratedPath.GetPathType() & PATHFIND_NOPATH)
+        {
+            Position pos;
+            unitTarget->GetContactPoint(m_caster, pos.m_positionX, pos.m_positionY, pos.m_positionZ);
+            unitTarget->GetFirstCollisionPosition(pos, unitTarget->GetObjectSize(), unitTarget->GetRelativeAngle(m_caster));
+            m_caster->GetMotionMaster()->MoveCharge(pos.m_positionX, pos.m_positionY, pos.m_positionZ);
+        }
         else
-            sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
-                "[CHARGE_REJECTED] spell=%u casterGuid=%u caster=%s targetGuid=%u map=%u pathType=%u casterPos=(%.3f,%.3f,%.3f) targetPos=(%.3f,%.3f,%.3f)",
-                m_spellInfo->Id, m_caster->GetGUIDLow(), m_caster->GetName().c_str(),
-                unitTarget->GetGUIDLow(), m_caster->GetMapId(), uint32(pathType),
-                m_caster->GetPositionX(), m_caster->GetPositionY(), m_caster->GetPositionZ(),
-                unitTarget->GetPositionX(), unitTarget->GetPositionY(), unitTarget->GetPositionZ());
+            m_caster->GetMotionMaster()->MoveCharge(m_preGeneratedPath);
     }
 
     if (effectHandleMode == SPELL_EFFECT_HANDLE_HIT_TARGET)
@@ -5282,16 +5225,8 @@ void Spell::EffectChargeDest(SpellEffIndex /*effIndex*/)
         m_caster->GetFirstCollisionPosition(pos, dist, angle);
 
         bool result = m_preGeneratedPath.CalculatePath(pos.m_positionX, pos.m_positionY, pos.m_positionZ);
-        PathType pathType = m_preGeneratedPath.GetPathType();
-        if (result && !(pathType & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_SHORTCUT)))
+        if (result && !(m_preGeneratedPath.GetPathType() & PATHFIND_INCOMPLETE))
             m_caster->GetMotionMaster()->MoveCharge(m_preGeneratedPath);
-        else
-            sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
-                "[CHARGE_DEST_REJECTED] spell=%u casterGuid=%u caster=%s map=%u pathResult=%u pathType=%u casterPos=(%.3f,%.3f,%.3f) requestedDest=(%.3f,%.3f,%.3f)",
-                m_spellInfo->Id, m_caster->GetGUIDLow(), m_caster->GetName().c_str(),
-                m_caster->GetMapId(), result, uint32(pathType),
-                m_caster->GetPositionX(), m_caster->GetPositionY(), m_caster->GetPositionZ(),
-                pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ());
     }
 }
 
