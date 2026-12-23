@@ -38,6 +38,7 @@ enum Events
     EVENT_EARTH_SPIKE = 3,
     EVENT_PTAH_EXPLODE = 4,
     EVENT_QUICKSAND = 5,
+    EVENT_BEGIN_DISPERSE = 6,
 };
 
 enum Spells
@@ -107,6 +108,7 @@ public:
             for (std::list<Creature*>::iterator itr = units.begin(); itr != units.end(); ++itr)
                 (*itr)->DespawnOrUnsummon();
 
+            units.clear();
             GetCreatureListWithEntryInGrid(units, me, NPC_JEWELED_SCARAB, 100.0f);
             for (std::list<Creature*>::iterator itr = units.begin(); itr != units.end(); ++itr)
                 (*itr)->DespawnOrUnsummon();
@@ -146,35 +148,15 @@ public:
 
         void DamageTaken(Unit* /*attacker*/, uint32& damage)
         {
-            if (me->HealthBelowPct(50) && !_hasDispersed)
+            // Only schedule the phase transition here. Casting spells and summoning
+            // creatures from DamageTaken can re-enter spell/aura processing while
+            // the incoming damage is still being handled.
+            if (!_hasDispersed &&
+                uint64(me->GetHealth()) <= uint64(me->GetMaxHealth()) / 2 + uint64(damage))
             {
-                events.SetPhase(PHASE_DISPERSE);
                 _hasDispersed = true;
-
-                me->AttackStop();
-                DoCast(me, SPELL_SANDSTORM);
-                SendWeather(WEATHER_STATE_LIGHT_SANDSTORM, 1.0f);
-                events.ScheduleEvent(EVENT_PTAH_EXPLODE, 6000, 0, PHASE_DISPERSE);
-                events.ScheduleEvent(EVENT_QUICKSAND, 10000, 0, PHASE_DISPERSE);
-
-                std::list<Creature*> stalkers;
-                GetCreatureListWithEntryInGrid(stalkers, me, NPC_BEETLE_STALKER, 100.0f);
-                std::list<Creature*> beetlers = stalkers;
-
-                Trinity::Containers::RandomResizeList(beetlers, 9); // Holds the summoners of Jeweled Scarab
-
-                for (std::list<Creature*>::iterator itr = beetlers.begin(); itr != beetlers.end(); ++itr)
-                {
-                    stalkers.remove((*itr)); // Remove it to prevent a single trigger from spawning multiple npcs.
-                    (*itr)->CastSpell((*itr), SPELL_BEETLE_BURROW); // Cast visual
-                    // Summon after 5 seconds.
-                    (*itr)->m_Events.AddEvent(new SummonScarab((*itr), instance), (*itr)->m_Events.CalculateTime(5000));
-                }
-
-                Trinity::Containers::RandomResizeList(stalkers, 2); // Holds the summoners of Dustbone Horror
-
-                for (std::list<Creature*>::iterator itr = stalkers.begin(); itr != stalkers.end(); ++itr)
-                    (*itr)->CastSpell((*itr), SPELL_SUMMON_DUSTBONE_HORROR);
+                events.SetPhase(PHASE_DISPERSE);
+                events.ScheduleEvent(EVENT_BEGIN_DISPERSE, 1, 0, PHASE_DISPERSE);
             }
         }
 
@@ -231,6 +213,31 @@ public:
             {
                 switch (eventId)
                 {
+                case EVENT_BEGIN_DISPERSE:
+                    me->AttackStop();
+                    DoCast(me, SPELL_SANDSTORM);
+                    SendWeather(WEATHER_STATE_LIGHT_SANDSTORM, 1.0f);
+                    events.ScheduleEvent(EVENT_PTAH_EXPLODE, 6000, 0, PHASE_DISPERSE);
+                    events.ScheduleEvent(EVENT_QUICKSAND, 10000, 0, PHASE_DISPERSE);
+
+                    {
+                        std::list<Creature*> stalkers;
+                        GetCreatureListWithEntryInGrid(stalkers, me, NPC_BEETLE_STALKER, 100.0f);
+                        std::list<Creature*> beetlers = stalkers;
+
+                        Trinity::Containers::RandomResizeList(beetlers, 9);
+                        for (std::list<Creature*>::iterator itr = beetlers.begin(); itr != beetlers.end(); ++itr)
+                        {
+                            stalkers.remove(*itr);
+                            (*itr)->CastSpell((*itr), SPELL_BEETLE_BURROW);
+                            (*itr)->m_Events.AddEvent(new SummonScarab((*itr), instance), (*itr)->m_Events.CalculateTime(5000));
+                        }
+
+                        Trinity::Containers::RandomResizeList(stalkers, 2);
+                        for (std::list<Creature*>::iterator itr = stalkers.begin(); itr != stalkers.end(); ++itr)
+                            (*itr)->CastSpell((*itr), SPELL_SUMMON_DUSTBONE_HORROR);
+                    }
+                    break;
                 case EVENT_RAGING_SMASH:
                     DoCastVictim(SPELL_RAGING_SMASH);
                     events.ScheduleEvent(EVENT_RAGING_SMASH, urand(7000, 12000), 0, PHASE_NORMAL);
