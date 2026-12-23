@@ -197,6 +197,7 @@ void PathGenerator::BuildPolyPath(Vector3 const& startPos, Vector3 const& endPos
         bool isCreature = _sourceUnit->GetTypeId() == TYPEID_UNIT;
         bool canFly = isCreature && _sourceUnit->ToCreature()->CanFly();
         bool canSwim = isCreature && _sourceUnit->ToCreature()->canSwim();
+        uint32 entry = isCreature ? _sourceUnit->ToCreature()->GetEntry() : 0;
         sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
             "[PATH_POLY_MISSING] guid=%u name=%s type=%u entry=%u map=%u instance=%u combat=%u startPolyValid=%u endPolyValid=%u canFly=%u canSwim=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
             _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(), entry,
