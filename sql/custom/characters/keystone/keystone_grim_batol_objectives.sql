@@ -5,7 +5,7 @@
 --
 -- Live world1 inventory review:
 --   362 Heroic spawn rows across 43 creature entries.
---   296 rows are 32 hostile trash entries (1 force per spawn).
+--   296 rows are 32 hostile trash entries (2 forces per spawn).
 --   4 rows are the four instance-script bosses.
 --   66 rows are encounter eggs, neutral/quest NPCs, or non-hostile drakes.
 --
@@ -45,47 +45,47 @@ VALUES
 INSERT INTO `keystone_creature_forces`
     (map_id, difficulty_mask, creature_entry, forces_value, is_boss)
 VALUES
-    (670, 3, 39381, 1, 0), -- Crimsonborne Guardian
-    (670, 3, 39392, 1, 0), -- Faceless Corruptor
-    (670, 3, 39414, 1, 0), -- Ascended Windwalker
-    (670, 3, 39415, 1, 0), -- Ascended Flameseeker
-    (670, 3, 39450, 1, 0), -- Trogg Dweller
-    (670, 3, 39854, 1, 0), -- Azureborne Guardian
-    (670, 3, 39855, 1, 0), -- Azureborne Seer
-    (670, 3, 39870, 1, 0), -- Twilight Firecatcher
-    (670, 3, 39873, 1, 0), -- Twilight Wyrmcaller
-    (670, 3, 39890, 1, 0), -- Twilight Earthshaper
-    (670, 3, 39892, 1, 0), -- Enslaved Burning Ember
-    (670, 3, 39900, 1, 0), -- Enslaved Rock Elemental
-    (670, 3, 39909, 1, 0), -- Azureborne Warlord
-    (670, 3, 39954, 1, 0), -- Twilight Shadow Weaver
-    (670, 3, 39956, 1, 0), -- Twilight Enforcer
-    (670, 3, 39961, 1, 0), -- Enslaved Water Spirit
-    (670, 3, 39962, 1, 0), -- Twilight Stormbreaker
-    (670, 3, 39984, 1, 0), -- Malignant Trogg
-    (670, 3, 40166, 1, 0), -- Enslaved Gronn Brute
-    (670, 3, 40167, 1, 0), -- Twilight Beguiler
-    (670, 3, 40268, 1, 0), -- Twilight War-Mage
-    (670, 3, 40269, 1, 0), -- Enslaved Thunder Spirit
-    (670, 3, 40270, 1, 0), -- Twilight Thundercaller
-    (670, 3, 40272, 1, 0), -- Ascended Rockbreaker
-    (670, 3, 40273, 1, 0), -- Ascended Waterlasher
-    (670, 3, 40290, 1, 0), -- Crimsonborne Seer
-    (670, 3, 40291, 1, 0), -- Azureborne Seer
-    (670, 3, 40306, 1, 0), -- Twilight Armsmaster
-    (670, 3, 40448, 1, 0), -- Twilight Enforcer
-    (670, 3, 40600, 1, 0), -- Faceless Corruptor
-    (670, 3, 41073, 1, 0), -- Twilight Armsmaster
-    (670, 3, 45467, 1, 0); -- Trogg Dweller
+    (670, 3, 39381, 2, 0), -- Crimsonborne Guardian
+    (670, 3, 39392, 2, 0), -- Faceless Corruptor
+    (670, 3, 39414, 2, 0), -- Ascended Windwalker
+    (670, 3, 39415, 2, 0), -- Ascended Flameseeker
+    (670, 3, 39450, 2, 0), -- Trogg Dweller
+    (670, 3, 39854, 2, 0), -- Azureborne Guardian
+    (670, 3, 39855, 2, 0), -- Azureborne Seer
+    (670, 3, 39870, 2, 0), -- Twilight Firecatcher
+    (670, 3, 39873, 2, 0), -- Twilight Wyrmcaller
+    (670, 3, 39890, 2, 0), -- Twilight Earthshaper
+    (670, 3, 39892, 2, 0), -- Enslaved Burning Ember
+    (670, 3, 39900, 2, 0), -- Enslaved Rock Elemental
+    (670, 3, 39909, 2, 0), -- Azureborne Warlord
+    (670, 3, 39954, 2, 0), -- Twilight Shadow Weaver
+    (670, 3, 39956, 2, 0), -- Twilight Enforcer
+    (670, 3, 39961, 2, 0), -- Enslaved Water Spirit
+    (670, 3, 39962, 2, 0), -- Twilight Stormbreaker
+    (670, 3, 39984, 2, 0), -- Malignant Trogg
+    (670, 3, 40166, 2, 0), -- Enslaved Gronn Brute
+    (670, 3, 40167, 2, 0), -- Twilight Beguiler
+    (670, 3, 40268, 2, 0), -- Twilight War-Mage
+    (670, 3, 40269, 2, 0), -- Enslaved Thunder Spirit
+    (670, 3, 40270, 2, 0), -- Twilight Thundercaller
+    (670, 3, 40272, 2, 0), -- Ascended Rockbreaker
+    (670, 3, 40273, 2, 0), -- Ascended Waterlasher
+    (670, 3, 40290, 2, 0), -- Crimsonborne Seer
+    (670, 3, 40291, 2, 0), -- Azureborne Seer
+    (670, 3, 40306, 2, 0), -- Twilight Armsmaster
+    (670, 3, 40448, 2, 0), -- Twilight Enforcer
+    (670, 3, 40600, 2, 0), -- Faceless Corruptor
+    (670, 3, 41073, 2, 0), -- Twilight Armsmaster
+    (670, 3, 45467, 2, 0); -- Trogg Dweller
 
 -- Calculate the target from current Heroic world1 spawns, not a hard-coded
--- total. With the uploaded database this is CEIL(296 * 0.80) = 237.
+-- total. With the uploaded database this is CEIL(592 * 0.40) = 237.
 UPDATE `keystone_dungeon_config` cfg
 INNER JOIN
 (
     SELECT
         f.map_id,
-        CEIL(SUM(f.forces_value) * 0.80) AS required_forces
+        CEIL(SUM(f.forces_value) * 0.40) AS required_forces
     FROM `keystone_creature_forces` f
     INNER JOIN `world1`.`creature` c
         ON c.map = f.map_id
