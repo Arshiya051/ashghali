@@ -472,10 +472,20 @@ public:
             {
                 // make sure he is really visible and attackable, whatever the template flags say
                 me->SetVisible(true);
-                me->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_IMMUNE_TO_PC);
+
+                // Ozumat must become a valid player attack target in the final phase.
+                // Some database templates also carry NOT_ATTACKABLE_1, which is not
+                // cleared by removing UNIT_FLAG_NON_ATTACKABLE alone.
+                me->RemoveFlag(UNIT_FIELD_FLAGS,
+                    UNIT_FLAG_NON_ATTACKABLE |
+                    UNIT_FLAG_NOT_ATTACKABLE_1 |
+                    UNIT_FLAG_NOT_SELECTABLE |
+                    UNIT_FLAG_IMMUNE_TO_PC);
+
                 me->setFaction(14);
-                me->SetInCombatWithZone();
+                me->SetReactState(REACT_AGGRESSIVE);
                 _phase = PHASE_TWO;
+                me->SetInCombatWithZone();
                 me->CastSpell(me, SPELL_OZUMAT_BIG_CHANCRE, false);
             }
         }
