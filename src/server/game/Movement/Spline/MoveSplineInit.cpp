@@ -201,25 +201,11 @@ namespace Movement
         {
             PathGenerator path(unit);
             bool result = path.CalculatePath(dest.x, dest.y, dest.z, forceDestination);
-            PathType pathType = path.GetPathType();
-
-            // Ground movement must never fall back to a straight spline when
-            // pathfinding is unavailable, incomplete in an unsafe way, or failed.
-            // PATHFIND_NOT_USING_PATH is also returned on maps without MMAP data.
-            if (result &&
-                !(pathType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_SHORTCUT)) &&
-                (pathType & (PATHFIND_NORMAL | PATHFIND_INCOMPLETE)) &&
-                !path.GetPath().empty())
+            if (result && path.GetPathType() & ~PATHFIND_NOPATH)
             {
                 MovebyPath(path.GetPath());
                 return;
             }
-
-            // Do not create a direct A-to-B spline here: that bypasses terrain
-            // and collision checks and lets ground units cross walls or leave
-            // the navigable surface. Launch() safely ignores an empty path.
-            args.path.clear();
-            return;
         }
 
         args.path_Idx_offset = 0;
