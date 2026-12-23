@@ -1221,7 +1221,37 @@ void Spell::EffectTeleportUnits(SpellEffIndex /*effIndex*/)
         unitTarget->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
 
     if (mapid == unitTarget->GetMapId())
+    {
+        // Short self-teleports (Blink and similar abilities) are ground
+        // relocations, not unrestricted world teleports. Require both a
+        // collision-free line and a valid navigable path so they cannot pass
+        // through buildings, mountains, or unloaded/non-walkable terrain.
+        if (unitTarget == m_caster && unitTarget->GetDistance(x, y, z) <= 40.0f)
+        {
+            Map* map = unitTarget->GetMap();
+            if (!map || !map->isInLineOfSight(unitTarget->GetPositionX(), unitTarget->GetPositionY(),
+                unitTarget->GetPositionZ() + unitTarget->GetCollisionHeight() * 0.5f,
+                x, y, z + unitTarget->GetCollisionHeight() * 0.5f, unitTarget->GetPhaseMask()))
+                return;
+
+            PathGenerator path(unitTarget);
+            if (!path.CalculatePath(x, y, z))
+                return;
+
+            PathType pathType = path.GetPathType();
+            if (pathType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_SHORTCUT | PATHFIND_INCOMPLETE))
+                return;
+
+            // Snap to the validated navigation endpoint rather than trusting
+            // a client-provided point that may lie just off the walkable mesh.
+            Vector3 const& safeDestination = path.GetActualEndPosition();
+            x = safeDestination.x;
+            y = safeDestination.y;
+            z = safeDestination.z;
+        }
+
         unitTarget->NearTeleportTo(x, y, z, orientation, unitTarget == m_caster);
+    }
     else if (unitTarget->GetTypeId() == TYPEID_PLAYER)
         unitTarget->ToPlayer()->TeleportTo(mapid, x, y, z, orientation, unitTarget == m_caster ? TELE_TO_SPELL : 0);
 
@@ -5192,14 +5222,8 @@ void Spell::EffectCharge(SpellEffIndex /*effIndex*/)
 
     if (effectHandleMode == SPELL_EFFECT_HANDLE_LAUNCH_TARGET)
     {
-        if (m_preGeneratedPath.GetPathType() & PATHFIND_NOPATH)
-        {
-            Position pos;
-            unitTarget->GetContactPoint(m_caster, pos.m_positionX, pos.m_positionY, pos.m_positionZ);
-            unitTarget->GetFirstCollisionPosition(pos, unitTarget->GetObjectSize(), unitTarget->GetRelativeAngle(m_caster));
-            m_caster->GetMotionMaster()->MoveCharge(pos.m_positionX, pos.m_positionY, pos.m_positionZ);
-        }
-        else
+        PathType pathType = m_preGeneratedPath.GetPathType();
+        if (!(pathType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_SHORTCUT | PATHFIND_INCOMPLETE)))
             m_caster->GetMotionMaster()->MoveCharge(m_preGeneratedPath);
     }
 
@@ -5225,7 +5249,8 @@ void Spell::EffectChargeDest(SpellEffIndex /*effIndex*/)
         m_caster->GetFirstCollisionPosition(pos, dist, angle);
 
         bool result = m_preGeneratedPath.CalculatePath(pos.m_positionX, pos.m_positionY, pos.m_positionZ);
-        if (result && !(m_preGeneratedPath.GetPathType() & PATHFIND_INCOMPLETE))
+        PathType pathType = m_preGeneratedPath.GetPathType();
+        if (result && !(pathType & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_SHORTCUT)))
             m_caster->GetMotionMaster()->MoveCharge(m_preGeneratedPath);
     }
 }
