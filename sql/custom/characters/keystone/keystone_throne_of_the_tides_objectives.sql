@@ -5,16 +5,15 @@
 --
 -- Live Heroic inventory review:
 --   79 Heroic spawn rows.
---   5 instance boss-state slots.
+--   5 internal instance boss-state slots, but only 4 actual boss encounters.
 --   13 hostile trash entries covering 60 live spawns.
 --   Remaining rows are Ozumat/tentacle helpers and event objects.
 --   required_forces = CEIL(60 * 0.80) = 48.
 --
 -- Boss slots follow throne_of_the_tides.h:
---   0 Lady Naz'jar, 1 Commander Ulthok, 2 Erunak Stonespeaker,
---   3 Mindbender Ghur'sha, 4 Ozumat.
---   Ghur'sha is a vehicle passenger and Ozumat is summoned by the instance;
---   their creature templates exist but they have no ordinary creature spawn.
+--   0 Lady Naz'jar, 1 Commander Ulthok, 2 Erunak/Mindbender, 4 Ozumat.
+--   Erunak and Ghur'sha are two phases of one encounter. Ghur'sha is a
+--   vehicle passenger; Ozumat is summoned by the instance.
 --
 -- Run the all-dungeon item catalogue migration first. This file only enables
 -- the map if all five boss templates, all force spawns, the instance script,
@@ -41,9 +40,8 @@ INSERT INTO `keystone_boss_data`
 VALUES
     (643, 2, 0, 40586, 0), -- Lady Naz'jar
     (643, 2, 1, 40765, 1), -- Commander Ulthok
-    (643, 2, 2, 40825, 2), -- Erunak Stonespeaker
-    (643, 2, 3, 40788, 3), -- Mindbender Ghur'sha (vehicle passenger)
-    (643, 2, 4, 44566, 4); -- Ozumat (summoned encounter boss)
+    (643, 2, 2, 40825, 2), -- Erunak / Mindbender encounter
+    (643, 2, 4, 44566, 3); -- Ozumat (summoned encounter boss)
 
 INSERT INTO `keystone_creature_forces`
     (map_id, difficulty_mask, creature_entry, forces_value, is_boss)
@@ -102,8 +100,8 @@ WHERE cfg.map_id = 643
           ON ct.entry = b.creature_entry
       WHERE b.map_id = 643
         AND (b.difficulty_mask & 2) <> 0
-        AND b.boss_id IN (0, 1, 2, 3, 4)
-  ) = 5
+        AND b.boss_id IN (0, 1, 2, 4)
+  ) = 4
   AND
   (
       SELECT COUNT(*)
@@ -186,14 +184,14 @@ WHERE f.map_id = 643
 GROUP BY f.creature_entry, ct.name, f.forces_value
 ORDER BY f.creature_entry;
 
--- Verification 2: boss slots include the two summoned/passenger templates.
+-- Verification 2: four actual encounters; Ozumat is summoned by the instance.
 SELECT
     b.boss_id AS instance_encounter_id,
     b.creature_entry,
     ct.name AS boss_name,
     COUNT(c.guid) AS matching_heroic_database_spawns,
     CASE
-        WHEN COUNT(c.guid) = 0 AND b.creature_entry IN (40788, 44566)
+        WHEN COUNT(c.guid) = 0 AND b.creature_entry = 44566
         THEN 'OK_SUMMONED_OR_VEHICLE'
         WHEN COUNT(c.guid) > 0 THEN 'OK_DATABASE_SPAWN'
         ELSE 'REVIEW_MISSING_SPAWN'

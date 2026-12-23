@@ -96,7 +96,7 @@ public:
 			isEnslaved = true;
 
 			if (pInstance)
-				pInstance->SetData(DATA_ERUNAK_STONESPEAKER, NOT_STARTED);
+				pInstance->SetData(DATA_ERUNAK_STONESPEAKER_EVENT, NOT_STARTED);
 		}
 
 		void JustSummoned(Creature* pSummon)
@@ -132,7 +132,7 @@ public:
 			events.ScheduleEvent(EVENT_LAVA_BOLT, 13000);
 			events.ScheduleEvent(EVENT_MAGMA_SPLASH, 6000);
 			if (pInstance)
-				pInstance->SetBossState(DATA_MINDBENDER_GHURSHA, IN_PROGRESS);
+				pInstance->SetBossState(DATA_ERUNAK_STONESPEAKER_EVENT, IN_PROGRESS);
 		}
 
 		void UpdateAI(uint32 const diff)
@@ -273,7 +273,7 @@ public:
 				}
 
 				pInstance->HandleGameObject(pInstance->GetData64(GO_ERUNAK_STONESPEAKER_DOOR), true);
-				pInstance->SetData(DATA_ERUNAK_STONESPEAKER, NOT_STARTED);
+				pInstance->SetData(DATA_ERUNAK_STONESPEAKER_EVENT, NOT_STARTED);
 			}
 		}
 
@@ -421,7 +421,7 @@ public:
 			if (pInstance)
 			{
 				pInstance->HandleGameObject(pInstance->GetData64(GO_ERUNAK_STONESPEAKER_DOOR), true);
-				pInstance->SetData(DATA_ERUNAK_STONESPEAKER, DONE);
+				pInstance->SetData(DATA_ERUNAK_STONESPEAKER_EVENT, DONE);
 				if (Creature * pErunak = pInstance->instance->GetCreature(pInstance->GetData64(DATA_ERUNAK_STONESPEAKER)))
 					Talk(SAY_DEATH_ERUNAK);
 			}
