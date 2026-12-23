@@ -82,12 +82,15 @@ bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool fo
     {
         bool haveStartTile = _navMesh && HaveTile(start);
         bool haveDestTile = _navMesh && HaveTile(dest);
+        bool ignorePath = _sourceUnit->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING);
+        bool hasNavMesh = _navMesh != NULL;
+        bool hasQuery = _navMeshQuery != NULL;
         sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
-            "[PATHFINDING_UNAVAILABLE] guid=%u name=%s type=%u map=%u instance=%u combat=%u ignorePath=%u navMesh=%u query=%u startTile=%u destTile=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
+            "[PATHFINDING_UNAVAILABLE] guid=%u name=%s type=%u map=%u instance=%u combat=%u ignorePath=%u navMesh=%u query=%u startTile=%u destTile=%u missingNavMesh=%u missingQuery=%u missingStartTile=%u missingDestTile=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
             _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(),
             _sourceUnit->GetMapId(), _sourceUnit->GetInstanceId(), _sourceUnit->isInCombat(),
-            _sourceUnit->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING), _navMesh != NULL,
-            _navMeshQuery != NULL, haveStartTile, haveDestTile, x, y, z, destX, destY, destZ);
+            ignorePath, hasNavMesh, hasQuery, haveStartTile, haveDestTile,
+            !hasNavMesh, !hasQuery, !haveStartTile, !haveDestTile, x, y, z, destX, destY, destZ);
         BuildShortcut();
         _type = PathType(PATHFIND_NORMAL | PATHFIND_NOT_USING_PATH);
         return true;
@@ -190,11 +193,19 @@ void PathGenerator::BuildPolyPath(Vector3 const& startPos, Vector3 const& endPos
     // its up to caller how he will use this info
     if (startPoly == INVALID_POLYREF || endPoly == INVALID_POLYREF)
     {
-        sLog->outDebug(LOG_FILTER_MAPS, "++ BuildPolyPath :: (startPoly == 0 || endPoly == 0)\n");
+        bool isCreature = _sourceUnit->GetTypeId() == TYPEID_UNIT;
+        bool canFly = isCreature && _sourceUnit->ToCreature()->CanFly();
+        bool canSwim = isCreature && _sourceUnit->ToCreature()->canSwim();
+        sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
+            "[PATH_POLY_MISSING] guid=%u name=%s type=%u map=%u instance=%u combat=%u startPolyValid=%u endPolyValid=%u canFly=%u canSwim=%u start=(%.3f,%.3f,%.3f) dest=(%.3f,%.3f,%.3f)",
+            _sourceUnit->GetGUIDLow(), _sourceUnit->GetName().c_str(), _sourceUnit->GetTypeId(),
+            _sourceUnit->GetMapId(), _sourceUnit->GetInstanceId(), _sourceUnit->isInCombat(),
+            startPoly != INVALID_POLYREF, endPoly != INVALID_POLYREF, canFly, canSwim,
+            startPos.x, startPos.y, startPos.z, endPos.x, endPos.y, endPos.z);
+        sLog->outDebug(LOG_FILTER_MAPS, "++ BuildPolyPath :: (startPoly == 0 || endPoly == 0)\\n");
         BuildShortcut();
-        bool path = _sourceUnit->GetTypeId() == TYPEID_UNIT && _sourceUnit->ToCreature()->CanFly();
-
-        bool waterPath = _sourceUnit->GetTypeId() == TYPEID_UNIT && _sourceUnit->ToCreature()->canSwim();
+        bool path = canFly;
+        bool waterPath = canSwim;
         if (waterPath)
         {
             // Check both start and end points, if they're both in water, then we can *safely* let the creature move
