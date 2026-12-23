@@ -58,6 +58,7 @@ public:
         std::list<uint64> firstTunnelTrash;
         std::list<uint64> secondTunnelTrash;
         std::list<uint64> tunnelObjects;
+        std::list<uint64> postUlthokNPCs;
 
         bool firstTunnel;
         uint32 gauntletState;
@@ -72,6 +73,7 @@ public:
             uiOzumat = 0;
             uiNeptulon = 0;
 
+            postUlthokNPCs.clear();
             uiTeleporter = 0;
 
             uiUlthokDoorCounter = 0;
@@ -101,6 +103,16 @@ public:
 
         void OnCreatureCreate(Creature* creature)
         {
+            // These two creatures are only present before Commander Ulthok is defeated.
+            // Despawn them immediately if they are loaded after the encounter is already DONE.
+            if (creature->GetEntry() == 44539 || creature->GetEntry() == 44434)
+            {
+                if (GetData(DATA_COMMANDER_ULTHOK_EVENT) == DONE)
+                    creature->DespawnOrUnsummon();
+                else
+                    postUlthokNPCs.push_back(creature->GetGUID());
+            }
+
             switch (creature->GetEntry())
             {
                 case BOSS_LADY_NAZJAR:
@@ -257,6 +269,13 @@ public:
                 case DATA_COMMANDER_ULTHOK_EVENT:
                     uiEncounter[1] = data;
                     if (data <= SPECIAL) { if (GetBossState(1) == TO_BE_DECIDED) SetBossState(1, NOT_STARTED); SetBossState(1, EncounterState(data)); }
+                    if (data == DONE)
+                    {
+                        for (std::list<uint64>::iterator itr = postUlthokNPCs.begin(); itr != postUlthokNPCs.end(); ++itr)
+                            if (Creature* creature = instance->GetCreature(*itr))
+                                creature->DespawnOrUnsummon();
+                        postUlthokNPCs.clear();
+                    }
                     break;
                 case DATA_ERUNAK_STONESPEAKER_EVENT:
                     uiEncounter[2] = data;
