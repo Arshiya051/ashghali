@@ -64,6 +64,9 @@
 #include "WorldSession.h"
 
 #include <limits>
+#include <map>
+#include <time.h>
+#include <ace/Thread_Mutex.h>
 #include "MovementStructures.h"
 #include "InfoMgr.h"
 
@@ -18979,6 +18982,41 @@ bool Unit::UpdatePosition(float x, float y, float z, float orientation, bool tel
 
     bool turn = (GetOrientation() != orientation);
     bool relocated = (teleport || GetPositionX() != x || GetPositionY() != y || GetPositionZ() != z);
+
+    // Low-frequency diagnostic probe. It deliberately records candidates only:
+    // height queries can be ambiguous in caves and multi-floor interiors.
+    if (relocated && !teleport && GetMap() && !GetTransport() &&
+        !(GetUnitMovementFlags() & (MOVEMENTFLAG_FLYING | MOVEMENTFLAG_SWIMMING | MOVEMENTFLAG_HOVER)))
+    {
+        static ACE_Thread_Mutex diagnosticMutex;
+        static std::map<uint32, time_t> lastGroundWarning;
+        time_t now = time(NULL);
+        bool shouldProbe = false;
+
+        diagnosticMutex.acquire();
+        std::map<uint32, time_t>::iterator last = lastGroundWarning.find(GetGUIDLow());
+        if (last == lastGroundWarning.end() || now - last->second >= 3)
+        {
+            lastGroundWarning[GetGUIDLow()] = now;
+            shouldProbe = true;
+        }
+        if (lastGroundWarning.size() > 8192)
+            lastGroundWarning.clear();
+        diagnosticMutex.release();
+
+        if (shouldProbe)
+        {
+            float groundZ = GetMap()->GetHeight(GetPhaseMask(), x, y, z + 8.0f, true, 30.0f);
+            if (groundZ > INVALID_HEIGHT && groundZ - z > 6.0f)
+            {
+                uint32 entry = GetTypeId() == TYPEID_UNIT ? ToCreature()->GetEntry() : 0;
+                sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
+                    "[GROUND_HEIGHT_MISMATCH_CANDIDATE] guid=%u name=%s type=%u entry=%u map=%u instance=%u combat=%u flags=0x%X pos=(%.3f,%.3f,%.3f) groundZ=%.3f delta=%.3f teleport=%u",
+                    GetGUIDLow(), GetName().c_str(), GetTypeId(), entry, GetMapId(), GetInstanceId(),
+                    isInCombat(), GetUnitMovementFlags(), x, y, z, groundZ, groundZ - z, teleport);
+            }
+        }
+    }
 
     if (turn)
         RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TURNING);
