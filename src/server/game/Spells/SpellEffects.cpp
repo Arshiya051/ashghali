@@ -1228,15 +1228,36 @@ void Spell::EffectTeleportUnits(SpellEffIndex /*effIndex*/)
             if (!map || !map->isInLineOfSight(unitTarget->GetPositionX(), unitTarget->GetPositionY(),
                 unitTarget->GetPositionZ() + 1.0f,
                 x, y, z + 1.0f, unitTarget->GetPhaseMask()))
+            {
+                sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
+                    "[SHORT_TELEPORT_BLOCKED_LOS] spell=%u unitGuid=%u name=%s map=%u from=(%.3f,%.3f,%.3f) to=(%.3f,%.3f,%.3f)",
+                    m_spellInfo->Id, unitTarget->GetGUIDLow(), unitTarget->GetName().c_str(),
+                    unitTarget->GetMapId(), unitTarget->GetPositionX(), unitTarget->GetPositionY(),
+                    unitTarget->GetPositionZ(), x, y, z);
                 return;
+            }
 
             PathGenerator path(unitTarget);
             if (!path.CalculatePath(x, y, z))
+            {
+                sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
+                    "[SHORT_TELEPORT_PATH_FAILED] spell=%u unitGuid=%u name=%s map=%u from=(%.3f,%.3f,%.3f) to=(%.3f,%.3f,%.3f)",
+                    m_spellInfo->Id, unitTarget->GetGUIDLow(), unitTarget->GetName().c_str(),
+                    unitTarget->GetMapId(), unitTarget->GetPositionX(), unitTarget->GetPositionY(),
+                    unitTarget->GetPositionZ(), x, y, z);
                 return;
+            }
 
             PathType pathType = path.GetPathType();
             if (pathType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_SHORTCUT | PATHFIND_INCOMPLETE))
+            {
+                sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
+                    "[SHORT_TELEPORT_BLOCKED_PATH] spell=%u unitGuid=%u name=%s map=%u pathType=%u from=(%.3f,%.3f,%.3f) to=(%.3f,%.3f,%.3f)",
+                    m_spellInfo->Id, unitTarget->GetGUIDLow(), unitTarget->GetName().c_str(),
+                    unitTarget->GetMapId(), uint32(pathType), unitTarget->GetPositionX(),
+                    unitTarget->GetPositionY(), unitTarget->GetPositionZ(), x, y, z);
                 return;
+            }
 
             // Snap to the validated navigation endpoint rather than trusting
             // a client-provided point that may lie just off the walkable mesh.
