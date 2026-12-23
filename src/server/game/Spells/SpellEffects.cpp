@@ -5230,6 +5230,13 @@ void Spell::EffectCharge(SpellEffIndex /*effIndex*/)
         PathType pathType = m_preGeneratedPath.GetPathType();
         if (!(pathType & (PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_SHORTCUT | PATHFIND_INCOMPLETE)))
             m_caster->GetMotionMaster()->MoveCharge(m_preGeneratedPath);
+        else
+            sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
+                "[CHARGE_REJECTED] spell=%u casterGuid=%u caster=%s targetGuid=%u map=%u pathType=%u casterPos=(%.3f,%.3f,%.3f) targetPos=(%.3f,%.3f,%.3f)",
+                m_spellInfo->Id, m_caster->GetGUIDLow(), m_caster->GetName().c_str(),
+                unitTarget->GetGUIDLow(), m_caster->GetMapId(), uint32(pathType),
+                m_caster->GetPositionX(), m_caster->GetPositionY(), m_caster->GetPositionZ(),
+                unitTarget->GetPositionX(), unitTarget->GetPositionY(), unitTarget->GetPositionZ());
     }
 
     if (effectHandleMode == SPELL_EFFECT_HANDLE_HIT_TARGET)
@@ -5257,6 +5264,13 @@ void Spell::EffectChargeDest(SpellEffIndex /*effIndex*/)
         PathType pathType = m_preGeneratedPath.GetPathType();
         if (result && !(pathType & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH | PATHFIND_NOT_USING_PATH | PATHFIND_SHORT | PATHFIND_SHORTCUT)))
             m_caster->GetMotionMaster()->MoveCharge(m_preGeneratedPath);
+        else
+            sLog->outWarn(LOG_FILTER_MOVEMENT_DIAGNOSTICS,
+                "[CHARGE_DEST_REJECTED] spell=%u casterGuid=%u caster=%s map=%u pathResult=%u pathType=%u casterPos=(%.3f,%.3f,%.3f) requestedDest=(%.3f,%.3f,%.3f)",
+                m_spellInfo->Id, m_caster->GetGUIDLow(), m_caster->GetName().c_str(),
+                m_caster->GetMapId(), result, uint32(pathType),
+                m_caster->GetPositionX(), m_caster->GetPositionY(), m_caster->GetPositionZ(),
+                pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ());
     }
 }
 
