@@ -1216,10 +1216,6 @@ void Spell::EffectTeleportUnits(SpellEffIndex /*effIndex*/)
         orientation = m_targets.GetUnitTarget()->GetOrientation();
     sLog->outDebug(LOG_FILTER_SPELLS_AURAS, "Spell::EffectTeleportUnits - teleport unit to %u %f %f %f %f\n", mapid, x, y, z, orientation);
 
-    // Lets remove here (Druids) Shapeshift Auras
-    if (unitTarget->IsInFeralForm())
-        unitTarget->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
-
     if (mapid == unitTarget->GetMapId())
     {
         // Short self-teleports (Blink and similar abilities) are ground
@@ -1250,10 +1246,19 @@ void Spell::EffectTeleportUnits(SpellEffIndex /*effIndex*/)
             z = safeDestination.z;
         }
 
+        // Do not remove shapeshift auras unless the teleport is actually valid.
+        if (unitTarget->IsInFeralForm())
+            unitTarget->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+
         unitTarget->NearTeleportTo(x, y, z, orientation, unitTarget == m_caster);
     }
     else if (unitTarget->GetTypeId() == TYPEID_PLAYER)
+    {
+        if (unitTarget->IsInFeralForm())
+            unitTarget->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+
         unitTarget->ToPlayer()->TeleportTo(mapid, x, y, z, orientation, unitTarget == m_caster ? TELE_TO_SPELL : 0);
+    }
 
     // post effects for TARGET_DEST_DB
     switch (m_spellInfo->Id)
