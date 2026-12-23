@@ -2885,6 +2885,7 @@ Appenders=Console Server GM DBErrors Char RA Warden Chat MovementDiagnostics
 #                        40 - Server Loading
 #                        41 - Opcodes (just id and name sent / received)
 #                        42 - SOAP
+#                        45 - Movement diagnostics (ground, pathfinding and collision anomalies)
 #
 #                     LogLevel
 #                         0 - (Disabled)
@@ -2921,7 +2922,7 @@ Logger.Opcodes=41,6,Console Server
 #                     (Using spaces as separator).
 #        Default:     "Root Chat DBErrors GM RA Warden Character Load"
 
-Loggers=Root Chat DBErrors GM RA Warden Character Load WorldServer Opcodes
+Loggers=Root Chat DBErrors GM RA Warden Character Load WorldServer Opcodes MovementDiagnostics
 
 #
 #    Log.Async.Enable
