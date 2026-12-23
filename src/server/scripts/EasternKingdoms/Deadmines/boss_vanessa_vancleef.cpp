@@ -385,7 +385,9 @@ public:
                 {
                     events.ScheduleEvent(EVENT_FINAL_TIMER, 5000);
                     me->MonsterTextEmote(HUGH_BOMB, PlayerGUID, true);
-                    me->RemoveAllAuras();
+                    // Do not remove all auras inside DamageTaken: this callback runs while
+                    // damage/spell processing is active and can re-enter Aura::_UnapplyForTarget.
+                    // Normal death cleanup removes remaining auras after EVENT_FINAL_TIMER kills her.
                     me->AttackStop();
                     me->ClearAllReactives();
                     me->CastSpell(me, 18373, true);
