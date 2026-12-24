@@ -325,10 +325,10 @@ namespace MMAP
             {
                 ++skippedMaps;
                 RecordMapSkipped();
-                printf("[MMAP-SKIP] Map %03u skipped by current map filters.\\n", mapID);
+                printf("[MMAP-SKIP] Map %03u skipped by current map filters.\n", mapID);
             }
         }
-        printf("[MMAP] Map selection: discovered=%u, queued=%u, skipped by filters=%u, worker threads=%d\\n",
+        printf("[MMAP] Map selection: discovered=%u, queued=%u, skipped by filters=%u, worker threads=%d\n",
             (uint32)m_tiles.size(), queuedMaps, skippedMaps, threads);
 
         for (int i = 0; i < threads; ++i)
