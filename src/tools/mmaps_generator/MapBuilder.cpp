@@ -398,8 +398,12 @@ namespace MMAP
 
         MeshData meshData;
 
-        // get heightmap data
-        m_terrainBuilder->loadMap(mapID, tileX, tileY, meshData);
+        // A corrupt existing .map tile must not be silently replaced by a VMAP-only tile.
+        if (!m_terrainBuilder->loadMap(mapID, tileX, tileY, meshData))
+        {
+            printf("[MMAP_TILE_SKIPPED] map=%03u tile=[%02u,%02u]: corrupt terrain input\n", mapID, tileX, tileY);
+            return;
+        }
 
         // get model data
         m_terrainBuilder->loadVMap(mapID, tileY, tileX, meshData);
