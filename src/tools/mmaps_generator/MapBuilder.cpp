@@ -451,6 +451,7 @@ namespace MMAP
         {
             printf("Failed creating navmesh!              \n");
             RecordBuildError(mapID);
+            RecordTileOutput(false);
             return;
         }
 
