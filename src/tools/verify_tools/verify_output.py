@@ -71,6 +71,41 @@ def check_dbc(path, errs):
     if 20 + rec * rsz + ssz != size:
         fail(errs, f"{path}: size does not match header (truncated?)")
 
+def check_mmap(path, errs):
+    with open(path, 'rb') as f:
+        data = f.read()
+    if len(data) != 28:
+        return fail(errs, f"{path}: .mmap must contain exactly 28 bytes of dtNavMeshParams, got {len(data)}")
+    values = struct.unpack('<5f2i', data)
+    if any(not math.isfinite(v) for v in values[:5]):
+        return fail(errs, f"{path}: non-finite navmesh parameters")
+    tile_w, tile_h = values[3], values[4]
+    max_tiles, max_polys = values[5], values[6]
+    if tile_w <= 0 or tile_h <= 0 or max_tiles <= 0 or max_polys <= 0:
+        return fail(errs, f"{path}: invalid navmesh parameters (tile={tile_w}x{tile_h}, maxTiles={max_tiles}, maxPolys={max_polys})")
+
+
+def check_mmtile(path, errs):
+    with open(path, 'rb') as f:
+        data = f.read()
+    if len(data) < 20 + 100:
+        return fail(errs, f"{path}: file is too short for an mmap header and Detour tile")
+    magic, dt_version, mmap_version, payload_size = struct.unpack_from('<4I', data, 0)
+    if magic != 0x4D4D4150:
+        return fail(errs, f"{path}: bad MMAP signature")
+    if dt_version != 7:
+        return fail(errs, f"{path}: Detour version {dt_version}, expected 7")
+    if mmap_version != 5:
+        return fail(errs, f"{path}: generator version {mmap_version}, expected 5")
+    if payload_size != len(data) - 20:
+        return fail(errs, f"{path}: payload size {payload_size} does not match file ({len(data) - 20})")
+    nav_magic, nav_version, tile_x, tile_y, layer, user_id, poly_count, vert_count = struct.unpack_from('<8I', data, 20)
+    if nav_magic != 0x444E4156 or nav_version != 7:
+        return fail(errs, f"{path}: invalid Detour NAV tile signature/version")
+    if poly_count == 0 or vert_count == 0:
+        return fail(errs, f"{path}: Detour tile contains no polygons or vertices")
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__); return 2
@@ -121,11 +156,43 @@ def main():
     mdir = os.path.join(root, 'mmaps')
     if os.path.isdir(mdir):
         files = set(os.listdir(mdir))
-        have = {int(x[:3]) for x in files if x.endswith('.mmap')}
+        have = {int(x[:3]) for x in files if re.fullmatch(r'\d{3}\.mmap', x)}
+        tile_counts = collections.defaultdict(int)
+        tile_re = re.compile(r'(\d{3})(\d{2})(\d{2})\.mmtile
+
+    print(f"maps : {sum(len(v) for v in tiles.values())} tiles in {len(tiles)} maps checked")
+    print(f"dbc  : {ndbc} files checked")
+    for w in warns: print("WARN ", w)
+    for e in errs:  print("ERROR", e)
+    print("RESULT:", "FAILED" if errs else "OK", f"({len(errs)} errors, {len(warns)} warnings)")
+    return 1 if errs else 0
+
+if __name__ == '__main__':
+    sys.exit(main())
+)
+        for fn in sorted(files):
+            mmap_path = os.path.join(mdir, fn)
+            if re.fullmatch(r'\d{3}\.mmap', fn):
+                check_mmap(mmap_path, errs)
+            else:
+                mt = tile_re.fullmatch(fn)
+                if fn.endswith('.mmtile') and not mt:
+                    fail(errs, f"{mmap_path}: unexpected .mmtile filename")
+                elif mt:
+                    mid = int(mt.group(1))
+                    tile_counts[mid] += 1
+                    check_mmtile(mmap_path, errs)
+                    if mid not in have:
+                        fail(errs, f"{mmap_path}: tile exists but {mid:03d}.mmap is missing")
         for mid in sorted(tiles):
             if mid not in have:
                 fail(warns, f"map {mid}: has terrain but no {mid:03d}.mmap (no pathfinding there)")
-        print(f"mmaps: {len(have)} maps with .mmap, {sum(1 for x in files if x.endswith('.mmtile'))} tiles")
+        for mid, count in sorted(tile_counts.items()):
+            if count == 0:
+                continue
+            if mid in have:
+                pass
+        print(f"mmaps: {len(have)} maps with .mmap, {sum(tile_counts.values())} tiles checked")
     else:
         fail(warns, "mmaps/ folder missing")
 
