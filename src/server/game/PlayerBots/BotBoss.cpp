@@ -467,7 +467,7 @@ bool BotBoss::FindSpot(BotCombatContext const& ctx, Unit* center, float const* r
             PathGenerator candidatePath(m_me);
             candidatePath.CalculatePath(px, py, pz, false);
             uint32 candidateType = uint32(candidatePath.GetPathType());
-            if (candidateType & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH))
+            if (candidateType & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH | PATHFIND_SHORTCUT))
                 continue;
             if (candidatePath.GetPath().size() < 2)
                 continue;
@@ -535,7 +535,7 @@ bool BotBoss::GoTo(float x, float y, float z, uint32 now)
     path.CalculatePath(x, y, z, false);
     uint32 type = uint32(path.GetPathType());
     std::vector<G3D::Vector3> const& points = path.GetPath();
-    if ((type & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH)) || points.size() < 2)
+    if ((type & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH | PATHFIND_SHORTCUT)) || points.size() < 2)
     {
         // Keep the bot in its current safe position; the mechanic will be evaluated again.
         if (m_me->isMoving())
