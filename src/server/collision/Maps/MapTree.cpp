@@ -474,52 +474,77 @@ namespace VMAP
         loadedTileMap::iterator tile = iLoadedTiles.find(tileID);
         if (tile == iLoadedTiles.end())
         {
-            VMAP_ERROR_LOG(LOG_FILTER_GENERAL, "StaticMapTree::UnloadMapTile() : trying to unload non-loaded tile - Map:%u X:%u Y:%u", iMapID, tileX, tileY);
+            VMAP_ERROR_LOG(LOG_FILTER_GENERAL, "StaticMapTree::UnloadMapTile(): tile is not loaded - Map:%u X:%u Y:%u", iMapID, tileX, tileY);
             return;
         }
-        if (tile->second) // file associated with tile
+
+        if (tile->second)
         {
-            std::string tilefile = iBasePath + getTileFileName(iMapID, tileX, tileY);
-            FILE* tf = fopen(tilefile.c_str(), "rb");
-            if (tf)
+            std::string tileFile = iBasePath + getTileFileName(iMapID, tileX, tileY);
+            FILE* file = fopen(tileFile.c_str(), "rb");
+            if (!file)
             {
-                bool result=true;
-                char chunk[8];
-                if (!readChunk(tf, chunk, VMAP_MAGIC, 8))
-                    result = false;
-                uint32 numSpawns;
-                if (fread(&numSpawns, sizeof(uint32), 1, tf) != 1)
-                    result = false;
-                for (uint32 i=0; i<numSpawns && result; ++i)
+                VMAP_ERROR_LOG(LOG_FILTER_GENERAL, "StaticMapTree::UnloadMapTile(): cannot reopen loaded tile %s; keeping references intact", tileFile.c_str());
+                return;
+            }
+
+            struct PendingRelease
+            {
+                ModelSpawn spawn;
+                uint32 referencedNode;
+            };
+
+            std::vector<PendingRelease> pending;
+            std::map<uint32, uint32> releaseCounts;
+            char chunk[8];
+            uint32 spawnCount = 0;
+            bool valid = readChunk(file, chunk, VMAP_MAGIC, 8) &&
+                fread(&spawnCount, sizeof(uint32), 1, file) == 1 &&
+                spawnCount <= 1000000;
+
+            for (uint32 i = 0; i < spawnCount && valid; ++i)
+            {
+                PendingRelease item;
+                if (!ModelSpawn::readFromFile(file, item.spawn) ||
+                    fread(&item.referencedNode, sizeof(uint32), 1, file) != 1 ||
+                    item.referencedNode >= iNTreeValues ||
+                    !iLoadedSpawns.count(item.referencedNode))
                 {
-                    // read model spawns
-                    ModelSpawn spawn;
-                    result = ModelSpawn::readFromFile(tf, spawn);
-                    if (result)
-                    {
-                        // release model instance
-                        vm->releaseModelInstance(spawn.name);
-
-                        // update tree
-                        uint32 referencedNode;
-
-                        if (fread(&referencedNode, sizeof(uint32), 1, tf) != 1)
-                            result = false;
-                        else
-                        {
-                            if (!iLoadedSpawns.count(referencedNode))
-                            VMAP_ERROR_LOG(LOG_FILTER_GENERAL, "StaticMapTree::UnloadMapTile() : trying to unload non-referenced model '%s' (ID:%u)", spawn.name.c_str(), spawn.ID);
-                            else if (--iLoadedSpawns[referencedNode] == 0)
-                            {
-                                iTreeValues[referencedNode].setUnloaded();
-                                iLoadedSpawns.erase(referencedNode);
-                            }
-                        }
-                    }
+                    valid = false;
+                    break;
                 }
-                fclose(tf);
+
+                uint32 count = ++releaseCounts[item.referencedNode];
+                if (count > iLoadedSpawns[item.referencedNode])
+                {
+                    valid = false;
+                    break;
+                }
+                pending.push_back(item);
+            }
+
+            if (valid && (fgetc(file) != EOF || ferror(file)))
+                valid = false;
+            fclose(file);
+
+            if (!valid)
+            {
+                VMAP_ERROR_LOG(LOG_FILTER_GENERAL, "StaticMapTree::UnloadMapTile(): refusing to unload corrupt tile %s; references kept intact", tileFile.c_str());
+                return;
+            }
+
+            // All records were validated before releasing any model or tree reference.
+            for (std::vector<PendingRelease>::iterator it = pending.begin(); it != pending.end(); ++it)
+            {
+                vm->releaseModelInstance(it->spawn.name);
+                uint32 node = it->referencedNode;
+                if (--iLoadedSpawns[node] == 0)
+                {
+                    iTreeValues[node].setUnloaded();
+                    iLoadedSpawns.erase(node);
+                }
             }
         }
+
         iLoadedTiles.erase(tile);
-    }
-}
+    }}
