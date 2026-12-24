@@ -628,7 +628,7 @@ void BattleBotAI::MoveToLegacy(float x, float y, float z)
     PathGenerator path(m_me);
     path.CalculatePath(x, y, z, false);
     uint32 type = uint32(path.GetPathType());
-    if (type & (PATHFIND_NOT_USING_PATH | PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
+    if (type & (PATHFIND_NOT_USING_PATH | PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT))
     {
         if (type & PATHFIND_NOT_USING_PATH)
         {
