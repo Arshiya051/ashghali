@@ -480,10 +480,17 @@ namespace MMAP
         navMeshParams.maxPolys = maxPolysPerTile;
 
         navMesh = dtAllocNavMesh();
+        if (!navMesh)
+        {
+            printf("[Map %03i] Failed allocating navmesh!\n", mapID);
+            return;
+        }
         printf("[Map %03i] Creating navMesh...\n", mapID);
         if (!navMesh->init(&navMeshParams))
         {
-            printf("[Map %03i] Failed creating navmesh!                \n", mapID);
+            printf("[Map %03i] Failed creating navmesh!\n", mapID);
+            dtFreeNavMesh(navMesh);
+            navMesh = NULL;
             return;
         }
 
@@ -493,16 +500,28 @@ namespace MMAP
         FILE* file = fopen(fileName, "wb");
         if (!file)
         {
-            dtFreeNavMesh(navMesh);
             char message[1024];
             sprintf(message, "[Map %03i] Failed to open %s for writing!\n", mapID, fileName);
             perror(message);
+            dtFreeNavMesh(navMesh);
+            navMesh = NULL;
             return;
         }
 
-        // now that we know navMesh params are valid, we can write them to file
-        fwrite(&navMeshParams, sizeof(dtNavMeshParams), 1, file);
-        fclose(file);
+        // Do not leave a zero-length or partial map header that the server might try to load.
+        bool writeOk = fwrite(&navMeshParams, sizeof(dtNavMeshParams), 1, file) == 1;
+        if (fflush(file) != 0)
+            writeOk = false;
+        if (fclose(file) != 0)
+            writeOk = false;
+        if (!writeOk)
+        {
+            printf("[Map %03i] Failed writing complete mmap header %s\n", mapID, fileName);
+            remove(fileName);
+            dtFreeNavMesh(navMesh);
+            navMesh = NULL;
+            return;
+        }
     }
 
     /**************************************************************************/
@@ -798,9 +817,11 @@ namespace MMAP
             // DT_TILE_FREE_DATA tells detour to unallocate memory when the tile
             // is removed via removeTile()
             dtStatus dtResult = navMesh->addTile(navData, navDataSize, DT_TILE_FREE_DATA, 0, &tileRef);
-            if (!tileRef || dtResult != DT_SUCCESS)
+            if (!tileRef || dtStatusFailed(dtResult))
             {
                 printf("%s Failed adding tile to navmesh!           \n", tileString);
+                dtFree(navData);
+                navData = NULL;
                 continue;
             }
 
@@ -819,17 +840,26 @@ namespace MMAP
 
             printf("%s Writing to file...\n", tileString);
 
-            // write header
+            // Write the header and payload atomically from the generator's point of view:
+            // a short write must never be accepted as a valid navmesh tile.
             MmapTileHeader header;
             header.usesLiquids = m_terrainBuilder->usesLiquids();
             header.size = uint32(navDataSize);
-            fwrite(&header, sizeof(MmapTileHeader), 1, file);
+            bool writeOk = fwrite(&header, sizeof(MmapTileHeader), 1, file) == 1;
+            if (writeOk)
+                writeOk = fwrite(navData, sizeof(unsigned char), navDataSize, file) == navDataSize;
+            if (fflush(file) != 0)
+                writeOk = false;
+            if (fclose(file) != 0)
+                writeOk = false;
 
-            // write data
-            fwrite(navData, sizeof(unsigned char), navDataSize, file);
-            fclose(file);
+            if (!writeOk)
+            {
+                printf("%s Failed writing complete navmesh tile %s\n", tileString, fileName);
+                remove(fileName);
+            }
 
-            // now that tile is written to disk, we can unload it
+            // now that tile is written (or rejected), unload it from the in-memory navmesh
             navMesh->removeTile(tileRef, NULL, NULL);
         }
         while (0);
@@ -978,18 +1008,36 @@ namespace MMAP
             return false;
 
         MmapTileHeader header;
-        int count = fread(&header, sizeof(MmapTileHeader), 1, file);
+        if (fread(&header, sizeof(MmapTileHeader), 1, file) != 1 ||
+            header.mmapMagic != MMAP_MAGIC ||
+            header.dtVersion != uint32(DT_NAVMESH_VERSION) ||
+            header.mmapVersion != MMAP_VERSION ||
+            header.size < sizeof(dtMeshHeader))
+        {
+            fclose(file);
+            return false;
+        }
+
+        if (fseek(file, 0, SEEK_END) != 0)
+        {
+            fclose(file);
+            return false;
+        }
+        long fileSize = ftell(file);
+        if (fileSize < 0 || (uint64)fileSize != (uint64)sizeof(MmapTileHeader) + (uint64)header.size ||
+            fseek(file, sizeof(MmapTileHeader), SEEK_SET) != 0)
+        {
+            fclose(file);
+            return false;
+        }
+
+        dtMeshHeader tileHeader;
+        bool valid = fread(&tileHeader, sizeof(dtMeshHeader), 1, file) == 1 &&
+            tileHeader.magic == DT_NAVMESH_MAGIC &&
+            tileHeader.version == DT_NAVMESH_VERSION &&
+            tileHeader.polyCount > 0 && tileHeader.vertCount > 0;
         fclose(file);
-        if (count != 1)
-            return false;
-
-        if (header.mmapMagic != MMAP_MAGIC || header.dtVersion != uint32(DT_NAVMESH_VERSION))
-            return false;
-
-        if (header.mmapVersion != MMAP_VERSION)
-            return false;
-
-        return true;
+        return valid;
     }
 
 }
