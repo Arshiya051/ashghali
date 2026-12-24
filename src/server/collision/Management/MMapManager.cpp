@@ -20,6 +20,10 @@
 #include "Log.h"
 #include "World.h"
 
+// The serialized MMAP tile wrapper is shared with the generator.
+// Keep its on-disk size fixed at 20 bytes (VS2013-compatible compile-time check).
+typedef char MmapTileHeaderMustBe20Bytes[(sizeof(MmapTileHeader) == 20) ? 1 : -1];
+
 namespace MMAP
 {
     // ######################## MMapManager ########################
