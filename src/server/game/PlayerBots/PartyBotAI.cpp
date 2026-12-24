@@ -193,7 +193,14 @@ void PartyBotAI::StartFollow(Player* owner, float dist)
 	float x, y, z;
 	owner->GetClosePoint(x, y, z, m_me->GetObjectSize(), dist * 0.6f, m_followAngle);
 	if (!WalkTo(x, y, z, 1.5f))
-		m_me->GetMotionMaster()->MovePoint(1, x, y, z);
+	{
+		// No validated ground route: hold position and retry on the next planning interval.
+		if (m_me->isMoving())
+		{
+			m_me->GetMotionMaster()->Clear();
+			m_me->StopMoving();
+		}
+	}
 }
 
 void PartyBotAI::StartChase(Unit* target, float dist)
@@ -206,9 +213,27 @@ void PartyBotAI::StartChase(Unit* target, float dist)
 	if (!changed && m_now - m_walkTime < 350)
 		return;
 	m_walkTime = m_now ? m_now : 1;
+	// A ground bot cannot path to a flying / vertically separated target. Do not hand this case
+	// to MoveChase, which may attempt a direct pursuit through geometry.
+	float vertical = std::fabs(target->GetPositionZ() - m_me->GetPositionZ());
+	if (target->CanFly() || target->IsFlying() || vertical > 8.0f)
+	{
+		if (m_me->isMoving())
+		{
+			m_me->GetMotionMaster()->Clear();
+			m_me->StopMoving();
+		}
+		return;
+	}
 	float stop = dist > 1.0f ? std::max(dist - 2.0f, 2.0f) : 1.5f;
 	if (!WalkTo(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), stop))
-		m_me->GetMotionMaster()->MoveChase(target, dist);
+	{
+		if (m_me->isMoving())
+		{
+			m_me->GetMotionMaster()->Clear();
+			m_me->StopMoving();
+		}
+	}
 }
 
 // -------------------------------------------------------------------------------------------------------
