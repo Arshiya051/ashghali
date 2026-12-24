@@ -660,8 +660,7 @@ void BattleBotAI::MoveToLegacy(float x, float y, float z)
     WalkGround(pp, 0.0f);
 }
 
-// The bot does not get closer to the goal: look around. 1. try another way (new route + a step to the side), 2. jump,
-// 3. a short hop along the route (a closed door / an invisible wall / a bad spot of the mesh).
+// The bot does not get closer to the goal: retry only along a complete, validated navigation-mesh route.
 void BattleBotAI::OnStuck(float gx, float gy, float gz)
 {
     static uint32 logged = 0;
@@ -676,11 +675,6 @@ void BattleBotAI::OnStuck(float gx, float gy, float gz)
     }
     if (m_me->isMoving())
         m_me->StopMoving();
-
-    float dx = gx - px, dy = gy - py;
-    float len = std::sqrt(dx * dx + dy * dy);
-    if (len < 1.0f) len = 1.0f;
-    dx /= len; dy /= len;
 
     // Recovery must itself be navmesh-connected. Random side steps and jumps can cross walls or leave a ledge.
     std::vector<float> route;
@@ -704,7 +698,10 @@ void BattleBotAI::OnStuck(float gx, float gy, float gz)
                 break;
         }
         if (!safeCorners.empty())
+        {
             WalkGround(safeCorners, 0.0f);
+            m_stuckLevel = 0;
+        }
         else
             m_me->StopMoving();
     }
