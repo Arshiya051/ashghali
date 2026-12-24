@@ -1,0 +1,1 @@
+This directory is populated by mmaps_generator. Do not deploy until the generator and verify_output.py both succeed.
