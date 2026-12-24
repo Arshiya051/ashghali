@@ -256,7 +256,7 @@ namespace
         QueryResult usedToday = CharacterDatabase.PQuery(
             "SELECT last_reroll_date = CURDATE() FROM character_keystone_daily_actions WHERE guid = %u",
             player->GetGUIDLow());
-        if (usedToday && usedToday->Fetch()[0].GetBool())
+        if (usedToday && (usedToday->Fetch()[0].GetUInt8() != 0))
         {
             player->GetSession()->SendNotification("You have already changed your Keystone today. Try again after the daily reset.");
             return false;
