@@ -126,6 +126,8 @@ const char* szRawVMAPMagic = "VMAP041";
 
 bool LoadLocaleMPQFile(int locale)
 {
+    bool complete = true;
+    bool const required = CONF_TargetBuild >= NEW_BASE_SET_BUILD;
     TCHAR buff[512];
     memset(buff, 0, sizeof(buff));
     _stprintf(buff, _T("%s%s/locale-%s.MPQ"), input_path, LocalesT[locale], LocalesT[locale]);
@@ -162,10 +164,18 @@ bool LoadLocaleMPQFile(int locale)
 
         if (!SFileOpenPatchArchive(LocaleMpq, buff, prefix, 0))
         {
-            if (GetLastError() != ERROR_FILE_NOT_FOUND)
-                _tprintf(_T("Cannot open patch archive %s\n"), buff);
+            DWORD error = GetLastError();
+            if (required)
+            {
+                _tprintf(_T("[MISSING] Required locale patch archive %s (StormLib error %lu)\n"), buff, (unsigned long)error);
+                complete = false;
+            }
+            else if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
+                _tprintf(_T("Cannot open optional patch archive %s (StormLib error %lu)\n"), buff, (unsigned long)error);
             continue;
         }
+        else
+            _tprintf(_T("[OK] Loaded locale patch %s\n"), buff);
     }
 
     if (CONF_useExtraPatches)
@@ -185,21 +195,27 @@ bool LoadLocaleMPQFile(int locale)
     }
 
     printf("\n");
+    if (!complete)
+    {
+        SFileCloseArchive(LocaleMpq);
+        LocaleMpq = NULL;
+        return false;
+    }
     return true;
 }
 
-void LoadCommonMPQFiles(uint32 build)
+bool LoadCommonMPQFiles(uint32 build)
 {
     TCHAR filename[512];
     _stprintf(filename, _T("%sworld.MPQ"), input_path);
     _tprintf(_T("Loading common MPQ files\n"));
     if (!SFileOpenArchive(filename, 0, MPQ_OPEN_READ_ONLY, &WorldMpq))
     {
-        if (GetLastError() != ERROR_PATH_NOT_FOUND)
-            _tprintf(_T("Cannot open archive %s\n"), filename);
-        return;
+        _tprintf(_T("[FATAL] Cannot open required archive %s (StormLib error %lu)\n"), filename, (unsigned long)GetLastError());
+        return false;
     }
 
+    bool complete = true;
     int count = sizeof(CONF_mpq_list) / sizeof(char*);
     for (int i = 1; i < count; ++i)
     {
@@ -209,13 +225,11 @@ void LoadCommonMPQFiles(uint32 build)
         _stprintf(filename, _T("%s%s"), input_path, CONF_mpq_list[i]);
         if (!SFileOpenPatchArchive(WorldMpq, filename, "", 0))
         {
-            if (GetLastError() != ERROR_PATH_NOT_FOUND)
-                _tprintf(_T("Cannot open archive %s\n"), filename);
-            else
-                _tprintf(_T("Not found %s\n"), filename);
+            _tprintf(_T("[MISSING] Required world archive %s (StormLib error %lu)\n"), filename, (unsigned long)GetLastError());
+            complete = false;
         }
         else
-            _tprintf(_T("Loaded %s\n"), filename);
+            _tprintf(_T("[OK] Loaded %s\n"), filename);
     }
 
     char const* prefix = NULL;
@@ -240,14 +254,18 @@ void LoadCommonMPQFiles(uint32 build)
 
         if (!SFileOpenPatchArchive(WorldMpq, filename, prefix, 0))
         {
-            if (GetLastError() != ERROR_PATH_NOT_FOUND)
-                _tprintf(_T("Cannot open patch archive %s\n"), filename);
-            else
-                _tprintf(_T("Not found %s\n"), filename);
+            DWORD error = GetLastError();
+            if (CONF_TargetBuild >= NEW_BASE_SET_BUILD)
+            {
+                _tprintf(_T("[MISSING] Required world patch archive %s (StormLib error %lu)\n"), filename, (unsigned long)error);
+                complete = false;
+            }
+            else if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND)
+                _tprintf(_T("Cannot open optional patch archive %s (StormLib error %lu)\n"), filename, (unsigned long)error);
             continue;
         }
         else
-            _tprintf(_T("Loaded %s\n"), filename);
+            _tprintf(_T("[OK] Loaded %s\n"), filename);
     }
 
     // Extra patches (15601 ...): applied last = highest priority
@@ -265,6 +283,13 @@ void LoadCommonMPQFiles(uint32 build)
     }
 
     printf("\n");
+    if (!complete)
+    {
+        SFileCloseArchive(WorldMpq);
+        WorldMpq = NULL;
+        return false;
+    }
+    return true;
 }
 
 
@@ -620,7 +645,11 @@ int main(int argc, char ** argv)
                     ))
             success = (errno == EEXIST);
 
-    LoadCommonMPQFiles(CONF_TargetBuild);
+    if (!LoadCommonMPQFiles(CONF_TargetBuild))
+    {
+        printf("[FATAL] Required world archives are missing or unusable. Repair the client before extracting VMaps.\n");
+        return 1;
+    }
 
     for (int i = 0; i < LOCALES_COUNT; ++i)
     {
@@ -628,12 +657,20 @@ int main(int argc, char ** argv)
         if (!LoadLocaleMPQFile(i))
         {
             if (GetLastError() != ERROR_PATH_NOT_FOUND)
-                printf("Unable to load %s locale archives!\n", Locales[i]);
+                printf("Unable to load complete %s locale archive chain!\n", Locales[i]);
             continue;
         }
 
         printf("Detected and using locale: %s\n", Locales[i]);
         break;
+    }
+
+    if (!LocaleMpq)
+    {
+        printf("[FATAL] No locale has a complete required patch chain. Repair the client before extracting VMaps.\n");
+        SFileCloseArchive(WorldMpq);
+        WorldMpq = NULL;
+        return 1;
     }
 
     ReadLiquidTypeTableDBC();
