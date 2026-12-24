@@ -1280,7 +1280,7 @@ INNER JOIN
 (
     SELECT
         f.map_id,
-        CEIL(COUNT(*) * 0.80) AS required_forces
+        CEIL(COUNT(DISTINCT c.guid) * 0.80) AS required_forces
     FROM `keystone_creature_forces` f
     INNER JOIN `world1`.`creature` c
         ON c.map = f.map_id

@@ -15,7 +15,7 @@ WHERE `map_id` = 568 AND `difficulty_mask` = 2
 
 UPDATE `keystone_dungeon_config` cfg
 INNER JOIN (
-    SELECT f.map_id, CEIL(COUNT(*) * 0.80) AS required_forces
+    SELECT f.map_id, CEIL(COUNT(DISTINCT c.guid) * 0.80) AS required_forces
     FROM `keystone_creature_forces` f
     INNER JOIN `world1`.`creature` c
         ON c.map = f.map_id AND c.id = f.creature_entry AND (c.spawnMask & 2) <> 0
