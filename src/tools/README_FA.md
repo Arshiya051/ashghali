@@ -75,7 +75,7 @@
 برای ذخیره‌ی خروجی هر مرحله در فایل log (از پوشه‌ی Data خروجی اجرا کنید):
 
 ```bat
-vmap4_extractor.exe -d "C:\\Path\\To\\WoW\\Data" > vmap_extractor.log 2>&1
+vmap4_extractor.exe -d "C:\Path\To\WoW\Data" > vmap_extractor.log 2>&1
 vmap4_assembler.exe Buildings vmaps > vmap_assembler.log 2>&1
 mmaps_generator.exe --threads 3 > mmaps_generator.log 2>&1
 ```
