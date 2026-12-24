@@ -699,6 +699,40 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
         return false;
     }
 
+    // Boss-state notifications are the primary source of boss credit, but
+    // older scripted encounters (notably Hex Lord Malacrass) report completion
+    // through legacy SetData paths. Also credit the actual configured boss kill
+    // here as a fallback. MarkBossComplete is bitmask-idempotent, so an ordinary
+    // SetBossState notification and this death callback can never double count.
+    for (std::map<uint8, uint32>::const_iterator bossItr = _objectives.BossEntries.begin();
+        bossItr != _objectives.BossEntries.end(); ++bossItr)
+    {
+        if (bossItr->second != creature->GetEntry())
+            continue;
+
+        uint8 bossSlot = 0;
+        for (std::map<uint8, uint32>::const_iterator itr = _objectives.BossEntries.begin();
+            itr != bossItr; ++itr)
+            ++bossSlot;
+
+        if (!_progress.MarkBossComplete(bossSlot))
+        {
+            KeystoneDebugLog("boss", "Boss kill fallback already credited entry=%u encounter=%u slot=%u",
+                creature->GetEntry(), uint32(bossItr->first), uint32(bossSlot));
+            return false;
+        }
+
+        _completionAttemptPending = _progress.IsComplete();
+        _completionRetryTimer = 0;
+        KeystoneDebugLog("boss", "Boss credited from creature death entry=%u encounter=%u slot=%u progress=%u/%u complete=%u",
+            creature->GetEntry(), uint32(bossItr->first), uint32(bossSlot),
+            uint32(_progress.GetCompletedBossCount()), uint32(_progress.GetBossCount()),
+            _completionAttemptPending ? 1 : 0);
+        SendProgress();
+        Checkpoint();
+        return true;
+    }
+
     std::map<uint32, KeystoneCreatureForceData>::const_iterator itr =
         _objectives.CreatureForces.find(creature->GetEntry());
     if (itr == _objectives.CreatureForces.end())
