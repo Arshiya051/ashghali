@@ -69,9 +69,13 @@ namespace MMAP
         }
         fclose(file);
 
-        if (!(params.tileWidth > 0.0f) || !(params.tileHeight > 0.0f) ||
+        if (!(params.tileWidth > 0.0f && params.tileWidth < 100000.0f) ||
+            !(params.tileHeight > 0.0f && params.tileHeight < 100000.0f) ||
             params.maxTiles <= 0 || params.maxPolys <= 0 ||
-            !(params.orig[0] == params.orig[0]) || !(params.orig[1] == params.orig[1]) || !(params.orig[2] == params.orig[2]))
+            !(params.orig[0] == params.orig[0]) || !(params.orig[1] == params.orig[1]) || !(params.orig[2] == params.orig[2]) ||
+            params.orig[0] < -100000.0f || params.orig[0] > 100000.0f ||
+            params.orig[1] < -100000.0f || params.orig[1] > 100000.0f ||
+            params.orig[2] < -100000.0f || params.orig[2] > 100000.0f)
         {
             sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMapData: Invalid navmesh parameters in map %03u", mapId);
             delete[] fileName;
