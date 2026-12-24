@@ -264,9 +264,9 @@ namespace VMAP
         {
             std::string tilefile = basePath + getTileFileName(mapID, tileX, tileY);
             FILE* tf = fopen(tilefile.c_str(), "rb");
-            if (!tf)
-                success = false;
-            else
+            // TileAssembler intentionally omits .vmtile files for tiles with no WMO/M2 spawns.
+            // A missing per-tile file is therefore not evidence that the map-level VMAP is missing.
+            if (tf)
             {
                 if (!readChunk(tf, chunk, VMAP_MAGIC, 8))
                     success = false;
