@@ -147,7 +147,6 @@ namespace MMAP
         if (fseek(mapFile, 0, SEEK_END) != 0)
         {
             inputError = true;
-            inputError = true;
             printf("[MMAP_INPUT_INVALID] %s: cannot seek to end of file\n", mapFileName);
             fclose(mapFile);
             return false;
