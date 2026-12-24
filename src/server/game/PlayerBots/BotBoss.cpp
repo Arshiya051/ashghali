@@ -38,7 +38,6 @@ namespace
         SPOT_AWAY           // at least `limit` yards from the boss
     };
 
-    uint32 const MOVE_ID_BOSS = 0xB055;
     float const  FRONT_ARC    = 2.0f;           // ~115 degrees: the part of the boss that cleaves / breathes
 
     // interrupt bookkeeping, shared by all bots: caster guid -> (interrupter, time)
