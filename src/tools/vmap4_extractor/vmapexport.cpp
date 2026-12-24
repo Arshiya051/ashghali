@@ -118,6 +118,11 @@ char output_path[128]=".";
 char input_path[1024]=".";
 bool preciseVectorData = false;
 
+// Extraction counters distinguish valid cached files from newly generated output.
+static uint32 s_wmoFilesSeen = 0, s_wmoRootsSeen = 0;
+static uint32 s_wmoRootsReused = 0, s_wmoRootsExtracted = 0, s_wmoRootsFailed = 0;
+static uint32 s_wmoGroupsWritten = 0, s_wmoGroupsFailed = 0;
+
 // Constants
 
 //static const char * szWorkDirMaps = ".\\Maps";
@@ -367,6 +372,10 @@ bool ExtractWmo()
 {
     bool success = false;
     uint32 failures = 0;
+    s_wmoFilesSeen = s_wmoRootsSeen = s_wmoRootsReused = 0;
+    s_wmoRootsExtracted = s_wmoRootsFailed = 0;
+    s_wmoGroupsWritten = s_wmoGroupsFailed = 0;
+    printf("\n[VMAP] Scanning MPQ archives for WMO files...\n");
 
     //const char* ParsArchiveNames[] = {"patch-2.MPQ", "patch.MPQ", "common.MPQ", "expansion.MPQ"};
 
@@ -376,6 +385,7 @@ bool ExtractWmo()
     {
         do
         {
+            ++s_wmoFilesSeen;
             std::string str = data.cFileName;
             //printf("Extracting wmo %s\n", str.c_str());
             if (!ExtractSingleWmo(str))
@@ -385,13 +395,15 @@ bool ExtractWmo()
         }
         while (SFileFindNextFile(find, &data));
     }
-    SFileFindClose(find);
+    if (find)
+        SFileFindClose(find);
 
-    if (success)
-        printf("\nExtract wmo complete. Failed root/group WMO files: %u\n", failures);
-
-    // A partial Buildings set is not a valid collision source.
-    return success && failures == 0;
+    printf("[VMAP] WMO archive entries=%u, root WMOs=%u, reused valid cache=%u, newly extracted=%u, failed=%u, groups written=%u, groups failed=%u\n",
+        s_wmoFilesSeen, s_wmoRootsSeen, s_wmoRootsReused, s_wmoRootsExtracted,
+        s_wmoRootsFailed, s_wmoGroupsWritten, s_wmoGroupsFailed);
+    if (!s_wmoRootsSeen)
+        printf("[VMAP-WARN] No root WMO files found in loaded MPQ archives.\n");
+    return success && s_wmoRootsSeen != 0 && failures == 0;
 }
 
 bool ExtractSingleWmo(std::string& fname)
@@ -421,16 +433,26 @@ bool ExtractSingleWmo(std::string& fname)
     if (p == 3)
         return true;
 
+    ++s_wmoRootsSeen;
+    if ((s_wmoRootsSeen % 250) == 0)
+        printf("[VMAP] WMO roots scanned: %u (reused=%u, extracted=%u, failed=%u)\n",
+            s_wmoRootsSeen, s_wmoRootsReused, s_wmoRootsExtracted, s_wmoRootsFailed);
+
     WMORoot froot(fname);
     if(!froot.open())
     {
-        printf("Couldn't open RootWmo!!! %s\n", fname.c_str());
+        printf("[VMAP-ERROR] Cannot open root WMO: %s\n", fname.c_str());
+        ++s_wmoRootsFailed;
         return false;
     }
 
     // Existing raw files are reusable only if their header and group count match the source WMO.
     if (IsValidRawVMapFile(szLocalFile, froot.nGroups))
+    {
+        ++s_wmoRootsReused;
+        s_wmoGroupsWritten += froot.nGroups;
         return true;
+    }
     if (FileExists(szLocalFile))
     {
         printf("[VMAP-REBUILD] Removing invalid/incomplete cached WMO: %s\n", szLocalFile);
@@ -442,13 +464,15 @@ bool ExtractSingleWmo(std::string& fname)
     FILE *output = fopen(szLocalFile,"wb");
     if(!output)
     {
-        printf("couldn't open %s for writing!\n", szLocalFile);
+        printf("[VMAP-ERROR] Cannot create raw WMO output: %s\n", szLocalFile);
+        ++s_wmoRootsFailed;
         return false;
     }
     if (!froot.ConvertToVMAPRootWmo(output) || ferror(output))
     {
         fclose(output);
         remove(szLocalFile);
+        ++s_wmoRootsFailed;
         return false;
     }
     int Wmo_nVertices = 0;
@@ -472,6 +496,7 @@ bool ExtractSingleWmo(std::string& fname)
             // A missing group would create a hole in collision geometry; reject the whole WMO instead.
             printf("[VMAP-WARN] %s: group %u (%s) could not be read, skipped\n", plain_name, i, groupFileName);
             ++groupsFailed;
+            ++s_wmoGroupsFailed;
             continue;
         }
 
@@ -480,6 +505,7 @@ bool ExtractSingleWmo(std::string& fname)
         {
             printf("[VMAP-ERROR] %s: failed while writing group %u\n", plain_name, i);
             ++groupsFailed;
+            ++s_wmoGroupsFailed;
             continue;
         }
         Wmo_nVertices += groupResult;
@@ -505,8 +531,11 @@ bool ExtractSingleWmo(std::string& fname)
     {
         printf("[VMAP-ERROR] %s: incomplete raw WMO output; removing it\n", plain_name);
         remove(szLocalFile);
+        ++s_wmoRootsFailed;
         return false;
     }
+    ++s_wmoRootsExtracted;
+    s_wmoGroupsWritten += groupsWritten;
     return true;
 }
 
@@ -514,6 +543,8 @@ bool ParsMapFiles()
 {
     char fn[512];
     uint32 adtErrors = 0;
+    uint32 adtTilesFound = 0;
+    uint32 adtTilesExtracted = 0;
     //char id_filename[64];
     char id[10];
     unsigned int mapsProcessed = 0;
@@ -534,6 +565,7 @@ bool ParsMapFiles()
                 {
                     if (ADTFile *ADT = WDT.GetMap(x,y))
                     {
+                        ++adtTilesFound;
                         //sprintf(id_filename,"%02u %02u %03u",x,y,map_ids[i].id);//!!!!!!!!!
                         if (!ADT->init(map_ids[i].id, x, y))
                         {
@@ -541,6 +573,8 @@ bool ParsMapFiles()
                             printf("\n[VMAP-ERROR] Failed to initialize ADT: map=%u tile=%u,%u\n",
                                    map_ids[i].id, x, y);
                         }
+                        else
+                            ++adtTilesExtracted;
                         delete ADT;
                     }
                 }
@@ -560,8 +594,8 @@ bool ParsMapFiles()
             printf("[VMAP-ERROR] WDT exists but is invalid/unreadable: %s\n", fn);
         }
     }
-    printf("\nVMAP map summary: Map.dbc entries=%u, processed=%u, missing WDT=%u, invalid WDT=%u, ADT errors=%u\n",
-           map_count, mapsProcessed, missingWdt, invalidWdt, adtErrors);
+    printf("\nVMAP map summary: Map.dbc entries=%u, processed=%u, missing WDT=%u, invalid WDT=%u, ADT tiles found=%u, extracted=%u, ADT errors=%u\n",
+           map_count, mapsProcessed, missingWdt, invalidWdt, adtTilesFound, adtTilesExtracted, adtErrors);
     return invalidWdt == 0 && adtErrors == 0;
 }
 
@@ -689,7 +723,10 @@ int main(int argc, char ** argv)
         }
     }
 
-    printf("Extract %s. Beginning work ....\n\n",versionString);
+    printf("Extract %s. Beginning work ....\n",versionString);
+    printf("[VMAP] Target build=%u, input data=%s, raw Buildings output=%s\n",
+        CONF_TargetBuild, input_path, szWorkDirWmo);
+    printf("[VMAP] Existing valid raw WMO files are reused; summary separates reused and newly extracted files.\n\n");
     //xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
     // Create the working directory
     if (mkdir(szWorkDirWmo
@@ -768,11 +805,12 @@ int main(int argc, char ** argv)
     printf("\n");
     if (!success)
     {
-        printf("ERROR: Extract %s. Work NOT complete.\n   Precise vector data=%d.\nPress any key.\n",versionString, preciseVectorData);
-        getchar();
+        printf("[VMAP-FAILED] Extract %s did NOT complete. Precise vector data=%d.\n", versionString, preciseVectorData);
+        delete [] LiqType;
+        return 1;
     }
 
-    printf("Extract %s. Work complete. No errors.\n",versionString);
+    printf("[VMAP-OK] Extract %s completed.\n",versionString);
     delete [] LiqType;
     return 0;
 }
