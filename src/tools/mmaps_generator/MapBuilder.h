@@ -39,6 +39,7 @@ using namespace VMAP;
 
 namespace MMAP
 {
+    uint32 GetBuildErrorCount();
     typedef std::map<uint32, std::set<uint32>*> TileList;
     struct Tile
     {
