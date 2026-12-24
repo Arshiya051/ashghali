@@ -128,7 +128,7 @@ bool LoadLocaleMPQFile(int locale)
 {
     bool complete = true;
     bool const required = CONF_TargetBuild >= NEW_BASE_SET_BUILD;
-    TCHAR buff[512];
+    TCHAR buff[2048];
     memset(buff, 0, sizeof(buff));
     _stprintf(buff, _T("%s%s/locale-%s.MPQ"), input_path, LocalesT[locale], LocalesT[locale]);
     if (!SFileOpenArchive(buff, 0, MPQ_OPEN_READ_ONLY, &LocaleMpq))
@@ -206,7 +206,7 @@ bool LoadLocaleMPQFile(int locale)
 
 bool LoadCommonMPQFiles(uint32 build)
 {
-    TCHAR filename[512];
+    TCHAR filename[2048];
     _stprintf(filename, _T("%sworld.MPQ"), input_path);
     _tprintf(_T("Loading common MPQ files\n"));
     if (!SFileOpenArchive(filename, 0, MPQ_OPEN_READ_ONLY, &WorldMpq))
@@ -320,9 +320,9 @@ void ReadLiquidTypeTableDBC()
     printf("Read LiquidType.dbc file...");
 
     DBCFile dbc(LocaleMpq, "DBFilesClient\\LiquidType.dbc");
-    if(!dbc.open())
+    if(!dbc.open() || !dbc.getRecordCount())
     {
-        printf("Fatal error: Invalid LiquidType.dbc file format!\n");
+        printf("Fatal error: Invalid or empty LiquidType.dbc file!\n");
         exit(1);
     }
 
@@ -545,14 +545,15 @@ bool processArgv(int argc, char ** argv, const char *versionString)
                     result = false;
                     break;
                 }
-                hasInputPathParam = true;
-                strcpy(input_path, argv[i+1]);
-                size_t inputLen = strlen(input_path);
-                if (inputLen == 0)
+                size_t inputLen = strlen(argv[i+1]);
+                if (inputLen == 0 || inputLen + 2 >= sizeof(input_path))
                 {
+                    printf("Input path is empty or too long (maximum %u characters).\n", (unsigned int)(sizeof(input_path) - 2));
                     result = false;
                     break;
                 }
+                hasInputPathParam = true;
+                memcpy(input_path, argv[i+1], inputLen + 1);
                 if (input_path[inputLen - 1] != '\\' && input_path[inputLen - 1] != '/')
                     strcat(input_path, "/");
                 ++i;
