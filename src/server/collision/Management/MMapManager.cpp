@@ -34,52 +34,67 @@ namespace MMAP
 
     bool MMapManager::loadMapData(uint32 mapId)
     {
-        // we already have this map loaded?
         if (loadedMMaps.find(mapId) != loadedMMaps.end())
             return true;
 
-        // load and init dtNavMesh - read parameters from file
-        uint32 pathLen = sWorld->GetDataPath().length() + strlen("mmaps/%03i.mmap")+1;
-        char *fileName = new char[pathLen];
-        snprintf(fileName, pathLen, (sWorld->GetDataPath()+"mmaps/%03i.mmap").c_str(), mapId);
+        uint32 pathLen = sWorld->GetDataPath().length() + strlen("mmaps/%03i.mmap") + 1;
+        char* fileName = new char[pathLen];
+        snprintf(fileName, pathLen, (sWorld->GetDataPath() + "mmaps/%03i.mmap").c_str(), mapId);
 
         FILE* file = fopen(fileName, "rb");
         if (!file)
         {
-            sLog->outDebug(LOG_FILTER_MAPS, "MMAP:loadMapData: Error: Could not open mmap file '%s'", fileName);
-            delete [] fileName;
+            sLog->outDebug(LOG_FILTER_MAPS, "MMAP:loadMapData: Could not open mmap file '%s'", fileName);
+            delete[] fileName;
+            return false;
+        }
+
+        bool validFile = fseek(file, 0, SEEK_END) == 0;
+        long fileSize = validFile ? ftell(file) : -1;
+        if (fileSize != (long)sizeof(dtNavMeshParams) || fseek(file, 0, SEEK_SET) != 0)
+        {
+            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMapData: Invalid .mmap file size for map %03u (%ld bytes)", mapId, fileSize);
+            fclose(file);
+            delete[] fileName;
             return false;
         }
 
         dtNavMeshParams params;
-        int count = fread(&params, sizeof(dtNavMeshParams), 1, file);
-        fclose(file);
-        if (count != 1)
+        if (fread(&params, sizeof(dtNavMeshParams), 1, file) != 1)
         {
-            sLog->outDebug(LOG_FILTER_MAPS, "MMAP:loadMapData: Error: Could not read params from file '%s'", fileName);
-            delete [] fileName;
+            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMapData: Could not read parameters from '%s'", fileName);
+            fclose(file);
+            delete[] fileName;
+            return false;
+        }
+        fclose(file);
+
+        if (!(params.tileWidth > 0.0f) || !(params.tileHeight > 0.0f) ||
+            params.maxTiles <= 0 || params.maxPolys <= 0 ||
+            !(params.orig[0] == params.orig[0]) || !(params.orig[1] == params.orig[1]) || !(params.orig[2] == params.orig[2]))
+        {
+            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMapData: Invalid navmesh parameters in map %03u", mapId);
+            delete[] fileName;
             return false;
         }
 
         dtNavMesh* mesh = dtAllocNavMesh();
-        ASSERT(mesh);
-        if (dtStatusFailed(mesh->init(&params))) 
+        if (!mesh || dtStatusFailed(mesh->init(&params)))
         {
-            dtFreeNavMesh(mesh);
-            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMapData: Failed to initialize dtNavMesh for mmap %03u from file %s", mapId, fileName);
-            delete [] fileName;
+            if (mesh)
+                dtFreeNavMesh(mesh);
+            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMapData: Failed to initialize dtNavMesh for map %03u from '%s'", mapId, fileName);
+            delete[] fileName;
             return false;
         }
 
-        delete [] fileName;
+        delete[] fileName;
 
-        sLog->outInfo(LOG_FILTER_MAPS, "MMAP:loadMapData: Loaded %03i.mmap", mapId);
+        MMapData* mmapData = new MMapData(mesh);
+        mmapData->mmapLoadedTiles.clear();
+        loadedMMaps.insert(std::pair<uint32, MMapData*>(mapId, mmapData));
 
-        // store inside our map list
-        MMapData* mmap_data = new MMapData(mesh);
-        mmap_data->mmapLoadedTiles.clear();
-
-        loadedMMaps.insert(std::pair<uint32, MMapData*>(mapId, mmap_data));
+        sLog->outInfo(LOG_FILTER_MAPS, "MMAP:loadMapData: Loaded %03u.mmap", mapId);
         return true;
     }
 
@@ -90,80 +105,90 @@ namespace MMAP
 
     bool MMapManager::loadMap(const std::string& /*basePath*/, uint32 mapId, int32 x, int32 y)
     {
-        // make sure the mmap is loaded and ready to load tiles
         if (!loadMapData(mapId))
             return false;
 
-        // get this mmap data
         MMapData* mmap = loadedMMaps[mapId];
         ASSERT(mmap->navMesh);
 
-        // check if we already have this tile loaded
         uint32 packedGridPos = packTileID(x, y);
         if (mmap->mmapLoadedTiles.find(packedGridPos) != mmap->mmapLoadedTiles.end())
-            return false;
+            return true;
 
-        // load this tile :: mmaps/MMMXXYY.mmtile
-        uint32 pathLen = sWorld->GetDataPath().length() + strlen("mmaps/%03i%02i%02i.mmtile")+1;
-        char *fileName = new char[pathLen];
+        uint32 pathLen = sWorld->GetDataPath().length() + strlen("mmaps/%03i%02i%02i.mmtile") + 1;
+        char* fileName = new char[pathLen];
+        snprintf(fileName, pathLen, (sWorld->GetDataPath() + "mmaps/%03i%02i%02i.mmtile").c_str(), mapId, x, y);
 
-        snprintf(fileName, pathLen, (sWorld->GetDataPath()+"mmaps/%03i%02i%02i.mmtile").c_str(), mapId, x, y);
-
-        FILE *file = fopen(fileName, "rb");
+        FILE* file = fopen(fileName, "rb");
         if (!file)
         {
             sLog->outDebug(LOG_FILTER_MAPS, "MMAP:loadMap: Could not open mmtile file '%s'", fileName);
-            delete [] fileName;
+            delete[] fileName;
             return false;
         }
-        delete [] fileName;
+        delete[] fileName;
 
-        // read header
-        MmapTileHeader fileHeader;
-        if (fread(&fileHeader, sizeof(MmapTileHeader), 1, file) != 1 || fileHeader.mmapMagic != MMAP_MAGIC)
+        long fileSize = -1;
+        if (fseek(file, 0, SEEK_END) == 0)
+            fileSize = ftell(file);
+        if (fileSize < (long)sizeof(MmapTileHeader) || fseek(file, 0, SEEK_SET) != 0)
         {
-            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMap: Bad header in mmap %03u%02i%02i.mmtile", mapId, x, y);
-            return false;
-        }
-
-        if (fileHeader.mmapVersion != MMAP_VERSION)
-        {
-            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMap: %03u%02i%02i.mmtile was built with generator v%i, expected v%i",
-                mapId, x, y, fileHeader.mmapVersion, MMAP_VERSION);
-            return false;
-        }
-
-        unsigned char* data = (unsigned char*)dtAlloc(fileHeader.size, DT_ALLOC_PERM);
-        ASSERT(data);
-
-        size_t result = fread(data, fileHeader.size, 1, file);
-        if (!result)
-        {
-            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMap: Bad header or data in mmap %03u%02i%02i.mmtile", mapId, x, y);
+            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMap: Invalid mmtile file size for map %03u tile [%02i,%02i]", mapId, x, y);
             fclose(file);
             return false;
         }
 
+        MmapTileHeader fileHeader;
+        if (fread(&fileHeader, sizeof(MmapTileHeader), 1, file) != 1 ||
+            fileHeader.mmapMagic != MMAP_MAGIC ||
+            fileHeader.dtVersion != DT_NAVMESH_VERSION ||
+            fileHeader.mmapVersion != MMAP_VERSION ||
+            fileHeader.size < sizeof(dtMeshHeader) ||
+            (uint64)sizeof(MmapTileHeader) + (uint64)fileHeader.size != (uint64)fileSize)
+        {
+            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMap: Invalid header, version or payload size in %03u%02i%02i.mmtile", mapId, x, y);
+            fclose(file);
+            return false;
+        }
+
+        unsigned char* data = (unsigned char*)dtAlloc(fileHeader.size, DT_ALLOC_PERM);
+        if (!data)
+        {
+            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMap: Could not allocate %u bytes for %03u%02i%02i.mmtile", fileHeader.size, mapId, x, y);
+            fclose(file);
+            return false;
+        }
+
+        if (fread(data, fileHeader.size, 1, file) != 1)
+        {
+            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMap: Truncated payload in %03u%02i%02i.mmtile", mapId, x, y);
+            dtFree(data);
+            fclose(file);
+            return false;
+        }
         fclose(file);
 
         dtMeshHeader* header = (dtMeshHeader*)data;
-        dtTileRef tileRef = 0;
+        if (header->magic != DT_NAVMESH_MAGIC || header->version != DT_NAVMESH_VERSION ||
+            header->polyCount <= 0 || header->vertCount <= 0)
+        {
+            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMap: Invalid Detour tile data in %03u%02i%02i.mmtile", mapId, x, y);
+            dtFree(data);
+            return false;
+        }
 
-        // memory allocated for data is now managed by detour, and will be deallocated when the tile is removed
-        if (dtStatusSucceed(mmap->navMesh->addTile(data, fileHeader.size, DT_TILE_FREE_DATA, 0, &tileRef))) 
+        dtTileRef tileRef = 0;
+        dtStatus status = mmap->navMesh->addTile(data, fileHeader.size, DT_TILE_FREE_DATA, 0, &tileRef);
+        if (dtStatusSucceed(status) && tileRef)
         {
             mmap->mmapLoadedTiles.insert(std::pair<uint32, dtTileRef>(packedGridPos, tileRef));
             ++loadedTiles;
             sLog->outInfo(LOG_FILTER_MAPS, "MMAP:loadMap: Loaded mmtile %03i[%02i,%02i] into %03i[%02i,%02i]", mapId, x, y, mapId, header->x, header->y);
             return true;
         }
-        else
-        {
-            sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMap: Could not load %03u%02i%02i.mmtile into navmesh", mapId, x, y);
-            dtFree(data);
-            return false;
-        }
 
+        sLog->outError(LOG_FILTER_MAPS, "MMAP:loadMap: Could not add %03u%02i%02i.mmtile to navmesh", mapId, x, y);
+        dtFree(data);
         return false;
     }
 
