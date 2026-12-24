@@ -86,7 +86,7 @@ public:
 
     struct boss_akilzonAI : public BossAI
     {
-        boss_akilzonAI(Creature* creature) : BossAI(creature, DATA_AKILZONEVENT), summons(me)
+        boss_akilzonAI(Creature* creature) : BossAI(creature, DATA_AKILZONEVENT - 1), summons(me)
         {
             instance = creature->GetInstanceScript();
             introDone = false;

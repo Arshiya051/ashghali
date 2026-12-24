@@ -122,7 +122,7 @@ public:
 
     struct boss_janalaiAI : public BossAI
     {
-        boss_janalaiAI(Creature* creature) : BossAI(creature, DATA_JANALAIEVENT)
+        boss_janalaiAI(Creature* creature) : BossAI(creature, DATA_JANALAIEVENT - 1)
         {
             instance = creature->GetInstanceScript();
             introDone = false;

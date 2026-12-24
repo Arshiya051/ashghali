@@ -115,6 +115,30 @@ static void TestObjectiveProgress()
     assert(!progress.AddForces(0));
 }
 
+static void TestSixBossProgressDeduplication()
+{
+    KeystoneRunProgress progress(6, 168);
+    assert(progress.IsValid());
+
+    // Nalorakk can report through both BossAI and legacy SetData;
+    // the same encounter must only occupy its own bit once.
+    assert(progress.MarkBossComplete(0));
+    assert(!progress.MarkBossComplete(0));
+    assert(progress.GetCompletedBossCount() == 1);
+
+    // Hex Lord is a legacy ScriptedAI encounter; it still has a dedicated
+    // encounter slot and must be credited as the fifth of six bosses.
+    assert(progress.MarkBossComplete(4));
+    assert(progress.GetCompletedBossCount() == 2);
+
+    assert(progress.MarkBossComplete(1));
+    assert(progress.MarkBossComplete(2));
+    assert(progress.MarkBossComplete(3));
+    assert(progress.MarkBossComplete(5));
+    assert(progress.AreBossesComplete());
+    assert(progress.GetCompletedBossCount() == 6);
+}
+
 static void TestObjectiveProgressValidationAndSaturation()
 {
     KeystoneRunProgress invalidBossCount(0, 100);
@@ -196,6 +220,7 @@ int main()
     TestInvalidTransitions();
     TestRosterFreezeAndReconnect();
     TestObjectiveProgress();
+    TestSixBossProgressDeduplication();
     TestObjectiveProgressValidationAndSaturation();
     TestCreatureCreditDeduplication();
     TestTimedUpgradeRules();

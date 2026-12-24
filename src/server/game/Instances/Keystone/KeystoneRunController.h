@@ -49,6 +49,7 @@ public:
     bool IsScalingActive() const { return _started && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME); }
     void TrackScaledCreature(Creature* creature);
     void TryApplyRagingAffix(Creature* creature, uint32 incomingDamage);
+    bool IsRagingAffixCreature(Creature const* creature) const;
     KeystoneRunStatus GetStatus() const { return _state.GetStatus(); }
     uint64 GetRunId() const { return _runId; }
     uint32 GetElapsedMs() const { return _state.GetElapsedMs(); }
@@ -63,6 +64,7 @@ private:
     void SendProgress();
     bool TryComplete();
     void UpdateRagingAffix(uint32 diff);
+    void ApplyRagingAffix(Creature* creature);
     void ClearRagingAffix();
     void ClearScaling();
 

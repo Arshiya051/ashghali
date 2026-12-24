@@ -117,7 +117,7 @@ public:
 
     struct boss_nalorakkAI : public BossAI
     {
-        boss_nalorakkAI(Creature* creature) : BossAI(creature, DATA_NALORAKKEVENT)
+        boss_nalorakkAI(Creature* creature) : BossAI(creature, DATA_NALORAKKEVENT - 1)
         {
             instance = creature->GetInstanceScript();
         }
