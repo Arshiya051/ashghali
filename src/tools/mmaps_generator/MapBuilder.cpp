@@ -140,7 +140,7 @@ namespace MMAP
         printf("\n[MMAP-SUMMARY] maps processed=%u, tiles attempted=%u, new tile files written=%u, valid tiles reused (--resume)=%u, tiles with no output=%u, build errors=%u\n",
             maps, attempted, written, resumed, noOutput, errors);
         if (!attempted && !resumed)
-            printf("[MMAP-WARN] No tile build work was performed. Check input maps/vmaps, skip options and selected map/tile arguments.\\n");
+            printf("[MMAP-WARN] No tile build work was performed. Check input maps/vmaps, skip options and selected map/tile arguments.\n");
         if (!written && !resumed)
             printf("[MMAP-WARN] No MMAP tile files were produced or reused.\n");
     }
