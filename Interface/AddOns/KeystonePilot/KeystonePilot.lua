@@ -26,11 +26,18 @@ local function Render()
   frame.timerBar:SetValue(0); frame.timerBar:SetStatusBarColor(0.82,0.18,0.16)
   frame.timerText:SetText("OVERTIME  +"..FormatTime(overtime))
  else
-  frame.timerBar:SetValue(remaining); frame.timerBar:SetStatusBarColor(0.82,0.62,0.18)
+  frame.timerBar:SetValue(remaining)
+  local timeRatio=remaining/limit
+  if timeRatio>0.50 then frame.timerBar:SetStatusBarColor(0.18,0.62,0.28)
+  elseif timeRatio>0.20 then frame.timerBar:SetStatusBarColor(0.82,0.62,0.18)
+  else frame.timerBar:SetStatusBarColor(0.82,0.20,0.16) end
   frame.timerText:SetText("TIME LEFT  "..FormatTime(remaining))
  end
  local forces=math.min(100,math.max(0,state.forces or 0))
  frame.forcesBar:SetMinMaxValues(0,100); frame.forcesBar:SetValue(forces)
+ if forces>=100 then frame.forcesBar:SetStatusBarColor(0.18,0.68,0.30)
+ elseif forces>=80 then frame.forcesBar:SetStatusBarColor(0.82,0.62,0.18)
+ else frame.forcesBar:SetStatusBarColor(0.78,0.38,0.16) end
  frame.forcesText:SetText(string.format("ENEMY FORCES  %d%%",forces))
  frame.progress:SetText(string.format("BOSSES  %d/%d     DEATHS  %d",state.bossesCompleted,state.bossesRequired,state.deaths))
  RenderAffixes()
