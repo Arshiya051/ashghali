@@ -41,6 +41,7 @@ namespace MMAP
 {
     uint32 GetBuildErrorCount();
     void InvalidateFailedMapHeaders();
+    void PrintBuildSummary();
     typedef std::map<uint32, std::set<uint32>*> TileList;
     struct Tile
     {
