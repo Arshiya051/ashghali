@@ -40,6 +40,7 @@ using namespace VMAP;
 namespace MMAP
 {
     uint32 GetBuildErrorCount();
+    void InvalidateFailedMapHeaders();
     typedef std::map<uint32, std::set<uint32>*> TileList;
     struct Tile
     {
