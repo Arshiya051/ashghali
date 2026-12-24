@@ -313,6 +313,7 @@ int main(int argc, char** argv)
 
     // A map-level header must not survive if any of its tiles failed to build.
     MMAP::InvalidateFailedMapHeaders();
+    MMAP::PrintBuildSummary();
 
     if (!silent)
         printf("Finished. MMAPS were built in %u ms!\n", GetMSTimeDiffToNow(start));
