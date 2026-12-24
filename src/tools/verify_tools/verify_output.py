@@ -194,8 +194,12 @@ if __name__ == '__main__':
             if mid in have:
                 pass
         print(f"mmaps: {len(have)} maps with .mmap, {sum(tile_counts.values())} tiles checked")
+        if not have and tiles:
+            fail(errs, "mmaps/ contains no .mmap files although terrain maps were extracted; pathfinding data is absent")
+        if not tile_counts and have:
+            fail(warns, "map-level .mmap files exist but no .mmtile files were generated; check mmaps_generator output")
     else:
-        fail(warns, "mmaps/ folder missing")
+        fail(errs, "mmaps/ folder missing (run mmaps_generator after maps/ and vmaps/ are ready)")
 
     print(f"maps : {sum(len(v) for v in tiles.values())} tiles in {len(tiles)} maps checked")
     print(f"dbc  : {ndbc} files checked")
