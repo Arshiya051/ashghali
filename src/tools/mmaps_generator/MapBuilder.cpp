@@ -56,6 +56,11 @@ namespace MMAP
     static ACE_Thread_Mutex s_buildErrorMutex;
     static uint32 s_buildErrors = 0;
     static std::set<uint32> s_invalidMaps;
+    static uint32 s_mapsStarted = 0;
+    static uint32 s_tilesAttempted = 0;
+    static uint32 s_tilesWritten = 0;
+    static uint32 s_tilesResumed = 0;
+    static uint32 s_tilesWithoutOutput = 0;
 
     static void RecordBuildError(uint32 mapID)
     {
@@ -70,7 +75,74 @@ namespace MMAP
         s_buildErrorMutex.acquire();
         s_buildErrors = 0;
         s_invalidMaps.clear();
+        s_mapsStarted = 0;
+        s_tilesAttempted = 0;
+        s_tilesWritten = 0;
+        s_tilesResumed = 0;
+        s_tilesWithoutOutput = 0;
         s_buildErrorMutex.release();
+    }
+
+    static void RecordMapStarted()
+    {
+        s_buildErrorMutex.acquire();
+        ++s_mapsStarted;
+        s_buildErrorMutex.release();
+    }
+
+    static void RecordTileAttempted()
+    {
+        s_buildErrorMutex.acquire();
+        ++s_tilesAttempted;
+        s_buildErrorMutex.release();
+    }
+
+    static void RecordTileResumed()
+    {
+        s_buildErrorMutex.acquire();
+        ++s_tilesResumed;
+        s_buildErrorMutex.release();
+    }
+
+    static void RecordTileOutput(bool written)
+    {
+        s_buildErrorMutex.acquire();
+        if (written)
+            ++s_tilesWritten;
+        else
+            ++s_tilesWithoutOutput;
+        s_buildErrorMutex.release();
+    }
+
+    static bool HasWrittenMmapTile(uint32 mapID, uint32 tileX, uint32 tileY)
+    {
+        char fileName[255];
+        sprintf(fileName, "mmaps/%03u%02i%02i.mmtile", mapID, tileY, tileX);
+        FILE* file = fopen(fileName, "rb");
+        if (!file)
+            return false;
+        bool valid = fseek(file, 0, SEEK_END) == 0 && ftell(file) > (long)sizeof(MmapTileHeader);
+        fclose(file);
+        return valid;
+    }
+
+    void PrintBuildSummary()
+    {
+        s_buildErrorMutex.acquire();
+        uint32 maps = s_mapsStarted;
+        uint32 attempted = s_tilesAttempted;
+        uint32 written = s_tilesWritten;
+        uint32 resumed = s_tilesResumed;
+        uint32 noOutput = s_tilesWithoutOutput;
+        uint32 errors = s_buildErrors;
+        s_buildErrorMutex.release();
+
+        printf("\\n[MMAP-SUMMARY] maps processed=%u, tiles attempted=%u, new tile files written=%u, valid tiles reused (--resume)=%u, tiles with no output=%u, build errors=%u\\n",
+            maps, attempted, written, resumed, noOutput, errors);
+        if (!attempted && !resumed)
+            printf("[MMAP-WARN] No tile build work was performed. Check input maps/vmaps, skip options and selected map/tile arguments.\\n");
+        if (!written && !resumed)
+            printf("[MMAP-WARN] No MMAP tile files were produced or reused.\\n");
     }
 
     uint32 GetBuildErrorCount()
@@ -371,6 +443,8 @@ namespace MMAP
     /**************************************************************************/
     void MapBuilder::buildSingleTile(uint32 mapID, uint32 tileX, uint32 tileY)
     {
+        RecordMapStarted();
+        RecordTileAttempted();
         dtNavMesh* navMesh = NULL;
         buildNavMesh(mapID, navMesh);
         if (!navMesh)
@@ -381,12 +455,14 @@ namespace MMAP
         }
 
         buildTile(mapID, tileX, tileY, navMesh);
+        RecordTileOutput(HasWrittenMmapTile(mapID, tileX, tileY));
         dtFreeNavMesh(navMesh);
     }
 
     /**************************************************************************/
     void MapBuilder::buildMap(uint32 mapID)
     {
+        RecordMapStarted();
 #ifndef __APPLE__
         printf("[Thread %u] Building map %03u:\n", uint32(ACE_Thread::self()), mapID);
 #endif
@@ -428,9 +504,14 @@ namespace MMAP
                 StaticMapTree::unpackTileID((*it), tileX, tileY);
 
                 if (shouldSkipTile(mapID, tileX, tileY))
+                {
+                    RecordTileResumed();
                     continue;
+                }
 
+                RecordTileAttempted();
                 buildTile(mapID, tileX, tileY, navMesh);
+                RecordTileOutput(HasWrittenMmapTile(mapID, tileX, tileY));
             }
 
             dtFreeNavMesh(navMesh);
