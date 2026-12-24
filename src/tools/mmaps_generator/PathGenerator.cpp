@@ -298,7 +298,7 @@ int main(int argc, char** argv)
     if (!checkDirectories(debugOutput))
         return silent ? -3 : finish("Press any key to close...", -3);
 
-    printf("[MMAP] Generator options: threads=%d, skipLiquid=%s, skipContinents=%s, skipJunkMaps=%s, skipBattlegrounds=%s, debugOutput=%s, bigBaseUnit=%s, selectedMap=%d, selectedTile=%d,%d\\n",
+    printf("[MMAP] Generator options: threads=%d, skipLiquid=%s, skipContinents=%s, skipJunkMaps=%s, skipBattlegrounds=%s, debugOutput=%s, bigBaseUnit=%s, selectedMap=%d, selectedTile=%d,%d\n",
         threads, skipLiquid ? "true" : "false", skipContinents ? "true" : "false",
         skipJunkMaps ? "true" : "false", skipBattlegrounds ? "true" : "false",
         debugOutput ? "true" : "false", bigBaseUnit ? "true" : "false",
