@@ -157,7 +157,7 @@ namespace MMAP
         uint32 errors = s_buildErrors;
         s_buildErrorMutex.release();
 
-        printf("\n[MMAP-SUMMARY] maps discovered/queued=%u, skipped by map filters=%u, maps actually processed=%u, tiles attempted=%u, new tile files written=%u, valid tiles reused (--resume)=%u, tiles with no output=%u, build errors=%u\n",
+        printf("\n[MMAP-SUMMARY] maps selected by bulk scan=%u, skipped by map filters=%u, maps actually processed=%u, tiles attempted=%u, new tile files written=%u, valid tiles reused (--resume)=%u, tiles with no output=%u, build errors=%u\n",
             queued + skipped, skipped, maps, attempted, written, resumed, noOutput, errors);
         if (!attempted && !resumed)
             printf("[MMAP-WARN] No tile build work was performed. Check input maps/vmaps, skip options and selected map/tile arguments.\n");
