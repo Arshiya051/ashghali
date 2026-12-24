@@ -508,7 +508,9 @@ namespace VMAP
                 if (!ModelSpawn::readFromFile(file, item.spawn) ||
                     fread(&item.referencedNode, sizeof(uint32), 1, file) != 1 ||
                     item.referencedNode >= iNTreeValues ||
-                    !iLoadedSpawns.count(item.referencedNode))
+                    !iLoadedSpawns.count(item.referencedNode) ||
+                    iTreeValues[item.referencedNode].ID != item.spawn.ID ||
+                    iTreeValues[item.referencedNode].name != item.spawn.name)
                 {
                     valid = false;
                     break;
