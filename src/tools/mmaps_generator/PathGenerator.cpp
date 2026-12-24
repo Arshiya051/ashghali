@@ -299,5 +299,12 @@ int main(int argc, char** argv)
 
     if (!silent)
         printf("Finished. MMAPS were built in %u ms!\n", GetMSTimeDiffToNow(start));
+
+    uint32 buildErrors = MMAP::GetBuildErrorCount();
+    if (buildErrors)
+    {
+        printf("[MMAP_BUILD_FAILED] %u tile/map build error(s) were detected. Do not deploy this output; see the messages above.\n", buildErrors);
+        return 1;
+    }
     return 0;
 }
