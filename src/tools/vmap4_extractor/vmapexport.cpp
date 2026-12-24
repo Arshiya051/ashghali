@@ -708,25 +708,28 @@ int main(int argc, char ** argv)
     if (!processArgv(argc, argv, versionString))
         return 1;
 
-    // some simple check if working dir is dirty
-    else
+    printf("[VMAP-START] Extract %s. Beginning work.\n", versionString);
+    printf("[VMAP] Target build=%u, input data=%s, raw Buildings output=%s\n",
+        CONF_TargetBuild, input_path, szWorkDirWmo);
+    printf("[VMAP] Existing valid raw WMO files can be reused; the final summary separates reused and newly extracted files.\n");
+
+    // dir and dir_bin are per-run indexes. Do not append a second extraction to stale indexes.
+    // Raw *.wmo files may remain in Buildings and are validated/reused by ExtractSingleWmo.
     {
         std::string sdir = std::string(szWorkDirWmo) + "/dir";
         std::string sdir_bin = std::string(szWorkDirWmo) + "/dir_bin";
         struct stat status;
-        if (!stat(sdir.c_str(), &status) || !stat(sdir_bin.c_str(), &status))
+        bool hasDir = stat(sdir.c_str(), &status) == 0;
+        bool hasDirBin = stat(sdir_bin.c_str(), &status) == 0;
+        if (hasDir || hasDirBin)
         {
-            printf("Your output directory seems to be polluted, please use an empty directory!\n");
-            printf("<press return to exit>");
-            char garbage[2];
-            return scanf("%c", garbage);
+            printf("[VMAP-ABORT] Previous extraction index detected: %s%s%s\n",
+                hasDir ? "Buildings/dir " : "",
+                hasDirBin ? "Buildings/dir_bin " : "",
+                ". These two index files must be moved/renamed before a fresh extraction. Keep the raw *.wmo files; valid ones can be reused.");
+            return 2;
         }
     }
-
-    printf("Extract %s. Beginning work ....\n",versionString);
-    printf("[VMAP] Target build=%u, input data=%s, raw Buildings output=%s\n",
-        CONF_TargetBuild, input_path, szWorkDirWmo);
-    printf("[VMAP] Existing valid raw WMO files are reused; summary separates reused and newly extracted files.\n\n");
     //xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
     // Create the working directory
     if (mkdir(szWorkDirWmo
