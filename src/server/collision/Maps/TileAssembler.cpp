@@ -73,6 +73,15 @@ namespace VMAP
 
         uint32 modelErrors = 0;
         uint32 tileErrors = 0;
+        uint32 mapTreesWritten = 0;
+        uint32 tileFilesWritten = 0;
+        uint32 emptyTiles = 0;
+        uint32 totalMapSpawns = 0;
+        uint32 skippedSpawnsTotal = 0;
+        uint32 modelsConverted = 0;
+
+        printf("\n[VMAP-ASSEMBLER] Source=%s, destination=%s\n", iSrcDir.c_str(), iDestDir.c_str());
+        printf("[VMAP-ASSEMBLER] Loaded %u maps from raw spawn index.\n", (uint32)mapData.size());
 
         // export Map data
         for (MapData::iterator map_iter = mapData.begin(); map_iter != mapData.end() && success; ++map_iter)
@@ -108,6 +117,11 @@ namespace VMAP
                 spawnedModelFiles.insert(entry->second.name);
             }
 
+            totalMapSpawns += (uint32)mapSpawns.size();
+            skippedSpawnsTotal += (uint32)skippedSpawns.size();
+            printf("[VMAP-ASSEMBLER] Map %u: unique spawns=%u, skipped unreadable models=%u, global WDT spawns=%u\n",
+                map_iter->first, (uint32)mapSpawns.size(), (uint32)skippedSpawns.size(),
+                (uint32)map_iter->second->TileEntries.count(StaticMapTree::packTileID(65, 65)));
             printf("Creating map tree for map %u...\n", map_iter->first);
             BIH pTree;
             pTree.build(mapSpawns, BoundsTrait<ModelSpawn*>::getBounds);
@@ -145,7 +159,12 @@ namespace VMAP
                 success = ModelSpawn::writeToFile(mapfile, map_iter->second->UniqueEntries[glob->second]);
             }
 
-            fclose(mapfile);
+            if (fclose(mapfile) != 0)
+                success = false;
+            if (success)
+                ++mapTreesWritten;
+            else
+                printf("[VMAP-ASSEMBLER-ERROR] Failed writing map tree: %s\n", mapfilename.str().c_str());
 
             // <====
 
@@ -173,7 +192,10 @@ namespace VMAP
                     tileNodeIdx.push_back(nIdx->second);
                 }
                 if (tileSpawns.empty())
+                {
+                    ++emptyTiles;
                     continue;
+                }
 
                 std::stringstream tilefilename;
                 tilefilename.fill('0');
@@ -202,9 +224,16 @@ namespace VMAP
                     // MapTree nodes to update when loading tile:
                     if (success && fwrite(&tileNodeIdx[sIdx], sizeof(uint32), 1, tilefile) != 1) success = false;
                 }
-                fclose(tilefile);
+                if (fclose(tilefile) != 0)
+                    success = false;
                 if (!success)
+                {
                     ++tileErrors;
+                    remove(tilefilename.str().c_str());
+                    printf("[VMAP-ASSEMBLER-ERROR] Incomplete tile output removed: %s\n", tilefilename.str().c_str());
+                }
+                else
+                    ++tileFilesWritten;
             }
             // break; //test, extract only first map; TODO: remvoe this line
         }
@@ -212,19 +241,30 @@ namespace VMAP
         // add an object models, listed in temp_gameobject_models file
         exportGameobjectModels();
         // export objects
-        std::cout << "\nConverting Model Files" << std::endl;
+        std::cout << "\n[VMAP-ASSEMBLER] Converting " << spawnedModelFiles.size()
+                  << " unique referenced raw model files..." << std::endl;
         for (std::set<std::string>::iterator mfile = spawnedModelFiles.begin(); mfile != spawnedModelFiles.end(); ++mfile)
         {
             std::cout << "Converting " << *mfile << std::endl;
             if (!convertRawFile(*mfile))
             {
-                std::cout << "error converting " << *mfile << std::endl;
+                std::cout << "[VMAP-ASSEMBLER-ERROR] Failed converting " << *mfile << std::endl;
                 ++modelErrors;
             }
+            else
+                ++modelsConverted;
         }
 
-        std::cout << "\nvmap assembly summary: " << modelErrors << " model error(s), "
-                  << tileErrors << " tile write error(s)" << std::endl;
+        std::cout << "\n[VMAP-ASSEMBLER-SUMMARY] maps loaded=" << mapData.size()
+                  << ", map trees written=" << mapTreesWritten
+                  << ", unique spawns in trees=" << totalMapSpawns
+                  << ", unreadable spawns skipped=" << skippedSpawnsTotal
+                  << ", tile files written=" << tileFilesWritten
+                  << ", empty/no-spawn tiles skipped=" << emptyTiles
+                  << ", raw models referenced=" << spawnedModelFiles.size()
+                  << ", models converted=" << modelsConverted
+                  << ", model errors=" << modelErrors
+                  << ", tile write errors=" << tileErrors << std::endl;
         if (modelErrors)
             success = false;
 
