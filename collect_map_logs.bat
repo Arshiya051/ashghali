@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal EnableExtensions EnableDelayedExpansion
 set "ROOT=%~dp0"
 
 pushd "%ROOT%" || (
@@ -17,7 +17,7 @@ if exist "%ROOT%vmap4_extractor.exe" (
     > "%ROOT%vmap_extractor.log" echo [LOG-START] vmap4_extractor
     "%ROOT%vmap4_extractor.exe" -d "%ROOT%Data" >> "%ROOT%vmap_extractor.log" 2>&1
     >> "%ROOT%vmap_extractor.log" echo.
-    >> "%ROOT%vmap_extractor.log" echo [LOG-EXIT-CODE] %ERRORLEVEL%
+    >> "%ROOT%vmap_extractor.log" echo [LOG-EXIT-CODE] !ERRORLEVEL!
 ) else (
     > "%ROOT%vmap_extractor.log" echo [ERROR] vmap4_extractor.exe was not found beside this BAT file.
     echo [WARNING] vmap4_extractor.exe not found.
