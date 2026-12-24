@@ -18,6 +18,7 @@
 #include "CellImpl.h"
 #include "SpellMgr.h"
 #include "SpellAuras.h"
+#include "SpellAuraEffects.h"
 #include "ObjectMgr.h"
 #include "LootMgr.h"
 #include "DatabaseEnv.h"
@@ -234,7 +235,7 @@ void KeystoneRunController::ApplyRagingAffix(Creature* creature)
         return;
 
     if (AuraEffect* physicalDamage = creature->GetAuraEffect(KEYSTONE_RAGING_SPELL, EFFECT_0))
-        physicalDamage->SetAmount(0);
+        physicalDamage->ChangeAmount(0);
 
     if (_ragingAffectedCreatures.insert(creature->GetGUID()).second)
         KeystoneDebugLog("affix", "Raging activated entry=%u guid=%llu healthPct=%.2f damageMultiplier=2.0 meleeHaste=30%%",
