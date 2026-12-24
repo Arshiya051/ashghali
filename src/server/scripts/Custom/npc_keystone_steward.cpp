@@ -6,14 +6,17 @@
 #include "Item.h"
 #include "Player.h"
 #include "WorldSession.h"
+#include "Util.h"
 
 #include <sstream>
+#include <vector>
 
 namespace
 {
     uint32 const KEYSTONE_NPC_ACTION_DUNGEON_BASE = 300000;
     uint32 const KEYSTONE_NPC_ACTION_RESTORE = GOSSIP_ACTION_INFO_DEF + 3;
     uint32 const KEYSTONE_NPC_ACTION_CLAIM = GOSSIP_ACTION_INFO_DEF + 4;
+    uint32 const KEYSTONE_NPC_ACTION_REROLL = GOSSIP_ACTION_INFO_DEF + 5;
 
     struct KeystoneStewardDungeon
     {
@@ -144,6 +147,14 @@ namespace
         if (!player || !IsKeystoneStewardDungeon(requestedMap) || !selectedEntry)
             return false;
 
+        QueryResult existing = CharacterDatabase.PQuery(
+            "SELECT item_guid FROM character_keystone WHERE guid = %u", player->GetGUIDLow());
+        if (existing)
+        {
+            player->GetSession()->SendNotification("You already have a Keystone. Use restore or the daily random change option.");
+            return false;
+        }
+
         QueryResult itemReady = WorldDatabase.PQuery(
             "SELECT i.entry FROM item_template i "
             "INNER JOIN item_script_names s ON s.Id = i.entry "
@@ -165,87 +176,6 @@ namespace
         {
             player->GetSession()->SendNotification("This Keystone dungeon is not currently enabled.");
             return false;
-        }
-
-        QueryResult existing = CharacterDatabase.PQuery(
-            "SELECT item_guid, active_run_id "
-            "FROM character_keystone WHERE guid = %u", player->GetGUIDLow());
-
-        if (existing)
-        {
-            Field* fields = existing->Fetch();
-            uint32 oldItemGuid = fields[0].GetUInt32();
-            if (!fields[1].IsNull())
-            {
-                player->GetSession()->SendNotification(
-                    "Your current Keystone is reserved by an active run and cannot be changed.");
-                return false;
-            }
-
-            uint32 const entry = selectedEntry;
-            Item* keyItem = FindRegisteredKeystoneItem(player, oldItemGuid);
-            bool createdNewItem = false;
-
-            if (!keyItem)
-                keyItem = FindAnyKeystoneItem(player);
-
-            if (!keyItem)
-            {
-                if (!player->AddItem(entry, 1))
-                {
-                    player->GetSession()->SendNotification(
-                        "Your inventory cannot hold the selected Keystone. Free a bag slot and try again.");
-                    return false;
-                }
-
-                keyItem = player->GetItemByEntry(entry);
-                createdNewItem = true;
-            }
-
-            if (keyItem)
-            {
-                keyItem->SetEntry(entry);
-                keyItem->SetState(ITEM_CHANGED, player);
-            }
-
-            if (!keyItem || keyItem->GetOwnerGUID() != player->GetGUID())
-            {
-                if (createdNewItem)
-                    player->DestroyItemCount(entry, 1, true);
-                player->SaveToDB();
-                player->GetSession()->SendNotification("The selected Keystone item could not be created.");
-                return false;
-            }
-
-            player->SaveToDB();
-            CharacterDatabase.DirectPExecute(
-                "UPDATE character_keystone SET item_guid = %u, map_id = %u, "
-                "keystone_level = %u, is_depleted = 0 "
-                "WHERE guid = %u AND active_run_id IS NULL",
-                keyItem->GetGUIDLow(), uint32(requestedMap),
-                uint32(KEYSTONE_LEVEL_MIN), player->GetGUIDLow());
-
-            QueryResult verify = CharacterDatabase.PQuery(
-                "SELECT item_guid FROM character_keystone "
-                "WHERE guid = %u AND item_guid = %u AND map_id = %u "
-                "AND keystone_level = %u AND is_depleted = 0 AND active_run_id IS NULL",
-                player->GetGUIDLow(), keyItem->GetGUIDLow(),
-                uint32(requestedMap), uint32(KEYSTONE_LEVEL_MIN));
-
-            if (!verify)
-            {
-                if (createdNewItem)
-                    player->DestroyItemCount(entry, 1, true);
-                player->SaveToDB();
-                player->GetSession()->SendNotification(
-                    "The selected Keystone could not be saved safely. Please contact a Game Master.");
-                return false;
-            }
-
-            player->GetSession()->SendNotification(
-                "Keystone +%u for %s (Pars-WoW) is ready. Enter the matching Heroic dungeon with your party and use it.",
-                uint32(KEYSTONE_LEVEL_MIN), KeystoneGetDungeonName(requestedMap));
-            return true;
         }
 
         uint16 mapId = requestedMap;
@@ -296,6 +226,118 @@ namespace
         return true;
     }
 }
+
+
+    bool RerollKeystoneDungeon(Player* player)
+    {
+        if (!player)
+            return false;
+
+        QueryResult stored = CharacterDatabase.PQuery(
+            "SELECT item_guid, map_id, keystone_level, is_depleted, active_run_id "
+            "FROM character_keystone WHERE guid = %u", player->GetGUIDLow());
+        if (!stored)
+        {
+            player->GetSession()->SendNotification("Choose your first Keystone +2 before using the daily change.");
+            return false;
+        }
+
+        Field* fields = stored->Fetch();
+        uint32 const itemGuid = fields[0].GetUInt32();
+        uint16 const currentMap = fields[1].GetUInt16();
+        uint8 const level = fields[2].GetUInt8();
+        uint8 const depleted = fields[3].GetUInt8();
+        if (!fields[4].IsNull())
+        {
+            player->GetSession()->SendNotification("Your Keystone is reserved by an active run and cannot be changed.");
+            return false;
+        }
+
+        QueryResult usedToday = CharacterDatabase.PQuery(
+            "SELECT last_reroll_date = CURDATE() FROM character_keystone_daily_actions WHERE guid = %u",
+            player->GetGUIDLow());
+        if (usedToday && (usedToday->Fetch()[0].GetUInt8() != 0))
+        {
+            player->GetSession()->SendNotification("You have already changed your Keystone today. Try again after the daily reset.");
+            return false;
+        }
+
+        Item* keyItem = FindRegisteredKeystoneItem(player, itemGuid);
+        if (!keyItem)
+        {
+            player->GetSession()->SendNotification("Your saved Keystone is not in your bags. Restore it first, then use the daily change.");
+            return false;
+        }
+
+        QueryResult candidates = CharacterDatabase.PQuery(
+            "SELECT map_id FROM keystone_dungeon_config "
+            "WHERE enabled = 1 AND map_id IN (645, 725, 657, 33, 36, 568, 643, 644, 670, 755, 939) "
+            "AND map_id <> %u ORDER BY map_id", uint32(currentMap));
+
+        std::vector<uint16> maps;
+        if (candidates)
+            do
+            {
+                uint16 mapId = candidates->Fetch()[0].GetUInt16();
+                if (IsKeystoneStewardDungeon(mapId) && KeystoneGetItemEntry(mapId, level))
+                    maps.push_back(mapId);
+            }
+            while (candidates->NextRow());
+
+        if (maps.empty())
+        {
+            player->GetSession()->SendNotification("No other enabled dungeon is available for a random Keystone change.");
+            return false;
+        }
+
+        uint16 const newMap = maps[urand(0, uint32(maps.size() - 1))];
+        uint32 const newEntry = KeystoneGetItemEntry(newMap, level);
+        QueryResult itemReady = WorldDatabase.PQuery(
+            "SELECT i.entry FROM item_template i "
+            "INNER JOIN item_script_names s ON s.Id = i.entry "
+            "WHERE i.entry = %u AND s.ScriptName = 'item_keystone_pilot'",
+            newEntry);
+        if (!itemReady)
+        {
+            player->GetSession()->SendNotification("The random Keystone item or script binding is missing. No change was made.");
+            return false;
+        }
+
+        uint32 const oldEntry = keyItem->GetEntry();
+        keyItem->SetEntry(newEntry);
+        keyItem->SetState(ITEM_CHANGED, player);
+        player->SaveToDB();
+
+        CharacterDatabase.DirectPExecute(
+            "UPDATE character_keystone SET map_id = %u, is_depleted = %u "
+            "WHERE guid = %u AND item_guid = %u AND active_run_id IS NULL",
+            uint32(newMap), uint32(depleted), player->GetGUIDLow(), itemGuid);
+
+        QueryResult verify = CharacterDatabase.PQuery(
+            "SELECT item_guid FROM character_keystone "
+            "WHERE guid = %u AND item_guid = %u AND map_id = %u "
+            "AND keystone_level = %u AND is_depleted = %u AND active_run_id IS NULL",
+            player->GetGUIDLow(), itemGuid, uint32(newMap), uint32(level), uint32(depleted));
+        if (!verify)
+        {
+            keyItem->SetEntry(oldEntry);
+            keyItem->SetState(ITEM_CHANGED, player);
+            player->SaveToDB();
+            player->GetSession()->SendNotification("The random change could not be saved. Your previous Keystone was restored.");
+            return false;
+        }
+
+        CharacterDatabase.DirectPExecute(
+            "INSERT INTO character_keystone_daily_actions (guid, last_reroll_date) "
+            "VALUES (%u, CURDATE()) "
+            "ON DUPLICATE KEY UPDATE last_reroll_date = CURDATE()",
+            player->GetGUIDLow());
+
+        player->GetSession()->SendNotification(
+            "Your Keystone was randomly changed to %s +%u (Pars-WoW). This option is available once per day.",
+            KeystoneGetDungeonName(newMap), uint32(level));
+        return true;
+    }
 
 void AddKeystoneDungeonOptions(Player* player)
 {
@@ -383,14 +425,14 @@ public:
             Item* item = FindRegisteredKeystoneItem(player, itemGuid);
             if (!active)
             {
-                if (depleted || !item ||
-                    item->GetEntry() != KeystoneGetItemEntry(mapId, level))
-                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-                        depleted ? "Reforge my depleted Keystone" : "Restore my saved Keystone",
-                        GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_RESTORE);
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+                    depleted ? "Recover / reforge my current Keystone" : "Recover my saved Keystone",
+                    GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_RESTORE);
 
                 if (!pendingReward)
-                    AddKeystoneDungeonOptions(player);
+                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
+                        "Randomly change my Keystone dungeon (once per day)",
+                        GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_REROLL);
             }
         }
         else if (!pendingReward)
@@ -507,6 +549,10 @@ public:
             }
             else
                 player->GetSession()->SendNotification("The Keystone reward is still pending. Make room in your bags and try again.");
+        }
+        else if (action == KEYSTONE_NPC_ACTION_REROLL)
+        {
+            RerollKeystoneDungeon(player);
         }
         else if (action == KEYSTONE_NPC_ACTION_RESTORE)
         {

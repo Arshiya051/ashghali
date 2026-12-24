@@ -44,6 +44,13 @@ CREATE TABLE IF NOT EXISTS `character_keystone` (
   KEY `idx_character_keystone_active_run` (`active_run_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Persist the once-per-calendar-day random Keystone dungeon change.
+CREATE TABLE IF NOT EXISTS `character_keystone_daily_actions` (
+  `guid` INT UNSIGNED NOT NULL,
+  `last_reroll_date` DATE NULL DEFAULT NULL,
+  PRIMARY KEY (`guid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS `keystone_runs` (
   `run_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `map_id` SMALLINT UNSIGNED NOT NULL,
