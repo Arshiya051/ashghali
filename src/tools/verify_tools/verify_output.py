@@ -110,6 +110,57 @@ def check_dbc(path, errors):
         fail(errors, f"{path}: file size does not match WDBC header")
 
 
+def check_vmtile_models(path, vmaps_dir, errors):
+    with open(path, "rb") as f:
+        data = f.read()
+    if len(data) < 12 or data[:8] != b"VMAP_4.1":
+        return fail(errors, f"{path}: invalid VMAP tile header")
+    spawn_count = struct.unpack_from("<I", data, 8)[0]
+    if spawn_count == 0 or spawn_count > 1000000:
+        return fail(errors, f"{path}: invalid VMAP spawn count {spawn_count}")
+
+    offset = 12
+    for index in range(spawn_count):
+        if offset + 10 + 28 + 4 > len(data):
+            return fail(errors, f"{path}: truncated ModelSpawn #{index}")
+        flags, adt_id, spawn_id = struct.unpack_from("<IHI", data, offset)
+        offset += 10
+        transform = struct.unpack_from("<7f", data, offset)
+        offset += 28
+        if any(not math.isfinite(value) for value in transform) or abs(transform[6]) > 100000:
+            return fail(errors, f"{path}: invalid transform in ModelSpawn #{index}")
+
+        if flags & 4:
+            if offset + 24 > len(data):
+                return fail(errors, f"{path}: truncated model bounds in ModelSpawn #{index}")
+            bounds = struct.unpack_from("<6f", data, offset)
+            offset += 24
+            if any(not math.isfinite(value) for value in bounds):
+                return fail(errors, f"{path}: non-finite bounds in ModelSpawn #{index}")
+
+        if offset + 4 > len(data):
+            return fail(errors, f"{path}: missing model name length in ModelSpawn #{index}")
+        name_length = struct.unpack_from("<I", data, offset)[0]
+        offset += 4
+        if name_length == 0 or name_length > 500 or offset + name_length + 4 > len(data):
+            return fail(errors, f"{path}: invalid model name length in ModelSpawn #{index}")
+
+        name = data[offset:offset + name_length].decode("utf-8", "replace")
+        offset += name_length
+        referenced_node = struct.unpack_from("<I", data, offset)[0]
+        offset += 4
+        relative_name = name.replace("\\", "/")
+        normalized = os.path.normpath(relative_name)
+        if os.path.isabs(normalized) or normalized == ".." or normalized.startswith(".." + os.sep):
+            return fail(errors, f"{path}: unsafe model path in ModelSpawn #{index}")
+        model_path = os.path.join(vmaps_dir, normalized + ".vmo")
+        if not os.path.isfile(model_path):
+            fail(errors, f"{path}: referenced collision model is missing: {name}.vmo")
+
+    if offset != len(data):
+        fail(errors, f"{path}: unexpected trailing bytes after {spawn_count} ModelSpawn records")
+
+
 def check_mmap(path, errors):
     with open(path, "rb") as f:
         data = f.read()
@@ -205,14 +256,7 @@ def main():
                     continue
                 if int(match.group(1)) not in trees:
                     fail(errors, f"{full_path}: tile exists without its map-level vmtree")
-                with open(full_path, "rb") as f:
-                    header = f.read(12)
-                if len(header) != 12 or header[:8] != b"VMAP_4.1":
-                    fail(errors, f"{full_path}: invalid or truncated VMAP tile header")
-                else:
-                    spawn_count = struct.unpack_from("<I", header, 8)[0]
-                    if spawn_count == 0 or spawn_count > 1000000:
-                        fail(errors, f"{full_path}: invalid VMAP spawn count {spawn_count}")
+                check_vmtile_models(full_path, vmaps_dir, errors)
         print(f"vmaps: {len(trees)} maps with a .vmtree")
     else:
         fail(warnings, "vmaps/ folder missing")
