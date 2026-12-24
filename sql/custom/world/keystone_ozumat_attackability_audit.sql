@@ -28,7 +28,7 @@ SELECT
     spell_trigger,
     spell_effect,
     type,
-    hit,
+    req_aura,
     `comment`
 FROM `spell_linked_spell`
 WHERE spell_trigger IN (76133, -76133)
