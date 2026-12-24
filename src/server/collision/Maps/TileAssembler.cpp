@@ -282,38 +282,54 @@ namespace VMAP
         FILE* dirf = fopen(fname.c_str(), "rb");
         if (!dirf)
         {
-            printf("Could not read dir_bin file!\n");
+            printf("[VMAP-ASSEMBLER-ERROR] Cannot read raw spawn index: %s\n", fname.c_str());
             return false;
         }
-        printf("Read coordinate mapping...\n");
-        uint32 mapID, tileX, tileY, check=0;
-        G3D::Vector3 v1, v2;
+
+        printf("[VMAP-ASSEMBLER] Reading raw spawn index: %s\n", fname.c_str());
+        uint32 mapID, tileX, tileY;
+        uint32 recordsRead = 0;
         ModelSpawn spawn;
-        while (!feof(dirf))
+        while (true)
         {
-            check = 0;
             // read mapID, tileX, tileY, Flags, adtID, ID, Pos, Rot, Scale, Bound_lo, Bound_hi, name
-            check += fread(&mapID, sizeof(uint32), 1, dirf);
-            if (check == 0) // EoF...
-                break;
-            check += fread(&tileX, sizeof(uint32), 1, dirf);
-            check += fread(&tileY, sizeof(uint32), 1, dirf);
-            if (!ModelSpawn::readFromFile(dirf, spawn))
-                break;
+            if (fread(&mapID, sizeof(uint32), 1, dirf) != 1)
+            {
+                if (feof(dirf) && !ferror(dirf))
+                    break;
+                printf("[VMAP-ASSEMBLER-ERROR] Failed reading map ID at spawn record %u.\n", recordsRead + 1);
+                fclose(dirf);
+                return false;
+            }
+            if (fread(&tileX, sizeof(uint32), 1, dirf) != 1 ||
+                fread(&tileY, sizeof(uint32), 1, dirf) != 1 ||
+                !ModelSpawn::readFromFile(dirf, spawn))
+            {
+                printf("[VMAP-ASSEMBLER-ERROR] Truncated/corrupt spawn record %u in dir_bin.\n", recordsRead + 1);
+                fclose(dirf);
+                return false;
+            }
 
             MapSpawns *current;
             MapData::iterator map_iter = mapData.find(mapID);
             if (map_iter == mapData.end())
             {
-                printf("spawning Map %d\n", mapID);
+                printf("[VMAP-ASSEMBLER] First spawn for map %u.\n", mapID);
                 mapData[mapID] = current = new MapSpawns();
             }
             else current = (*map_iter).second;
             current->UniqueEntries.insert(pair<uint32, ModelSpawn>(spawn.ID, spawn));
             current->TileEntries.insert(pair<uint32, uint32>(StaticMapTree::packTileID(tileX, tileY), spawn.ID));
+
+            ++recordsRead;
+            if ((recordsRead % 50000) == 0)
+                printf("[VMAP-ASSEMBLER] Raw spawn records read: %u\n", recordsRead);
         }
+
         bool success = (ferror(dirf) == 0);
         fclose(dirf);
+        printf("[VMAP-ASSEMBLER] Raw spawn records read: %u, maps indexed: %u, status=%s\n",
+            recordsRead, (uint32)mapData.size(), success ? "OK" : "FAILED");
         return success;
     }
 
@@ -414,17 +430,23 @@ namespace VMAP
     {
         FILE* model_list = fopen((iSrcDir + "/" + "temp_gameobject_models").c_str(), "rb");
         if (!model_list)
+        {
+            std::cout << "[VMAP-ASSEMBLER] No temp_gameobject_models list; skipping gameobject model list export." << std::endl;
             return;
+        }
 
         FILE* model_list_copy = fopen((iDestDir + "/" + GAMEOBJECT_MODELS).c_str(), "wb");
         if (!model_list_copy)
         {
+            std::cout << "[VMAP-ASSEMBLER-ERROR] Cannot create gameobject model list in " << iDestDir << std::endl;
             fclose(model_list);
             return;
         }
 
         uint32 name_length, displayId;
+        uint32 gameObjectModelsRead = 0, gameObjectModelsWritten = 0, gameObjectModelsFailed = 0;
         char buff[500];
+        std::cout << "[VMAP-ASSEMBLER] Exporting gameobject model references..." << std::endl;
         while (!feof(model_list))
         {
             if (fread(&displayId, sizeof(uint32), 1, model_list) != 1
@@ -436,11 +458,16 @@ namespace VMAP
                 break;
             }
 
+            ++gameObjectModelsRead;
             std::string model_name(buff, name_length);
 
             WorldModel_Raw raw_model;
-            if ( !raw_model.Read((iSrcDir + "/" + model_name).c_str()) )
+            if (!raw_model.Read((iSrcDir + "/" + model_name).c_str()))
+            {
+                ++gameObjectModelsFailed;
+                std::cout << "[VMAP-ASSEMBLER-WARN] Cannot read gameobject model " << model_name << std::endl;
                 continue;
+            }
 
             spawnedModelFiles.insert(model_name);
             AABox bounds;
@@ -460,15 +487,28 @@ namespace VMAP
                 }
             }
 
-            fwrite(&displayId, sizeof(uint32), 1, model_list_copy);
-            fwrite(&name_length, sizeof(uint32), 1, model_list_copy);
-            fwrite(&buff, sizeof(char), name_length, model_list_copy);
-            fwrite(&bounds.low(), sizeof(Vector3), 1, model_list_copy);
-            fwrite(&bounds.high(), sizeof(Vector3), 1, model_list_copy);
+            bool writeOk = fwrite(&displayId, sizeof(uint32), 1, model_list_copy) == 1 &&
+                fwrite(&name_length, sizeof(uint32), 1, model_list_copy) == 1 &&
+                fwrite(&buff, sizeof(char), name_length, model_list_copy) == name_length &&
+                fwrite(&bounds.low(), sizeof(Vector3), 1, model_list_copy) == 1 &&
+                fwrite(&bounds.high(), sizeof(Vector3), 1, model_list_copy) == 1;
+            if (writeOk)
+                ++gameObjectModelsWritten;
+            else
+            {
+                ++gameObjectModelsFailed;
+                std::cout << "[VMAP-ASSEMBLER-ERROR] Failed writing gameobject model record " << displayId << std::endl;
+                break;
+            }
         }
 
-        fclose(model_list);
-        fclose(model_list_copy);
+        if (fclose(model_list) != 0)
+            ++gameObjectModelsFailed;
+        if (fclose(model_list_copy) != 0)
+            ++gameObjectModelsFailed;
+        std::cout << "[VMAP-ASSEMBLER] Gameobject model references: read=" << gameObjectModelsRead
+                  << ", written=" << gameObjectModelsWritten
+                  << ", failed=" << gameObjectModelsFailed << std::endl;
     }
         // temporary use defines to simplify read/check code (close file and return at fail)
         #define READ_OR_RETURN(V, S) if (fread((V), (S), 1, rf) != 1) { \
