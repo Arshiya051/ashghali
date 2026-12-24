@@ -318,6 +318,7 @@ static bool IsValidRawVMapFile(const char* file)
         fread(&vectorCount, sizeof(vectorCount), 1, input) == 1 &&
         fread(&groupCount, sizeof(groupCount), 1, input) == 1 &&
         fread(&rootId, sizeof(rootId), 1, input) == 1;
+    (void)rootId;
 
     if (fseek(input, 0, SEEK_END) != 0)
         valid = false;
@@ -442,7 +443,7 @@ bool ExtractSingleWmo(std::string& fname)
         printf("couldn't open %s for writing!\n", szLocalFile);
         return false;
     }
-    if (!froot.ConvertToVMAPRootWmo(output))
+    if (!froot.ConvertToVMAPRootWmo(output) || ferror(output))
     {
         fclose(output);
         remove(szLocalFile);
@@ -473,7 +474,14 @@ bool ExtractSingleWmo(std::string& fname)
             continue;
         }
 
-        Wmo_nVertices += fgroup.ConvertToVMAPGroupWmo(output, &froot, preciseVectorData);
+        int groupResult = fgroup.ConvertToVMAPGroupWmo(output, &froot, preciseVectorData);
+        if (groupResult < 0 || ferror(output))
+        {
+            printf("[VMAP-ERROR] %s: failed while writing group %u\n", plain_name, i);
+            ++groupsFailed;
+            continue;
+        }
+        Wmo_nVertices += groupResult;
         ++groupsWritten;
     }
 
