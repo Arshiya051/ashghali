@@ -723,10 +723,10 @@ int main(int argc, char ** argv)
         bool hasDirBin = stat(sdir_bin.c_str(), &status) == 0;
         if (hasDir || hasDirBin)
         {
-            printf("[VMAP-ABORT] Previous extraction index detected: %s%s%s\n",
-                hasDir ? "Buildings/dir " : "",
-                hasDirBin ? "Buildings/dir_bin " : "",
-                ". These two index files must be moved/renamed before a fresh extraction. Keep the raw *.wmo files; valid ones can be reused.");
+            printf("[VMAP-ABORT] Previous extraction index detected: %s%s\n",
+                hasDir ? "Buildings/dir" : "",
+                hasDirBin ? " Buildings/dir_bin" : "");
+            printf("[VMAP-ABORT] Move or rename these index files before starting a fresh extraction. Keep raw *.wmo files; valid ones can be reused.\n");
             return 2;
         }
     }
