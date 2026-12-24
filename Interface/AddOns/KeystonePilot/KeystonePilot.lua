@@ -72,9 +72,6 @@ local function RenderAffixes()
  else
   frame.affixLabel:SetText("ACTIVE AFFIXES")
  end
- if state.affixTier and state.affixTier > 0 then
-  frame.affixLabel:SetText(frame.affixLabel:GetText() .. "  |  TIER " .. state.affixTier)
- end
 end
 
 local function Render()
