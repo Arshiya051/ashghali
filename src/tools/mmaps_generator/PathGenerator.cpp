@@ -97,6 +97,11 @@ bool handleArgs(int argc, char** argv,
             if (!param)
                 return false;
             threads = atoi(param);
+            if (threads < 0 || threads > 64)
+            {
+                printf("Invalid thread count. Use a value from 0 to 64.\n");
+                return false;
+            }
             printf("Using %i threads to extract mmaps\n", threads);
         }
         else if (strcmp(argv[i], "--file") == 0)
@@ -114,19 +119,25 @@ bool handleArgs(int argc, char** argv,
 
             char* stileX = strtok(param, ",");
             char* stileY = strtok(NULL, ",");
-            int tilex = atoi(stileX);
-            int tiley = atoi(stileY);
-
-            if ((tilex > 0 && tilex < 64) || (tilex == 0 && strcmp(stileX, "0") == 0))
-                tileX = tilex;
-            if ((tiley > 0 && tiley < 64) || (tiley == 0 && strcmp(stileY, "0") == 0))
-                tileY = tiley;
-
-            if (tileX < 0 || tileY < 0)
+            char* extra = strtok(NULL, ",");
+            if (!stileX || !stileY || extra)
             {
-                printf("invalid tile coords.\n");
+                printf("Invalid tile format. Use --tile X,Y with X and Y in [0,63].\n");
                 return false;
             }
+
+            char* endX = NULL;
+            char* endY = NULL;
+            long tilex = strtol(stileX, &endX, 10);
+            long tiley = strtol(stileY, &endY, 10);
+            if (!endX || *endX != '\0' || !endY || *endY != '\0' ||
+                tilex < 0 || tilex >= 64 || tiley < 0 || tiley >= 64)
+            {
+                printf("Invalid tile coordinates. Use --tile X,Y with X and Y in [0,63].\n");
+                return false;
+            }
+            tileX = int(tilex);
+            tileY = int(tiley);
         }
         else if (strcmp(argv[i], "--skipLiquid") == 0)
         {
