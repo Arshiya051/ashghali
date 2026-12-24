@@ -68,9 +68,12 @@ local function RenderAffixes()
   end
  end
  if visible == 0 then
-  frame.affixLabel:SetText("ACTIVE AFFIXES  —")
+  frame.affixLabel:SetText("ACTIVE AFFIXES")
  else
   frame.affixLabel:SetText("ACTIVE AFFIXES")
+ end
+ if state.affixTier and state.affixTier > 0 then
+  frame.affixLabel:SetText(frame.affixLabel:GetText() .. "  |  TIER " .. state.affixTier)
  end
 end
 
@@ -238,7 +241,7 @@ end
 local function CreateWindow()
  frame = CreateFrame("Frame", "KeystonePilotFrame", UIParent)
  frame:SetWidth(330)
- frame:SetHeight(218)
+ frame:SetHeight(192)
  frame:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -235, -170)
  frame:SetFrameStrata("HIGH")
  frame:SetBackdrop({
@@ -292,7 +295,7 @@ local function CreateWindow()
  frame.progress = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
  frame.progress:SetPoint("TOP", frame.forcesBar, "BOTTOM", 0, -9)
  frame.affixLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
- frame.affixLabel:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 12, 39)
+ frame.affixLabel:SetPoint("TOPLEFT", frame.progress, "BOTTOMLEFT", 0, -9)
  frame.affixIcons = {}
 
  frame.countdown = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
