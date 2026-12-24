@@ -32,18 +32,20 @@ int main(int argc, char* argv[])
     std::string src = argv[1];
     std::string dest = argv[2];
 
-    std::cout << "using " << src << " as source directory and writing output to " << dest << std::endl;
+    std::cout << "[VMAP-ASSEMBLER-START] Source raw Buildings='" << src
+              << "', VMAP destination='" << dest << "'" << std::endl;
+    std::cout << "[VMAP-ASSEMBLER-START] This stage reads dir_bin, builds .vmtree/.vmtile files and converts referenced .vmo models." << std::endl;
 
     VMAP::TileAssembler* ta = new VMAP::TileAssembler(src, dest);
 
     if (!ta->convertWorld2())
     {
-        std::cout << "exit with errors" << std::endl;
+        std::cout << "[VMAP-ASSEMBLER-FAILED] Conversion did not complete. Check the first [VMAP-ASSEMBLER-ERROR] above." << std::endl;
         delete ta;
         return 1;
     }
 
     delete ta;
-    std::cout << "Ok, all done" << std::endl;
+    std::cout << "[VMAP-ASSEMBLER-OK] All assembly stages completed." << std::endl;
     return 0;
 }
