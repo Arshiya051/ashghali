@@ -607,6 +607,13 @@ uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDam
         (victimRun && victimRun->GetStatus() == KEYSTONE_RUN_COUNTDOWN))
         return 0;
 
+    // Apply Raging on the exact hit that crosses the 30% threshold. The
+    // controller's one-second scan remains as a fallback for non-damage
+    // health changes and creatures already below the threshold on entry.
+    if (victimRun && damage && damagetype != NODAMAGE)
+        if (Creature* victimCreature = victim->ToCreature())
+            victimRun->TryApplyRagingAffix(victimCreature, damage);
+
     // Scale NPC creature health lazily for already-loaded mobs, and scale all
     // creature outgoing damage centrally so melee and spell damage share a rule.
     if (attackerRun)
