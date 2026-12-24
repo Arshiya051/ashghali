@@ -57,6 +57,8 @@ namespace MMAP
     static uint32 s_buildErrors = 0;
     static std::set<uint32> s_invalidMaps;
     static uint32 s_mapsStarted = 0;
+    static uint32 s_mapsQueued = 0;
+    static uint32 s_mapsSkipped = 0;
     static uint32 s_tilesAttempted = 0;
     static uint32 s_tilesWritten = 0;
     static uint32 s_tilesResumed = 0;
@@ -76,6 +78,8 @@ namespace MMAP
         s_buildErrors = 0;
         s_invalidMaps.clear();
         s_mapsStarted = 0;
+        s_mapsQueued = 0;
+        s_mapsSkipped = 0;
         s_tilesAttempted = 0;
         s_tilesWritten = 0;
         s_tilesResumed = 0;
@@ -87,6 +91,20 @@ namespace MMAP
     {
         s_buildErrorMutex.acquire();
         ++s_mapsStarted;
+        s_buildErrorMutex.release();
+    }
+
+    static void RecordMapQueued()
+    {
+        s_buildErrorMutex.acquire();
+        ++s_mapsQueued;
+        s_buildErrorMutex.release();
+    }
+
+    static void RecordMapSkipped()
+    {
+        s_buildErrorMutex.acquire();
+        ++s_mapsSkipped;
         s_buildErrorMutex.release();
     }
 
@@ -130,6 +148,8 @@ namespace MMAP
     {
         s_buildErrorMutex.acquire();
         uint32 maps = s_mapsStarted;
+        uint32 queued = s_mapsQueued;
+        uint32 skipped = s_mapsSkipped;
         uint32 attempted = s_tilesAttempted;
         uint32 written = s_tilesWritten;
         uint32 resumed = s_tilesResumed;
@@ -137,8 +157,8 @@ namespace MMAP
         uint32 errors = s_buildErrors;
         s_buildErrorMutex.release();
 
-        printf("\n[MMAP-SUMMARY] maps processed=%u, tiles attempted=%u, new tile files written=%u, valid tiles reused (--resume)=%u, tiles with no output=%u, build errors=%u\n",
-            maps, attempted, written, resumed, noOutput, errors);
+        printf("\n[MMAP-SUMMARY] maps discovered/queued=%u, skipped by map filters=%u, maps actually processed=%u, tiles attempted=%u, new tile files written=%u, valid tiles reused (--resume)=%u, tiles with no output=%u, build errors=%u\n",
+            queued + skipped, skipped, maps, attempted, written, resumed, noOutput, errors);
         if (!attempted && !resumed)
             printf("[MMAP-WARN] No tile build work was performed. Check input maps/vmaps, skip options and selected map/tile arguments.\n");
         if (!written && !resumed)
@@ -287,17 +307,29 @@ namespace MMAP
 
         BuilderThreadPool* pool = threads > 0 ? new BuilderThreadPool() : NULL;
 
+        uint32 queuedMaps = 0;
+        uint32 skippedMaps = 0;
         for (TileList::iterator it = m_tiles.begin(); it != m_tiles.end(); ++it)
         {
             uint32 mapID = it->first;
             if (!shouldSkipMap(mapID))
             {
+                ++queuedMaps;
+                RecordMapQueued();
                 if (threads > 0)
                     pool->Enqueue(new MapBuildRequest(mapID));
                 else
                     buildMap(mapID);
             }
+            else
+            {
+                ++skippedMaps;
+                RecordMapSkipped();
+                printf("[MMAP-SKIP] Map %03u skipped by current map filters.\\n", mapID);
+            }
         }
+        printf("[MMAP] Map selection: discovered=%u, queued=%u, skipped by filters=%u, worker threads=%d\\n",
+            (uint32)m_tiles.size(), queuedMaps, skippedMaps, threads);
 
         for (int i = 0; i < threads; ++i)
             _threads.push_back(new BuilderThread(this, pool->Queue()));
