@@ -1273,8 +1273,8 @@ VALUES
     (568, 2, 52958, 1, 0), -- Zandalari Hierophant
     (568, 2, 52962, 1, 0); -- Zandalari Archon
 
--- Spawn-weighted target from live Heroic world1 data:
--- Spawn-weighted force pool = 219 after the two high-health entries are doubled; target = 176.
+-- Required target = CEIL(210 distinct base Heroic spawns * 0.80) = 168.
+-- The two high-health entries raise available weighted credit to 219 without raising the target.
 UPDATE `keystone_dungeon_config` cfg
 INNER JOIN
 (
