@@ -27,6 +27,8 @@
 #include <sstream>
 #include <iomanip>
 #include <limits>
+#include <vector>
+#include <map>
 
 using G3D::Vector3;
 
@@ -349,81 +351,119 @@ namespace VMAP
 
     bool StaticMapTree::LoadMapTile(uint32 tileX, uint32 tileY, VMapManager2* vm)
     {
+        uint32 tileId = packTileID(tileX, tileY);
+        if (iLoadedTiles.find(tileId) != iLoadedTiles.end())
+            return true;
+
         if (!iIsTiled)
         {
-            // currently, core creates grids for all maps, whether it has terrain tiles or not
-            // so we need "fake" tile loads to know when we can unload map geometry
-            iLoadedTiles[packTileID(tileX, tileY)] = false;
+            // Non-tiled maps use a fake tile reference so map geometry unloads at the right time.
+            iLoadedTiles[tileId] = false;
             return true;
         }
+
         if (!iTreeValues)
         {
-            VMAP_ERROR_LOG(LOG_FILTER_GENERAL, "StaticMapTree::LoadMapTile() : tree has not been initialized [%u, %u]", tileX, tileY);
+            VMAP_ERROR_LOG(LOG_FILTER_GENERAL, "StaticMapTree::LoadMapTile(): tree is not initialized [%u,%u]", tileX, tileY);
             return false;
         }
-        bool result = true;
 
-        std::string tilefile = iBasePath + getTileFileName(iMapID, tileX, tileY);
-        FILE* tf = fopen(tilefile.c_str(), "rb");
-        if (tf)
+        std::string tileFile = iBasePath + getTileFileName(iMapID, tileX, tileY);
+        FILE* file = fopen(tileFile.c_str(), "rb");
+        if (!file)
         {
-            char chunk[8];
-
-            if (!readChunk(tf, chunk, VMAP_MAGIC, 8))
-                result = false;
-            uint32 numSpawns = 0;
-            if (result && fread(&numSpawns, sizeof(uint32), 1, tf) != 1)
-                result = false;
-            for (uint32 i=0; i<numSpawns && result; ++i)
-            {
-                // read model spawns
-                ModelSpawn spawn;
-                result = ModelSpawn::readFromFile(tf, spawn);
-                if (result)
-                {
-                    // acquire model instance
-                    WorldModel* model = vm->acquireModelInstance(iBasePath, spawn.name);
-                    if (!model)
-                        VMAP_ERROR_LOG(LOG_FILTER_GENERAL, "StaticMapTree::LoadMapTile() : could not acquire WorldModel pointer [%u, %u]", tileX, tileY);
-
-                    // update tree
-                    uint32 referencedVal;
-
-                    if (fread(&referencedVal, sizeof(uint32), 1, tf) == 1)
-                    {
-                        if (!iLoadedSpawns.count(referencedVal))
-                        {
-#ifdef VMAP_DEBUG
-                            if (referencedVal > iNTreeValues)
-                            {
-                                sLog->outDebug(LOG_FILTER_MAPS, "StaticMapTree::LoadMapTile() : invalid tree element (%u/%u)", referencedVal, iNTreeValues);
-                                continue;
-                            }
-#endif
-                            iTreeValues[referencedVal] = ModelInstance(spawn, model);
-                            iLoadedSpawns[referencedVal] = 1;
-                        }
-                        else
-                        {
-                            ++iLoadedSpawns[referencedVal];
-#ifdef VMAP_DEBUG
-                            if (iTreeValues[referencedVal].ID != spawn.ID)
-                                sLog->outDebug(LOG_FILTER_MAPS, "StaticMapTree::LoadMapTile() : trying to load wrong spawn in node");
-                            else if (iTreeValues[referencedVal].name != spawn.name)
-                                sLog->outDebug(LOG_FILTER_MAPS, "StaticMapTree::LoadMapTile() : name collision on GUID=%u", spawn.ID);
-#endif
-                        }
-                    }
-                    else
-                        result = false;
-                }
-            }
-            iLoadedTiles[packTileID(tileX, tileY)] = true;
-            fclose(tf);
+            // An absent tile is valid: many ADTs contain no WMO/M2 spawns.
+            iLoadedTiles[tileId] = false;
+            return true;
         }
-        else
-            iLoadedTiles[packTileID(tileX, tileY)] = false;
-        return result;
+
+        struct PendingSpawn
+        {
+            ModelSpawn spawn;
+            uint32 referencedNode;
+            WorldModel* model;
+        };
+
+        std::vector<PendingSpawn> pending;
+        std::map<uint32, std::pair<uint32, std::string> > pendingNodes;
+        char chunk[8];
+        uint32 spawnCount = 0;
+        bool valid = readChunk(file, chunk, VMAP_MAGIC, 8) &&
+            fread(&spawnCount, sizeof(uint32), 1, file) == 1 &&
+            spawnCount <= 1000000;
+
+        for (uint32 i = 0; i < spawnCount && valid; ++i)
+        {
+            ModelSpawn spawn;
+            uint32 referencedNode = 0;
+            if (!ModelSpawn::readFromFile(file, spawn) ||
+                fread(&referencedNode, sizeof(uint32), 1, file) != 1 ||
+                referencedNode >= iNTreeValues)
+            {
+                valid = false;
+                break;
+            }
+
+            // The same tree node must always refer to the same model identity.
+            if (iLoadedSpawns.count(referencedNode) &&
+                (iTreeValues[referencedNode].ID != spawn.ID || iTreeValues[referencedNode].name != spawn.name))
+            {
+                valid = false;
+                break;
+            }
+            std::map<uint32, std::pair<uint32, std::string> >::iterator pendingNode = pendingNodes.find(referencedNode);
+            if (pendingNode != pendingNodes.end() &&
+                (pendingNode->second.first != spawn.ID || pendingNode->second.second != spawn.name))
+            {
+                valid = false;
+                break;
+            }
+            pendingNodes[referencedNode] = std::make_pair(spawn.ID, spawn.name);
+
+            WorldModel* model = vm->acquireModelInstance(iBasePath, spawn.name);
+            if (!model)
+            {
+                VMAP_ERROR_LOG(LOG_FILTER_GENERAL, "StaticMapTree::LoadMapTile(): cannot load model '%s' for map %u tile [%u,%u]",
+                    spawn.name.c_str(), iMapID, tileX, tileY);
+                valid = false;
+                break;
+            }
+
+            PendingSpawn item;
+            item.spawn = spawn;
+            item.referencedNode = referencedNode;
+            item.model = model;
+            pending.push_back(item);
+        }
+
+        // Reject trailing/truncated data before changing any live tree references.
+        if (valid && (fgetc(file) != EOF || ferror(file)))
+            valid = false;
+        fclose(file);
+
+        if (!valid)
+        {
+            for (std::vector<PendingSpawn>::iterator it = pending.begin(); it != pending.end(); ++it)
+                vm->releaseModelInstance(it->spawn.name);
+            VMAP_ERROR_LOG(LOG_FILTER_GENERAL, "StaticMapTree::LoadMapTile(): corrupt or incompatible tile %s", tileFile.c_str());
+            return false;
+        }
+
+        // Commit only after the entire tile has been parsed and all model files are available.
+        for (std::vector<PendingSpawn>::iterator it = pending.begin(); it != pending.end(); ++it)
+        {
+            uint32 node = it->referencedNode;
+            if (!iLoadedSpawns.count(node))
+            {
+                iTreeValues[node] = ModelInstance(it->spawn, it->model);
+                iLoadedSpawns[node] = 1;
+            }
+            else
+                ++iLoadedSpawns[node];
+        }
+
+        iLoadedTiles[tileId] = true;
+        return true;
     }
 
     //=========================================================
