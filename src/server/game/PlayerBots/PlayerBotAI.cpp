@@ -378,7 +378,7 @@ bool PlayerBotAI::WalkTo(float x, float y, float z, float stop)
     path.CalculatePath(x, y, z, false);
     uint32 pathType = uint32(path.GetPathType());
     // A straight-line fallback or a partial route is not a safe ground route.
-    if (pathType & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH))
+    if (pathType & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH | PATHFIND_SHORTCUT))
         return false;
     std::vector<G3D::Vector3> const& pp = path.GetPath();
     if (pp.size() < 2)
