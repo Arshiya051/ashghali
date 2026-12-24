@@ -89,7 +89,7 @@ The Raging pilot now has an independent **+6 minimum Keystone level** (the gener
 
 - A configured, database-spawned trash creature becomes Raging when a hit would take it to 30% health or lower; a one-second in-instance scan is the fallback.
 - While the Raging aura is active, the creature deals **2x outgoing damage across damage types** through the central `Unit::DealDamage` hook.
-- The 4.3.4 Spell 8599 aura is retained as the visible Enrage buff and provides +30% melee attack speed. Its built-in +10% physical-only damage component is zeroed to avoid stacking on top of the explicit x2 damage rule.
+- The 4.3.4 Spell 8599 aura is retained as the visible Enrage buff and provides +30% melee attack speed. Its built-in physical-only damage component is zeroed so the DBC value or any level scaling cannot stack on top of the explicit x2 damage rule.
 - The affected-creature GUID set gates the damage multiplier, preventing unrelated NPCs with the same aura from receiving the Keystone bonus.
 - Bosses, summons, pets, totems, triggers, critters, spirit-service NPCs and guards are excluded.
 - The controller removes the aura and clears the GUID set when the run completes, fails or is interrupted. Missing SpellInfo fails closed.

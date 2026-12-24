@@ -227,7 +227,7 @@ void KeystoneRunController::ApplyRagingAffix(Creature* creature)
         return;
 
     // Keep the 4.3.4 Enrage aura for its visible buff and +30% melee speed,
-    // but replace its +10% physical-only damage component. Keystone Raging
+    // but neutralize its DBC physical-only damage component. Keystone Raging
     // applies a controlled x2 bonus to all outgoing damage types centrally.
     if (!creature->HasAura(KEYSTONE_RAGING_SPELL) &&
         !creature->AddAura(KEYSTONE_RAGING_SPELL, creature))
