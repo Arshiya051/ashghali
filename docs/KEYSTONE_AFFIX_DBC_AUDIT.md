@@ -85,12 +85,13 @@ All seven uploaded DBC tables have been parsed against the Core's 4.3.4 layouts.
 
 ## Follow-up source implementation — Raging
 
-After the initial DBC audit, the first runtime affix was implemented in the Keystone run controller:
+The Raging pilot now has an independent **+6 minimum Keystone level** (the general affix tier schedule remains unchanged):
 
-- Spell 8599 is applied to eligible, configured, database-spawned trash creatures at 30% health or below.
-- It runs at tier 2 (+7) and tier 3 (+10), on a one-second controller cadence.
-- Summons, pets, totems, triggers, critters, spirit-service NPCs, guards and boss entries are excluded.
-- The controller tracks affected creature GUIDs and removes the aura on completion, failure or interruption.
-- Missing SpellInfo causes the affix to fail closed.
+- A configured, database-spawned trash creature becomes Raging when a hit would take it to 30% health or lower; a one-second in-instance scan is the fallback.
+- While the Raging aura is active, the creature deals **2x outgoing damage across damage types** through the central `Unit::DealDamage` hook.
+- The 4.3.4 Spell 8599 aura is retained as the visible Enrage buff and provides +30% melee attack speed. Its built-in +10% physical-only damage component is zeroed to avoid stacking on top of the explicit x2 damage rule.
+- The affected-creature GUID set gates the damage multiplier, preventing unrelated NPCs with the same aura from receiving the Keystone bonus.
+- Bosses, summons, pets, totems, triggers, critters, spirit-service NPCs and guards are excluded.
+- The controller removes the aura and clears the GUID set when the run completes, fails or is interrupted. Missing SpellInfo fails closed.
 
-The implementation reuses the audited 8599 aura record, not 52461. Its actual client presentation and combat behavior remain unverified until the maintainer runs the VS2013 build and tests the pilot in game. This does not imply the other affixes are implemented.
+This is the Pars-WoW pilot tuning for the requested +6 test; it intentionally does not add crowd-control immunity. It has not been built with VS2013 or verified in-game yet. The remaining affixes are not implied to be implemented.

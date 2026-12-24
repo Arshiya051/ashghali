@@ -111,7 +111,7 @@ public:
 
     struct boss_halazziAI : public BossAI
     {
-        boss_halazziAI(Creature* creature) : BossAI(creature, DATA_HALAZZIEVENT), summons(me)
+        boss_halazziAI(Creature* creature) : BossAI(creature, DATA_HALAZZIEVENT - 1), summons(me)
         {
             instance = creature->GetInstanceScript();
             introDone = false;

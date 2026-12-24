@@ -17,6 +17,7 @@
 #include "GridNotifiersImpl.h"
 #include "CellImpl.h"
 #include "SpellMgr.h"
+#include "SpellAuras.h"
 #include "ObjectMgr.h"
 #include "LootMgr.h"
 #include "DatabaseEnv.h"
@@ -26,8 +27,14 @@
 namespace
 {
     uint32 const KEYSTONE_RAGING_SPELL = 8599;
+    uint8 const KEYSTONE_RAGING_MIN_LEVEL = 6;
     uint32 const KEYSTONE_RAGING_UPDATE_INTERVAL = 1000;
     float const KEYSTONE_RAGING_HEALTH_THRESHOLD = 30.0f;
+
+    bool IsKeystoneRagingEnabled(uint8 keystoneLevel)
+    {
+        return keystoneLevel >= KEYSTONE_RAGING_MIN_LEVEL;
+    }
 
     bool IsKeystoneRagingEligible(Creature* creature, KeystoneDungeonObjectives const& objectives)
     {
@@ -214,26 +221,46 @@ void KeystoneRunController::TrackScaledCreature(Creature* creature)
         _scaledCreatures.insert(creature->GetGUID());
 }
 
+void KeystoneRunController::ApplyRagingAffix(Creature* creature)
+{
+    if (!creature || !IsKeystoneRagingEligible(creature, _objectives))
+        return;
+
+    // Keep the 4.3.4 Enrage aura for its visible buff and +30% melee speed,
+    // but replace its +10% physical-only damage component. Keystone Raging
+    // applies a controlled x2 bonus to all outgoing damage types centrally.
+    if (!creature->HasAura(KEYSTONE_RAGING_SPELL) &&
+        !creature->AddAura(KEYSTONE_RAGING_SPELL, creature))
+        return;
+
+    if (AuraEffect* physicalDamage = creature->GetAuraEffect(KEYSTONE_RAGING_SPELL, EFFECT_0))
+        physicalDamage->SetAmount(0);
+
+    if (_ragingAffectedCreatures.insert(creature->GetGUID()).second)
+        KeystoneDebugLog("affix", "Raging activated entry=%u guid=%llu healthPct=%.2f damageMultiplier=2.0 meleeHaste=30%%",
+            creature->GetEntry(), (unsigned long long)creature->GetGUID(), creature->GetHealthPct());
+}
+
+bool KeystoneRunController::IsRagingAffixCreature(Creature const* creature) const
+{
+    return creature && creature->HasAura(KEYSTONE_RAGING_SPELL) &&
+        _ragingAffectedCreatures.find(creature->GetGUID()) != _ragingAffectedCreatures.end();
+}
+
 void KeystoneRunController::TryApplyRagingAffix(Creature* creature, uint32 incomingDamage)
 {
-
     if (!IsActive() || !incomingDamage ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
-        KeystoneGetAffixTier(_keystoneLevel) < 2 ||
+        !IsKeystoneRagingEnabled(_keystoneLevel) ||
         !sSpellMgr->GetSpellInfo(KEYSTONE_RAGING_SPELL) ||
         !IsKeystoneRagingEligible(creature, _objectives) ||
         incomingDamage >= creature->GetHealth() ||
         !creature->GetMaxHealth() ||
         uint64(creature->GetHealth() - incomingDamage) * 100 >
-            uint64(creature->GetMaxHealth()) * 30 ||
-        creature->HasAura(KEYSTONE_RAGING_SPELL))
+            uint64(creature->GetMaxHealth()) * 30)
         return;
 
-    if (creature->AddAura(KEYSTONE_RAGING_SPELL, creature))
-    {
-        _ragingAffectedCreatures.insert(creature->GetGUID());
-        KeystoneDebugLog("affix", "Raging aura applied by damage hook entry=%u guid=%llu health=%u max=%u", creature->GetEntry(), (unsigned long long)creature->GetGUID(), creature->GetHealth(), creature->GetMaxHealth());
-    }
+    ApplyRagingAffix(creature);
 }
 
 bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficulty,
@@ -414,7 +441,11 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     {
         _instance->DoSendKeystoneMessage("[Keystone] %s +%u has started!",
             _instance->instance->GetMapName(), _keystoneLevel);
+        _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
+            _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
         _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
+        _instance->DoSendKeystoneMessage("[Keystone] AFFIXES %s",
+            IsKeystoneRagingEnabled(_keystoneLevel) ? "RAGING" : "NONE");
         SendProgress();
     }
     KeystoneDebugLog("controller", "Start succeeded runId=%llu map=%u instance=%u level=%u", (unsigned long long)_runId, mapId, instanceId, keystoneLevel);
@@ -738,6 +769,8 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
     _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
         _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
     _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
+    _instance->DoSendKeystoneMessage("[Keystone] AFFIXES %s",
+        IsKeystoneRagingEnabled(_keystoneLevel) ? "RAGING" : "NONE");
 
     char const* stateName = "COUNTDOWN";
     if (_state.GetStatus() == KEYSTONE_RUN_RUNNING)
@@ -833,9 +866,9 @@ bool KeystoneRunController::Interrupt(bool depleteKey)
 
 void KeystoneRunController::UpdateRagingAffix(uint32 diff)
 {
-    // Raging is the tier-two pilot affix (+7 and above). It is deliberately
-    // limited to audited, database-spawned trash entries for this dungeon.
-    if (!_instance || !_instance->instance || KeystoneGetAffixTier(_keystoneLevel) < 2 ||
+    // Raging is enabled at +6 for the Pars-WoW pilot and applies only to
+    // audited, database-spawned trash entries in this active dungeon.
+    if (!_instance || !_instance->instance || !IsKeystoneRagingEnabled(_keystoneLevel) ||
         !sSpellMgr->GetSpellInfo(KEYSTONE_RAGING_SPELL))
         return;
 
@@ -863,15 +896,11 @@ void KeystoneRunController::UpdateRagingAffix(uint32 diff)
             creatureItr != creatures.end(); ++creatureItr)
         {
             Creature* creature = *creatureItr;
-            if (!creature || creature->GetHealthPct() > KEYSTONE_RAGING_HEALTH_THRESHOLD ||
-                creature->HasAura(KEYSTONE_RAGING_SPELL))
+            if (!creature || !creature->isInCombat() ||
+                creature->GetHealthPct() > KEYSTONE_RAGING_HEALTH_THRESHOLD)
                 continue;
 
-            if (creature->AddAura(KEYSTONE_RAGING_SPELL, creature))
-            {
-                _ragingAffectedCreatures.insert(creature->GetGUID());
-                KeystoneDebugLog("affix", "Raging aura applied by scan entry=%u guid=%llu healthPct=%.2f", creature->GetEntry(), (unsigned long long)creature->GetGUID(), creature->GetHealthPct());
-            }
+            ApplyRagingAffix(creature);
         }
     }
 }

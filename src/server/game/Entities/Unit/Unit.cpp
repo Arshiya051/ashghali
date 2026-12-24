@@ -624,6 +624,15 @@ uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDam
                 }
             }
 
+    if (attackerRun && damage && damagetype != NODAMAGE)
+        if (Creature* attackerCreature = ToCreature())
+            if (attackerRun->IsRagingAffixCreature(attackerCreature))
+            {
+                uint64 const ragingDamage = uint64(damage) * 2;
+                uint64 const maxDamage = std::numeric_limits<uint32>::max();
+                damage = ragingDamage >= maxDamage ? uint32(maxDamage) : uint32(ragingDamage);
+            }
+
     if (victimRun)
         if (Creature* victimCreature = victim->ToCreature())
             if (!victimCreature->GetCharmerOrOwnerPlayerOrPlayerItself())

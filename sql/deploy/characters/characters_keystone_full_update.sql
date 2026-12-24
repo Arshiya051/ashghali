@@ -1206,9 +1206,9 @@ WHERE cfg.map_id = 36;
 --   481 Heroic spawn rows.
 --   6 boss encounter spawns.
 --   26 hostile trash entries covering 210 live spawns.
---   Remaining rows are critters, world triggers/invismen, eggs, neutral NPCs,
---   hostage/event actors, and boss/aggro helpers.
---   required_forces = CEIL(210 * 0.80) = 168.
+--   Amani'shi Berserker (24374, 3 spawns; 15x health modifier) and
+--   Zandalari Juggernaut (52956, 6 spawns; 14x health modifier) award 2 each.
+--   Weighted force pool = 219; required_forces = CEIL(219 * 0.80) = 176.
 --
 -- Boss slots follow zulaman.h / instance_zulaman.cpp:
 --   SetData event IDs 1..6 map to boss-state slots 0..5:
@@ -1266,15 +1266,15 @@ VALUES
     (568, 2, 24175, 1, 0), -- Amani'shi Lookout
     (568, 2, 24179, 1, 0), -- Amani'shi Wind Walker
     (568, 2, 24180, 1, 0), -- Amani'shi Protector
-    (568, 2, 24374, 1, 0), -- Amani'shi Berserker
+    (568, 2, 24374, 2, 0), -- Amani'shi Berserker (high-health pack)
     (568, 2, 24530, 1, 0), -- Amani Elder Lynx
     (568, 2, 24549, 1, 0), -- Amani'shi Tempest
-    (568, 2, 52956, 1, 0), -- Zandalari Juggernaut
+    (568, 2, 52956, 2, 0), -- Zandalari Juggernaut (high-health pack)
     (568, 2, 52958, 1, 0), -- Zandalari Hierophant
     (568, 2, 52962, 1, 0); -- Zandalari Archon
 
 -- Spawn-weighted target from live Heroic world1 data:
--- SUM(force value for each matching spawn) = 210; target = 168.
+-- Spawn-weighted force pool = 219 after the two high-health entries are doubled; target = 176.
 UPDATE `keystone_dungeon_config` cfg
 INNER JOIN
 (
