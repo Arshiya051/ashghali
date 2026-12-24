@@ -460,9 +460,10 @@ bool ExtractSingleWmo(std::string& fname)
     return true;
 }
 
-void ParsMapFiles()
+bool ParsMapFiles()
 {
     char fn[512];
+    uint32 adtErrors = 0;
     //char id_filename[64];
     char id[10];
     unsigned int mapsProcessed = 0;
@@ -486,6 +487,7 @@ void ParsMapFiles()
                         //sprintf(id_filename,"%02u %02u %03u",x,y,map_ids[i].id);//!!!!!!!!!
                         if (!ADT->init(map_ids[i].id, x, y))
                         {
+                            ++adtErrors;
                             printf("\n[VMAP-ERROR] Failed to initialize ADT: map=%u tile=%u,%u\n",
                                    map_ids[i].id, x, y);
                         }
@@ -508,8 +510,9 @@ void ParsMapFiles()
             printf("[VMAP-ERROR] WDT exists but is invalid/unreadable: %s\n", fn);
         }
     }
-    printf("\nVMAP map summary: Map.dbc entries=%u, processed=%u, missing WDT=%u, invalid WDT=%u\n",
-           map_count, mapsProcessed, missingWdt, invalidWdt);
+    printf("\nVMAP map summary: Map.dbc entries=%u, processed=%u, missing WDT=%u, invalid WDT=%u, ADT errors=%u\n",
+           map_count, mapsProcessed, missingWdt, invalidWdt, adtErrors);
+    return invalidWdt == 0 && adtErrors == 0;
 }
 
 void getGamePath()
@@ -701,11 +704,11 @@ int main(int argc, char ** argv)
 
 
         delete dbc;
-        ParsMapFiles();
+        success = ParsMapFiles();
         delete [] map_ids;
-        //nError = ERROR_SUCCESS;
-        // Extract models, listed in GameObjectDisplayInfo.dbc
-        ExtractGameobjectModels();
+        // Extract models, listed in GameObjectDisplayInfo.dbc only after all map/ADT tiles passed.
+        if (success)
+            ExtractGameobjectModels();
     }
 
     SFileCloseArchive(LocaleMpq);
