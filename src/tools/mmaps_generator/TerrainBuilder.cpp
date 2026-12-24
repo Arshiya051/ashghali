@@ -121,19 +121,21 @@ namespace MMAP
     }
 
     /**************************************************************************/
-    void TerrainBuilder::loadMap(uint32 mapID, uint32 tileX, uint32 tileY, MeshData &meshData)
+    bool TerrainBuilder::loadMap(uint32 mapID, uint32 tileX, uint32 tileY, MeshData &meshData)
     {
-        if (loadMap(mapID, tileX, tileY, meshData, ENTIRE))
+        bool inputError = false;
+        if (loadMap(mapID, tileX, tileY, meshData, ENTIRE, inputError))
         {
-            loadMap(mapID, tileX+1, tileY, meshData, LEFT);
-            loadMap(mapID, tileX-1, tileY, meshData, RIGHT);
-            loadMap(mapID, tileX, tileY+1, meshData, TOP);
-            loadMap(mapID, tileX, tileY-1, meshData, BOTTOM);
+            loadMap(mapID, tileX+1, tileY, meshData, LEFT, inputError);
+            loadMap(mapID, tileX-1, tileY, meshData, RIGHT, inputError);
+            loadMap(mapID, tileX, tileY+1, meshData, TOP, inputError);
+            loadMap(mapID, tileX, tileY-1, meshData, BOTTOM, inputError);
         }
+        return !inputError;
     }
 
     /**************************************************************************/
-    bool TerrainBuilder::loadMap(uint32 mapID, uint32 tileX, uint32 tileY, MeshData &meshData, Spot portion)
+    bool TerrainBuilder::loadMap(uint32 mapID, uint32 tileX, uint32 tileY, MeshData &meshData, Spot portion, bool& inputError)
     {
         char mapFileName[255];
         sprintf(mapFileName, "maps/%03u%02u%02u.map", mapID, tileY, tileX);
@@ -144,6 +146,8 @@ namespace MMAP
 
         if (fseek(mapFile, 0, SEEK_END) != 0)
         {
+            inputError = true;
+            printf("[MMAP_INPUT_INVALID] %s: cannot seek to end of file\n", mapFileName);
             fclose(mapFile);
             return false;
         }
