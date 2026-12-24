@@ -24,20 +24,9 @@
 #include "DetourNavMesh.h"
 #include "DetourNavMeshQuery.h"
 
-// Keep this on-disk wrapper layout in sync with mmaps_generator/MapBuilder.cpp.
-#define MMAP_MAGIC 0x4d4d4150
-#define MMAP_VERSION 5
-
-struct MmapTileHeader
-{
-    uint32 mmapMagic;
-    uint32 dtVersion;
-    uint32 mmapVersion;
-    uint32 size;
-    bool usesLiquids : 1;
-};
-
-typedef char MmapTileHeaderMustBe20Bytes[(sizeof(MmapTileHeader) == 20) ? 1 : -1];
+// MmapTileHeader and the MMAP_MAGIC/MMAP_VERSION constants are declared
+// in SharedDefines.h. Do not redeclare them here: this header is included
+// by both game and collision translation units.
 
 //  move map related classes
 namespace MMAP
