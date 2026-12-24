@@ -425,6 +425,11 @@ namespace MMAP
     {
         printf("[Map %03i] Building tile [%02u,%02u]\n", mapID, tileX, tileY);
 
+        // A failed rebuild must not leave a stale tile from an older extraction on disk.
+        char oldTileFile[255];
+        sprintf(oldTileFile, "mmaps/%03u%02i%02i.mmtile", mapID, tileY, tileX);
+        remove(oldTileFile);
+
         MeshData meshData;
 
         // A corrupt existing .map tile must not be silently replaced by a VMAP-only tile.
@@ -467,6 +472,11 @@ namespace MMAP
     /**************************************************************************/
     void MapBuilder::buildNavMesh(uint32 mapID, dtNavMesh* &navMesh)
     {
+        // Never keep a previous map header if this rebuild cannot produce a valid one.
+        char oldMapFile[255];
+        sprintf(oldMapFile, "mmaps/%03u.mmap", mapID);
+        remove(oldMapFile);
+
         std::set<uint32>* tiles = getTileList(mapID);
 
         // old code for non-statically assigned bitmask sizes:
