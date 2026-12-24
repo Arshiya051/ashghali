@@ -305,6 +305,31 @@ bool FileExists(const char* file)
     return false;
 }
 
+static bool IsValidRawVMapFile(const char* file)
+{
+    FILE* input = fopen(file, "rb");
+    if (!input)
+        return false;
+
+    char magic[8];
+    uint32 vectorCount = 0, groupCount = 0, rootId = 0;
+    bool valid = fread(magic, 1, sizeof(magic), input) == sizeof(magic) &&
+        memcmp(magic, szRawVMAPMagic, sizeof(magic)) == 0 &&
+        fread(&vectorCount, sizeof(vectorCount), 1, input) == 1 &&
+        fread(&groupCount, sizeof(groupCount), 1, input) == 1 &&
+        fread(&rootId, sizeof(rootId), 1, input) == 1;
+
+    if (fseek(input, 0, SEEK_END) != 0)
+        valid = false;
+    long fileSize = valid ? ftell(input) : -1;
+    if (fileSize < 20 || groupCount > 4096 || vectorCount > 100000000 ||
+        (uint64)fileSize < 20 + (uint64)groupCount * 72)
+        valid = false;
+
+    fclose(input);
+    return valid;
+}
+
 void strToLower(char* str)
 {
     while(*str)
@@ -364,7 +389,8 @@ bool ExtractWmo()
     if (success)
         printf("\nExtract wmo complete. Failed root/group WMO files: %u\n", failures);
 
-    return success;
+    // A partial Buildings set is not a valid collision source.
+    return success && failures == 0;
 }
 
 bool ExtractSingleWmo(std::string& fname)
@@ -376,8 +402,13 @@ bool ExtractSingleWmo(std::string& fname)
     sprintf(szLocalFile, "%s/%s", szWorkDirWmo, plain_name);
     FixNameCase(szLocalFile,strlen(szLocalFile));
 
-    if (FileExists(szLocalFile))
+    if (IsValidRawVMapFile(szLocalFile))
         return true;
+    if (FileExists(szLocalFile))
+    {
+        printf("[VMAP-REBUILD] Removing invalid/incomplete cached WMO: %s\n", szLocalFile);
+        remove(szLocalFile);
+    }
 
     int p = 0;
     // Select root wmo files
@@ -411,7 +442,12 @@ bool ExtractSingleWmo(std::string& fname)
         printf("couldn't open %s for writing!\n", szLocalFile);
         return false;
     }
-    froot.ConvertToVMAPRootWmo(output);
+    if (!froot.ConvertToVMAPRootWmo(output))
+    {
+        fclose(output);
+        remove(szLocalFile);
+        return false;
+    }
     int Wmo_nVertices = 0;
     uint32 groupsWritten = 0;
     uint32 groupsFailed = 0;
@@ -443,20 +479,25 @@ bool ExtractSingleWmo(std::string& fname)
 
     if (groupsWritten == 0 && froot.nGroups != 0)
         file_ok = false;
+    if (groupsFailed != 0)
+        file_ok = false;
 
-    fseek(output, 8, SEEK_SET); // store the correct no of vertices
-    fwrite(&Wmo_nVertices,sizeof(int),1,output);
-    fwrite(&groupsWritten, sizeof(uint32), 1, output); // correct group count (offset 12)
-    fclose(output);
+    // Patch the final header only after every group has been converted.
+    if (fseek(output, 8, SEEK_SET) != 0 ||
+        fwrite(&Wmo_nVertices, sizeof(int), 1, output) != 1 ||
+        fwrite(&groupsWritten, sizeof(uint32), 1, output) != 1)
+        file_ok = false;
+    if (fflush(output) != 0)
+        file_ok = false;
+    if (fclose(output) != 0)
+        file_ok = false;
 
-    // Delete the extracted file only if nothing at all could be converted
-    if (!file_ok)
+    if (!file_ok || !IsValidRawVMapFile(szLocalFile))
     {
+        printf("[VMAP-ERROR] %s: incomplete raw WMO output; removing it\n", plain_name);
         remove(szLocalFile);
         return false;
     }
-    if (groupsFailed)
-        printf("[VMAP-WARN] %s: %u of %u groups missing\n", plain_name, groupsFailed, froot.nGroups);
     return true;
 }
 
