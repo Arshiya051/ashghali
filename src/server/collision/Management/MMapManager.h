@@ -24,6 +24,19 @@
 #include "DetourNavMesh.h"
 #include "DetourNavMeshQuery.h"
 
+// Keep this on-disk wrapper layout in sync with mmaps_generator/MapBuilder.cpp.
+#define MMAP_MAGIC 0x4d4d4150
+#define MMAP_VERSION 5
+
+struct MmapTileHeader
+{
+    uint32 mmapMagic;
+    uint32 dtVersion;
+    uint32 mmapVersion;
+    uint32 size;
+    bool usesLiquids : 1;
+};
+
 //  move map related classes
 namespace MMAP
 {
