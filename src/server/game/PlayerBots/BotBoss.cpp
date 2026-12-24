@@ -14,6 +14,8 @@
 #include "CellImpl.h"
 #include "Map.h"
 #include "MotionMaster.h"
+#include "MoveSplineInit.h"
+#include "PathGenerator.h"
 #include "ObjectAccessor.h"
 #include "Spell.h"
 #include "SpellAuras.h"
@@ -462,6 +464,14 @@ bool BotBoss::FindSpot(BotCombatContext const& ctx, Unit* center, float const* r
 
             if (std::fabs(pz - m_me->GetPositionZ()) > 6.0f)
                 continue;
+            // LOS alone does not prove that the candidate is connected by walkable ground.
+            PathGenerator candidatePath(m_me);
+            candidatePath.CalculatePath(px, py, pz, false);
+            uint32 candidateType = uint32(candidatePath.GetPathType());
+            if (candidateType & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH))
+                continue;
+            if (candidatePath.GetPath().size() < 2)
+                continue;
             if (InHazard(px, py, pz, 1.2f, dyn))
                 continue;
             if (!m_me->IsWithinLOS(px, py, pz + 1.5f))
@@ -522,7 +532,26 @@ bool BotBoss::FindSpot(BotCombatContext const& ctx, Unit* center, float const* r
 
 bool BotBoss::GoTo(float x, float y, float z, uint32 now)
 {
-    m_me->GetMotionMaster()->MovePoint(MOVE_ID_BOSS, x, y, z);
+    PathGenerator path(m_me);
+    path.CalculatePath(x, y, z, false);
+    uint32 type = uint32(path.GetPathType());
+    std::vector<G3D::Vector3> const& points = path.GetPath();
+    if ((type & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH)) || points.size() < 2)
+    {
+        // Keep the bot in its current safe position; the mechanic will be evaluated again.
+        if (m_me->isMoving())
+        {
+            m_me->GetMotionMaster()->Clear();
+            m_me->StopMoving();
+        }
+        m_busyUntil = now + 350;
+        return false;
+    }
+    m_me->GetMotionMaster()->Clear();
+    Movement::MoveSplineInit init(m_me);
+    init.MovebyPath(points);
+    init.SetWalk(false);
+    init.Launch();
     m_busyUntil = now + 1200;
     return true;
 }
