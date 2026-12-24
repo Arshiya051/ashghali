@@ -142,25 +142,56 @@ namespace MMAP
         if (!mapFile)
             return false;
 
-        map_fileheader fheader;
-        if (fread(&fheader, sizeof(map_fileheader), 1, mapFile) != 1 ||
-            fheader.versionMagic != *((uint32 const*)(MAP_VERSION_MAGIC)))
+        if (fseek(mapFile, 0, SEEK_END) != 0)
         {
             fclose(mapFile);
-            printf("%s is the wrong version, please extract new .map files\n", mapFileName);
+            return false;
+        }
+        long mapFileSize = ftell(mapFile);
+        if (mapFileSize < (long)sizeof(map_fileheader) || fseek(mapFile, 0, SEEK_SET) != 0)
+        {
+            printf("[MMAP_INPUT_INVALID] %s: truncated map header\n", mapFileName);
+            fclose(mapFile);
+            return false;
+        }
+
+        map_fileheader fheader;
+        if (fread(&fheader, sizeof(map_fileheader), 1, mapFile) != 1 ||
+            fheader.mapMagic != *((uint32 const*)("MAPS")) ||
+            fheader.versionMagic != *((uint32 const*)(MAP_VERSION_MAGIC)))
+        {
+            printf("[MMAP_INPUT_INVALID] %s: bad MAPS/version signature\n", mapFileName);
+            fclose(mapFile);
+            return false;
+        }
+
+        if ((uint64)fheader.areaMapOffset + fheader.areaMapSize > (uint64)mapFileSize ||
+            (uint64)fheader.heightMapOffset + fheader.heightMapSize > (uint64)mapFileSize ||
+            (uint64)fheader.liquidMapOffset + fheader.liquidMapSize > (uint64)mapFileSize ||
+            (uint64)fheader.holesOffset + fheader.holesSize > (uint64)mapFileSize ||
+            fheader.heightMapOffset == 0 || fheader.heightMapSize < sizeof(map_heightHeader) ||
+            (fheader.holesSize != 0 && fheader.holesSize != 512))
+        {
+            printf("[MMAP_INPUT_INVALID] %s: section offset/size is outside the file\n", mapFileName);
+            fclose(mapFile);
             return false;
         }
 
         map_heightHeader hheader;
-        fseek(mapFile, fheader.heightMapOffset, SEEK_SET);
-
-        bool haveTerrain = false;
-        bool haveLiquid = false;
-        if (fread(&hheader, sizeof(map_heightHeader), 1, mapFile) == 1)
+        if (fseek(mapFile, fheader.heightMapOffset, SEEK_SET) != 0 ||
+            fread(&hheader, sizeof(map_heightHeader), 1, mapFile) != 1 ||
+            hheader.fourcc != *((uint32 const*)("MHGT")) ||
+            !(hheader.gridHeight == hheader.gridHeight) || !(hheader.gridMaxHeight == hheader.gridMaxHeight) ||
+            hheader.gridHeight < -100000.0f || hheader.gridMaxHeight > 100000.0f ||
+            hheader.gridHeight > hheader.gridMaxHeight + 0.001f)
         {
-            haveTerrain = !(hheader.flags & MAP_HEIGHT_NO_HEIGHT);
-            haveLiquid = fheader.liquidMapOffset && !m_skipLiquid;
+            printf("[MMAP_INPUT_INVALID] %s: invalid height header/data range\n", mapFileName);
+            fclose(mapFile);
+            return false;
         }
+
+        bool haveTerrain = !(hheader.flags & MAP_HEIGHT_NO_HEIGHT);
+        bool haveLiquid = fheader.liquidMapOffset && !m_skipLiquid;
 
         // no data in this map file
         if (!haveTerrain && !haveLiquid)
@@ -192,7 +223,11 @@ namespace MMAP
                 count += fread(v9, sizeof(uint8), V9_SIZE_SQ, mapFile);
                 count += fread(v8, sizeof(uint8), V8_SIZE_SQ, mapFile);
                 if (count != expected)
-                    printf("TerrainBuilder::loadMap: Failed to read some data expected %d, read %d\n", expected, count);
+                {
+                    printf("[MMAP_INPUT_INVALID] %s: truncated int8 height data (expected %d values, read %d)\n", mapFileName, expected, count);
+                    fclose(mapFile);
+                    return false;
+                }
 
                 heightMultiplier = (hheader.gridMaxHeight - hheader.gridHeight) / 255;
 
@@ -210,7 +245,11 @@ namespace MMAP
                 count += fread(v9, sizeof(uint16), V9_SIZE_SQ, mapFile);
                 count += fread(v8, sizeof(uint16), V8_SIZE_SQ, mapFile);
                 if (count != expected)
-                    printf("TerrainBuilder::loadMap: Failed to read some data expected %d, read %d\n", expected, count);
+                {
+                    printf("[MMAP_INPUT_INVALID] %s: truncated int16 height data (expected %d values, read %d)\n", mapFileName, expected, count);
+                    fclose(mapFile);
+                    return false;
+                }
 
                 heightMultiplier = (hheader.gridMaxHeight - hheader.gridHeight) / 65535;
 
@@ -226,16 +265,24 @@ namespace MMAP
                 count += fread(V9, sizeof(float), V9_SIZE_SQ, mapFile);
                 count += fread(V8, sizeof(float), V8_SIZE_SQ, mapFile);
                 if (count != expected)
-                    printf("TerrainBuilder::loadMap: Failed to read some data expected %d, read %d\n", expected, count);
+                {
+                    printf("[MMAP_INPUT_INVALID] %s: truncated float height data (expected %d values, read %d)\n", mapFileName, expected, count);
+                    fclose(mapFile);
+                    return false;
+                }
             }
 
             // hole data
             if (fheader.holesSize != 0)
             {
-                memset(holes, 0, fheader.holesSize);
-                fseek(mapFile, fheader.holesOffset, SEEK_SET);
-                if (fread(holes, fheader.holesSize, 1, mapFile) != 1)
-                    printf("TerrainBuilder::loadMap: Failed to read some data expected 1, read 0\n");
+                memset(holes, 0, sizeof(holes));
+                if (fseek(mapFile, fheader.holesOffset, SEEK_SET) != 0 ||
+                    fread(holes, sizeof(holes), 1, mapFile) != 1)
+                {
+                    printf("[MMAP_INPUT_INVALID] %s: truncated hole data\n", mapFileName);
+                    fclose(mapFile);
+                    return false;
+                }
             }
 
             int count = meshData.solidVerts.size() / 3;
@@ -277,10 +324,30 @@ namespace MMAP
         if (haveLiquid)
         {
             map_liquidHeader lheader;
-            fseek(mapFile, fheader.liquidMapOffset, SEEK_SET);
-            if (fread(&lheader, sizeof(map_liquidHeader), 1, mapFile) != 1)
-                printf("TerrainBuilder::loadMap: Failed to read some data expected 1, read 0\n");
+            if (fseek(mapFile, fheader.liquidMapOffset, SEEK_SET) != 0 ||
+                fread(&lheader, sizeof(map_liquidHeader), 1, mapFile) != 1 ||
+                lheader.fourcc != *((uint32 const*)("MLIQ")) ||
+                (uint32(lheader.offsetX) + uint32(lheader.width) > V9_SIZE) ||
+                (uint32(lheader.offsetY) + uint32(lheader.height) > V9_SIZE) ||
+                ((lheader.flags & MAP_LIQUID_NO_HEIGHT) && (!(lheader.liquidLevel == lheader.liquidLevel) ||
+                    lheader.liquidLevel < -100000.0f || lheader.liquidLevel > 100000.0f)))
+            {
+                printf("[MMAP_INPUT_INVALID] %s: invalid liquid header\n", mapFileName);
+                fclose(mapFile);
+                return false;
+            }
 
+            uint64 expectedLiquidSize = sizeof(map_liquidHeader);
+            if (!(lheader.flags & MAP_LIQUID_NO_TYPE))
+                expectedLiquidSize += sizeof(uint16) * 16 * 16 + sizeof(uint8) * 16 * 16;
+            if (!(lheader.flags & MAP_LIQUID_NO_HEIGHT))
+                expectedLiquidSize += sizeof(float) * uint64(lheader.width) * uint64(lheader.height);
+            if (expectedLiquidSize != fheader.liquidMapSize)
+            {
+                printf("[MMAP_INPUT_INVALID] %s: liquid section size mismatch\n", mapFileName);
+                fclose(mapFile);
+                return false;
+            }
 
             float* liquid_map = NULL;
 
@@ -293,8 +360,9 @@ namespace MMAP
                 if (fread(liquid_entry, sizeof(liquid_entry), 1, mapFile) != 1 ||
                     fread(liquid_type, sizeof(liquid_type), 1, mapFile) != 1)
                 {
-                    printf("TerrainBuilder::loadMap: Failed to read liquid type data of %s\n", mapFileName);
-                    memset(liquid_type, 0, sizeof(liquid_type));
+                    printf("[MMAP_INPUT_INVALID] %s: truncated liquid type data\n", mapFileName);
+                    fclose(mapFile);
+                    return false;
                 }
             }
             else
@@ -306,17 +374,33 @@ namespace MMAP
 
             if (!(lheader.flags & MAP_LIQUID_NO_HEIGHT))
             {
-                uint32 toRead = lheader.width * lheader.height;
-                liquid_map = new float [toRead];
-                if (fread(liquid_map, sizeof(float), toRead, mapFile) != toRead)
+                uint32 toRead = uint32(lheader.width) * uint32(lheader.height);
+                if (!toRead)
                 {
-                    printf("TerrainBuilder::loadMap: Failed to read liquid heights of %s\n", mapFileName);
-                    delete [] liquid_map;
-                    liquid_map = NULL;
+                    printf("[MMAP_INPUT_INVALID] %s: empty liquid height grid\n", mapFileName);
+                    fclose(mapFile);
+                    return false;
                 }
+                liquid_map = new float[toRead];
+                if (!liquid_map || fread(liquid_map, sizeof(float), toRead, mapFile) != toRead)
+                {
+                    printf("[MMAP_INPUT_INVALID] %s: truncated liquid height data\n", mapFileName);
+                    delete[] liquid_map;
+                    fclose(mapFile);
+                    return false;
+                }
+                for (uint32 i = 0; i < toRead; ++i)
+                    if (!(liquid_map[i] == liquid_map[i]) || liquid_map[i] < -100000.0f || liquid_map[i] > 100000.0f)
+                    {
+                        printf("[MMAP_INPUT_INVALID] %s: invalid liquid height value\n", mapFileName);
+                        delete[] liquid_map;
+                        fclose(mapFile);
+                        return false;
+                    }
             }
 
-            if (liquid_map)
+            // Constant-height liquids have no allocated height array, but still need geometry.
+            if (liquid_map || (lheader.flags & MAP_LIQUID_NO_HEIGHT))
             {
                 int count = meshData.liquidVerts.size() / 3;
                 float xoffset = (float(tileX)-32)*GRID_SIZE;
