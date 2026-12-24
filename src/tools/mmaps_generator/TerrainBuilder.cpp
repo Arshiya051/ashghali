@@ -147,6 +147,7 @@ namespace MMAP
         if (fseek(mapFile, 0, SEEK_END) != 0)
         {
             inputError = true;
+            inputError = true;
             printf("[MMAP_INPUT_INVALID] %s: cannot seek to end of file\n", mapFileName);
             fclose(mapFile);
             return false;
@@ -154,6 +155,7 @@ namespace MMAP
         long mapFileSize = ftell(mapFile);
         if (mapFileSize < (long)sizeof(map_fileheader) || fseek(mapFile, 0, SEEK_SET) != 0)
         {
+            inputError = true;
             printf("[MMAP_INPUT_INVALID] %s: truncated map header\n", mapFileName);
             fclose(mapFile);
             return false;
@@ -164,6 +166,7 @@ namespace MMAP
             fheader.mapMagic != *((uint32 const*)("MAPS")) ||
             fheader.versionMagic != *((uint32 const*)(MAP_VERSION_MAGIC)))
         {
+            inputError = true;
             printf("[MMAP_INPUT_INVALID] %s: bad MAPS/version signature\n", mapFileName);
             fclose(mapFile);
             return false;
@@ -176,6 +179,7 @@ namespace MMAP
             fheader.heightMapOffset == 0 || fheader.heightMapSize < sizeof(map_heightHeader) ||
             (fheader.holesSize != 0 && fheader.holesSize != 512))
         {
+            inputError = true;
             printf("[MMAP_INPUT_INVALID] %s: section offset/size is outside the file\n", mapFileName);
             fclose(mapFile);
             return false;
@@ -189,6 +193,7 @@ namespace MMAP
             hheader.gridHeight < -100000.0f || hheader.gridMaxHeight > 100000.0f ||
             hheader.gridHeight > hheader.gridMaxHeight + 0.001f)
         {
+            inputError = true;
             printf("[MMAP_INPUT_INVALID] %s: invalid height header/data range\n", mapFileName);
             fclose(mapFile);
             return false;
@@ -228,6 +233,7 @@ namespace MMAP
                 count += fread(v8, sizeof(uint8), V8_SIZE_SQ, mapFile);
                 if (count != expected)
                 {
+                    inputError = true;
                     printf("[MMAP_INPUT_INVALID] %s: truncated int8 height data (expected %d values, read %d)\n", mapFileName, expected, count);
                     fclose(mapFile);
                     return false;
@@ -250,6 +256,7 @@ namespace MMAP
                 count += fread(v8, sizeof(uint16), V8_SIZE_SQ, mapFile);
                 if (count != expected)
                 {
+                    inputError = true;
                     printf("[MMAP_INPUT_INVALID] %s: truncated int16 height data (expected %d values, read %d)\n", mapFileName, expected, count);
                     fclose(mapFile);
                     return false;
@@ -270,6 +277,7 @@ namespace MMAP
                 count += fread(V8, sizeof(float), V8_SIZE_SQ, mapFile);
                 if (count != expected)
                 {
+                    inputError = true;
                     printf("[MMAP_INPUT_INVALID] %s: truncated float height data (expected %d values, read %d)\n", mapFileName, expected, count);
                     fclose(mapFile);
                     return false;
@@ -283,6 +291,7 @@ namespace MMAP
                 if (fseek(mapFile, fheader.holesOffset, SEEK_SET) != 0 ||
                     fread(holes, sizeof(holes), 1, mapFile) != 1)
                 {
+                    inputError = true;
                     printf("[MMAP_INPUT_INVALID] %s: truncated hole data\n", mapFileName);
                     fclose(mapFile);
                     return false;
@@ -336,6 +345,7 @@ namespace MMAP
                 ((lheader.flags & MAP_LIQUID_NO_HEIGHT) && (!(lheader.liquidLevel == lheader.liquidLevel) ||
                     lheader.liquidLevel < -100000.0f || lheader.liquidLevel > 100000.0f)))
             {
+                inputError = true;
                 printf("[MMAP_INPUT_INVALID] %s: invalid liquid header\n", mapFileName);
                 fclose(mapFile);
                 return false;
@@ -348,6 +358,7 @@ namespace MMAP
                 expectedLiquidSize += sizeof(float) * uint64(lheader.width) * uint64(lheader.height);
             if (expectedLiquidSize != fheader.liquidMapSize)
             {
+                inputError = true;
                 printf("[MMAP_INPUT_INVALID] %s: liquid section size mismatch\n", mapFileName);
                 fclose(mapFile);
                 return false;
@@ -364,6 +375,7 @@ namespace MMAP
                 if (fread(liquid_entry, sizeof(liquid_entry), 1, mapFile) != 1 ||
                     fread(liquid_type, sizeof(liquid_type), 1, mapFile) != 1)
                 {
+                    inputError = true;
                     printf("[MMAP_INPUT_INVALID] %s: truncated liquid type data\n", mapFileName);
                     fclose(mapFile);
                     return false;
@@ -381,6 +393,7 @@ namespace MMAP
                 uint32 toRead = uint32(lheader.width) * uint32(lheader.height);
                 if (!toRead)
                 {
+                    inputError = true;
                     printf("[MMAP_INPUT_INVALID] %s: empty liquid height grid\n", mapFileName);
                     fclose(mapFile);
                     return false;
@@ -388,6 +401,7 @@ namespace MMAP
                 liquid_map = new float[toRead];
                 if (!liquid_map || fread(liquid_map, sizeof(float), toRead, mapFile) != toRead)
                 {
+                    inputError = true;
                     printf("[MMAP_INPUT_INVALID] %s: truncated liquid height data\n", mapFileName);
                     delete[] liquid_map;
                     fclose(mapFile);
@@ -396,6 +410,7 @@ namespace MMAP
                 for (uint32 i = 0; i < toRead; ++i)
                     if (!(liquid_map[i] == liquid_map[i]) || liquid_map[i] < -100000.0f || liquid_map[i] > 100000.0f)
                     {
+                        inputError = true;
                         printf("[MMAP_INPUT_INVALID] %s: invalid liquid height value\n", mapFileName);
                         delete[] liquid_map;
                         fclose(mapFile);
