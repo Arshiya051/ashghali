@@ -305,7 +305,7 @@ bool FileExists(const char* file)
     return false;
 }
 
-static bool IsValidRawVMapFile(const char* file)
+static bool IsValidRawVMapFile(const char* file, uint32 expectedGroups)
 {
     FILE* input = fopen(file, "rb");
     if (!input)
@@ -323,7 +323,7 @@ static bool IsValidRawVMapFile(const char* file)
     if (fseek(input, 0, SEEK_END) != 0)
         valid = false;
     long fileSize = valid ? ftell(input) : -1;
-    if (fileSize < 20 || groupCount > 4096 || vectorCount > 100000000 ||
+    if (fileSize < 20 || groupCount != expectedGroups || groupCount > 4096 || vectorCount > 100000000 ||
         (uint64)fileSize < 20 + (uint64)groupCount * 72)
         valid = false;
 
@@ -403,16 +403,8 @@ bool ExtractSingleWmo(std::string& fname)
     sprintf(szLocalFile, "%s/%s", szWorkDirWmo, plain_name);
     FixNameCase(szLocalFile,strlen(szLocalFile));
 
-    if (IsValidRawVMapFile(szLocalFile))
-        return true;
-    if (FileExists(szLocalFile))
-    {
-        printf("[VMAP-REBUILD] Removing invalid/incomplete cached WMO: %s\n", szLocalFile);
-        remove(szLocalFile);
-    }
-
     int p = 0;
-    // Select root wmo files
+    // Select root WMO files; group WMO files are emitted as part of their root.
     char const* rchr = strrchr(plain_name, '_');
     if (rchr != NULL)
     {
@@ -429,14 +421,24 @@ bool ExtractSingleWmo(std::string& fname)
     if (p == 3)
         return true;
 
-    bool file_ok = true;
-    std::cout << "Extracting " << fname << std::endl;
     WMORoot froot(fname);
     if(!froot.open())
     {
         printf("Couldn't open RootWmo!!! %s\n", fname.c_str());
         return false;
     }
+
+    // Existing raw files are reusable only if their header and group count match the source WMO.
+    if (IsValidRawVMapFile(szLocalFile, froot.nGroups))
+        return true;
+    if (FileExists(szLocalFile))
+    {
+        printf("[VMAP-REBUILD] Removing invalid/incomplete cached WMO: %s\n", szLocalFile);
+        remove(szLocalFile);
+    }
+
+    bool file_ok = true;
+    std::cout << "Extracting " << fname << std::endl;
     FILE *output = fopen(szLocalFile,"wb");
     if(!output)
     {
@@ -467,8 +469,7 @@ bool ExtractSingleWmo(std::string& fname)
         WMOGroup fgroup(s);
         if (!fgroup.open())
         {
-            // One unreadable group must not delete the whole building from the vmaps.
-            // Skip only this group; the group count in the header is fixed up below.
+            // A missing group would create a hole in collision geometry; reject the whole WMO instead.
             printf("[VMAP-WARN] %s: group %u (%s) could not be read, skipped\n", plain_name, i, groupFileName);
             ++groupsFailed;
             continue;
@@ -500,7 +501,7 @@ bool ExtractSingleWmo(std::string& fname)
     if (fclose(output) != 0)
         file_ok = false;
 
-    if (!file_ok || !IsValidRawVMapFile(szLocalFile))
+    if (!file_ok || !IsValidRawVMapFile(szLocalFile, froot.nGroups))
     {
         printf("[VMAP-ERROR] %s: incomplete raw WMO output; removing it\n", plain_name);
         remove(szLocalFile);
