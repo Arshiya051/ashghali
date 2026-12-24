@@ -55,11 +55,13 @@ namespace MMAP
 {
     static ACE_Thread_Mutex s_buildErrorMutex;
     static uint32 s_buildErrors = 0;
+    static std::set<uint32> s_invalidMaps;
 
-    static void RecordBuildError()
+    static void RecordBuildError(uint32 mapID)
     {
         s_buildErrorMutex.acquire();
         ++s_buildErrors;
+        s_invalidMaps.insert(mapID);
         s_buildErrorMutex.release();
     }
 
@@ -67,6 +69,7 @@ namespace MMAP
     {
         s_buildErrorMutex.acquire();
         s_buildErrors = 0;
+        s_invalidMaps.clear();
         s_buildErrorMutex.release();
     }
 
@@ -76,6 +79,22 @@ namespace MMAP
         uint32 errors = s_buildErrors;
         s_buildErrorMutex.release();
         return errors;
+    }
+
+    void InvalidateFailedMapHeaders()
+    {
+        std::set<uint32> invalidMaps;
+        s_buildErrorMutex.acquire();
+        invalidMaps = s_invalidMaps;
+        s_buildErrorMutex.release();
+
+        for (std::set<uint32>::iterator it = invalidMaps.begin(); it != invalidMaps.end(); ++it)
+        {
+            char fileName[255];
+            sprintf(fileName, "mmaps/%03u.mmap", *it);
+            remove(fileName);
+            printf("[MMAP_MAP_INVALID] Removed %s because at least one tile failed to build.\n", fileName);
+        }
     }
 
     MapBuilder::MapBuilder(float maxWalkableAngle, bool skipLiquid,
@@ -357,7 +376,7 @@ namespace MMAP
         if (!navMesh)
         {
             printf("Failed creating navmesh!              \n");
-            RecordBuildError();
+            RecordBuildError(mapID);
             return;
         }
 
@@ -395,7 +414,7 @@ namespace MMAP
             if (!navMesh)
             {
                 printf("[Map %03i] Failed creating navmesh!\n", mapID);
-                RecordBuildError();
+                RecordBuildError(mapID);
                 return;
             }
 
@@ -436,7 +455,7 @@ namespace MMAP
         if (!m_terrainBuilder->loadMap(mapID, tileX, tileY, meshData))
         {
             printf("[MMAP_TILE_SKIPPED] map=%03u tile=[%02u,%02u]: corrupt terrain input\n", mapID, tileX, tileY);
-            RecordBuildError();
+            RecordBuildError(mapID);
             return;
         }
 
@@ -853,7 +872,7 @@ namespace MMAP
             if (!dtCreateNavMeshData(&params, &navData, &navDataSize))
             {
                 printf("%s Failed building navmesh tile!           \n", tileString);
-                RecordBuildError();
+                RecordBuildError(mapID);
                 continue;
             }
 
@@ -865,7 +884,7 @@ namespace MMAP
             if (!tileRef || dtStatusFailed(dtResult))
             {
                 printf("%s Failed adding tile to navmesh!           \n", tileString);
-                RecordBuildError();
+                RecordBuildError(mapID);
                 dtFree(navData);
                 navData = NULL;
                 continue;
@@ -880,7 +899,7 @@ namespace MMAP
                 char message[1024];
                 sprintf(message, "[Map %03i] Failed to open %s for writing!\n", mapID, fileName);
                 perror(message);
-                RecordBuildError();
+                RecordBuildError(mapID);
                 navMesh->removeTile(tileRef, NULL, NULL);
                 continue;
             }
@@ -903,7 +922,7 @@ namespace MMAP
             if (!writeOk)
             {
                 printf("%s Failed writing complete navmesh tile %s\n", tileString, fileName);
-                RecordBuildError();
+                RecordBuildError(mapID);
                 remove(fileName);
             }
 
