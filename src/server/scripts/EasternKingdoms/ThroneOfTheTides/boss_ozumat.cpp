@@ -361,7 +361,12 @@ public:
                 {
                     Talk(7);
                     if (instance)
+                    {
                         instance->DoCastSpellOnPlayers(SPELL_MAREE_POWER);
+                        // Tidal Surge enlarges/buffs the players. Reassert the
+                        // boss attack and damage state after the player aura lands.
+                        ActivateOzumat();
+                    }
                     me->RemoveAura(83463);
                     _ph = 4;
                     mui_beast = 6000;
@@ -445,22 +450,24 @@ public:
         void Reset()
         {
             Finished = false;
-            _phase = 0;
+            _phase = PHASE_ONE;
+            _damageEnabled = false;
             mui_timer_little_chancre = 10000;
             me->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE);
         }
 
-        // Ozumat is only hurt in phase 2; he can never die before the finishing check below runs
+        // This explicit gate is enabled by Neptulon's final phase transition.
+        // It prevents a stale phase value from silently absorbing all player hits.
         void DamageTaken(Unit* /*attacker*/, uint32& damage)
         {
-            if (_phase != PHASE_TWO)
+            if (!_damageEnabled || Finished)
             {
                 damage = 0;
                 return;
             }
 
             if (damage >= me->GetHealth())
-                damage = me->GetHealth() - 1;
+                damage = me->GetHealth() > 1 ? me->GetHealth() - 1 : 0;
         }
 
         // He has no real combat AI: never evade (evade -> Reset() would make him unattackable again)
@@ -468,25 +475,24 @@ public:
 
         void DoAction(const int32 action)
         {
-            if (action == ACTION_CHANGE_PHASE && _phase != PHASE_TWO)
+            if (action == ACTION_CHANGE_PHASE)
             {
-                // make sure he is really visible and attackable, whatever the template flags say
+                // Idempotently re-apply the final-phase attack state both when
+                // Ozumat appears and after Neptulon's Tidal Surge affects players.
                 me->SetVisible(true);
-
-                // Ozumat must become a valid player attack target in the final phase.
-                // Some database templates also carry NOT_ATTACKABLE_1, which is not
-                // cleared by removing UNIT_FLAG_NON_ATTACKABLE alone.
                 me->RemoveFlag(UNIT_FIELD_FLAGS,
                     UNIT_FLAG_NON_ATTACKABLE |
                     UNIT_FLAG_NOT_ATTACKABLE_1 |
                     UNIT_FLAG_NOT_SELECTABLE |
-                    UNIT_FLAG_IMMUNE_TO_PC);
-
+                    UNIT_FLAG_IMMUNE_TO_PC |
+                    UNIT_FLAG_UNK_6);
                 me->setFaction(14);
                 me->SetReactState(REACT_AGGRESSIVE);
                 _phase = PHASE_TWO;
+                _damageEnabled = true;
                 me->SetInCombatWithZone();
-                me->CastSpell(me, SPELL_OZUMAT_BIG_CHANCRE, false);
+                if (!me->HasAura(SPELL_OZUMAT_BIG_CHANCRE))
+                    me->CastSpell(me, SPELL_OZUMAT_BIG_CHANCRE, false);
             }
         }
 
@@ -539,6 +545,7 @@ public:
         bool Finished;
         uint8 _phase;
         uint32 mui_timer_little_chancre;
+        bool _damageEnabled;
     };
 };
 
