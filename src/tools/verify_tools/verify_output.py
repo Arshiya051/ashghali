@@ -192,14 +192,27 @@ def main():
         for map_id, tiles in sorted(terrain_tiles.items()):
             if f"{map_id:03d}.vmtree" not in vmap_files:
                 fail(warnings, f"map {map_id}: terrain exists but {map_id:03d}.vmtree is missing")
-                continue
-            missing = [
-                (tile_y, tile_x)
-                for tile_y, tile_x in tiles
-                if f"{map_id:03d}_{tile_y:02d}_{tile_x:02d}.vmtile" not in vmap_files
-            ]
-            if len(missing) == len(tiles):
-                fail(warnings, f"map {map_id}: no vmtile files for its {len(tiles)} terrain tiles")
+        for filename in sorted(vmap_files):
+            full_path = os.path.join(vmaps_dir, filename)
+            if re.fullmatch(r"\d{3}\.vmtree", filename):
+                with open(full_path, "rb") as f:
+                    if f.read(8) != b"VMAP_4.1":
+                        fail(errors, f"{full_path}: bad VMAP tree signature")
+            elif filename.endswith(".vmtile"):
+                match = re.fullmatch(r"(\d{3})_(\d{2})_(\d{2})\.vmtile", filename)
+                if not match:
+                    fail(errors, f"{full_path}: invalid vmtile filename")
+                    continue
+                if int(match.group(1)) not in trees:
+                    fail(errors, f"{full_path}: tile exists without its map-level vmtree")
+                with open(full_path, "rb") as f:
+                    header = f.read(12)
+                if len(header) != 12 or header[:8] != b"VMAP_4.1":
+                    fail(errors, f"{full_path}: invalid or truncated VMAP tile header")
+                else:
+                    spawn_count = struct.unpack_from("<I", header, 8)[0]
+                    if spawn_count == 0 or spawn_count > 1000000:
+                        fail(errors, f"{full_path}: invalid VMAP spawn count {spawn_count}")
         print(f"vmaps: {len(trees)} maps with a .vmtree")
     else:
         fail(warnings, "vmaps/ folder missing")
