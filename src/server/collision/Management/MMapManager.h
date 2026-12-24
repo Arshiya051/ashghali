@@ -37,6 +37,8 @@ struct MmapTileHeader
     bool usesLiquids : 1;
 };
 
+typedef char MmapTileHeaderMustBe20Bytes[(sizeof(MmapTileHeader) == 20) ? 1 : -1];
+
 //  move map related classes
 namespace MMAP
 {
