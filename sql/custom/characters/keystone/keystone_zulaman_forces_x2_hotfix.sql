@@ -3,7 +3,7 @@
 -- Re-runnable; MySQL 5.7 / SQLyog.
 -- Amani'shi Berserker 24374: 3 Heroic spawns, health modifier 15.
 -- Zandalari Juggernaut 52956: 6 Heroic spawns, health modifier 14.
--- Weighted pool: 219; required target: 176 (80%).
+-- Weighted credit pool: 219; required target stays 168 (80% of the 210 base spawns).
 
 USE `characters1`;
 START TRANSACTION;
@@ -15,7 +15,7 @@ WHERE `map_id` = 568 AND `difficulty_mask` = 2
 
 UPDATE `keystone_dungeon_config` cfg
 INNER JOIN (
-    SELECT f.map_id, CEIL(SUM(f.forces_value) * 0.80) AS required_forces
+    SELECT f.map_id, CEIL(COUNT(*) * 0.80) AS required_forces
     FROM `keystone_creature_forces` f
     INNER JOIN `world1`.`creature` c
         ON c.map = f.map_id AND c.id = f.creature_entry AND (c.spawnMask & 2) <> 0

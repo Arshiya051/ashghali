@@ -9,7 +9,7 @@
 --   26 hostile trash entries covering 210 live spawns.
 --   Amani'shi Berserker (24374, 3 spawns; 15x health modifier) and
 --   Zandalari Juggernaut (52956, 6 spawns; 14x health modifier) award 2 each.
---   Weighted force pool = 219; required_forces = CEIL(219 * 0.80) = 176.
+--   Weighted credit pool = 219; target remains CEIL(210 base spawns * 0.80) = 168.
 --
 -- Boss slots follow zulaman.h / instance_zulaman.cpp:
 --   SetData event IDs 1..6 map to boss-state slots 0..5:
@@ -81,7 +81,7 @@ INNER JOIN
 (
     SELECT
         f.map_id,
-        CEIL(SUM(f.forces_value) * 0.80) AS required_forces
+        CEIL(COUNT(*) * 0.80) AS required_forces
     FROM `keystone_creature_forces` f
     INNER JOIN `world1`.`creature` c
         ON c.map = f.map_id
