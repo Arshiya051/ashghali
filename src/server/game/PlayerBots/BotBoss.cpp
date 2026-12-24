@@ -463,14 +463,6 @@ bool BotBoss::FindSpot(BotCombatContext const& ctx, Unit* center, float const* r
 
             if (std::fabs(pz - m_me->GetPositionZ()) > 6.0f)
                 continue;
-            // LOS alone does not prove that the candidate is connected by walkable ground.
-            PathGenerator candidatePath(m_me);
-            candidatePath.CalculatePath(px, py, pz, false);
-            uint32 candidateType = uint32(candidatePath.GetPathType());
-            if (candidateType & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH | PATHFIND_SHORTCUT))
-                continue;
-            if (candidatePath.GetPath().size() < 2)
-                continue;
             if (InHazard(px, py, pz, 1.2f, dyn))
                 continue;
             if (!m_me->IsWithinLOS(px, py, pz + 1.5f))
@@ -515,6 +507,15 @@ bool BotBoss::FindSpot(BotCombatContext const& ctx, Unit* center, float const* r
                 if (!ok)
                     continue;
             }
+
+            // Run the relatively expensive navmesh query only after cheap hazard / LOS / spacing tests pass.
+            PathGenerator candidatePath(m_me);
+            candidatePath.CalculatePath(px, py, pz, false);
+            uint32 candidateType = uint32(candidatePath.GetPathType());
+            if (candidateType & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_NOT_USING_PATH | PATHFIND_SHORTCUT))
+                continue;
+            if (candidatePath.GetPath().size() < 2)
+                continue;
 
             float dx = px - m_me->GetPositionX(), dy = py - m_me->GetPositionY();
             float cost = std::sqrt(dx * dx + dy * dy);
