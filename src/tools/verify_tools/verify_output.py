@@ -8,7 +8,8 @@ Checks (all read-only):
   * every maps/*.map : signatures, section offsets, height range, NaN/inf, liquid + hole sizes
   * dbc/*.dbc        : WDBC header size matches file size (truncated / unpatched tables)
   * vmaps/           : every map that has .map tiles must have a .vmtree and matching .vmtile files
-  * mmaps/           : every map that has .map tiles should have a .mmap and .mmtile files
+  * mmaps/           : .mmap parameter headers, .mmtile wrapper/version/size and Detour tile headers
+  * mmaps/           : every .mmtile must have a matching map-level .mmap; terrain maps without .mmap are warned
 """
 import os, sys, struct, math, collections, re
 
