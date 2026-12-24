@@ -628,28 +628,36 @@ void BattleBotAI::MoveToLegacy(float x, float y, float z)
     PathGenerator path(m_me);
     path.CalculatePath(x, y, z, false);
     uint32 type = uint32(path.GetPathType());
-    if (type & PATHFIND_NOT_USING_PATH)
+    if (type & (PATHFIND_NOT_USING_PATH | PATHFIND_NOPATH | PATHFIND_INCOMPLETE))
     {
-        static std::set<uint32> warned;
-        uint32 mapId = m_me->GetMapId();
-        if (warned.insert(mapId).second)
-            BOTLOG_ERROR("PlayerBots: no mmaps (navigation mesh) for map %u: bots walk in a straight line there and pass through walls and gates. Copy the mmaps of this map to the server.", mapId);
+        if (type & PATHFIND_NOT_USING_PATH)
+        {
+            static std::set<uint32> warned;
+            uint32 mapId = m_me->GetMapId();
+            if (warned.insert(mapId).second)
+                BOTLOG_ERROR("PlayerBots: no complete navigation route for map %u; unsafe direct movement is disabled.", mapId);
+        }
+        ++m_noPath;
+        if (m_me->isMoving())
+        {
+            m_me->GetMotionMaster()->Clear();
+            m_me->StopMoving();
+        }
+        return;
     }
-    else if (type & PATHFIND_NOPATH)
+    std::vector<G3D::Vector3> const& pp = path.GetPath();
+    if (pp.size() < 2)
     {
         ++m_noPath;
         if (m_me->isMoving())
+        {
+            m_me->GetMotionMaster()->Clear();
             m_me->StopMoving();
+        }
         return;
     }
     m_noPath = 0;
-    {
-        std::vector<G3D::Vector3> const& pp = path.GetPath();
-        if (pp.size() >= 2)
-            WalkGround(pp, 0.0f);                   // every point on the floor (the core's own spline cuts through the air)
-        else
-            m_me->GetMotionMaster()->MovePoint(1, x, y, z);
-    }
+    WalkGround(pp, 0.0f);
 }
 
 // The bot does not get closer to the goal: look around. 1. try another way (new route + a step to the side), 2. jump,
@@ -674,40 +682,42 @@ void BattleBotAI::OnStuck(float gx, float gy, float gz)
     if (len < 1.0f) len = 1.0f;
     dx /= len; dy /= len;
 
-    if (m_stuckLevel == 1)
+    // Recovery must itself be navmesh-connected. Random side steps and jumps can cross walls or leave a ledge.
+    std::vector<float> route;
+    bool complete = false;
+    bool routed = false;
+    if (Map* map = m_me->GetMap())
+        routed = BuildRoute(map, px, py, pz, gx, gy, gz, route, complete);
+    if (routed && complete && route.size() >= 6)
     {
-        float ang = frand(0.0f, 6.2831f);
-        std::vector<G3D::Vector3> one;
-        one.push_back(G3D::Vector3(px + std::cos(ang) * 7.0f, py + std::sin(ang) * 7.0f, pz));
-        WalkGround(one, 0.0f);
-    }
-    else if (m_stuckLevel == 2)
-    {
-        m_me->GetMotionMaster()->MoveJump(px + dx * 6.0f, py + dy * 6.0f, pz + 0.5f, 14.0f, 7.0f);
+        std::vector<G3D::Vector3> safeCorners;
+        float travelled = 0.0f;
+        float lastX = px, lastY = py;
+        for (size_t i = 3; i + 2 < route.size(); i += 3)
+        {
+            float nx = route[i], ny = route[i + 1], nz = route[i + 2];
+            float sx = nx - lastX, sy = ny - lastY;
+            travelled += std::sqrt(sx * sx + sy * sy);
+            safeCorners.push_back(G3D::Vector3(nx, ny, nz));
+            lastX = nx; lastY = ny;
+            if (travelled >= 18.0f)
+                break;
+        }
+        if (!safeCorners.empty())
+            WalkGround(safeCorners, 0.0f);
+        else
+            m_me->StopMoving();
     }
     else
     {
-        // walk a few yards along a fresh route (or towards the goal), with a jump: never teleport (a teleport puts the bot
-        // below the ground on some maps)
-        std::vector<float> r;
-        bool complete = false;
-        float hx = px + dx * 10.0f, hy = py + dy * 10.0f, hz = pz;
-        if (Map* map = m_me->GetMap())
-            if (BuildRoute(map, px, py, pz, gx, gy, gz, r, complete) && r.size() >= 6)
-            {
-                hx = r[3]; hy = r[4]; hz = r[5];
-                float ddx = hx - px, ddy = hy - py;
-                float dl = std::sqrt(ddx * ddx + ddy * ddy);
-                if (dl > 12.0f)
-                {
-                    hx = px + ddx / dl * 12.0f; hy = py + ddy / dl * 12.0f;
-                    hz = pz + (hz - pz) * 12.0f / dl;
-                }
-            }
-        std::vector<G3D::Vector3> one;
-        one.push_back(G3D::Vector3(hx, hy, hz));
-        WalkGround(one, 0.0f);
-        m_stuckLevel = 0;
+        if (m_me->isMoving())
+        {
+            m_me->GetMotionMaster()->Clear();
+            m_me->StopMoving();
+        }
+        m_route.clear();
+        m_routeTime = 0;
+        m_navIssue = m_now;
     }
     m_stuckSince = m_now;
     m_stuckX = m_me->GetPositionX();
@@ -828,19 +838,16 @@ void BattleBotAI::MoveTo(float x, float y, float z, float stop)
     {
         if (!m_routeComplete && d > 25.0f)
         {
-            // dead end of the navigation mesh far from the goal (a hole in the mmaps): do not stand there for ever,
-            // walk straight towards the goal along the ground in short hops; walls are handled by the stuck logic
-            float gl = std::sqrt((x - px) * (x - px) + (y - py) * (y - py));
-            if (gl > 1.0f && (!m_me->isMoving() || m_now - m_navIssue > 1500))
+            // The route ends before the goal: never bridge the gap with a direct hop.
+            // Stop safely and force a fresh Detour query shortly; the goal may be on another floor or beyond a mesh hole.
+            if (m_me->isMoving())
             {
-                float hop = gl < 24.0f ? gl : 24.0f;
-                std::vector<G3D::Vector3> one;
-                one.push_back(G3D::Vector3(px + (x - px) / gl * hop, py + (y - py) / gl * hop, pz + (z - pz) * hop / gl));
-                m_navIssue = m_now;
-                WalkGround(one, 0.0f);
+                m_me->GetMotionMaster()->Clear();
+                m_me->StopMoving();
             }
-            // the mesh is asked again after a while (the bot may stand on a connected part now)
+            m_route.clear();
             m_routeTime = m_now > 17000 ? m_now - 17000 : 0;
+            m_navIssue = m_now;
             return;
         }
         // at the end of the route: the goal itself may be off the mesh (a pedestal, behind a wall); do not push against it
