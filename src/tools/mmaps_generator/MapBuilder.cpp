@@ -28,6 +28,7 @@
 
 #include "DisableMgr.h"
 #include <ace/OS_NS_unistd.h>
+#include <ace/Thread_Mutex.h>
 
 uint32 GetLiquidFlags(uint32 /*liquidType*/) { return 0; }
 namespace DisableMgr
@@ -52,6 +53,31 @@ struct MmapTileHeader
 
 namespace MMAP
 {
+    static ACE_Thread_Mutex s_buildErrorMutex;
+    static uint32 s_buildErrors = 0;
+
+    static void RecordBuildError()
+    {
+        s_buildErrorMutex.acquire();
+        ++s_buildErrors;
+        s_buildErrorMutex.release();
+    }
+
+    static void ResetBuildErrors()
+    {
+        s_buildErrorMutex.acquire();
+        s_buildErrors = 0;
+        s_buildErrorMutex.release();
+    }
+
+    uint32 GetBuildErrorCount()
+    {
+        s_buildErrorMutex.acquire();
+        uint32 errors = s_buildErrors;
+        s_buildErrorMutex.release();
+        return errors;
+    }
+
     MapBuilder::MapBuilder(float maxWalkableAngle, bool skipLiquid,
         bool skipContinents, bool skipJunkMaps, bool skipBattlegrounds,
         bool debugOutput, bool bigBaseUnit, const char* offMeshFilePath) :
@@ -65,6 +91,7 @@ namespace MMAP
         m_bigBaseUnit        (bigBaseUnit),
         m_rcContext          (NULL)
     {
+        ResetBuildErrors();
         m_terrainBuilder = new TerrainBuilder(skipLiquid);
 
         m_rcContext = new rcContext(false);
@@ -330,6 +357,7 @@ namespace MMAP
         if (!navMesh)
         {
             printf("Failed creating navmesh!              \n");
+            RecordBuildError();
             return;
         }
 
@@ -367,6 +395,7 @@ namespace MMAP
             if (!navMesh)
             {
                 printf("[Map %03i] Failed creating navmesh!\n", mapID);
+                RecordBuildError();
                 return;
             }
 
@@ -402,6 +431,7 @@ namespace MMAP
         if (!m_terrainBuilder->loadMap(mapID, tileX, tileY, meshData))
         {
             printf("[MMAP_TILE_SKIPPED] map=%03u tile=[%02u,%02u]: corrupt terrain input\n", mapID, tileX, tileY);
+            RecordBuildError();
             return;
         }
 
@@ -813,6 +843,7 @@ namespace MMAP
             if (!dtCreateNavMeshData(&params, &navData, &navDataSize))
             {
                 printf("%s Failed building navmesh tile!           \n", tileString);
+                RecordBuildError();
                 continue;
             }
 
@@ -824,6 +855,7 @@ namespace MMAP
             if (!tileRef || dtStatusFailed(dtResult))
             {
                 printf("%s Failed adding tile to navmesh!           \n", tileString);
+                RecordBuildError();
                 dtFree(navData);
                 navData = NULL;
                 continue;
@@ -838,6 +870,7 @@ namespace MMAP
                 char message[1024];
                 sprintf(message, "[Map %03i] Failed to open %s for writing!\n", mapID, fileName);
                 perror(message);
+                RecordBuildError();
                 navMesh->removeTile(tileRef, NULL, NULL);
                 continue;
             }
@@ -860,6 +893,7 @@ namespace MMAP
             if (!writeOk)
             {
                 printf("%s Failed writing complete navmesh tile %s\n", tileString, fileName);
+                RecordBuildError();
                 remove(fileName);
             }
 
