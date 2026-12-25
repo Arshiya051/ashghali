@@ -8,7 +8,7 @@
 -- Weapon damage is core/client-derived from item level and weapon delay; delay is unchanged.
 -- Exact independent +2% weapon damage cannot be encoded safely in this schema without core/DBC changes.
 
-INSERT INTO `item_template` (
+INSERT IGNORE INTO `item_template` (
   `entry`,
   `class`,
   `subclass`,
