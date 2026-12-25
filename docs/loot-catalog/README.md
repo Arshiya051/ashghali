@@ -22,6 +22,8 @@ This is a research catalog for the 11 Keystone dungeons. The lists below are bos
 10. [Lost City of the Tol'vir](lost-city-of-the-tolvir.md) — Map 755
 11. [Well of Eternity](well-of-eternity.md) — Map 939
 
+[Dragon Soul separate-tier overview](dragon-soul-overview.md)
+
 ## Dragon Soul recommendation
 Dragon Soul is a separate raid tier: Normal drops item level 397 (403 from the final Deathwing encounters) and Heroic drops 410 (416 from the final Deathwing encounters). Tier 13 tokens cover head, shoulders, chest, gloves, and legs. It has broad class coverage but is much higher progression than dungeon gear. If used, create a separate raid-reward tier/vendor rather than replacing the dungeon pool.
 
