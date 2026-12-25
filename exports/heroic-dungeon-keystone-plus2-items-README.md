@@ -1,45 +1,42 @@
-# Pars-WoW Heroic Dungeon Keystone +2 Items
+# Pars-WoW Mythic Dungeon Keystone Equipment (+2 / +3)
 
-- Source: `exports/heroic-dungeon-item-template.csv` on branch `export/heroic-dungeon-item-template`.
-- Rows: 307; weapons (class=2): 50.
-- New entry IDs: 1100000–1100306.
-- Names retain the original item name and append `Keystone +2 - Pars-WoW`.
-- `displayid` is unchanged for every row.
-- Quality is set to 4 (Epic/purple).
-- ItemLevel is set to 350.
-- Every positive `stat_value1..stat_value10` is increased by 2%, rounded to the nearest integer; zero stats remain zero.
-- Weapon `delay` is preserved exactly.
+This branch contains additive item exports and two separate vendor NPCs.
+
+## Keystone +2
+- 307 items; entry range: 1100000–1100306.
+- ItemLevel 350, Quality 4 (Epic).
+- Positive item stats: +2% over original source values (rounded).
+- Original displayid and weapon delay are preserved.
+- SQL: `exports/heroic-dungeon-keystone-plus2-items.sql`
+- Vendor NPC SQL: `exports/pars-wow-keystone-plus2-vendor-npc.sql`
+- NPC entry: 61001; spawn with `.npc add 61001`.
+
+## Keystone +3
+- 307 items; entry range: 1101000–1101306.
+- ItemLevel 355, Quality 4 (Epic).
+- Positive item stats: +3% over original source values (rounded), one percentage point above +2.
+- Original displayid and weapon delay are preserved.
+- SQL: `exports/heroic-dungeon-keystone-plus3-items.sql`
+- Vendor NPC SQL: `exports/pars-wow-keystone-plus3-vendor-npc.sql`
+- NPC entry: 61002; spawn with `.npc add 61002`.
+
+## Naming
+Both vendors and their subnames use Mythic branding. None of the 307 original item-name strings contained the word "Heroic"; original item names are retained with the Keystone tier and Pars-WoW suffix. Source filenames retain "heroic-dungeon" to identify the original catalog.
 
 ## Weapon damage limitation
-The repository's actual `item_template` schema (from `sql/w1/obj_item_template.sql`) has no `dmg_min1`/`dmg_max1` columns or equivalent direct weapon-damage fields. Weapon damage is therefore not independently editable through this schema; it is derived from item level and weapon delay by the client/core. Raising ItemLevel to 350 changes the derived weapon damage, but an additional exact +2% multiplier cannot safely be applied from SQL alone. No unknown field has been repurposed for damage.
+The actual `item_template` schema has no direct weapon damage min/max fields. Weapon damage is derived by the client/core from ItemLevel and weapon delay. Raising ItemLevel changes derived damage, but an independent exact percentage multiplier cannot safely be applied from SQL alone. Weapon delay and displayid are unchanged.
 
-## Import
-Run the SQL file against the target world database only after taking a backup and checking that the new entry range is unused:
+## Import order
+1. Back up the target world database.
+2. Check both entry ranges are unused:
+   ```sql
+   SELECT COUNT(*) FROM item_template WHERE entry BETWEEN 1100000 AND 1100306;
+   SELECT COUNT(*) FROM item_template WHERE entry BETWEEN 1101000 AND 1101306;
+   ```
+3. Import +2 item SQL, then +2 vendor NPC SQL.
+4. Import +3 item SQL, then +3 vendor NPC SQL.
+5. Spawn NPCs with `.npc add 61001` and `.npc add 61002`.
 
-```sql
-SELECT COUNT(*) AS existing_entries
-FROM item_template
-WHERE entry BETWEEN 1100000 AND 1100306;
-```
+Live-table inserts use `INSERT IGNORE`; scripts do not delete or overwrite existing item, NPC, or vendor rows. The only DELETE targets a temporary table used while cloning the base NPC. Existing rows at a new entry ID are skipped rather than updated; check ranges before import.
 
-Expected result: `0`. If nonzero, do not import; choose another unused range first. Then import `heroic-dungeon-keystone-plus2-items.sql`.
-
-This export inserts new rows only; it does not update or delete the original items, vendor rows, NPCs, or any other tables. It has not been tested against a live server or compiled runtime.
-
-
-## Separate vendor NPC
-
-A separate vendor NPC SQL is provided as `exports/pars-wow-keystone-plus2-vendor-npc.sql`.
-
-- New creature entry: `61001`.
-- It clones the existing `creature_template` entry `61000`, preserving its model and vendor configuration, then changes the new NPC's name and subname.
-- It adds the new item entries `1100000..1100306` to `npc_vendor`.
-- It uses `INSERT IGNORE` for live-table inserts, so existing items/NPC/vendor rows are not replaced or deleted.
-- Prerequisites: import the item SQL first; the existing NPC template `61000` must already exist in `creature_template`.
-- After importing both SQL files, spawn the NPC in-game while standing at the desired location with: `.npc add 61001`.
-
-Import order:
-1. `heroic-dungeon-keystone-plus2-items.sql`
-2. `pars-wow-keystone-plus2-vendor-npc.sql`
-
-The temporary-table cleanup in the NPC script affects only its own temporary table, not existing world data.
+Prepared for review only; not imported into a live database or tested in-game.
