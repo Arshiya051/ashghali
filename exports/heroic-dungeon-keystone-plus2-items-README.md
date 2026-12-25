@@ -25,3 +25,21 @@ WHERE entry BETWEEN 1100000 AND 1100306;
 Expected result: `0`. If nonzero, do not import; choose another unused range first. Then import `heroic-dungeon-keystone-plus2-items.sql`.
 
 This export inserts new rows only; it does not update or delete the original items, vendor rows, NPCs, or any other tables. It has not been tested against a live server or compiled runtime.
+
+
+## Separate vendor NPC
+
+A separate vendor NPC SQL is provided as `exports/pars-wow-keystone-plus2-vendor-npc.sql`.
+
+- New creature entry: `61001`.
+- It clones the existing `creature_template` entry `61000`, preserving its model and vendor configuration, then changes the new NPC's name and subname.
+- It adds the new item entries `1100000..1100306` to `npc_vendor`.
+- It uses `INSERT IGNORE` for live-table inserts, so existing items/NPC/vendor rows are not replaced or deleted.
+- Prerequisites: import the item SQL first; the existing NPC template `61000` must already exist in `creature_template`.
+- After importing both SQL files, spawn the NPC in-game while standing at the desired location with: `.npc add 61001`.
+
+Import order:
+1. `heroic-dungeon-keystone-plus2-items.sql`
+2. `pars-wow-keystone-plus2-vendor-npc.sql`
+
+The temporary-table cleanup in the NPC script affects only its own temporary table, not existing world data.
