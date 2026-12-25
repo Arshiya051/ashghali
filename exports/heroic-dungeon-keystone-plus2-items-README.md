@@ -43,3 +43,15 @@ All live-table inserts use INSERT IGNORE; no existing item, NPC, or vendor rows 
 The item_template schema has no direct weapon damage min/max columns. Weapon damage is core/client-derived from item level and delay; increasing ItemLevel changes derived damage, but an independent exact damage percentage cannot be encoded safely in SQL alone. Weapon delay is preserved.
 
 Prepared for review only. Not imported into a live DB or tested in-game.
+
+
+## Tiered Keystone reward cache (+2 to +5)
+
+The complete installer now also creates the reward pools for all 11 supplied dungeons and all four tiers (+2, +3, +4, +5). Each pool contains only the generated items for its own dungeon and tier. A completed run grants one guaranteed random item and has a 50% chance to grant a second item.
+
+- 1,228 item-to-dungeon/tier mappings (307 per tier)
+- 44 dedicated loot templates (11 dungeons × 4 tiers)
+- Reward chest entry: 900002, using the larger Greater Cache of the Aspects display (11020), scale 2.25
+- The reward tier is frozen from the key level used to start the run; timed key upgrades affect the next key, not the current chest.
+
+For an already imported item catalog, the standalone SQL is sql/keystone/world/010_keystone_tiered_reward_cache.sql. The matching source changes are on branch feature/keystone-tiered-dungeon-reward-chest.
