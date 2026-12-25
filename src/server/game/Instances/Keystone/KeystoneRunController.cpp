@@ -367,6 +367,9 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
         _config.HealthDamageMultiplierPerLevel, _keystoneLevel);
     _keyOwnerGuid = keyOwnerGuid;
     _keyItemGuid = keyItemGuid;
+    // Freeze the reward pool to the map and key level used to start this run.
+    // A timed upgrade changes the next key, not the reward tier for this chest.
+    _rewardLootId = KeystoneGetRewardLootTemplateId(mapId, keystoneLevel);
     _checkpointTimer = 0;
     _completionRetryTimer = 0;
     _completionAttemptPending = false;
@@ -1084,25 +1087,22 @@ bool KeystoneRunController::TryComplete()
 
     if (completed && _instance)
     {
-        // Use the last configured boss's heroic creature loot table as the
-        // source for the shared Keystone reward cache.
-        for (std::map<uint8, uint32>::const_reverse_iterator bossItr = _objectives.BossEntries.rbegin();
-            bossItr != _objectives.BossEntries.rend() && !_rewardLootId; ++bossItr)
+        // Reward loot is resolved at Start() from the original map + key tier.
+        // Never fall back to a boss table: that would mix dungeon pools and tiers.
+        bool const rewardPoolAvailable = _rewardLootId &&
+            LootTemplates_Gameobject.HaveLootFor(_rewardLootId);
+
+        if (!rewardPoolAvailable)
         {
-            if (CreatureTemplate const* bossTemplate = sObjectMgr->GetCreatureTemplate(bossItr->second))
-            {
-                uint32 candidateLootId = bossTemplate->lootid ? bossTemplate->lootid : bossItr->second;
-                if (LootTemplates_Creature.HaveLootFor(candidateLootId))
-                    _rewardLootId = candidateLootId;
-            }
+            KeystoneDebugLog("controller",
+                "No tiered reward pool for map=%u lootId=%u; chest will not spawn",
+                _instance->instance ? _instance->instance->GetId() : 0, _rewardLootId);
+            _instance->DoSendNotifyToInstance(
+                "The Keystone reward cache is not configured for this dungeon and key level.");
         }
 
-        if (!_rewardChestSpawned && _instance->instance)
+        if (rewardPoolAvailable && !_rewardChestSpawned && _instance->instance)
         {
-            if (!_rewardLootId)
-                KeystoneDebugLog("controller",
-                    "No configured creature loot table was found for map=%u; spawning an empty fallback cache",
-                    _instance->instance->GetId());
 
             Map::PlayerList const& players = _instance->instance->GetPlayers();
             for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
