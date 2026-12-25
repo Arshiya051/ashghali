@@ -38,7 +38,7 @@ void AnticheatMgr::JumpHackDetection(Player* player, MovementInfo movementInfo,u
     if (m_Players[key].GetLastOpcode() == MSG_MOVE_JUMP && opcode == MSG_MOVE_JUMP)
     {
         //BuildReport(player,JUMP_HACK_REPORT);
-        sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Jump-Hack detected player GUID (low) %u",player->GetGUIDLow());
+        sLog->outWarn(LOG_FILTER_ANTICHEAT, "[JUMP] Character=%s GUID=%u Map=%u Position=%.3f %.3f %.3f Opcode=%u", player->GetName().c_str(), player->GetGUIDLow(), player->GetMapId(), movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ(), opcode);
     }
 }
 
@@ -68,7 +68,7 @@ void AnticheatMgr::WalkOnWaterHackDetection(Player* player, MovementInfo movemen
 	if (player->getClass() == CLASS_PRIEST && z_diff > 0 && z_diff < 10)
 		return;
 	
-    sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Walk on Water - Hack detected player GUID (low) %u",player->GetGUIDLow());
+    sLog->outWarn(LOG_FILTER_ANTICHEAT, "[WATER_WALK] Character=%s GUID=%u Map=%u Position=%.3f %.3f %.3f", player->GetName().c_str(), player->GetGUIDLow(), player->GetMapId(), movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ());
     //BuildReport(player,WALK_WATER_HACK_REPORT);
 
 }
@@ -87,7 +87,7 @@ void AnticheatMgr::FlyHackDetection(Player* player, MovementInfo movementInfo)
         player->HasAuraType(SPELL_AURA_MOD_INCREASE_FLIGHT_SPEED))
         return;
 		
-    sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Fly-Hack detected player GUID (low) %u",player->GetGUIDLow());
+    sLog->outWarn(LOG_FILTER_ANTICHEAT, "[FLY] Character=%s GUID=%u Map=%u Position=%.3f %.3f %.3f", player->GetName().c_str(), player->GetGUIDLow(), player->GetMapId(), movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ());
     //BuildReport(player,FLY_HACK_REPORT);
 }
 
@@ -117,7 +117,7 @@ void AnticheatMgr::TeleportPlaneHackDetection(Player* player, MovementInfo movem
     // we are not really walking there
     if (z_diff > 1.0f)
     {
-        sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Teleport To Plane - Hack detected player GUID (low) %u",player->GetGUIDLow());
+        sLog->outWarn(LOG_FILTER_ANTICHEAT, "[TELEPORT_PLANE] Character=%s GUID=%u Map=%u Position=%.3f %.3f %.3f", player->GetName().c_str(), player->GetGUIDLow(), player->GetMapId(), movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ());
         //BuildReport(player,TELEPORT_PLANE_HACK_REPORT);
     }
 }
@@ -131,6 +131,17 @@ void AnticheatMgr::StartHackDetection(Player* player, MovementInfo movementInfo,
         return;
 
     uint32 key = player->GetGUIDLow();
+
+    // Dead players and ghosts legitimately move between their corpse and graveyard.
+    // Do not run any movement-hack checks for them; keep the baseline current so
+    // resurrection does not compare against an old pre-death position.
+    if (!player->isAlive())
+    {
+        movementInfo.time = getMSTime();
+        m_Players[key].SetLastMovementInfo(movementInfo);
+        m_Players[key].SetLastOpcode(opcode);
+        return;
+    }
 
     // MovementInfo::time comes from the client. Never use it as an anti-cheat
     // clock: a modified client can manipulate it and cause false speed reports.
@@ -198,7 +209,7 @@ void AnticheatMgr::ClimbHackDetection(Player *player, MovementInfo movementInfo,
 
     if (angle < CLIMB_ANGLE)
     {
-        sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Climb-Hack detected player GUID (low) %u", player->GetGUIDLow());
+        sLog->outWarn(LOG_FILTER_ANTICHEAT, "[CLIMB] Character=%s GUID=%u Map=%u Position=%.3f %.3f %.3f", player->GetName().c_str(), player->GetGUIDLow(), player->GetMapId(), movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ());
         //BuildReport(player,CLIMB_HACK_REPORT);
     }
 }
@@ -450,7 +461,7 @@ void AnticheatMgr::SpeedHackDetection(Player* player,MovementInfo movementInfo)
 		WorldSession* s = player->GetSession();
 	    s->KickPlayer("AnticheatMgr::SpeedHackDetection");
         //BuildReport(player,SPEED_HACK_REPORT);
-        sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Speed-Hack detected player GUID (low) %u",player->GetGUIDLow());
+        sLog->outWarn(LOG_FILTER_ANTICHEAT, "[SPEED] Character=%s GUID=%u Map=%u Position=%.3f %.3f %.3f", player->GetName().c_str(), player->GetGUIDLow(), player->GetMapId(), movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ());
     }				
 }
 
