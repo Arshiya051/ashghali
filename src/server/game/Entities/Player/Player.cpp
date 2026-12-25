@@ -9359,19 +9359,12 @@ void Player::SendLoot(uint64 guid, LootType loot_type)
                 loot->clear();
                 InstanceScript* keystoneInstance = go->GetInstanceScript();
                 uint32 rewardLootId = keystoneInstance ? keystoneInstance->GetKeystoneRewardLootId() : 0;
-                if (rewardLootId)
+                if (rewardLootId && LootTemplates_Gameobject.HaveLootFor(rewardLootId))
                 {
-                    // Boss tables use chance-based drops; retry a few times so
-                    // the reward cache is not empty when the table has valid loot.
-                    for (uint8 attempt = 0; attempt < 10 && loot->items.empty(); ++attempt)
-                    {
-                        if (attempt)
-                            loot->clear();
-                        loot->FillLoot(rewardLootId, LootTemplates_Creature, this, false, false, go->GetLootMode());
-                    }
-
-                    if (!loot->items.empty())
-                        loot->LimitItems(uint8(urand(1, 2)));
+                    // Dedicated per-map/per-tier pool: one guaranteed random item
+                    // plus a 50% chance for a second distinct item. FillLoot keeps
+                    // normal group-loot eligibility and round-robin handling.
+                    loot->FillLoot(rewardLootId, LootTemplates_Gameobject, this, false, false, go->GetLootMode());
                 }
             }
             else if (lootid)
