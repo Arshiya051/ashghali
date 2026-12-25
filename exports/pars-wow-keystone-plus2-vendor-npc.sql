@@ -41,6 +41,10 @@ SELECT
     1
 FROM `item_template`
 WHERE `entry` BETWEEN 1100000 AND 1100306
+  AND EXISTS (
+      SELECT 1 FROM `creature_template`
+      WHERE `entry` = @PARS_KEYSTONE_NPC_ENTRY
+  )
 ORDER BY `entry`;
 
 -- Verification:
