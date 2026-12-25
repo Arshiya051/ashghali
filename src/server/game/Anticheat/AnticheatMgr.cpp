@@ -225,8 +225,8 @@ void AnticheatMgr::SpeedHackDetection(Player* player,MovementInfo movementInfo)
 
     uint32 distance2D = (uint32)movementInfo.pos.GetExactDist2d(&m_Players[key].GetLastMovementInfo().pos);
 
-	if (distance2D > 500)
-	    return;
+    // Large client-reported displacements are checked too. Legitimate server
+    // teleports reset this baseline from the teleport acknowledgement handlers.
 
 	if (distance2D < 100 && player->getClass() == CLASS_PRIEST && player->isInCombat())
 	    return;
@@ -452,6 +452,16 @@ void AnticheatMgr::SpeedHackDetection(Player* player,MovementInfo movementInfo)
         //BuildReport(player,SPEED_HACK_REPORT);
         sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Speed-Hack detected player GUID (low) %u",player->GetGUIDLow());
     }				
+}
+
+void AnticheatMgr::ResetPlayerMovement(Player* player)
+{
+    if (!player)
+        return;
+
+    AnticheatData& data = m_Players[player->GetGUIDLow()];
+    data.SetPosition(player->GetPositionX(), player->GetPositionY(),
+        player->GetPositionZ(), player->GetOrientation());
 }
 
 void AnticheatMgr::StartScripts()
