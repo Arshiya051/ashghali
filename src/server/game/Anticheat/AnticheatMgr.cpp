@@ -460,8 +460,13 @@ void AnticheatMgr::ResetPlayerMovement(Player* player)
         return;
 
     AnticheatData& data = m_Players[player->GetGUIDLow()];
-    data.SetPosition(player->GetPositionX(), player->GetPositionY(),
+    MovementInfo movementInfo;
+    movementInfo.pos.Relocate(player->GetPositionX(), player->GetPositionY(),
         player->GetPositionZ(), player->GetOrientation());
+    movementInfo.flags = player->GetUnitMovementFlags();
+    movementInfo.time = getMSTime();
+    data.SetLastMovementInfo(movementInfo);
+    data.SetLastOpcode(0);
 }
 
 void AnticheatMgr::StartScripts()
