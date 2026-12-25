@@ -110,6 +110,9 @@ void WorldSession::HandleMoveWorldportAckOpcode()
         return;
     }
 
+    // Synchronize anti-cheat's trusted position with the server-authorized map transfer.
+    sAnticheatMgr->ResetPlayerMovement(GetPlayer());
+
     if (_player->InBattleground())
     {
         if (!mEntry->IsBattlegroundOrArena())
@@ -226,6 +229,7 @@ void WorldSession::HandleMoveTeleportAck(WorldPacket& recvPacket)
 
     WorldLocation const& dest = plMover->GetTeleportDest();
     plMover->UpdatePosition(dest, true);
+    sAnticheatMgr->ResetPlayerMovement(plMover);
 
     WorldPacket data(SMSG_MOVE_UPDATE_TELEPORT);
     MovementInfo info = MovementInfo(plMover->m_movementInfo);
