@@ -132,7 +132,27 @@ void AnticheatMgr::StartHackDetection(Player* player, MovementInfo movementInfo,
 
     uint32 key = player->GetGUIDLow();
 
-    if (player->isInFlight() || player->GetTransport() || player->GetVehicle())
+    // MovementInfo::time comes from the client. Never use it as an anti-cheat
+    // clock: a modified client can manipulate it and cause false speed reports.
+    movementInfo.time = getMSTime();
+
+    // Taxi flight is server-controlled. Check both the player flight state and
+    // the active movement generator because taxi state can be transitioning
+    // while a flight path is being initialized or resumed after a map transfer.
+    if (player->isInFlight() ||
+        player->GetMotionMaster()->GetCurrentMovementGeneratorType() == FLIGHT_MOTION_TYPE ||
+        player->GetTransport() ||
+        player->GetVehicle() ||
+        player->IsBeingTeleported())
+    {
+        m_Players[key].SetLastMovementInfo(movementInfo);
+        m_Players[key].SetLastOpcode(opcode);
+        return;
+    }
+
+    // Charge/leap movement is initiated by server spell effects. Do not compare
+    // its short displacement burst with ordinary client walking speed.
+    if (player->HasUnitState(UNIT_STATE_CHARGING | UNIT_STATE_JUMPING))
     {
         m_Players[key].SetLastMovementInfo(movementInfo);
         m_Players[key].SetLastOpcode(opcode);
@@ -392,13 +412,20 @@ void AnticheatMgr::SpeedHackDetection(Player* player,MovementInfo movementInfo)
 
         if (player->HasAura(2983) || player->HasAura(1850)) //Sprint, Dash
             maxSpeed += 7;
-			
+
         if (player->HasAura(36554)) //Shadowstep
             maxSpeed += 8;
+    }
 
-        // Warrior Charge and Intercept exceptions
-        if (player->HasAura(7922) || player->HasAura(20253)) //Charge stun, Intercept
-            maxSpeed += 50;
+    // Use the server-calculated movement speed as a floor for the run limit.
+    // This includes legitimate class speed effects such as Druid Dash and
+    // Rogue Sprint, whose bonuses are not represented accurately by the old
+    // fixed +7 allowance above.
+    if (moveType == MOVE_RUN)
+    {
+        uint32 serverRunLimit = uint32(player->GetSpeed(MOVE_RUN) * 2.5f);
+        if (serverRunLimit > maxSpeed)
+            maxSpeed = serverRunLimit;
     }
 
     if (player->HasUnitMovementFlag(MOVEMENTFLAG_FALLING))
