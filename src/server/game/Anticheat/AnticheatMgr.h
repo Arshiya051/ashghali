@@ -65,6 +65,7 @@ class AnticheatMgr
         }
 
         void StartHackDetection(Player* player, MovementInfo movementInfo, uint32 opcode);
+        void ResetPlayerMovement(Player* player);
         void DeletePlayerReport(Player* player, bool login);
         void DeletePlayerData(Player* player);
         void CreatePlayerData(Player* player);
