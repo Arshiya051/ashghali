@@ -3,10 +3,10 @@ Map: 33 · Heroic item level reference: 346
 
 | Boss | Heroic boss drops |
 |---|---|
-| Baron Ashbury | Robes of Arugal — `63418`; Baron Ashbury's Cuffs — `63437`; Gloves of the Greymane Wall — `63436`; Traitor's Grips — `63435`; Boots of the Predator — `63434` |
-| Baron Silverlaine | Baroness Silverlaine's Locket — `63429`; Pendant of the Keep — `63428`; Gloves of the Uplifted Cup — `63430`; Baron Silverlaine's Greaves — `63431`; Boots of Lingering Sorrow — `63432` |
-| Commander Springvale | Arced War Axe — `63433`; Thieving Spaulders — `63426`; Springvale's Cloak — `63427`; Breastplate of the Stilled Heart — `63424`; Haunting Footfalls — `63425` |
-| Lord Walden | Blinders of the Follower — `63420`; Burden of Lost Humanity — `63422`; Phantom Armor — `63419`; Double Dealing Bracers — `63421`; Iron Will Girdle — `63423` |
-| Lord Godfrey | Staff of Isolation — `63415`; Meteor Shard — `63416`; Relic of Arathor — `63417`; Helm of Untold Stories — `63412`; Worgen Hunter's Helm — `63413`; Mantle of Loss — `63410`; Mantle of the Eastern Lords — `63411`; Lord Walden's Breastplate — `63414`; Shackles of Undeath — `63409`; Greaves of the Misguided — `63408` |
+| Baron Ashbury | Robes of Arugal — `63433`; Baron Ashbury's Cuffs — `63437`; Gloves of the Greymane Wall — `63434`; Traitor's Grips — `63436`; Boots of the Predator — `63435` |
+| Baron Silverlaine | Baroness Silverlaine's Locket — `63438`; Pendant of the Keep — `63441`; Gloves of the Uplifted Cup — `63439`; Baron Silverlaine's Greaves — `63444`; Boots of Lingering Sorrow — `63440` |
+| Commander Springvale | Arced War Axe — `63445`; Thieving Spaulders — `63449`; Springvale's Cloak — `63448`; Breastplate of the Stilled Heart — `63447`; Haunting Footfalls — `63446` |
+| Lord Walden | Blinders of the Follower — `63455`; Burden of Lost Humanity — `63452`; Phantom Armor — `63450`; Double Dealing Bracers — `63454`; Iron Will Girdle — `63453` |
+| Lord Godfrey | Staff of Isolation — `63461`; Meteor Shard — `63456`; Relic of Arathor — `63460`; Helm of Untold Stories — `63462`; Worgen Hunter's Helm — `63459`; Mantle of Loss — `63465`; Mantle of the Eastern Lords — `63463`; Lord Walden's Breastplate — `63458`; Shackles of Undeath — `63457`; Greaves of the Misguided — `63464` |
 
 Source: https://www.wowhead.com/cata/guide/dungeons/shadowfang-keep-loot-guide
