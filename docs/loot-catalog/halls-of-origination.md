@@ -3,13 +3,13 @@ Map: 644 · Heroic item level reference: 346
 
 | Boss | Heroic boss drops |
 |---|---|
-| Temple Guardian Anhuur | Darkhowl Amulet; Awakening Footfalls; Poison Fang Bracers; Belt of Petrified Tears; Anhuur's Hymnal |
-| Earthrager Ptah | Bulwark of the Primordial Mound; Mouth of the Earth; Underworld Cord; Breastplate of the Risen Land; Soul Releaser |
-| Anraphet | Mantle of Soft Shadows; Boots of Crumbling Ruin; Anraphet's Regalia; Alpha Bracers; Omega Breastplate |
-| Setesh | Helm of the Typhonic Beast; Hieroglyphic Vest; Chaotic Wrappings; Scepter of Power; Helm of Setesh |
-| Ammunae | Seedling Pod; Robes of Rampant Growth; Bloodpetal Mantle; Band of Life Energy |
-| Isiset | Legwraps of Astral Rain; Armguards of Unearthly Light; Nova Band; Ring of Blinding Stars; Blood of Isiset |
-| Rajh | Solar Wind Cloak; Hekatic Slippers; Red Beam Cord; Blade of the Burning Sun; Sun Strike; Fingers of Light; Legguards of Noon; Band of Rays; Left Eye of Rajh; Right Eye of Rajh |
+| Temple Guardian Anhuur | Darkhowl Amulet — `56411`; Awakening Footfalls — `56408`; Poison Fang Bracers — `56409`; Belt of Petrified Tears — `56410`; Anhuur's Hymnal — `56407` |
+| Earthrager Ptah | Bulwark of the Primordial Mound — `56426`; Mouth of the Earth — `56422`; Underworld Cord — `56423`; Breastplate of the Risen Land — `56425`; Soul Releaser — `56424` |
+| Anraphet | Mantle of Soft Shadows — `57866`; Boots of Crumbling Ruin — `57867`; Anraphet's Regalia — `57868`; Alpha Bracers — `57870`; Omega Breastplate — `57869` |
+| Setesh | Helm of the Typhonic Beast — `57871`; Hieroglyphic Vest — `57874`; Chaotic Wrappings — `57875`; Scepter of Power — `57872`; Helm of Setesh — `57873` |
+| Ammunae | Seedling Pod — `56421`; Robes of Rampant Growth — `56417`; Bloodpetal Mantle — `56419`; Band of Life Energy — `56418` |
+| Isiset | Legwraps of Astral Rain — `56413`; Armguards of Unearthly Light — `56416`; Nova Band — `56415`; Ring of Blinding Stars — `56412`; Blood of Isiset — `56414` |
+| Rajh | Solar Wind Cloak — `56434`; Hekatic Slippers — `56436`; Red Beam Cord — `56429`; Blade of the Burning Sun — `56433`; Sun Strike — `56430`; Fingers of Light — `56428`; Legguards of Noon — `56435`; Band of Rays — `56432`; Left Eye of Rajh — `56427`; Right Eye of Rajh — `56431` |
 
 Trash loot (Book of Origination, Charm of the Muse, Temple Band) is intentionally excluded.
 
