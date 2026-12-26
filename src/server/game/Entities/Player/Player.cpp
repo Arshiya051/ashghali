@@ -27088,10 +27088,8 @@ void Player::RefundItem(Item* item)
     CharacterDatabase.CommitTransaction(trans);
 	
     // we save the data here to prevent spamming
-    sAnticheatMgr->SavePlayerData(this);
 
     // in this way we prevent to spam the db by each report made!
-    // sAnticheatMgr->SavePlayerData(this);
 }
 
 void Player::SetRandomWinner(bool isWinner)
