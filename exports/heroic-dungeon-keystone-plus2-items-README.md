@@ -74,4 +74,4 @@ The complete installer now also creates the reward pools for all 11 supplied dun
 - Reward chest entry: 900002, using the larger Greater Cache of the Aspects display (11020), scale 2.25
 - The reward tier is frozen from the key level used to start the run; timed key upgrades affect the next key, not the current chest.
 
-For an already imported item catalog, the standalone SQL is sql/keystone/world/010_keystone_tiered_reward_cache.sql. The matching source changes are on branch feature/keystone-tiered-dungeon-reward-chest.
+For +6 through +10 only, use `pars-wow-mythic-keystone-plus6-to-plus10-complete.sql` from a MySQL client that supports SOURCE commands, or import each tier item SQL followed by its vendor SQL. The full +2 through +10 installer is `pars-wow-mythic-keystone-plus2-to-plus5-complete.sql` (the historical filename is retained). For an already imported item catalog, the standalone +2..+5 reward chest SQL is `sql/keystone/world/010_keystone_tiered_reward_cache.sql`. The matching source changes are on branch feature/keystone-tiered-dungeon-reward-chest.
