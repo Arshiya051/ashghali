@@ -1,430 +1,70 @@
 /*
- * This program is free software; you can redistribute it and/or modify it
- * under the terms of the GNU General Public License as published by the
- * Free Software Foundation; either version 2 of the License, or (at your
- * option) any later version.
- *
- * This program is distributed in the hope that it will be useful, but WITHOUT
- * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
- * more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program. If not, see <http://www.gnu.org/licenses/>.
+ * Server-side movement anticheat. See AnticheatMgr.h
  */
 
 #include "AnticheatMgr.h"
 #include "AnticheatScripts.h"
-#include "MapManager.h"
+#include "Chat.h"
+#include "Config.h"
+#include "Log.h"
+#include "Map.h"
+#include "ObjectMgr.h"
+#include "Player.h"
+#include "SpellAuraDefines.h"
+#include "Timer.h"
+#include "World.h"
+#include "WorldSession.h"
+#include <ace/Guard_T.h>
+#include <cstdio>
+#include <ctime>
 
-#define CLIMB_ANGLE 1.9f
+namespace
+{
+    // Limits, in milliseconds and yards
+    uint32 const MAX_ELAPSED       = 2500;  // lag that can be saved up
+    uint32 const PEAK_SPEED_MEMORY = 3000;  // after a sprint/flight aura fades
+    uint32 const GRACE_EXTRA       = 2000;  // after a server spline ends
+    uint32 const KNOCKBACK_TIME    = 6000;
+    uint32 const DEATH_GRACE       = 5000;
+    float const BASE_SLACK         = 12.0f; // jitter allowance
+    float const GRACE_MAX_STEP     = 80.0f; // even during grace, nothing further
+    float const CLIMB_SLACK        = 12.0f;
 
-AnticheatMgr::AnticheatMgr()
+    typedef ACE_Guard<ACE_Thread_Mutex> Guard;
+}
+
+AnticheatPlayerState::AnticheatPlayerState() :
+    lastPacket(0), moveBudget(BASE_SLACK), climbBudget(CLIMB_SLACK), peakSpeed(0.0f), peakTime(0),
+    graceStart(0), graceDuration(0), knockbackSpeed(0.0f), knockbackStart(0), wasAlive(true),
+    aliveChanged(0), lastLog(0), windowStart(0), windowCount(0), firstReport(0), totalReports(0)
+{
+    for (uint8 i = 0; i < MAX_REPORT_TYPES; ++i)
+        typeReports[i] = 0;
+}
+
+AnticheatMgr::AnticheatMgr() : m_action(ANTICHEAT_BLOCK), m_kickThreshold(15), m_tolerance(1.25f), m_logFile("Anticheat.log")
 {
 }
 
-AnticheatMgr::~AnticheatMgr()
+AnticheatMgr* AnticheatMgr::instance()
 {
-    m_Players.clear();
+    static AnticheatMgr* instance = new AnticheatMgr();
+    return instance;
 }
 
-void AnticheatMgr::JumpHackDetection(Player* player, MovementInfo movementInfo,uint32 opcode)
+void AnticheatMgr::LoadConfig()
 {
-    if ((sWorld->getIntConfig(CONFIG_ANTICHEAT_DETECTIONS_ENABLED) & JUMP_HACK_DETECTION) == 0)
-        return;
-
-    uint32 key = player->GetGUIDLow();
-
-    if (m_Players[key].GetLastOpcode() == MSG_MOVE_JUMP && opcode == MSG_MOVE_JUMP)
-    {
-        //BuildReport(player,JUMP_HACK_REPORT);
-        sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Jump-Hack detected player GUID (low) %u",player->GetGUIDLow());
-    }
-}
-
-void AnticheatMgr::WalkOnWaterHackDetection(Player* player, MovementInfo movementInfo)
-{
-    if ((sWorld->getIntConfig(CONFIG_ANTICHEAT_DETECTIONS_ENABLED) & WALK_WATER_HACK_DETECTION) == 0)
-        return;
-
-    uint32 key = player->GetGUIDLow();
-    if (!m_Players[key].GetLastMovementInfo().HasMovementFlag(MOVEMENTFLAG_WATERWALKING))
-        return;
-
-    // if we are a ghost we can walk on water
-    if (!player->isAlive())
-        return;
-
-    if (player->HasAuraType(SPELL_AURA_FEATHER_FALL) ||
-        player->HasAuraType(SPELL_AURA_SAFE_FALL) ||
-        player->HasAuraType(SPELL_AURA_WATER_WALK))
-        return;
-
-    float x, y, z;
-    player->GetPosition(x, y, z);
-    float ground_Z = player->GetMap()->GetHeight(x, y, z);
-    float z_diff = fabs(ground_Z - z);
-	
-	if (player->getClass() == CLASS_PRIEST && z_diff > 0 && z_diff < 10)
-		return;
-	
-    sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Walk on Water - Hack detected player GUID (low) %u",player->GetGUIDLow());
-    //BuildReport(player,WALK_WATER_HACK_REPORT);
-
-}
-
-void AnticheatMgr::FlyHackDetection(Player* player, MovementInfo movementInfo)
-{
-    if ((sWorld->getIntConfig(CONFIG_ANTICHEAT_DETECTIONS_ENABLED) & FLY_HACK_DETECTION) == 0)
-        return;
-
-    uint32 key = player->GetGUIDLow();
-    if (!m_Players[key].GetLastMovementInfo().HasMovementFlag(MOVEMENTFLAG_FLYING))
-        return;
-
-    if (player->HasAuraType(SPELL_AURA_FLY) ||
-        player->HasAuraType(SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED) ||
-        player->HasAuraType(SPELL_AURA_MOD_INCREASE_FLIGHT_SPEED))
-        return;
-		
-    sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Fly-Hack detected player GUID (low) %u",player->GetGUIDLow());
-    //BuildReport(player,FLY_HACK_REPORT);
-}
-
-void AnticheatMgr::TeleportPlaneHackDetection(Player* player, MovementInfo movementInfo)
-{
-    if ((sWorld->getIntConfig(CONFIG_ANTICHEAT_DETECTIONS_ENABLED) & TELEPORT_PLANE_HACK_DETECTION) == 0)
-        return;
-
-    uint32 key = player->GetGUIDLow();
-
-    if (m_Players[key].GetLastMovementInfo().pos.GetPositionZ() != 0 ||
-        movementInfo.pos.GetPositionZ() != 0)
-        return;
-
-    if (movementInfo.HasMovementFlag(MOVEMENTFLAG_FALLING))
-        return;
-		
-    //DEAD_FALLING was deprecated
-    //if (player->getDeathState() == DEAD_FALLING)
-    //    return;
-	
-    float x, y, z;
-    player->GetPosition(x, y, z);
-    float ground_Z = player->GetMap()->GetHeight(x, y, z);
-    float z_diff = fabs(ground_Z - z);
-		
-    // we are not really walking there
-    if (z_diff > 1.0f)
-    {
-        sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Teleport To Plane - Hack detected player GUID (low) %u",player->GetGUIDLow());
-        //BuildReport(player,TELEPORT_PLANE_HACK_REPORT);
-    }
-}
-
-void AnticheatMgr::StartHackDetection(Player* player, MovementInfo movementInfo, uint32 opcode)
-{
-    if (!sWorld->getBoolConfig(CONFIG_ANTICHEAT_ENABLE))
-        return;
-
-    if (player->isGameMaster())
-        return;
-
-    uint32 key = player->GetGUIDLow();
-
-    if (player->isInFlight() || player->GetTransport() || player->GetVehicle())
-    {
-        m_Players[key].SetLastMovementInfo(movementInfo);
-        m_Players[key].SetLastOpcode(opcode);
-        return;
-    }
-
-    SpeedHackDetection(player,movementInfo);
-    FlyHackDetection(player,movementInfo);
-    WalkOnWaterHackDetection(player,movementInfo);
-    JumpHackDetection(player,movementInfo,opcode);
-    TeleportPlaneHackDetection(player, movementInfo);
-    ClimbHackDetection(player,movementInfo,opcode);
-
-    m_Players[key].SetLastMovementInfo(movementInfo);
-    m_Players[key].SetLastOpcode(opcode);
-}
-
-// basic detection
-void AnticheatMgr::ClimbHackDetection(Player *player, MovementInfo movementInfo, uint32 opcode)
-{
-    if ((sWorld->getIntConfig(CONFIG_ANTICHEAT_DETECTIONS_ENABLED) & CLIMB_HACK_DETECTION) == 0)
-        return;
-
-    uint32 key = player->GetGUIDLow();
-
-    if (opcode != MSG_MOVE_HEARTBEAT ||
-        m_Players[key].GetLastOpcode() != MSG_MOVE_HEARTBEAT)
-        return;
-
-    // in this case we don't care if they are "legal" flags, they are handled in another parts of the Anticheat Manager.
-    if (player->IsInWater() ||
-        player->IsFlying() ||
-        player->IsFalling())
-        return;
-
-    Position playerPos;
-    player->GetPosition(&playerPos);
-
-    float deltaZ = fabs(playerPos.GetPositionZ() - movementInfo.pos.GetPositionZ());
-    float deltaXY = movementInfo.pos.GetExactDist2d(&playerPos);
-
-    float angle = Position::NormalizeOrientation(tan(deltaZ/deltaXY));
-
-    if (angle < CLIMB_ANGLE)
-    {
-        sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Climb-Hack detected player GUID (low) %u", player->GetGUIDLow());
-        //BuildReport(player,CLIMB_HACK_REPORT);
-    }
-}
-
-void AnticheatMgr::SpeedHackDetection(Player* player,MovementInfo movementInfo)
-{
-    if ((sWorld->getIntConfig(CONFIG_ANTICHEAT_DETECTIONS_ENABLED) & SPEED_HACK_DETECTION) == 0)
-        return;
-
-    uint32 key = player->GetGUIDLow();
-		
-    // We also must check the map because the movementFlag can be modified by the client.
-    // If we just check the flag, they could always add that flag and always skip the speed hacking detection.
-    // 369 == DEEPRUN TRAM
-	// 607 == Strand of The Ancients
-    if (m_Players[key].GetLastMovementInfo().HasMovementFlag(MOVEMENTFLAG_DISABLE_GRAVITY) && (player->GetMapId() == 369 || player->GetMapId() == 607))
-        return;
-
-	if (player->GetSession()->GetSecurity() > 0)
-	    return;
-
-	if (!player->isAlive())
-	    return;
-
-    uint32 distance2D = (uint32)movementInfo.pos.GetExactDist2d(&m_Players[key].GetLastMovementInfo().pos);
-
-	if (distance2D > 500)
-	    return;
-
-	if (distance2D < 100 && player->getClass() == CLASS_PRIEST && player->isInCombat())
-	    return;
-
-	if (player->GetAreaId() == 4281 || player->GetAreaId() == 4342 || player->GetAreaId() == 5154 || player->GetAreaId() == 4395 ||
-	player->GetAreaId() == 5926 || player->GetAreaId() == 5738 || player->GetAreaId() == 5535 || player->GetAreaId() == 5004 ||
-	player->GetAreaId() == 5088 || player->GetAreaId() == 5303 || player->GetAreaId() == 4753 || player->GetAreaId() == 4752)
-	    return;
-
-	if (player->HasAura(66601))
-	    return;
-
-	if (player->HasAura(66602))
-	{
-	    player->RemoveAura(66602);
-	}
-
-	if (player->HasAura(605))
-	    return;
-
-	if (player->HasAura(51690))
-	{
-	    player->CastSpell(player, 66601, true);
-	    return;
-	}
-
-    float x, y, z;
-    player->GetPosition(x, y, z);
-    float ground_Z = player->GetMap()->GetHeight(x, y, z);
-    float z_diff = fabs(ground_Z - z);	
-	WorldSession* s = player->GetSession();
-	if ( player->GetMap()->IsDungeon() || player->GetMap()->IsRaid() || player->GetMap()->IsBattlegroundOrArena())
-	    if ((distance2D > 50 && player->GetMapId() == 566) || (distance2D > 40 && player->GetMapId() != 566))
-	        if (z_diff > 1.0f && !player->isGameMaster())
-	            if (!player->HasUnitMovementFlag(MOVEMENTFLAG_FALLING) && player->isAlive())
-		            s->KickPlayer("Player::Update");			
-
-	if ((player->GetMap()->IsDungeon() || player->GetMap()->IsRaid() || player->GetMap()->IsBattlegroundOrArena() || player->GetMapId() == 732 || player->GetMapId() == 861) && (player->HasAura(33943) || player->HasAura(40120)))
-	{
-	    player->RemoveAura(33943);
-		player->RemoveAura(40120);
-	}
-
-    uint8 moveType = 0;
-	uint32 maxSpeed = 0;
-
-    // we need to know HOW is the player moving
-    // TO-DO: Should we check the incoming movement flags?
-    if (player->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING))
-    {
-        moveType = MOVE_SWIM;
-        maxSpeed = 11;
-        if (player->HasAura(8326) || player->HasAura(20584)) //Ghost
-            maxSpeed += 5;
-
-        if (player->HasAura(86510)) //Epic Swimming Mount
-            maxSpeed += 20;
-
-        if (player->HasAura(95664)) //Advanced Swimming Mount
-            maxSpeed += 15;
-
-        if (player->HasAura(73701)) //Sea Legs
-            maxSpeed += 5;
-
-        if (player->HasAura(98718)) //Subdued Seahorse
-            maxSpeed = 41;
-
-        if (player->HasAura(75207)) //Abyssal Seahorse
-            maxSpeed = 56;
-    }
-    else if (player->IsFlying() && player->HasAuraType(SPELL_AURA_MOUNTED))
-    {
-        moveType = MOVE_FLIGHT;
-
-        if (player->HasSpell(90265)) //master riding
-            maxSpeed = 40;
-        else if (player->HasSpell(34091)) //artisan riding
-            maxSpeed = 33;
-        else if (player->HasSpell(34090))
-            maxSpeed = 20;
-
-        //extra checks
-        if (maxSpeed < 25)
-        {
-            if (player->HasAura(86459)) //Mount Speed Mod: Standard Flying Mount
-                maxSpeed = 36;
-
-            if (player->HasAura(86460)) //Mount Speed Mod: Epic Flying Mount
-                maxSpeed = 49;
-        }
-
-        if (player->HasAura(32223)) //Crusader Aura
-            maxSpeed += 9;
-
-        if (player->HasAura(51983)) //On a Pale Horse Rank 1
-            maxSpeed += 5;
-        if (player->HasAura(51986)) //On a Pale Horse Rank 2
-            maxSpeed += 9;
-        
-        if (player->HasAura(26023) || player->HasAura(26022)) //Pursuit of Justice
-            maxSpeed += 19;
-    }
- 	else if (player->IsFlying() && !player->HasAuraType(SPELL_AURA_MOUNTED))
-	{
-	    maxSpeed = 1;
-
-        if (player->HasAura(98619)) //Wings of Flame
-            maxSpeed += 11;
-
-        if (player->HasAura(33943)) //Flight Form
-            maxSpeed += 20;
-
-        if (player->HasAura(40120)) //Swift Flight Form
-            maxSpeed += 35;
-			
-        if (player->HasAura(59640)) //Underbelly Elixir
-            maxSpeed += 20;			
-	}
-    else if (player->HasAuraType(SPELL_AURA_MOUNTED))
-    {
-        if (player->HasSpell(33391)) //journeyman riding
-            maxSpeed = 25;
-        else if (player->HasSpell(33388)) //apprentice riding
-            maxSpeed = 21;
-
-        //extra checks
-        if (maxSpeed < 17)
-        {
-            if (player->HasAura(86458)) //Mount Speed Mod: Epic Ground Mount
-                maxSpeed = 21;
-
-            if (player->HasAura(86457)) //Mount Speed Mod: Standard Ground Mount
-                maxSpeed = 17;
-        }
-
-        if (player->HasAura(32223)) //Crusader Aura
-            maxSpeed += 5;
-
-        if (player->HasAura(51983)) //On a Pale Horse Rank 1
-            maxSpeed += 3;
-        if (player->HasAura(51986)) //On a Pale Horse Rank 2
-            maxSpeed += 5;
-        
-        if (player->HasAura(26023) || player->HasAura(26022)) //Pursuit of Justice
-            maxSpeed += 5;			
-    }
-    else if (player->HasUnitMovementFlag(MOVEMENTFLAG_WALKING))
-    {
-        moveType = MOVE_WALK;
-        maxSpeed = 6;
-    }
-    else
-    {
-        moveType = MOVE_RUN;
-        maxSpeed = 16;
-			
-		if (z_diff > 1.0f)
-		    maxSpeed = 40;
-		
-        if (player->HasAura(33943)) //Flight Form
-            maxSpeed += 20;
-
-        if (player->HasAura(40120)) //Swift Flight Form
-            maxSpeed += 33;
-
-        if (player->HasAura(8326) || player->HasAura(20584)) //Ghost
-            maxSpeed += 5;
-
-        if (player->HasAura(26023) || player->HasAura(26022)) //Pursuit of Justice
-            maxSpeed += 5;
-
-        if (player->HasAura(51721) || player->HasAura(54055)) //Dominion over Acherus
-            maxSpeed += 8;
-
-        if (player->HasAura(48265)) //Unholy Presence
-            maxSpeed += 2;
-
-        if (player->HasAura(23451) || player->HasAura(23978)) //Speed
-            maxSpeed += 10;
-
-        if (player->HasAura(68992)) //Dark flight
-            maxSpeed += 4;
-
-        if (player->HasAura(2983) || player->HasAura(1850)) //Sprint, Dash
-            maxSpeed += 7;
-			
-        if (player->HasAura(36554)) //Shadowstep
-            maxSpeed += 8;
-
-        // Warrior Charge and Intercept exceptions
-        if (player->HasAura(7922) || player->HasAura(20253)) //Charge stun, Intercept
-            maxSpeed += 50;
-    }
-
-    if (player->HasUnitMovementFlag(MOVEMENTFLAG_FALLING))
-    {
-        maxSpeed = 60;
-    }
-			
-    // how many yards the player can do in one sec.
-
-    // how long the player took to move to here.
-    uint32 timeDiff = getMSTimeDiff(m_Players[key].GetLastMovementInfo().time,movementInfo.time);
-			
-    if (!timeDiff)
-        timeDiff = 1;
-		
-    // this is the distance doable by the player in 1 sec, using the time done to move to this point.
-    uint32 clientSpeedRate = distance2D * 1000 / timeDiff;
-
-    // we did the (uint32) cast to accept a margin of tolerance
-    if (clientSpeedRate > maxSpeed)
-    {
-		WorldSession* s = player->GetSession();
-	    s->KickPlayer("AnticheatMgr::SpeedHackDetection");
-        //BuildReport(player,SPEED_HACK_REPORT);
-        sLog->outInfo(LOG_FILTER_CHARACTER, "AnticheatMgr:: Speed-Hack detected player GUID (low) %u",player->GetGUIDLow());
-    }				
+    Guard guard(m_lock);
+    m_action = ConfigMgr::GetIntDefault("Anticheat.Action", ANTICHEAT_BLOCK);
+    m_kickThreshold = ConfigMgr::GetIntDefault("Anticheat.KickThreshold", 15);
+    m_tolerance = ConfigMgr::GetFloatDefault("Anticheat.SpeedTolerance", 1.25f);
+    if (m_tolerance < 1.0f)
+        m_tolerance = 1.0f;
+
+    std::string dir = ConfigMgr::GetStringDefault("LogsDir", "");
+    if (!dir.empty() && dir[dir.size() - 1] != '/' && dir[dir.size() - 1] != '\\')
+        dir += '/';
+    m_logFile = dir + "Anticheat.log";
 }
 
 void AnticheatMgr::StartScripts()
@@ -432,209 +72,274 @@ void AnticheatMgr::StartScripts()
     new AnticheatScripts();
 }
 
+bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInfo)
+{
+    if (!sWorld->getBoolConfig(CONFIG_ANTICHEAT_ENABLE))
+        return true;
+
+    bool kick = false;
+    bool sendBack = false;
+    {
+        Guard guard(m_lock);
+        AnticheatPlayerState& state = m_players[player->GetGUIDLow()];
+        uint32 const now = getMSTime();
+        bool const alive = player->isAlive();
+
+        if (alive != state.wasAlive)
+        {
+            state.wasAlive = alive;
+            state.aliveChanged = now;
+        }
+
+        // Movement the server does not judge: staff, taxi, vehicle, boat/elevator, possession
+        if (player->GetSession()->GetSecurity() > SEC_PLAYER || player->isInFlight() ||
+            player->GetVehicle() || player->GetTransport() || movementInfo.t_guid ||
+            player->m_mover != player)
+        {
+            state.graceStart = now;
+            state.graceDuration = GRACE_EXTRA;
+            state.lastPacket = now;
+            return true;
+        }
+
+        bool const canFly = player->HasAuraType(SPELL_AURA_FLY) ||
+            player->HasAuraType(SPELL_AURA_MOD_INCREASE_FLIGHT_SPEED) ||
+            player->HasAuraType(SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED);
+
+        // Speed as the server knows it. Covers mounts, sprint, dash, ghost, forms, auras.
+        float speed = std::max(player->GetSpeed(MOVE_RUN), player->GetSpeed(MOVE_SWIM));
+        if (canFly)
+            speed = std::max(speed, player->GetSpeed(MOVE_FLIGHT));
+
+        if (speed >= state.peakSpeed || getMSTimeDiff(state.peakTime, now) > PEAK_SPEED_MEMORY)
+        {
+            state.peakSpeed = speed;
+            state.peakTime = now;
+        }
+        speed = state.peakSpeed;
+
+        if (state.knockbackStart && getMSTimeDiff(state.knockbackStart, now) < KNOCKBACK_TIME)
+            speed = std::max(speed, state.knockbackSpeed);
+        else
+            state.knockbackStart = 0;
+
+        // Refill the budgets by the SERVER clock, so a faked client time changes nothing
+        uint32 elapsed = state.lastPacket ? std::min(getMSTimeDiff(state.lastPacket, now), MAX_ELAPSED) : MAX_ELAPSED;
+        state.lastPacket = now;
+        float const gain = speed * m_tolerance * elapsed / 1000.0f;
+        float const moveCap = speed * m_tolerance * MAX_ELAPSED / 1000.0f + BASE_SLACK;
+        state.moveBudget = std::min(state.moveBudget + gain, moveCap);
+        state.climbBudget = std::min(state.climbBudget + gain, CLIMB_SLACK + speed);
+
+        float const distance = player->GetExactDist2d(movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY());
+        float const climb = movementInfo.pos.GetPositionZ() - player->GetPositionZ();
+
+        bool const grace = state.graceDuration && getMSTimeDiff(state.graceStart, now) < state.graceDuration;
+        bool const justDied = state.aliveChanged && getMSTimeDiff(state.aliveChanged, now) < DEATH_GRACE;
+        uint32 const detections = sWorld->getIntConfig(CONFIG_ANTICHEAT_DETECTIONS_ENABLED);
+
+        int32 report = -1;
+        char const* reason = NULL;
+        float value = 0.0f, allowed = 0.0f;
+
+        if ((detections & SPEED_HACK_DETECTION) && distance > (grace ? std::max(state.moveBudget, GRACE_MAX_STEP) : state.moveBudget))
+        {
+            report = SPEED_HACK_REPORT;
+            reason = distance > moveCap ? "Teleport" : "Speed";
+            value = distance;
+            allowed = state.moveBudget;
+        }
+        else if ((detections & FLY_HACK_DETECTION) && !grace && !canFly && !state.knockbackStart &&
+            climb > state.climbBudget &&
+            !player->GetMap()->IsInWater(player->GetPositionX(), player->GetPositionY(), player->GetPositionZ()) &&
+            !player->GetMap()->IsInWater(movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ()))
+        {
+            report = FLY_HACK_REPORT;
+            reason = "Fly/Height";
+            value = climb;
+            allowed = state.climbBudget;
+        }
+        // Log only. Never for ghosts or right after death/resurrection.
+        else if ((detections & WALK_WATER_HACK_DETECTION) && alive && !justDied && !grace &&
+            (movementInfo.flags & MOVEMENTFLAG_WATERWALKING) &&
+            !player->HasAuraType(SPELL_AURA_WATER_WALK) && !player->HasAuraType(SPELL_AURA_GHOST) &&
+            !player->HasAuraType(SPELL_AURA_FEATHER_FALL))
+        {
+            if (getMSTimeDiff(state.lastLog, now) >= 10000)
+            {
+                state.lastLog = now;
+                ++state.totalReports;
+                ++state.typeReports[WALK_WATER_HACK_REPORT];
+                WriteLog(player, "WaterWalk", movementInfo, 0.0f, 0.0f);
+            }
+        }
+
+        if (report < 0)
+        {
+            state.moveBudget = std::max(state.moveBudget - distance, 0.0f);
+            if (climb > 0.0f)
+                state.climbBudget = std::max(state.climbBudget - climb, 0.0f);
+            return true;
+        }
+
+        if (!state.totalReports)
+            state.firstReport = now;
+        ++state.totalReports;
+        ++state.typeReports[report];
+
+        if (!state.windowCount || getMSTimeDiff(state.windowStart, now) > 60000)
+        {
+            state.windowStart = now;
+            state.windowCount = 0;
+        }
+        ++state.windowCount;
+
+        // A cheat can send many packets per second: keep the log readable
+        if (!state.lastLog || getMSTimeDiff(state.lastLog, now) >= 1000)
+        {
+            state.lastLog = now;
+            WriteLog(player, reason, movementInfo, value, allowed);
+        }
+
+        if (m_action == ANTICHEAT_LOG_ONLY)
+            return true;
+
+        sendBack = true;
+        if (m_action == ANTICHEAT_BLOCK_AND_KICK && m_kickThreshold && state.windowCount >= m_kickThreshold)
+        {
+            kick = true;
+            state.windowCount = 0;
+            WriteLog(player, "Kick", movementInfo, value, allowed);
+        }
+    }
+
+    // Outside the lock: these call back into server code
+    if (kick)
+        player->GetSession()->KickPlayer("Anticheat");
+    else if (sendBack)
+        player->TeleportTo(player->GetMapId(), player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(),
+            player->GetOrientation(), TELE_TO_NOT_LEAVE_TRANSPORT | TELE_TO_NOT_LEAVE_COMBAT | TELE_TO_NOT_UNSUMMON_PET);
+
+    return false;
+}
+
+void AnticheatMgr::AllowServerMovement(Player* player, uint32 durationMs)
+{
+    Guard guard(m_lock);
+    AnticheatPlayerState& state = m_players[player->GetGUIDLow()];
+    uint32 const now = getMSTime();
+    uint32 duration = durationMs + GRACE_EXTRA;
+
+    // never shorten a window that is already open
+    if (state.graceDuration)
+    {
+        uint32 const passed = getMSTimeDiff(state.graceStart, now);
+        if (passed < state.graceDuration)
+            duration = std::max(duration, state.graceDuration - passed);
+    }
+
+    state.graceStart = now;
+    state.graceDuration = duration;
+}
+
+void AnticheatMgr::AllowKnockback(Player* player, float speedXY)
+{
+    Guard guard(m_lock);
+    AnticheatPlayerState& state = m_players[player->GetGUIDLow()];
+    state.knockbackStart = getMSTime();
+    state.knockbackSpeed = fabs(speedXY);
+}
+
+void AnticheatMgr::WriteLog(Player* player, char const* reason, MovementInfo const& movementInfo, float value, float allowed)
+{
+    FILE* file = fopen(m_logFile.c_str(), "a");
+    if (!file)
+        return;
+
+    time_t const t = time(NULL);
+    char date[32];
+    strftime(date, sizeof(date), "%Y-%m-%d %H:%M:%S", localtime(&t));
+
+    fprintf(file, "%s [%s] player=%s guid=%u account=%u map=%u zone=%u latency=%u from=(%.1f %.1f %.1f) to=(%.1f %.1f %.1f) value=%.1f allowed=%.1f\n",
+        date, reason, player->GetName().c_str(), player->GetGUIDLow(), player->GetSession()->GetAccountId(),
+        player->GetMapId(), player->GetZoneId(), player->GetSession()->GetLatency(),
+        player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(),
+        movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ(),
+        value, allowed);
+    fclose(file);
+}
+
 void AnticheatMgr::HandlePlayerLogin(Player* player)
 {
-    // we must delete this to prevent errors in case of crash
-    CharacterDatabase.PExecute("DELETE FROM players_reports_status WHERE guid=%u",player->GetGUIDLow());
-    // we initialize the pos of lastMovementPosition var.
-    m_Players[player->GetGUIDLow()].SetPosition(player->GetPositionX(),player->GetPositionY(),player->GetPositionZ(),player->GetOrientation());
-    QueryResult resultDB = CharacterDatabase.PQuery("SELECT * FROM daily_players_reports WHERE guid=%u;",player->GetGUIDLow());
-
-    if (resultDB)
-        m_Players[player->GetGUIDLow()].SetDailyReportState(true);
+    Guard guard(m_lock);
+    AnticheatPlayerState& state = m_players[player->GetGUIDLow()];
+    state = AnticheatPlayerState();
+    state.wasAlive = player->isAlive();
+    state.graceStart = getMSTime();
+    state.graceDuration = DEATH_GRACE;
 }
 
 void AnticheatMgr::HandlePlayerLogout(Player* player)
 {
-    // TO-DO Make a table that stores the cheaters of the day, with more detailed information.
-
-    // We must also delete it at logout to prevent have data of offline players in the db when we query the database (IE: The GM Command)
-    CharacterDatabase.PExecute("DELETE FROM players_reports_status WHERE guid=%u",player->GetGUIDLow());
-    // Delete not needed data from the memory.
-    m_Players.erase(player->GetGUIDLow());
-}
-
-void AnticheatMgr::SavePlayerData(Player* player)
-{
-    CharacterDatabase.PExecute("REPLACE INTO players_reports_status (guid,average,total_reports,speed_reports,fly_reports,jump_reports,waterwalk_reports,teleportplane_reports,climb_reports,creation_time) VALUES (%u,%f,%u,%u,%u,%u,%u,%u,%u,%u);",player->GetGUIDLow(),m_Players[player->GetGUIDLow()].GetAverage(),m_Players[player->GetGUIDLow()].GetTotalReports(), m_Players[player->GetGUIDLow()].GetTypeReports(SPEED_HACK_REPORT),m_Players[player->GetGUIDLow()].GetTypeReports(FLY_HACK_REPORT),m_Players[player->GetGUIDLow()].GetTypeReports(JUMP_HACK_REPORT),m_Players[player->GetGUIDLow()].GetTypeReports(WALK_WATER_HACK_REPORT),m_Players[player->GetGUIDLow()].GetTypeReports(TELEPORT_PLANE_HACK_REPORT),m_Players[player->GetGUIDLow()].GetTypeReports(CLIMB_HACK_REPORT),m_Players[player->GetGUIDLow()].GetCreationTime());
+    Guard guard(m_lock);
+    m_players.erase(player->GetGUIDLow());
 }
 
 uint32 AnticheatMgr::GetTotalReports(uint32 lowGUID)
 {
-    return m_Players[lowGUID].GetTotalReports();
+    Guard guard(m_lock);
+    return m_players[lowGUID].totalReports;
 }
 
 float AnticheatMgr::GetAverage(uint32 lowGUID)
 {
-    return m_Players[lowGUID].GetAverage();
+    Guard guard(m_lock);
+    AnticheatPlayerState const& state = m_players[lowGUID];
+    if (!state.totalReports)
+        return 0.0f;
+    uint32 const seconds = std::max<uint32>(getMSTimeDiff(state.firstReport, getMSTime()) / IN_MILLISECONDS, 1);
+    return float(state.totalReports) / float(seconds);
 }
 
 uint32 AnticheatMgr::GetTypeReports(uint32 lowGUID, uint8 type)
 {
-    return m_Players[lowGUID].GetTypeReports(type);
-}
-
-bool AnticheatMgr::MustCheckTempReports(uint8 type)
-{
-    if (type == JUMP_HACK_REPORT)
-        return false;
-
-    return true;
-}
-
-void AnticheatMgr::BuildReport(Player* player,uint8 reportType)
-{
-    uint32 key = player->GetGUIDLow();
-
-    if (MustCheckTempReports(reportType))
-    {
-        uint32 actualTime = getMSTime();
-
-        if (!m_Players[key].GetTempReportsTimer(reportType))
-            m_Players[key].SetTempReportsTimer(actualTime,reportType);
-
-        if (getMSTimeDiff(m_Players[key].GetTempReportsTimer(reportType),actualTime) < 3000)
-        {
-            m_Players[key].SetTempReports(m_Players[key].GetTempReports(reportType)+1,reportType);
-
-            if (m_Players[key].GetTempReports(reportType) < 3)
-                return;
-        } else
-        {
-            m_Players[key].SetTempReportsTimer(actualTime,reportType);
-            m_Players[key].SetTempReports(1,reportType);
-            return;
-        }
-    }
-
-    // generating creationTime for average calculation
-    if (!m_Players[key].GetTotalReports())
-        m_Players[key].SetCreationTime(getMSTime());
-
-    // increasing total_reports
-    m_Players[key].SetTotalReports(m_Players[key].GetTotalReports()+1);
-    // increasing specific cheat report
-    m_Players[key].SetTypeReports(reportType,m_Players[key].GetTypeReports(reportType)+1);
-
-    // diff time for average calculation
-    uint32 diffTime = getMSTimeDiff(m_Players[key].GetCreationTime(),getMSTime()) / IN_MILLISECONDS;
-
-    if (diffTime > 0)
-    {
-        // Average == Reports per second
-        float average = float(m_Players[key].GetTotalReports()) / float(diffTime);
-        m_Players[key].SetAverage(average);
-    }
-
-    if (sWorld->getIntConfig(CONFIG_ANTICHEAT_MAX_REPORTS_FOR_DAILY_REPORT) < m_Players[key].GetTotalReports())
-    {
-        if (!m_Players[key].GetDailyReportState())
-        {
-            CharacterDatabase.PExecute("REPLACE INTO daily_players_reports (guid,average,total_reports,speed_reports,fly_reports,jump_reports,waterwalk_reports,teleportplane_reports,climb_reports,creation_time) VALUES (%u,%f,%u,%u,%u,%u,%u,%u,%u,%u);",player->GetGUIDLow(),m_Players[player->GetGUIDLow()].GetAverage(),m_Players[player->GetGUIDLow()].GetTotalReports(), m_Players[player->GetGUIDLow()].GetTypeReports(SPEED_HACK_REPORT),m_Players[player->GetGUIDLow()].GetTypeReports(FLY_HACK_REPORT),m_Players[player->GetGUIDLow()].GetTypeReports(JUMP_HACK_REPORT),m_Players[player->GetGUIDLow()].GetTypeReports(WALK_WATER_HACK_REPORT),m_Players[player->GetGUIDLow()].GetTypeReports(TELEPORT_PLANE_HACK_REPORT),m_Players[player->GetGUIDLow()].GetTypeReports(CLIMB_HACK_REPORT),m_Players[player->GetGUIDLow()].GetCreationTime());
-            m_Players[key].SetDailyReportState(true);
-        }
-    }
-
-    if (m_Players[key].GetTotalReports() > sWorld->getIntConfig(CONFIG_ANTICHEAT_REPORTS_INGAME_NOTIFICATION))
-    {
-        // display warning at the center of the screen, hacky way?
-        std::string str = "";
-        str = "|cFFFFFC00[AC]|cFF00FFFF[|cFF60FF00" + std::string(player->GetName()) + "|cFF00FFFF] Possible cheater!";
-        WorldPacket data(SMSG_NOTIFICATION, (str.size()+1));
-        data << str;
-        sWorld->SendGlobalGMMessage(&data);
-    }
+    Guard guard(m_lock);
+    return type < MAX_REPORT_TYPES ? m_players[lowGUID].typeReports[type] : 0;
 }
 
 void AnticheatMgr::AnticheatGlobalCommand(ChatHandler* handler)
 {
-    // MySQL will sort all for us, anyway this is not the best way we must only save the anticheat data not whole player's data!.
-    sObjectAccessor->SaveAllPlayers();
+    std::multimap<uint32, uint32> top; // reports -> guid
+    {
+        Guard guard(m_lock);
+        for (PlayerStateMap::const_iterator it = m_players.begin(); it != m_players.end(); ++it)
+            if (it->second.totalReports)
+                top.insert(std::make_pair(it->second.totalReports, it->first));
+    }
 
-    QueryResult resultDB = CharacterDatabase.Query("SELECT guid,average,total_reports FROM players_reports_status WHERE total_reports != 0 ORDER BY average ASC LIMIT 3;");
-    if (!resultDB)
+    if (top.empty())
     {
         handler->PSendSysMessage("No players found.");
         return;
-    } else
-    {
-        handler->SendSysMessage("=============================");
-        handler->PSendSysMessage("Players with the lowest averages:");
-        do
-        {
-            Field *fieldsDB = resultDB->Fetch();
-
-            uint32 guid = fieldsDB[0].GetUInt32();
-            float average = fieldsDB[1].GetFloat();
-            uint32 total_reports = fieldsDB[2].GetUInt32();
-
-            if (Player* player = sObjectMgr->GetPlayerByLowGUID(guid))
-                handler->PSendSysMessage("Player: %s Average: %f Total Reports: %u",player->GetName().c_str(),average,total_reports);
-
-        } while (resultDB->NextRow());
     }
 
-    resultDB = CharacterDatabase.Query("SELECT guid,average,total_reports FROM players_reports_status WHERE total_reports != 0 ORDER BY total_reports DESC LIMIT 3;");
-
-    // this should never happen
-    if (!resultDB)
-    {
-        handler->PSendSysMessage("No players found.");
-        return;
-    } else
-    {
-        handler->SendSysMessage("=============================");
-        handler->PSendSysMessage("Players with the more reports:");
-        do
-        {
-            Field *fieldsDB = resultDB->Fetch();
-
-            uint32 guid = fieldsDB[0].GetUInt32();
-            float average = fieldsDB[1].GetFloat();
-            uint32 total_reports = fieldsDB[2].GetUInt32();
-
-            if (Player* player = sObjectMgr->GetPlayerByLowGUID(guid))
-                handler->PSendSysMessage("Player: %s Total Reports: %u Average: %f",player->GetName().c_str(),total_reports,average);
-
-        } while (resultDB->NextRow());
-    }
+    uint32 count = 0;
+    for (std::multimap<uint32, uint32>::reverse_iterator it = top.rbegin(); it != top.rend() && count < 10; ++it, ++count)
+        if (Player* player = sObjectMgr->GetPlayerByLowGUID(it->second))
+            handler->PSendSysMessage("Player: %s Total Reports: %u", player->GetName().c_str(), it->first);
 }
 
 void AnticheatMgr::AnticheatDeleteCommand(uint32 guid)
 {
-    if (!guid)
+    Guard guard(m_lock);
+    for (PlayerStateMap::iterator it = m_players.begin(); it != m_players.end(); ++it)
     {
-        for (AnticheatPlayersDataMap::iterator it = m_Players.begin(); it != m_Players.end(); ++it)
-        {
-            (*it).second.SetTotalReports(0);
-            (*it).second.SetAverage(0);
-            (*it).second.SetCreationTime(0);
-            for (uint8 i = 0; i < MAX_REPORT_TYPES; i++)
-            {
-                (*it).second.SetTempReports(0,i);
-                (*it).second.SetTempReportsTimer(0,i);
-                (*it).second.SetTypeReports(i,0);
-            }
-        }
-        CharacterDatabase.PExecute("DELETE FROM players_reports_status;");
-    }
-    else
-    {
-        m_Players[guid].SetTotalReports(0);
-        m_Players[guid].SetAverage(0);
-        m_Players[guid].SetCreationTime(0);
-        for (uint8 i = 0; i < MAX_REPORT_TYPES; i++)
-        {
-            m_Players[guid].SetTempReports(0,i);
-            m_Players[guid].SetTempReportsTimer(0,i);
-            m_Players[guid].SetTypeReports(i,0);
-        }
-        CharacterDatabase.PExecute("DELETE FROM players_reports_status WHERE guid=%u;",guid);
-    }
-}
+        if (guid && it->first != guid)
+            continue;
 
-void AnticheatMgr::ResetDailyReportStates()
-{
-     for (AnticheatPlayersDataMap::iterator it = m_Players.begin(); it != m_Players.end(); ++it)
-         m_Players[(*it).first].SetDailyReportState(false);
+        it->second.totalReports = 0;
+        it->second.windowCount = 0;
+        for (uint8 i = 0; i < MAX_REPORT_TYPES; ++i)
+            it->second.typeReports[i] = 0;
+    }
 }

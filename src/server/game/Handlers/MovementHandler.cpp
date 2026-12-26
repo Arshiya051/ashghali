@@ -389,6 +389,10 @@ bool WorldSession::HandleMovementInfo(MovementInfo &movementInfo, const uint16 o
         movementInfo.t_seat = -1;
     }
 
+    // Anticheat runs before the packet has any effect (fall damage, position, relay)
+    if (plrMover && !sAnticheatMgr->CheckMovement(plrMover, movementInfo))
+        return false;
+
     if (opcode == MSG_MOVE_FALL_LAND && plrMover && !plrMover->isInFlight())
         plrMover->HandleFall(movementInfo);
 
@@ -397,9 +401,7 @@ bool WorldSession::HandleMovementInfo(MovementInfo &movementInfo, const uint16 o
         // now client not include swimming flag in case jumping under water
         plrMover->SetInWater(!plrMover->IsInWater() || plrMover->GetBaseMap()->IsUnderWater(movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ()));
     }
-	
-	if (plrMover)
-        sAnticheatMgr->StartHackDetection(plrMover, movementInfo, opcode);
+
 
     WorldPacket data(movementInfo.GetSMSGOpcodeForCMSG(Opcodes(opcode)), packSize);
     movementInfo.time = getMSTime();

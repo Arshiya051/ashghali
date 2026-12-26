@@ -2694,31 +2694,34 @@ LevelReq.Mail = 1
 
 Anticheat.Enable = 1
 
-#     Anticheat.ReportsForIngameWarnings
-#        Description: How many reports the player must have to notify to GameMasters ingame when he generates a new report.
-#        Default:     70
-
-Anticheat.ReportsForIngameWarnings = 70
-
 #     Anticheat.DetectionsEnabled
-#        Description: It represents which detections are enabled.
-#
-#        SPEED_HACK_DETECTION            = 1
-#        FLY_HACK_DETECTION              = 2
-#        WALK_WATER_HACK_DETECTION       = 4
-#        JUMP_HACK_DETECTION             = 8
-#        TELEPORT_PLANE_HACK_DETECTION   = 16
-#        CLIMB_HACK_DETECTION            = 32
-#
-#        Default:     31
+#        Description: Bit mask of the movement checks.
+#         1 = Speed and teleport
+#         2 = Fly / unexplained height gain
+#         4 = Water walk (log only)
+#        Default: 7
 
-Anticheat.DetectionsEnabled = 63
+Anticheat.DetectionsEnabled = 7
 
-#     Anticheat.MaxReportsForDailyReport
-#        Description: How many reports must the player have to make a report that it is in DB for a day (not only during the player's session).
-#        Default:     70
+#     Anticheat.Action
+#        Description: What happens on a detection. Everything is written to
+#                     LogsDir/Anticheat.log, nothing is printed in the console.
+#         0 = Log only
+#         1 = Log and send the player back (default)
+#         2 = Log, send back and kick after KickThreshold detections in one minute
 
-Anticheat.MaxReportsForDailyReport = 70
+Anticheat.Action = 1
+
+#     Anticheat.KickThreshold
+#        Default: 15
+
+Anticheat.KickThreshold = 15
+
+#     Anticheat.SpeedTolerance
+#        Description: Multiplier over the server speed. Raise it if lagging players are sent back.
+#        Default: 1.25
+
+Anticheat.SpeedTolerance = 1.25
 
 #
 #     PlayerDump.DisallowPaths

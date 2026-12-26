@@ -17,6 +17,8 @@
  */
 
 #include "MoveSplineInit.h"
+#include "AnticheatMgr.h"
+#include "Player.h"
 #include "MoveSpline.h"
 #include "MovementPacketBuilder.h"
 #include "Unit.h"
@@ -123,6 +125,10 @@ namespace Movement
 
         PacketBuilder::WriteMonsterMove(move_spline, data);
         unit->SendMessageToSet(&data, true);
+
+        // charge, jump, grip, fear, taxi: tell the anticheat the server is moving this player
+        if (Player* player = unit->ToPlayer())
+            sAnticheatMgr->AllowServerMovement(player, move_spline.Duration());
 
         return move_spline.Duration();
     }
