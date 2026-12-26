@@ -412,17 +412,35 @@ bool ExtractSingleWmo(std::string& fname)
             continue;
         }
 
+        if (fgroup.ShouldSkip(&froot))
+            continue;
+
+        froot.doodads.references.insert(fgroup.doodadRefs.begin(), fgroup.doodadRefs.end());
         Wmo_nVertices += fgroup.ConvertToVMAPGroupWmo(output, &froot, preciseVectorData);
         ++groupsWritten;
     }
 
-    if (groupsWritten == 0 && froot.nGroups != 0)
+    if (groupsWritten == 0 && groupsFailed != 0)
         file_ok = false;
 
     fseek(output, 8, SEEK_SET); // store the correct no of vertices
     fwrite(&Wmo_nVertices,sizeof(int),1,output);
     fwrite(&groupsWritten, sizeof(uint32), 1, output); // correct group count (offset 12)
     fclose(output);
+
+    if (file_ok && !froot.doodads.spawns.empty())
+    {
+        // make sure every referenced prop is available as a collision model
+        for (std::set<uint16>::const_iterator ref = froot.doodads.references.begin(); ref != froot.doodads.references.end(); ++ref)
+        {
+            std::string path;
+            if (GetDoodadPath(froot.doodads, *ref, path))
+                ExtractSingleModel(path);
+        }
+
+        std::string key = szLocalFile;
+        WmoDoodads[key.substr(key.find_last_of('/') + 1)] = froot.doodads;
+    }
 
     // Delete the extracted file only if nothing at all could be converted
     if (!file_ok)

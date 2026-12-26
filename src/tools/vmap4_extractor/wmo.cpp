@@ -27,9 +27,12 @@
 #undef min
 #undef max
 #include "mpqfile.h"
+#include "model.h"
 
 using namespace std;
 extern uint16 *LiqType;
+
+std::map<std::string, WMODoodadData> WmoDoodads;
 
 WMORoot::WMORoot(std::string &filename)
     : filename(filename), col(0), nTextures(0), nGroups(0), nP(0), nLights(0),
@@ -90,7 +93,30 @@ bool WMORoot::open()
             f.read(bbcorn2, 12);
             f.read(&liquidType, 4);
             foundHeader = true;
-            break;
+        }
+        else if (!strcmp(fourcc, "MOGN"))
+        {
+            groupNames.resize(size);
+            if (size)
+                f.read(&groupNames[0], size);
+        }
+        else if (!strcmp(fourcc, "MODS"))
+        {
+            doodads.sets.resize(size / sizeof(WMODoodadSet));
+            if (!doodads.sets.empty())
+                f.read(&doodads.sets[0], doodads.sets.size() * sizeof(WMODoodadSet));
+        }
+        else if (!strcmp(fourcc, "MODN"))
+        {
+            doodads.names.resize(size);
+            if (size)
+                f.read(&doodads.names[0], size);
+        }
+        else if (!strcmp(fourcc, "MODD"))
+        {
+            doodads.spawns.resize(size / sizeof(WMODoodadDef));
+            if (!doodads.spawns.empty())
+                f.read(&doodads.spawns[0], doodads.spawns.size() * sizeof(WMODoodadDef));
         }
 
         f.seek((int)nextpos);
@@ -207,6 +233,12 @@ bool WMOGroup::open()
             MOBA = new uint16[size/2];
             moba_size = size/2;
             f.read(MOBA, size);
+        }
+        else if (!strcmp(fourcc,"MODR"))
+        {
+            doodadRefs.resize(size / sizeof(uint16));
+            if (!doodadRefs.empty())
+                f.read(&doodadRefs[0], doodadRefs.size() * sizeof(uint16));
         }
         else if (!strcmp(fourcc,"MLIQ"))
         {
@@ -363,13 +395,11 @@ int WMOGroup::ConvertToVMAPGroupWmo(FILE *output, WMORoot *rootWMO, bool precise
         memset(IndexRenum, 0xFF, nVertices*sizeof(int));
         for (int i=0; i<nTriangles; ++i)
         {
-            // Keep every triangle that is rendered, flagged as detail, or flagged
-            // as collision. Only purely decorative/invisible faces are dropped.
+            // Solid = flagged as collision, or rendered and not a decorative detail face.
             uint8 mopyFlags = uint8(MOPY[2*i]);
             bool isRenderFace = (mopyFlags & WMO_MATERIAL_RENDER) && !(mopyFlags & WMO_MATERIAL_DETAIL);
-            bool isDetail     = (mopyFlags & WMO_MATERIAL_DETAIL) != 0;
             bool isCollision  = (mopyFlags & WMO_MATERIAL_COLLISION) != 0;
-            if (!isRenderFace && !isDetail && !isCollision)
+            if (!isRenderFace && !isCollision)
                 continue;
             // Skip triangles that reference vertices outside the group
             if (MOVI[3*i] >= nVertices || MOVI[3*i + 1] >= nVertices || MOVI[3*i + 2] >= nVertices)
@@ -504,6 +534,21 @@ WMOGroup::~WMOGroup()
     delete [] LiquBytes;
 }
 
+bool WMOGroup::ShouldSkip(WMORoot const* root) const
+{
+    if (mogpFlags & 0x80)           // unreachable
+        return true;
+
+    if (mogpFlags & 0x4000000)      // antiportal (invisible culling planes)
+        return true;
+
+    if (groupName >= 0 && size_t(groupName) < root->groupNames.size()
+        && !strncmp(&root->groupNames[groupName], "antiportal", root->groupNames.size() - groupName))
+        return true;
+
+    return false;
+}
+
 WMOInstance::WMOInstance(MPQFile& f, char const* WmoInstName, uint32 mapID, uint32 tileX, uint32 tileY, FILE* pDirfile)
     : currx(0), curry(0), wmo(NULL), doodadset(0), pos(), indx(0), id(0), d2(0), d3(0)
 {
@@ -525,6 +570,29 @@ WMOInstance::WMOInstance(MPQFile& f, char const* WmoInstName, uint32 mapID, uint
 
     //-----------add_in _dir_file----------------
 
+    // MODF flags (low word) and doodad set (high word)
+    uint16 const modfFlags = uint16(d2 & 0xFFFF);
+    uint16 const modfDoodadSet = uint16(d2 >> 16);
+
+    // destructible buildings are gameobjects: their collision comes from the dynamic tree,
+    // a static copy here would stay solid after they are destroyed
+    if (modfFlags & 0x1)
+        return;
+
+    bool const isGlobalWmo = tileX == 65 && tileY == 65;
+    if (isGlobalWmo)
+    {
+        pos.x += 533.33333f * 32;
+        pos.z += 533.33333f * 32;
+    }
+    else if (pos.x == 0 && pos.z == 0)
+    {
+        pos.x = 533.33333f * 32;
+        pos.z = 533.33333f * 32;
+    }
+
+    ExtractWmoDoodads(WmoInstName, fixCoords(pos), rot, id, modfDoodadSet, mapID, tileX, tileY, pDirfile);
+
     char tempname[512];
     sprintf(tempname, "%s/%s", szWorkDirWmo, WmoInstName);
     FILE *input;
@@ -544,14 +612,6 @@ WMOInstance::WMOInstance(MPQFile& f, char const* WmoInstName, uint32 mapID, uint
     if (count != 1 || nVertices == 0)
         return;
 
-    float x,z;
-    x = pos.x;
-    z = pos.z;
-    if(x==0 && z == 0)
-    {
-        pos.x = 533.33333f*32;
-        pos.z = 533.33333f*32;
-    }
     pos = fixCoords(pos);
     pos2 = fixCoords(pos2);
     pos3 = fixCoords(pos3);

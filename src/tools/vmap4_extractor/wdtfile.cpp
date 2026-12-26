@@ -146,6 +146,7 @@ bool WDTFile::init(char* /*map_id*/, unsigned int mapID)
                         char *name = buf + pos;
                         char *plain = wdtGetPlainName(name);
                         FixNameCase(plain, strlen(plain));
+                        FixNameSpaces(plain, strlen(plain));
                         gWmoInstansName[q++] = plain;
                         pos += len + 1;
                     }

@@ -24,6 +24,14 @@
 #include <vector>
 
 class MPQFile;
+struct WMODoodadData;
+
+// path of the model used by doodad "index" (.mdx/.mdl already renamed to .m2)
+bool GetDoodadPath(WMODoodadData const& data, uint16 index, std::string& path);
+
+// writes the props of one placed WMO to dir_bin; "position" is the final internal WMO position
+void ExtractWmoDoodads(char const* wmoName, Vec3D const& position, Vec3D const& rotation, uint32 wmoUniqueId,
+    uint16 doodadSet, uint32 mapID, uint32 tileX, uint32 tileY, FILE* pDirfile);
 
 Vec3D fixCoordSystem(Vec3D v);
 
