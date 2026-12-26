@@ -367,6 +367,8 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
         _config.HealthDamageMultiplierPerLevel, _keystoneLevel);
     _keyOwnerGuid = keyOwnerGuid;
     _keyItemGuid = keyItemGuid;
+    // Lock reward tier to the key level at activation (not the upgraded result).
+    _rewardLootId = KeystoneGetRewardLootTemplateId(mapId, keystoneLevel);
     _checkpointTimer = 0;
     _completionRetryTimer = 0;
     _completionAttemptPending = false;
@@ -1084,26 +1086,19 @@ bool KeystoneRunController::TryComplete()
 
     if (completed && _instance)
     {
-        // Use the last configured boss's heroic creature loot table as the
-        // source for the shared Keystone reward cache.
-        for (std::map<uint8, uint32>::const_reverse_iterator bossItr = _objectives.BossEntries.rbegin();
-            bossItr != _objectives.BossEntries.rend() && !_rewardLootId; ++bossItr)
-        {
-            if (CreatureTemplate const* bossTemplate = sObjectMgr->GetCreatureTemplate(bossItr->second))
-            {
-                uint32 candidateLootId = bossTemplate->lootid ? bossTemplate->lootid : bossItr->second;
-                if (LootTemplates_Creature.HaveLootFor(candidateLootId))
-                    _rewardLootId = candidateLootId;
-            }
-        }
+        // The reward pool was frozen at run start from the original map and
+        // Keystone level. Never fall back to a normal Heroic boss loot table.
+        bool const rewardPoolAvailable = _rewardLootId &&
+            LootTemplates_Gameobject.HaveLootFor(_rewardLootId);
 
-        if (!_rewardChestSpawned && _instance->instance)
-        {
-            if (!_rewardLootId)
-                KeystoneDebugLog("controller",
-                    "No configured creature loot table was found for map=%u; spawning an empty fallback cache",
-                    _instance->instance->GetId());
+        if (!rewardPoolAvailable)
+            KeystoneDebugLog("controller",
+                "No tiered reward pool for map=%u level=%u lootId=%u; reward chest will not spawn",
+                _instance->instance ? _instance->instance->GetId() : 0,
+                _keystoneLevel, _rewardLootId);
 
+        if (rewardPoolAvailable && !_rewardChestSpawned && _instance->instance)
+        {
             Map::PlayerList const& players = _instance->instance->GetPlayers();
             for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
             {
@@ -1111,9 +1106,6 @@ bool KeystoneRunController::TryComplete()
                 if (!player || !_roster.CanEnter(player->GetGUIDLow()))
                     continue;
 
-                // Summon at the eligible player's actual world position. A zero-vector
-                // summon is outside the playable dungeon area on most maps and
-                // makes an otherwise successful reward impossible to find.
                 GameObject* chest = player->SummonGameObject(900002,
                     player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(),
                     player->GetOrientation(), 0.0f, 0.0f, 0.0f, 0.0f, 0);
@@ -1121,12 +1113,15 @@ bool KeystoneRunController::TryComplete()
                 {
                     chest->SetLootRecipient(player);
                     _rewardChestSpawned = true;
-                    KeystoneDebugLog("controller", "Reward chest spawned entry=%u lootId=%u owner=%u",
-                        chest->GetEntry(), _rewardLootId, player->GetGUIDLow());
+                    KeystoneDebugLog("controller",
+                        "Tiered reward chest spawned entry=%u map=%u level=%u lootId=%u owner=%u",
+                        chest->GetEntry(), _instance->instance->GetId(), _keystoneLevel,
+                        _rewardLootId, player->GetGUIDLow());
                     break;
                 }
             }
         }
+
 
         _instance->DoSendKeystoneMessage("[Keystone] STATE COMPLETED");
         _instance->DoSendKeystoneMessage("[Keystone] END %u %s",
