@@ -117,4 +117,34 @@ inline bool KeystoneIsCatalogItem(uint32 entry)
     return KeystoneDecodeItemEntry(entry, mapId, level);
 }
 
+inline uint32 KeystoneGetRewardLootTemplateId(uint16 mapId, uint8 level)
+{
+    if (level < 2 || level > 10)
+        return 0;
+
+    uint32 dungeonIndex = 0;
+    switch (mapId)
+    {
+        case 33:  dungeonIndex = 0; break;  // Shadowfang Keep
+        case 36:  dungeonIndex = 1; break;  // The Deadmines
+        case 568: dungeonIndex = 2; break;  // Zul'Aman
+        case 643: dungeonIndex = 3; break;  // Throne of the Tides
+        case 644: dungeonIndex = 4; break;  // Halls of Origination
+        case 645: dungeonIndex = 5; break;  // Blackrock Caverns
+        case 657: dungeonIndex = 6; break;  // The Vortex Pinnacle
+        case 670: dungeonIndex = 7; break;  // Grim Batol
+        case 725: dungeonIndex = 8; break;  // The Stonecore
+        case 755: dungeonIndex = 9; break;  // Lost City of the Tol'vir
+        case 939: dungeonIndex = 10; break; // Well of Eternity
+        default: return 0;
+    }
+
+    // Keep the original +2..+5 pool IDs stable. +6..+10 use a separate
+    // contiguous block of 55 pools (11 supported dungeons x 5 tiers).
+    if (level <= 5)
+        return 16000000 + dungeonIndex * 4 + uint32(level - 2);
+
+    return 16000044 + dungeonIndex * 5 + uint32(level - 6);
+}
+
 #endif
