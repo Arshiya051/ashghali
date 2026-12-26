@@ -317,6 +317,7 @@ bool WorldSession::HandleMovementInfo(MovementInfo &movementInfo, const uint16 o
     if (plrMover && plrMover->HasUnitState(UNIT_STATE_CONTROLLED_BY_SERVER) && !CanMovementBeProcessed(opcode))
         return false;
 
+    uint32 const rawFlags = movementInfo.flags;
     movementInfo.Sanitize(mover);
 
     if (movementInfo.t_guid)
@@ -390,7 +391,7 @@ bool WorldSession::HandleMovementInfo(MovementInfo &movementInfo, const uint16 o
     }
 
     // Anticheat runs before the packet has any effect (fall damage, position, relay)
-    if (plrMover && !sAnticheatMgr->CheckMovement(plrMover, movementInfo))
+    if (plrMover && !sAnticheatMgr->CheckMovement(plrMover, movementInfo, rawFlags, opcode))
         return false;
 
     if (opcode == MSG_MOVE_FALL_LAND && plrMover && !plrMover->isInFlight())

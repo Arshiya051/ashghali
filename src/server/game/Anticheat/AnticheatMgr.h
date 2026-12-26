@@ -23,9 +23,15 @@ enum ReportTypes
     SPEED_HACK_REPORT = 0,      // speed and teleport
     FLY_HACK_REPORT,            // unexplained climbing / flying
     WALK_WATER_HACK_REPORT,
-    JUMP_HACK_REPORT,           // unused, kept for .anticheat player output
-    TELEPORT_PLANE_HACK_REPORT, // unused
-    CLIMB_HACK_REPORT,          // unused
+    JUMP_HACK_REPORT,           // double jump
+    NO_FALL_REPORT,
+    CLIMB_HACK_REPORT,
+    IGNORE_CONTROL_REPORT,      // moving while rooted or stunned
+    ANTI_KNOCKBACK_REPORT,
+    HOVER_REPORT,               // walking on air
+    WALL_CLIP_REPORT,
+    UNDERWATER_WALK_REPORT,
+    FLY_FLAG_REPORT,
     MAX_REPORT_TYPES
 };
 
@@ -33,7 +39,15 @@ enum DetectionTypes
 {
     SPEED_HACK_DETECTION      = 1,
     FLY_HACK_DETECTION        = 2,
-    WALK_WATER_HACK_DETECTION = 4
+    WALK_WATER_HACK_DETECTION = 4,
+    IGNORE_CONTROL_DETECTION  = 8,
+    DOUBLE_JUMP_DETECTION     = 16,
+    ANTI_KNOCKBACK_DETECTION  = 32,     // this and everything below: log only
+    NO_FALL_DETECTION         = 64,
+    HOVER_DETECTION           = 128,
+    CLIMB_DETECTION           = 256,
+    WALL_CLIP_DETECTION       = 512,
+    UNDERWATER_WALK_DETECTION = 1024
 };
 
 enum AnticheatAction
@@ -64,6 +78,13 @@ struct AnticheatPlayerState
     uint32 firstReport;
     uint32 totalReports;
     uint32 typeReports[MAX_REPORT_TYPES];
+    bool   inAir;           // jumped and not landed yet
+    bool   falling;
+    float  fallTopZ;
+    uint32 rootedSince;     // 0 = not rooted
+    uint32 knockbackSent;   // waiting for the client to confirm, 0 = none
+    uint32 suspectStart[MAX_REPORT_TYPES];
+    uint32 suspectCount[MAX_REPORT_TYPES];
 };
 
 class AnticheatMgr
@@ -75,7 +96,8 @@ class AnticheatMgr
         void StartScripts();
 
         // Returns false when the packet must be thrown away (player was sent back).
-        bool CheckMovement(Player* player, MovementInfo const& movementInfo);
+        // rawFlags are the flags the client sent, before MovementInfo::Sanitize removed the illegal ones
+        bool CheckMovement(Player* player, MovementInfo const& movementInfo, uint32 rawFlags, uint16 opcode);
 
         // Server initiated movement
         void AllowServerMovement(Player* player, uint32 durationMs);
@@ -94,6 +116,8 @@ class AnticheatMgr
     private:
         AnticheatMgr();
 
+        // Heuristics that can be wrong: logged after several hits, never block or kick
+        void Suspect(AnticheatPlayerState& state, Player* player, ReportTypes type, char const* reason, MovementInfo const& movementInfo, float value);
         void WriteLog(Player* player, char const* reason, MovementInfo const& movementInfo, float value, float allowed);
 
         typedef std::map<uint32, AnticheatPlayerState> PlayerStateMap;

@@ -2699,9 +2699,17 @@ Anticheat.Enable = 1
 #         1 = Speed and teleport
 #         2 = Fly / unexplained height gain
 #         4 = Water walk (log only)
-#        Default: 7
+#         8 = Moving while rooted or stunned
+#         16 = Double jump
+#         32 = Ignored knockback (log only)
+#         64 = No fall damage (log only)
+#         128 = Walking on air (log only)
+#         256 = Climbing steep walls (log only)
+#         512 = Walking through walls (log only)
+#         1024 = Walking under water (log only)
+#        Default: 2047 (all)
 
-Anticheat.DetectionsEnabled = 7
+Anticheat.DetectionsEnabled = 2047
 
 #     Anticheat.Action
 #        Description: What happens on a detection. Everything is written to

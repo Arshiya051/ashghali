@@ -9,6 +9,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "ObjectMgr.h"
+#include "Opcodes.h"
 #include "Player.h"
 #include "SpellAuraDefines.h"
 #include "Timer.h"
@@ -36,10 +37,11 @@ namespace
 AnticheatPlayerState::AnticheatPlayerState() :
     lastPacket(0), moveBudget(BASE_SLACK), climbBudget(CLIMB_SLACK), peakSpeed(0.0f), peakTime(0),
     graceStart(0), graceDuration(0), knockbackSpeed(0.0f), knockbackStart(0), wasAlive(true),
-    aliveChanged(0), lastLog(0), windowStart(0), windowCount(0), firstReport(0), totalReports(0)
+    aliveChanged(0), lastLog(0), windowStart(0), windowCount(0), firstReport(0), totalReports(0),
+    inAir(false), falling(false), fallTopZ(0.0f), rootedSince(0), knockbackSent(0)
 {
     for (uint8 i = 0; i < MAX_REPORT_TYPES; ++i)
-        typeReports[i] = 0;
+        typeReports[i] = suspectStart[i] = suspectCount[i] = 0;
 }
 
 AnticheatMgr::AnticheatMgr() : m_action(ANTICHEAT_BLOCK), m_kickThreshold(15), m_tolerance(1.25f), m_logFile("Anticheat.log")
@@ -72,13 +74,37 @@ void AnticheatMgr::StartScripts()
     new AnticheatScripts();
 }
 
-bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInfo)
+bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInfo, uint32 rawFlags, uint16 opcode)
 {
     if (!sWorld->getBoolConfig(CONFIG_ANTICHEAT_ENABLE))
         return true;
 
     bool kick = false;
     bool sendBack = false;
+    uint32 const detections = sWorld->getIntConfig(CONFIG_ANTICHEAT_DETECTIONS_ENABLED);
+
+    // Map queries are done before taking the lock
+    Map* map = player->GetMap();
+    float const x = movementInfo.pos.GetPositionX();
+    float const y = movementInfo.pos.GetPositionY();
+    float const z = movementInfo.pos.GetPositionZ();
+    float const oldX = player->GetPositionX();
+    float const oldY = player->GetPositionY();
+    float const oldZ = player->GetPositionZ();
+    float const distance = player->GetExactDist2d(x, y);
+    float const climb = z - oldZ;
+    bool const inWater = map->IsInWater(x, y, z) || map->IsInWater(oldX, oldY, oldZ);
+    bool const onSurface = !(rawFlags & (MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR | MOVEMENTFLAG_SWIMMING | MOVEMENTFLAG_FLYING));
+    bool const underWater = (detections & UNDERWATER_WALK_DETECTION) && onSurface && inWater && map->IsUnderWater(x, y, z + 1.0f);
+    bool const blocked = (detections & WALL_CLIP_DETECTION) && distance > 3.0f && distance < 40.0f &&
+        !map->isInLineOfSight(oldX, oldY, oldZ + 2.0f, x, y, z + 2.0f, player->GetPhaseMask());
+    float heightAboveGround = 0.0f;
+    if ((detections & HOVER_DETECTION) && onSurface && !inWater && distance > 1.0f)
+    {
+        float const ground = map->GetHeight(player->GetPhaseMask(), x, y, z + 2.0f, true, 100.0f);
+        if (ground > INVALID_HEIGHT)
+            heightAboveGround = z - ground;
+    }
     {
         Guard guard(m_lock);
         AnticheatPlayerState& state = m_players[player->GetGUIDLow()];
@@ -99,6 +125,8 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
             state.graceStart = now;
             state.graceDuration = GRACE_EXTRA;
             state.lastPacket = now;
+            state.inAir = state.falling = false;
+            state.rootedSince = state.knockbackSent = 0;
             return true;
         }
 
@@ -131,12 +159,28 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
         state.moveBudget = std::min(state.moveBudget + gain, moveCap);
         state.climbBudget = std::min(state.climbBudget + gain, CLIMB_SLACK + speed);
 
-        float const distance = player->GetExactDist2d(movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY());
-        float const climb = movementInfo.pos.GetPositionZ() - player->GetPositionZ();
-
         bool const grace = state.graceDuration && getMSTimeDiff(state.graceStart, now) < state.graceDuration;
         bool const justDied = state.aliveChanged && getMSTimeDiff(state.aliveChanged, now) < DEATH_GRACE;
-        uint32 const detections = sWorld->getIntConfig(CONFIG_ANTICHEAT_DETECTIONS_ENABLED);
+        uint32 const latency = player->GetSession()->GetLatency();
+        bool const fallingNow = (rawFlags & (MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR)) != 0;
+        bool const swimOrFly = (rawFlags & (MOVEMENTFLAG_SWIMMING | MOVEMENTFLAG_FLYING)) != 0 || inWater || canFly;
+
+        // Landing / leaving the air
+        if (opcode == MSG_MOVE_FALL_LAND || swimOrFly || !fallingNow || state.knockbackStart)
+            if (opcode != MSG_MOVE_JUMP)
+                state.inAir = false;
+
+        // Root and stun, with time for the client to receive them
+        if (player->HasAuraType(SPELL_AURA_MOD_ROOT) || player->HasAuraType(SPELL_AURA_MOD_STUN))
+        {
+            if (!state.rootedSince)
+                state.rootedSince = now;
+        }
+        else
+            state.rootedSince = 0;
+
+        if (opcode == CMSG_MOVE_KNOCK_BACK_ACK)
+            state.knockbackSent = 0;
 
         int32 report = -1;
         char const* reason = NULL;
@@ -149,28 +193,86 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
             value = distance;
             allowed = state.moveBudget;
         }
-        else if ((detections & FLY_HACK_DETECTION) && !grace && !canFly && !state.knockbackStart &&
-            climb > state.climbBudget &&
-            !player->GetMap()->IsInWater(player->GetPositionX(), player->GetPositionY(), player->GetPositionZ()) &&
-            !player->GetMap()->IsInWater(movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ()))
+        else if ((detections & IGNORE_CONTROL_DETECTION) && !grace && !state.knockbackStart && !fallingNow &&
+            state.rootedSince && getMSTimeDiff(state.rootedSince, now) > 1000 + latency && distance > 1.5f)
+        {
+            report = IGNORE_CONTROL_REPORT;
+            reason = "MoveWhileRooted";
+            value = distance;
+        }
+        else if ((detections & DOUBLE_JUMP_DETECTION) && opcode == MSG_MOVE_JUMP && state.inAir && !grace && !swimOrFly)
+        {
+            report = JUMP_HACK_REPORT;
+            reason = "DoubleJump";
+        }
+        else if ((detections & FLY_HACK_DETECTION) && !grace && !canFly && !state.knockbackStart && !inWater &&
+            climb > state.climbBudget)
         {
             report = FLY_HACK_REPORT;
             reason = "Fly/Height";
             value = climb;
             allowed = state.climbBudget;
         }
-        // Log only. Never for ghosts or right after death/resurrection.
-        else if ((detections & WALK_WATER_HACK_DETECTION) && alive && !justDied && !grace &&
-            (movementInfo.flags & MOVEMENTFLAG_WATERWALKING) &&
-            !player->HasAuraType(SPELL_AURA_WATER_WALK) && !player->HasAuraType(SPELL_AURA_GHOST) &&
-            !player->HasAuraType(SPELL_AURA_FEATHER_FALL))
+
+        if (opcode == MSG_MOVE_JUMP && report < 0)
+            state.inAir = true;
+
+        bool const excused = grace || justDied || !alive || state.knockbackStart;
+
+        if (report < 0 && !excused)
         {
-            if (getMSTimeDiff(state.lastLog, now) >= 10000)
+            if ((detections & WALK_WATER_HACK_DETECTION) && (rawFlags & MOVEMENTFLAG_WATERWALKING) &&
+                !player->HasAuraType(SPELL_AURA_WATER_WALK) && !player->HasAuraType(SPELL_AURA_GHOST))
+                Suspect(state, player, WALK_WATER_HACK_REPORT, "WaterWalk", movementInfo, 0.0f);
+
+            if ((detections & FLY_HACK_DETECTION) && (rawFlags & MOVEMENTFLAG_FLYING) && !canFly)
+                Suspect(state, player, FLY_FLAG_REPORT, "FlyFlag", movementInfo, 0.0f);
+
+            if ((detections & CLIMB_DETECTION) && onSurface && !swimOrFly && opcode != MSG_MOVE_FALL_LAND &&
+                distance > 1.0f && climb > 1.5f && climb > distance * 1.73f) // steeper than 60 degrees
+                Suspect(state, player, CLIMB_HACK_REPORT, "Climb", movementInfo, climb);
+
+            if (heightAboveGround > 20.0f && !swimOrFly && !player->HasAuraType(SPELL_AURA_HOVER))
+                Suspect(state, player, HOVER_REPORT, "Hover/AirWalk", movementInfo, heightAboveGround);
+
+            if (blocked)
+                Suspect(state, player, WALL_CLIP_REPORT, "WallClip", movementInfo, distance);
+
+            if (underWater)
+                Suspect(state, player, UNDERWATER_WALK_REPORT, "UnderWaterWalk", movementInfo, 0.0f);
+        }
+
+        // No fall damage: a long drop that never ends with a landing packet
+        if (fallingNow)
+        {
+            if (!state.falling || z > state.fallTopZ)
+                state.fallTopZ = std::max(z, oldZ);
+            state.falling = true;
+        }
+        else
+        {
+            float const drop = (state.falling ? state.fallTopZ : oldZ) - z;
+            if ((detections & NO_FALL_DETECTION) && report < 0 && !excused && !swimOrFly &&
+                opcode != MSG_MOVE_FALL_LAND && drop > 25.0f && !player->HasAuraType(SPELL_AURA_FEATHER_FALL) &&
+                !player->HasAuraType(SPELL_AURA_HOVER) && getMSTimeDiff(state.suspectStart[NO_FALL_REPORT], now) > 2000)
             {
-                state.lastLog = now;
+                state.suspectStart[NO_FALL_REPORT] = now;
                 ++state.totalReports;
-                ++state.typeReports[WALK_WATER_HACK_REPORT];
-                WriteLog(player, "WaterWalk", movementInfo, 0.0f, 0.0f);
+                ++state.typeReports[NO_FALL_REPORT];
+                WriteLog(player, "Suspect:NoFallDamage", movementInfo, drop, 0.0f);
+            }
+            state.falling = false;
+        }
+
+        // Knockback that the client never confirmed
+        if (state.knockbackSent && getMSTimeDiff(state.knockbackSent, now) > 4000 + latency)
+        {
+            state.knockbackSent = 0;
+            if (detections & ANTI_KNOCKBACK_DETECTION)
+            {
+                ++state.totalReports;
+                ++state.typeReports[ANTI_KNOCKBACK_REPORT];
+                WriteLog(player, "Suspect:AntiKnockback", movementInfo, 0.0f, 0.0f);
             }
         }
 
@@ -248,6 +350,28 @@ void AnticheatMgr::AllowKnockback(Player* player, float speedXY)
     AnticheatPlayerState& state = m_players[player->GetGUIDLow()];
     state.knockbackStart = getMSTime();
     state.knockbackSpeed = fabs(speedXY);
+    state.knockbackSent = state.knockbackStart;
+    state.inAir = false;
+}
+
+void AnticheatMgr::Suspect(AnticheatPlayerState& state, Player* player, ReportTypes type, char const* reason, MovementInfo const& movementInfo, float value)
+{
+    uint32 const now = getMSTime();
+    if (!state.suspectCount[type] || getMSTimeDiff(state.suspectStart[type], now) > 10000)
+    {
+        state.suspectStart[type] = now;
+        state.suspectCount[type] = 0;
+    }
+
+    // one log line when the third hit happens inside ten seconds
+    if (++state.suspectCount[type] != 3)
+        return;
+
+    if (!state.totalReports)
+        state.firstReport = now;
+    ++state.totalReports;
+    ++state.typeReports[type];
+    WriteLog(player, (std::string("Suspect:") + reason).c_str(), movementInfo, value, 0.0f);
 }
 
 void AnticheatMgr::WriteLog(Player* player, char const* reason, MovementInfo const& movementInfo, float value, float allowed)
