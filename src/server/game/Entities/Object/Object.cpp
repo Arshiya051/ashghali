@@ -52,6 +52,7 @@
 #include "Battlefield.h"
 #include "BattlefieldMgr.h"
 #include "MMapFactory.h"
+#include "PathGenerator.h"
 
 uint32 GuidHigh2TypeId(uint32 guid_hi)
 {
@@ -3055,6 +3056,50 @@ void WorldObject::MoveBlink(Position &pos, float dist, float angle)
     if (GetTypeId() == TYPEID_PLAYER)
         if (ToPlayer()->IsFalling() && destz - savez > 2.0f)
             return;
+
+    // On solid ground follow the navmesh: it ends at walls, cliffs and steep slopes and knows the floor height.
+    // Jumping, swimming, flying and maps without mmaps use the collision stepping below.
+    Unit* unit = ToUnit();
+    if (unit && !unit->HasUnitMovementFlag(MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR | MOVEMENTFLAG_SWIMMING | MOVEMENTFLAG_FLYING)
+        && !unit->IsInWater())
+    {
+        PathGenerator path(unit);
+        float hitx, hity, hitz;
+        if (path.RaycastOnNavMesh(destx, desty, savez, hitx, hity, hitz))
+        {
+            // doors and other gameobjects (and thin walls) are not part of the navmesh
+            float const eye = 1.5f;
+            float wallx, wally, wallz;
+            bool col = VMAP::VMapFactory::createOrGetVMapManager()->getObjectHitPos(GetMapId(), savex, savey, savez + eye,
+                hitx, hity, hitz + eye, wallx, wally, wallz, -CONTACT_DISTANCE);
+            if (col)
+            {
+                hitx = wallx;
+                hity = wally;
+                hitz = wallz - eye;
+            }
+
+            if (GetMap()->getObjectHitPos(GetPhaseMask(), savex, savey, savez + eye, hitx, hity, hitz + eye, wallx, wally, wallz, -CONTACT_DISTANCE))
+            {
+                hitx = wallx;
+                hity = wally;
+                hitz = wallz - eye;
+                col = true;
+            }
+
+            // the point where a wall was hit lies between two floor heights, snap it to the floor
+            if (col)
+            {
+                float const ground = GetMap()->GetHeight(GetPhaseMask(), hitx, hity, hitz, true);
+                if (ground > INVALID_HEIGHT && fabs(ground - hitz) < 3.0f)
+                    hitz = ground;
+            }
+
+            pos.Relocate(hitx, hity, hitz + 0.1f);
+            pos.m_orientation = m_orientation;
+            return;
+        }
+    }
 
     while (newDist <= dist)
     {

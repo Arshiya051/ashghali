@@ -25,6 +25,9 @@
 #include "CreatureGroups.h"
 #include "MoveSplineInit.h"
 #include "MoveSpline.h"
+#include "PathGenerator.h"
+
+#define MAX_RANDOM_PATH_LENGTH 30.0f
 
 #define RUNNING_CHANCE_RANDOMMV 20                                  //will be "1 / RUNNING_CHANCE_RANDOMMV"
 
@@ -77,24 +80,33 @@ void RandomMovementGenerator<Creature>::_setRandomLocation(Creature* creature)
         // 10.0 is the max that vmap high can check (MAX_CAN_FALL_DISTANCE)
         travelDistZ = travelDistZ >= 100.0f ? 10.0f : sqrtf(travelDistZ);
 
-        // The fastest way to get an accurate result 90% of the time.
-        // Better result can be obtained like 99% accuracy with a ray light, but the cost is too high and the code is too long.
-        destZ = map->GetHeight(creature->GetPhaseMask(), destX, destY, respZ+travelDistZ-2.0f, false);
+        // Look for a floor near the creature's own level first (buildings, bridges, caves),
+        // then one reachable higher up. Terrain alone is wrong inside WMOs.
+        destZ = map->GetHeight(creature->GetPhaseMask(), destX, destY, respZ, true);
 
-        if (fabs(destZ - respZ) > travelDistZ)              // Map check
+        if (fabs(destZ - respZ) > travelDistZ)
         {
-            // Vmap Horizontal or above
-            destZ = map->GetHeight(creature->GetPhaseMask(), destX, destY, respZ - 2.0f, true);
+            destZ = map->GetHeight(creature->GetPhaseMask(), destX, destY, respZ + travelDistZ - 2.0f, true);
 
+            // let's forget this bad coords where a z cannot be find and retry at next tick
             if (fabs(destZ - respZ) > travelDistZ)
             {
-                // Vmap Higher
-                destZ = map->GetHeight(creature->GetPhaseMask(), destX, destY, respZ+travelDistZ-2.0f, true);
-
-                // let's forget this bad coords where a z cannot be find and retry at next tick
-                if (fabs(destZ - respZ) > travelDistZ)
-                    return;
+                i_nextMoveTime.Reset(500);
+                return;
             }
+        }
+    }
+
+    // Ground creatures only move if there is a real path. A generic MoveTo falls back to a
+    // straight line when pathfinding fails, which walks them through walls and hills.
+    PathGenerator path(creature);
+    if (!is_air_ok)
+    {
+        path.SetPathLengthLimit(MAX_RANDOM_PATH_LENGTH);
+        if (!path.CalculatePath(destX, destY, destZ) || (path.GetPathType() & PATHFIND_NOPATH))
+        {
+            i_nextMoveTime.Reset(500);
+            return;
         }
     }
 
@@ -106,7 +118,10 @@ void RandomMovementGenerator<Creature>::_setRandomLocation(Creature* creature)
     creature->AddUnitState(UNIT_STATE_ROAMING_MOVE);
 
     Movement::MoveSplineInit init(creature);
-    init.MoveTo(destX, destY, destZ);
+    if (is_air_ok)
+        init.MoveTo(destX, destY, destZ);
+    else
+        init.MovebyPath(path.GetPath());
     init.SetWalk(true);
     init.Launch();
 

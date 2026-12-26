@@ -1087,6 +1087,7 @@ void Map::UnloadAll()
 // *****************************
 GridMap::GridMap()
 {
+    _holes = NULL;
     _flags = 0;
     // Area data
     _gridArea = 0;
@@ -1153,6 +1154,13 @@ bool GridMap::loadData(char* filename)
             fclose(in);
             return false;
         }
+        // loadup hole data
+        if (header.holesSize && !loadHolesData(in, header.holesOffset, header.holesSize))
+        {
+            sLog->outError(LOG_FILTER_MAPS, "Error loading map holes data\n");
+            fclose(in);
+            return false;
+        }
         fclose(in);
         return true;
     }
@@ -1164,6 +1172,8 @@ bool GridMap::loadData(char* filename)
 void GridMap::unloadData()
 {
     delete[] _areaMap;
+    delete[] _holes;
+    _holes = NULL;
     delete[] m_V9;
     delete[] m_V8;
     delete[] _liquidEntry;
@@ -1276,6 +1286,28 @@ bool GridMap::loadLiquidData(FILE* in, uint32 offset, uint32 /*size*/)
     return true;
 }
 
+bool GridMap::loadHolesData(FILE* in, uint32 offset, uint32 /*size*/)
+{
+    if (fseek(in, offset, SEEK_SET) != 0)
+        return false;
+
+    _holes = new uint16[16 * 16];
+    return fread(_holes, sizeof(uint16), 16 * 16, in) == 16 * 16;
+}
+
+bool GridMap::isHole(int row, int col) const
+{
+    static uint16 const holetabH[4] = { 0x1111, 0x2222, 0x4444, 0x8888 };
+    static uint16 const holetabV[4] = { 0x000F, 0x00F0, 0x0F00, 0xF000 };
+
+    if (!_holes)
+        return false;
+
+    // row/col are height squares (0..127): 8 per cell, a hole bit covers 2x2 squares
+    uint16 const hole = _holes[(row / 8) * 16 + col / 8];
+    return (hole & holetabH[(col % 8) / 2] & holetabV[(row % 8) / 2]) != 0;
+}
+
 uint16 GridMap::getArea(float x, float y) const
 {
     if (!_areaMap)
@@ -1307,6 +1339,9 @@ float GridMap::getHeightFromFloat(float x, float y) const
     y -= y_int;
     x_int&=(MAP_RESOLUTION - 1);
     y_int&=(MAP_RESOLUTION - 1);
+
+    if (isHole(x_int, y_int))
+        return INVALID_HEIGHT;
 
     // Height stored as: h5 - its v8 grid, h1-h4 - its v9 grid
     // +--------------> X
@@ -1390,6 +1425,9 @@ float GridMap::getHeightFromUint8(float x, float y) const
     x_int&=(MAP_RESOLUTION - 1);
     y_int&=(MAP_RESOLUTION - 1);
 
+    if (isHole(x_int, y_int))
+        return INVALID_HEIGHT;
+
     int32 a, b, c;
     uint8 *V9_h1_ptr = &m_uint8_V9[x_int*128 + x_int + y_int];
     if (x+y < 1)
@@ -1456,6 +1494,9 @@ float GridMap::getHeightFromUint16(float x, float y) const
     y -= y_int;
     x_int&=(MAP_RESOLUTION - 1);
     y_int&=(MAP_RESOLUTION - 1);
+
+    if (isHole(x_int, y_int))
+        return INVALID_HEIGHT;
 
     int32 a, b, c;
     uint16 *V9_h1_ptr = &m_uint16_V9[x_int*128 + x_int + y_int];

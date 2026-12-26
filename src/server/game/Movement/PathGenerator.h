@@ -89,6 +89,10 @@ class PathGenerator
         PointsArray& GetPath() { return _pathPoints; }
         PathType GetPathType() const { return _type; }
 
+        // Walks a ray over the navmesh surface from the source and stops at the first mesh border
+        // (wall, cliff, steep slope). Returns false if there is no usable navmesh under the source.
+        bool RaycastOnNavMesh(float destX, float destY, float destZ, float& hitX, float& hitY, float& hitZ);
+
     private:
 
         dtPolyRef      _pathPolyRefs[MAX_PATH_LENGTH];   // array of detour polygon references

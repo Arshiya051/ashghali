@@ -519,6 +519,61 @@ void PathGenerator::BuildShortcut()
     _type = PATHFIND_SHORTCUT;
 }
 
+bool PathGenerator::RaycastOnNavMesh(float destX, float destY, float destZ, float& hitX, float& hitY, float& hitZ)
+{
+    float x, y, z;
+    _sourceUnit->GetPosition(x, y, z);
+
+    if (!_navMesh || !_navMeshQuery || !HaveTile(G3D::Vector3(x, y, z)) || !HaveTile(G3D::Vector3(destX, destY, destZ)))
+        return false;
+
+    // recast coordinates are (y, z, x)
+    float start[VERTEX_SIZE] = { y, z, x };
+    float end[VERTEX_SIZE] = { destY, destZ, destX };
+
+    float extents[VERTEX_SIZE] = { 2.0f, 4.0f, 2.0f };
+    float nearest[VERTEX_SIZE];
+    dtPolyRef startRef = INVALID_POLYREF;
+    if (dtStatusFailed(_navMeshQuery->findNearestPoly(start, extents, &_filter, &startRef, nearest)) || startRef == INVALID_POLYREF)
+        return false;
+
+    // standing on something the navmesh does not contain (gameobject bridge, platform):
+    // the nearest polygon would be the floor below, so do not use it
+    if (std::fabs(nearest[1] - z) > 2.0f || std::fabs(nearest[0] - y) > 1.0f || std::fabs(nearest[2] - x) > 1.0f)
+        return false;
+
+    float t = 0.0f;
+    float normal[VERTEX_SIZE];
+    dtPolyRef polys[MAX_PATH_LENGTH];
+    int polyCount = 0;
+    if (dtStatusFailed(_navMeshQuery->raycast(startRef, nearest, end, &_filter, &t, normal, polys, &polyCount, MAX_PATH_LENGTH)) || !polyCount)
+        return false;
+
+    // t > 1 means the destination was reached, otherwise stop just short of the border
+    if (t > 1.0f)
+        t = 1.0f;
+    else
+        t = std::max(0.0f, t - 0.01f);
+
+    float result[VERTEX_SIZE];
+    for (int i = 0; i < VERTEX_SIZE; ++i)
+        result[i] = nearest[i] + (end[i] - nearest[i]) * t;
+
+    float height = 0.0f;
+    if (dtStatusFailed(_navMeshQuery->getPolyHeight(polys[polyCount - 1], result, &height)))
+    {
+        float closest[VERTEX_SIZE];
+        if (dtStatusFailed(_navMeshQuery->closestPointOnPoly(polys[polyCount - 1], result, closest, NULL)))
+            return false;
+        height = closest[1];
+    }
+
+    hitX = result[2];
+    hitY = result[0];
+    hitZ = height;
+    return true;
+}
+
 void PathGenerator::CreateFilter()
 {
     uint16 includeFlags = 0;
