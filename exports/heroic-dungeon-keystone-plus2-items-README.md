@@ -14,7 +14,7 @@ Each tier has 307 items, its own unique entry range, and its own vendor NPC. All
 | +9 | 11% | 377 | 1107000–1107306 | 61008 |
 | +10 | 13% | 380 | 1108000–1108306 | 61009 |
 
-All tiers retain original displayid and weapon delay. Quality is Epic (4). All positive stat_value1..stat_value10 values are multiplied by the tier's percentage over the original item and rounded to the nearest integer.
+All tiers retain original displayid and weapon delay. All generated items use Epic quality (4). All positive stat_value1..stat_value10 values are multiplied by the tier's percentage over the original item and rounded to the nearest integer.
 
 ## Heroic tooltip vs Mythic label
 
