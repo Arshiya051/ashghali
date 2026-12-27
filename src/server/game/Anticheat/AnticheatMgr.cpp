@@ -6,11 +6,14 @@
 #include "AnticheatScripts.h"
 #include "Chat.h"
 #include "Config.h"
+#include "Language.h"
 #include "Log.h"
 #include "Map.h"
 #include "ObjectMgr.h"
 #include "Opcodes.h"
 #include "Player.h"
+#include "SpellAuras.h"
+#include "SpellMgr.h"
 #include "SpellAuraDefines.h"
 #include "Timer.h"
 #include "World.h"
@@ -28,9 +31,10 @@ namespace
     uint32 const GRACE_EXTRA       = 1000;  // after a server spline ends
     uint32 const KNOCKBACK_TIME    = 5000;
     uint32 const LOGIN_GRACE       = 5000;
+    uint32 const FREEZE_SPELL      = 9454;
     float const STEP_SLACK         = 1.0f;
     float const BUDGET_SLACK       = 6.0f;
-    float const GRACE_MAX_STEP     = 45.0f;
+    float const GRACE_MAX_STEP     = 60.0f;
 
     uint32 const MOVING_FLAGS = MOVEMENTFLAG_FORWARD | MOVEMENTFLAG_BACKWARD | MOVEMENTFLAG_STRAFE_LEFT |
         MOVEMENTFLAG_STRAFE_RIGHT | MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR | MOVEMENTFLAG_SWIMMING |
@@ -47,7 +51,7 @@ AnticheatPlayerState::AnticheatPlayerState()
     wasAlive = true;
 }
 
-AnticheatMgr::AnticheatMgr() : m_action(ANTICHEAT_BLOCK), m_kickThreshold(15), m_tolerance(1.10f), m_blockWallClip(true), m_logFile("Anticheat.log")
+AnticheatMgr::AnticheatMgr() : m_action(ANTICHEAT_BLOCK), m_kickThreshold(15), m_tolerance(1.10f), m_blockWallClip(true), m_freeze(true), m_freezeScore(4), m_exemptLevel(SEC_MODERATOR), m_logFile("Anticheat.log")
 {
 }
 
@@ -64,6 +68,11 @@ void AnticheatMgr::LoadConfig()
     m_kickThreshold = ConfigMgr::GetIntDefault("Anticheat.KickThreshold", 15);
     m_tolerance = ConfigMgr::GetFloatDefault("Anticheat.SpeedTolerance", 1.10f);
     m_blockWallClip = ConfigMgr::GetBoolDefault("Anticheat.BlockWallClip", true);
+    m_freeze = ConfigMgr::GetBoolDefault("Anticheat.Freeze", true);
+    m_freezeScore = ConfigMgr::GetIntDefault("Anticheat.FreezeScore", 4);
+    m_exemptLevel = ConfigMgr::GetIntDefault("Anticheat.ExemptGMLevel", SEC_MODERATOR);
+    if (m_exemptLevel < SEC_MODERATOR)
+        m_exemptLevel = SEC_MODERATOR;     // never exempt normal players
     if (m_tolerance < 1.0f)
         m_tolerance = 1.0f;
 
@@ -75,9 +84,9 @@ void AnticheatMgr::LoadConfig()
     // proves which build and which settings are running
     if (FILE* file = fopen(m_logFile.c_str(), "a"))
     {
-        fprintf(file, "Anticheat v4 loaded: Enable=%d Action=%u Detections=%u SpeedTolerance=%.2f BlockWallClip=%d\n",
+        fprintf(file, "Anticheat v5 loaded: Enable=%d Action=%u Detections=%u SpeedTolerance=%.2f BlockWallClip=%d Freeze=%d ExemptGMLevel=%u\n",
             ConfigMgr::GetBoolDefault("Anticheat.Enable", true) ? 1 : 0, m_action,
-            uint32(ConfigMgr::GetIntDefault("Anticheat.DetectionsEnabled", 2047)), m_tolerance, m_blockWallClip ? 1 : 0);
+            uint32(ConfigMgr::GetIntDefault("Anticheat.DetectionsEnabled", 2047)), m_tolerance, m_blockWallClip ? 1 : 0, m_freeze ? 1 : 0, m_exemptLevel);
         fclose(file);
     }
 }
@@ -117,6 +126,22 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
     bool const throughWall = (detections & WALL_CLIP_DETECTION) && distance > 0.5f && distance < GRACE_MAX_STEP &&
         !map->isInLineOfSight(oldX, oldY, oldZ + 1.5f, x, y, z + 1.5f, phase);
 
+    // Frozen (by the anticheat or by .freeze): nothing but standing or falling is accepted
+    if (player->HasAura(FREEZE_SPELL) && uint32(player->GetSession()->GetSecurity()) < m_exemptLevel)
+    {
+        if (distance <= 0.5f && climb <= 0.5f)
+            return true;
+
+        {
+            Guard guard(m_lock);
+            m_players[player->GetGUIDLow()].ownTeleport = true;
+        }
+        player->TeleportTo(player->GetMapId(), oldX, oldY, oldZ, player->GetOrientation(),
+            TELE_TO_NOT_LEAVE_TRANSPORT | TELE_TO_NOT_LEAVE_COMBAT | TELE_TO_NOT_UNSUMMON_PET);
+        return false;
+    }
+
+    char const* freezeReason = NULL;
     bool kick = false, sendBack = false, toSafe = false, applyFall = false;
     float safeX = 0.0f, safeY = 0.0f, safeZ = 0.0f, fallFrom = 0.0f;
     {
@@ -126,7 +151,7 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
         bool const alive = player->isAlive();
 
         // Movement the server does not judge: staff, taxi, vehicle, boat/elevator, possession
-        if (player->GetSession()->GetSecurity() > SEC_PLAYER || player->isInFlight() ||
+        if (uint32(player->GetSession()->GetSecurity()) >= m_exemptLevel || player->isInFlight() ||
             player->GetVehicle() || player->GetTransport() || movementInfo.t_guid || player->m_mover != player)
         {
             state.graceStart = now;
@@ -342,6 +367,29 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
             }
         }
 
+        // Collect evidence: certain cheats count double, one point per half second at most
+        if (blocked && m_freeze && (!state.lastScore || getMSTimeDiff(state.lastScore, now) >= 500))
+        {
+            if (!state.score || getMSTimeDiff(state.scoreStart, now) > 60000)
+            {
+                state.score = 0;
+                state.scoreStart = now;
+            }
+            state.lastScore = now;
+
+            bool const certain = report == FLY_FLAG_REPORT || report == FLY_HACK_REPORT || report == HOVER_REPORT ||
+                report == WALK_WATER_HACK_REPORT || report == IGNORE_CONTROL_REPORT ||
+                (report == SPEED_HACK_REPORT && distance > std::max(40.0f, allowed * 3.0f));
+            state.score += certain ? 2 : 1;
+
+            if (state.score >= m_freezeScore)
+            {
+                freezeReason = reason;
+                state.score = 0;
+                WriteLog(player, "Freeze", movementInfo, value, allowed);
+            }
+        }
+
         // the next step is measured from this packet (a sent back client continues from the old spot)
         state.prevFlags = rawFlags;
         state.prevClientTime = movementInfo.time;
@@ -449,7 +497,29 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
         player->TeleportTo(player->GetMapId(), toSafe ? safeX : oldX, toSafe ? safeY : oldY, toSafe ? safeZ : oldZ,
             player->GetOrientation(), TELE_TO_NOT_LEAVE_TRANSPORT | TELE_TO_NOT_LEAVE_COMBAT | TELE_TO_NOT_UNSUMMON_PET);
 
+    if (freezeReason && !kick)
+        Freeze(player, freezeReason);
+
     return !sendBack;
+}
+
+void AnticheatMgr::Freeze(Player* player, char const* reason)
+{
+    player->setFaction(35);
+    player->CombatStop();
+    if (player->IsNonMeleeSpellCasted(true))
+        player->InterruptNonMeleeSpells(true);
+    player->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE);
+    player->UnsummonPetTemporaryIfAny();
+
+    if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(FREEZE_SPELL))
+        Aura::TryRefreshStackOrCreate(spellInfo, MAX_EFFECT_MASK, player, player);
+
+    player->SaveToDB();     // the freeze survives a relog
+
+    std::string const text = std::string("Anticheat froze ") + player->GetName() + " (" + reason +
+        "). Check the player, then use .unfreeze " + player->GetName();
+    sWorld->SendGMText(LANG_GM_BROADCAST, text.c_str());
 }
 
 bool AnticheatMgr::Confirm(AnticheatPlayerState& state, ReportTypes type, bool condition, uint8 needed)
@@ -552,7 +622,7 @@ void AnticheatMgr::WriteLog(Player* player, char const* reason, MovementInfo con
 
 void AnticheatMgr::HandlePlayerLogin(Player* player)
 {
-    if (player->GetSession()->GetSecurity() > SEC_PLAYER)
+    if (uint32(player->GetSession()->GetSecurity()) >= m_exemptLevel)
         if (FILE* file = fopen(m_logFile.c_str(), "a"))
         {
             fprintf(file, "%s is a GM account: movement is NOT checked\n", player->GetName().c_str());

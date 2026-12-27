@@ -88,6 +88,7 @@ struct AnticheatPlayerState
     uint32 suspectStart[MAX_REPORT_TYPES];
     uint32 suspectCount[MAX_REPORT_TYPES];
     uint8  streak[MAX_REPORT_TYPES];
+    uint32 score, scoreStart, lastScore;    // evidence collected for the automatic freeze
 };
 
 class AnticheatMgr
@@ -124,6 +125,8 @@ class AnticheatMgr
         static bool Confirm(AnticheatPlayerState& state, ReportTypes type, bool condition, uint8 needed);
         // Logged after several hits, never blocks
         void Suspect(AnticheatPlayerState& state, Player* player, ReportTypes type, char const* reason, MovementInfo const& movementInfo, float value);
+        // Same effect as the .freeze command, so .unfreeze and .listfreeze work on it
+        void Freeze(Player* player, char const* reason);
         void WriteLog(Player* player, char const* reason, MovementInfo const& movementInfo, float value, float allowed);
 
         typedef std::map<uint32, AnticheatPlayerState> PlayerStateMap;
@@ -134,6 +137,9 @@ class AnticheatMgr
         uint32 m_kickThreshold;
         float m_tolerance;
         bool m_blockWallClip;
+        bool m_freeze;
+        uint32 m_freezeScore;
+        uint32 m_exemptLevel;
         std::string m_logFile;
 };
 
