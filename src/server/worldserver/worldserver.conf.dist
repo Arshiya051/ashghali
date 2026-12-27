@@ -2729,14 +2729,34 @@ Anticheat.KickThreshold = 15
 #        Description: Multiplier over the server speed. Raise it if lagging players are sent back.
 #        Default: 1.25
 
-Anticheat.SpeedTolerance = 1.25
+Anticheat.SpeedTolerance = 1.10
 
 #     Anticheat.BlockWallClip
 #        Description: Also send players back when they move through a wall.
 #                     Sharp corners can cause false positives.
-#        Default: 0 - (only log)
+#        Default: 1 - (send back)
 
-Anticheat.BlockWallClip = 0
+Anticheat.BlockWallClip = 1
+
+#     Anticheat.Freeze
+#        Description: Freeze a cheating player (like .freeze) until a GM uses .unfreeze.
+#        Default: 1
+
+Anticheat.Freeze = 1
+
+#     Anticheat.FreezeScore
+#        Description: Evidence needed within one minute. A certain cheat (fly, water walk,
+#                     long teleport) counts 2, everything else 1.
+#        Default: 4
+
+Anticheat.FreezeScore = 4
+
+#     Anticheat.ExemptGMLevel
+#        Description: Accounts with this security level or higher are never checked.
+#                     Raise it if your VIP accounts use level 1.
+#        Default: 1
+
+Anticheat.ExemptGMLevel = 1
 
 #
 #     PlayerDump.DisallowPaths

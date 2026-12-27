@@ -61,40 +61,34 @@ struct AnticheatPlayerState
 {
     AnticheatPlayerState();
 
-    uint32 lastPacket;      // server time of the last packet, 0 = none yet
-    float  moveBudget;      // yards the player may still move horizontally
-    float  climbBudget;     // yards the player may still move upwards
-    float  peakSpeed;       // highest server speed in the last few seconds
+    uint32 lastPacket;          // server time of the last packet, 0 = none yet
+    float  moveBudget;          // yards allowed by the server clock
+    float  peakSpeed;           // highest server speed in the last few seconds
     uint32 peakTime;
-    uint32 graceStart;
-    uint32 graceDuration;
+    uint32 prevFlags;           // flags and client time of the previous packet
+    uint32 prevClientTime;      // 0 = no previous packet
+    uint32 graceStart, graceDuration;
     float  knockbackSpeed;
-    uint32 knockbackStart;
+    uint32 knockbackStart, knockbackSent;
+    uint32 rootedSince;
     bool   wasAlive;
     uint32 aliveChanged;
-    uint32 lastLog;
-    uint32 windowStart;     // violation window for kicking
-    uint32 windowCount;
-    uint32 firstReport;
-    uint32 totalReports;
-    uint32 typeReports[MAX_REPORT_TYPES];
-    bool   inAir;           // jumped and not landed yet
-    bool   falling;
+    bool   inAir;
+    uint32 flyGrant, hoverGrant, waterWalkGrant;    // last time auras allowed it
+    float  airBaseZ;            // height at which the player left solid ground
+    bool   airKnown;
+    bool   fell;
     float  fallTopZ;
-    uint32 rootedSince;     // 0 = not rooted
-    uint32 knockbackSent;   // waiting for the client to confirm, 0 = none
+    float  safeX, safeY, safeZ; // last accepted position on solid ground
+    uint32 safeMap;
+    bool   safeKnown;
+    bool   ownTeleport;         // the running teleport is our own "send back"
+    uint32 lastLog, windowStart, windowCount, firstReport, totalReports;
+    uint32 typeReports[MAX_REPORT_TYPES];
     uint32 suspectStart[MAX_REPORT_TYPES];
     uint32 suspectCount[MAX_REPORT_TYPES];
-    uint8  streak[MAX_REPORT_TYPES];    // consecutive packets showing the same problem
-    uint32 flyGrant;        // last time the server allowed it (auras), for latency after removal
-    uint32 hoverGrant;
-    uint32 waterWalkGrant;
-    float  airBaseZ;        // height at which the player left solid ground
-    bool   airKnown;
-    bool   fell;            // client reported falling since last solid ground
-    float  safeX, safeY, safeZ;         // last position on solid ground
-    uint32 safeMap;
-    uint32 safeTime;        // 0 = none
+    uint8  streak[MAX_REPORT_TYPES];
+    uint32 score, scoreStart, lastScore;    // evidence collected for the automatic freeze
 };
 
 class AnticheatMgr
@@ -129,8 +123,10 @@ class AnticheatMgr
 
         // true once the condition was seen 'needed' packets in a row
         static bool Confirm(AnticheatPlayerState& state, ReportTypes type, bool condition, uint8 needed);
-        // Heuristics that can be wrong: logged after several hits, never block or kick
+        // Logged after several hits, never blocks
         void Suspect(AnticheatPlayerState& state, Player* player, ReportTypes type, char const* reason, MovementInfo const& movementInfo, float value);
+        // Same effect as the .freeze command, so .unfreeze and .listfreeze work on it
+        void Freeze(Player* player, char const* reason);
         void WriteLog(Player* player, char const* reason, MovementInfo const& movementInfo, float value, float allowed);
 
         typedef std::map<uint32, AnticheatPlayerState> PlayerStateMap;
@@ -141,6 +137,9 @@ class AnticheatMgr
         uint32 m_kickThreshold;
         float m_tolerance;
         bool m_blockWallClip;
+        bool m_freeze;
+        uint32 m_freezeScore;
+        uint32 m_exemptLevel;
         std::string m_logFile;
 };
 
