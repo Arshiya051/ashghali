@@ -277,6 +277,11 @@ static uint32 GetDoodadUniqueId(uint32 mapID, uint32 wmoUniqueId, uint16 index)
 void ExtractWmoDoodads(char const* wmoName, Vec3D const& position, Vec3D const& rotation, uint32 wmoUniqueId,
     uint16 doodadSet, uint32 mapID, uint32 tileX, uint32 tileY, FILE* pDirfile)
 {
+    // Maps made of a single global WMO have no tiles, and StaticMapTree::InitMap loads exactly one
+    // global spawn. Extra spawns there would replace the building itself, so write none.
+    if (tileX == 65 && tileY == 65)
+        return;
+
     std::map<std::string, WMODoodadData>::const_iterator found = WmoDoodads.find(wmoName);
     if (found == WmoDoodads.end() || found->second.sets.empty())
         return;
@@ -333,9 +338,7 @@ void ExtractWmoDoodads(char const* wmoName, Vec3D const& position, Vec3D const& 
         float const outRot[3] = { angleY * toDeg, angleZ * toDeg, angleX * toDeg };   // iRot.x, iRot.y, iRot.z
         float const scale = doodad.scale;
 
-        uint32 flags = MOD_M2;
-        if (tileX == 65 && tileY == 65)
-            flags |= MOD_WORLDSPAWN;
+        uint32 const flags = MOD_M2;
 
         uint16 const adtId = 0;
         uint32 const id = GetDoodadUniqueId(mapID, wmoUniqueId, index);

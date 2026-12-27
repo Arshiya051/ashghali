@@ -576,16 +576,11 @@ WMOInstance::WMOInstance(MPQFile& f, char const* WmoInstName, uint32 mapID, uint
 
     // destructible buildings are gameobjects: their collision comes from the dynamic tree,
     // a static copy here would stay solid after they are destroyed
-    if (modfFlags & 0x1)
+    // exception: in Eye of Eternity (616) and Throne of the Four Winds (754) these are the raid floor
+    if ((modfFlags & 0x1) && mapID != 616 && mapID != 754)
         return;
 
-    bool const isGlobalWmo = tileX == 65 && tileY == 65;
-    if (isGlobalWmo)
-    {
-        pos.x += 533.33333f * 32;
-        pos.z += 533.33333f * 32;
-    }
-    else if (pos.x == 0 && pos.z == 0)
+    if (pos.x == 0 && pos.z == 0)
     {
         pos.x = 533.33333f * 32;
         pos.z = 533.33333f * 32;
