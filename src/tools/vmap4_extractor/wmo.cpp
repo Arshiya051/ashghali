@@ -570,16 +570,11 @@ WMOInstance::WMOInstance(MPQFile& f, char const* WmoInstName, uint32 mapID, uint
 
     //-----------add_in _dir_file----------------
 
-    // MODF flags (low word) and doodad set (high word)
-    uint16 const modfFlags = uint16(d2 & 0xFFFF);
+    // high word of the MODF flags field is the doodad set
     uint16 const modfDoodadSet = uint16(d2 >> 16);
 
-    // destructible buildings are gameobjects: their collision comes from the dynamic tree,
-    // a static copy here would stay solid after they are destroyed
-    // exception: in Eye of Eternity (616) and Throne of the Four Winds (754) these are the raid floor
-    if ((modfFlags & 0x1) && mapID != 616 && mapID != 754)
-        return;
-
+    // Destructible WMOs (modfFlags & 1) stay in the static data: several raid floors are made of them,
+    // and without a matching gameobject spawn the server would have no floor at all.
     if (pos.x == 0 && pos.z == 0)
     {
         pos.x = 533.33333f * 32;

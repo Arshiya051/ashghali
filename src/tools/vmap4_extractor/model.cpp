@@ -328,9 +328,29 @@ void ExtractWmoDoodads(char const* wmoName, Vec3D const& position, Vec3D const& 
             continue;
 
         WMODoodadDef const& doodad = data.spawns[index];
+        // some client records hold NaN or an all-zero quaternion, which would turn into NaN
+        float const* q = doodad.rotation;
+        float quat[4] = { q[0], q[1], q[2], q[3] };
+        float const lengthSq = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
+        if (!(lengthSq > 1.0e-6f && lengthSq < 1.0e6f))
+        {
+            quat[0] = quat[1] = quat[2] = 0.0f;
+            quat[3] = 1.0f;
+        }
+
+        if (!(doodad.scale > 0.0f && doodad.scale < 1.0e4f))
+            continue;
+
+        bool validPosition = true;
+        for (int i = 0; i < 3; ++i)
+            if (!(doodad.position[i] > -1.0e6f && doodad.position[i] < 1.0e6f))
+                validPosition = false;
+        if (!validPosition)
+            continue;
+
         G3D::Vector3 const pos = wmoPosition + wmoRotation * G3D::Vector3(doodad.position[0], doodad.position[1], doodad.position[2]);
 
-        G3D::Matrix3 const world = wmoRotation * G3D::Quat(doodad.rotation[0], doodad.rotation[1], doodad.rotation[2], doodad.rotation[3]).toRotationMatrix();
+        G3D::Matrix3 const world = wmoRotation * G3D::Quat(quat[0], quat[1], quat[2], quat[3]).toRotationMatrix();
         float angleX = 0.f, angleY = 0.f, angleZ = 0.f;
         world.toEulerAnglesZYX(angleZ, angleY, angleX);
 

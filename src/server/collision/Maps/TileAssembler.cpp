@@ -405,6 +405,12 @@ namespace VMAP
         char buff[500];
         while (!feof(model_list))
         {
+            // feof() is only set after a failed read, so a clean end of file has to be detected here
+            int const first = fgetc(model_list);
+            if (first == EOF)
+                break;
+            ungetc(first, model_list);
+
             if (fread(&displayId, sizeof(uint32), 1, model_list) != 1
                 || fread(&name_length, sizeof(uint32), 1, model_list) != 1
                 || name_length >= sizeof(buff)
