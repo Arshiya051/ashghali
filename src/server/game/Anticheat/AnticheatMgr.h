@@ -85,6 +85,16 @@ struct AnticheatPlayerState
     uint32 knockbackSent;   // waiting for the client to confirm, 0 = none
     uint32 suspectStart[MAX_REPORT_TYPES];
     uint32 suspectCount[MAX_REPORT_TYPES];
+    uint8  streak[MAX_REPORT_TYPES];    // consecutive packets showing the same problem
+    uint32 flyGrant;        // last time the server allowed it (auras), for latency after removal
+    uint32 hoverGrant;
+    uint32 waterWalkGrant;
+    float  airBaseZ;        // height at which the player left solid ground
+    bool   airKnown;
+    bool   fell;            // client reported falling since last solid ground
+    float  safeX, safeY, safeZ;         // last position on solid ground
+    uint32 safeMap;
+    uint32 safeTime;        // 0 = none
 };
 
 class AnticheatMgr
@@ -103,6 +113,7 @@ class AnticheatMgr
         void AllowServerMovement(Player* player, uint32 durationMs);
         void AllowKnockback(Player* player, float speedXY);
 
+        void HandleTeleport(Player* player);   // forget fall and air data
         void HandlePlayerLogin(Player* player);
         void HandlePlayerLogout(Player* player);
 
@@ -116,6 +127,8 @@ class AnticheatMgr
     private:
         AnticheatMgr();
 
+        // true once the condition was seen 'needed' packets in a row
+        static bool Confirm(AnticheatPlayerState& state, ReportTypes type, bool condition, uint8 needed);
         // Heuristics that can be wrong: logged after several hits, never block or kick
         void Suspect(AnticheatPlayerState& state, Player* player, ReportTypes type, char const* reason, MovementInfo const& movementInfo, float value);
         void WriteLog(Player* player, char const* reason, MovementInfo const& movementInfo, float value, float allowed);
@@ -127,6 +140,7 @@ class AnticheatMgr
         uint32 m_action;
         uint32 m_kickThreshold;
         float m_tolerance;
+        bool m_blockWallClip;
         std::string m_logFile;
 };
 
