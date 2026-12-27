@@ -16,6 +16,9 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <cstdio>
+#include <exception>
+#include <new>
 #include <string>
 #include <iostream>
 
@@ -29,6 +32,10 @@ int main(int argc, char* argv[])
         return 1;
     }
 
+    // unbuffered, so the last lines are not lost if the tool dies
+    setvbuf(stdout, NULL, _IONBF, 0);
+    std::cout << "vmap4assembler " << sizeof(void*) * 8 << "-bit" << std::endl;
+
     std::string src = argv[1];
     std::string dest = argv[2];
 
@@ -36,7 +43,23 @@ int main(int argc, char* argv[])
 
     VMAP::TileAssembler* ta = new VMAP::TileAssembler(src, dest);
 
-    if (!ta->convertWorld2())
+    bool converted = false;
+    try
+    {
+        converted = ta->convertWorld2();
+    }
+    catch (std::bad_alloc const&)
+    {
+        std::cout << "FATAL ERROR: out of memory. Build the tools as 64-bit (x64)." << std::endl;
+        return 1;
+    }
+    catch (std::exception const& e)
+    {
+        std::cout << "FATAL ERROR: " << e.what() << std::endl;
+        return 1;
+    }
+
+    if (!converted)
     {
         std::cout << "exit with errors" << std::endl;
         delete ta;
