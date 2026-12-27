@@ -65,6 +65,17 @@ namespace VMAP
         //delete iCoordModelMapping;
     }
 
+    // NaN, infinite or absurd coordinates make BIH::build throw
+    static bool isSaneValue(float value)
+    {
+        return value == value && value > -1.0e7f && value < 1.0e7f;
+    }
+
+    static bool isSaneVector(Vector3 const& v)
+    {
+        return isSaneValue(v.x) && isSaneValue(v.y) && isSaneValue(v.z);
+    }
+
     bool TileAssembler::convertWorld2()
     {
         bool success = readMapSpawns();
@@ -103,6 +114,13 @@ namespace VMAP
                     // TODO: remove extractor hack and uncomment below line:
                     //entry->second.iPos += Vector3(533.33333f*32, 533.33333f*32, 0.f);
                     entry->second.iBound = entry->second.iBound + Vector3(533.33333f*32, 533.33333f*32, 0.f);
+                }
+                if (!isSaneVector(entry->second.iBound.low()) || !isSaneVector(entry->second.iBound.high()))
+                {
+                    printf("WARNING: map %u: model '%s' (spawn %u) has invalid bounds, spawn skipped\n",
+                        map_iter->first, entry->second.name.c_str(), entry->first);
+                    skippedSpawns.insert(entry->first);
+                    continue;
                 }
                 mapSpawns.push_back(&(entry->second));
                 spawnedModelFiles.insert(entry->second.name);
