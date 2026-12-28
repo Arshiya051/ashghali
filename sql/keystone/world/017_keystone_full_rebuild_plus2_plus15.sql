@@ -302,7 +302,7 @@ WHERE table_schema = DATABASE()
 
 SET @keystone_item_upsert_sql = CONCAT(
     'INSERT INTO item_template (', @keystone_item_columns, ') ',
-    'SELECT ', @keystone_item_columns, ' FROM tmp_keystone_rebuild_tier_item ',
+    'SELECT ', @keystone_item_columns, ' FROM tmp_keystone_rebuild_tier_item WHERE 1=1 ',
     'ON DUPLICATE KEY UPDATE ', @keystone_item_updates
 );
 
