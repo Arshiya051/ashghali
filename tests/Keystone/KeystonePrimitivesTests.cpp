@@ -3,6 +3,7 @@
 #include "KeystoneRunRules.h"
 #include "KeystoneRunRoster.h"
 #include "KeystoneRunState.h"
+#include "KeystoneItemCatalog.h"
 
 #include <cassert>
 #include <limits>
@@ -171,6 +172,15 @@ static void TestScalingMultiplier()
     assert(KeystoneCalculateScalingMultiplier(0.90f, 10) == 1.0f);
 }
 
+static void TestDepletedKeystoneLevel()
+{
+    assert(KeystoneGetDepletedLevel(2) == 2);
+    assert(KeystoneGetDepletedLevel(3) == 2);
+    assert(KeystoneGetDepletedLevel(4) == 3);
+    assert(KeystoneGetDepletedLevel(10) == 9);
+    assert(KeystoneGetDepletedLevel(20) == 19);
+}
+
 static void TestAffixTierGates()
 {
     assert(KeystoneGetAffixTier(2) == 0);
@@ -225,6 +235,7 @@ int main()
     TestCreatureCreditDeduplication();
     TestTimedUpgradeRules();
     TestAffixTierGates();
+    TestDepletedKeystoneLevel();
     TestScalingMultiplier();
     return 0;
 }

@@ -117,6 +117,12 @@ inline bool KeystoneIsCatalogItem(uint32 entry)
     return KeystoneDecodeItemEntry(entry, mapId, level);
 }
 
+inline uint8 KeystoneGetDepletedLevel(uint8 level)
+{
+    return level > KEYSTONE_LEVEL_MIN
+        ? uint8(level - 1) : KEYSTONE_LEVEL_MIN;
+}
+
 inline uint32 KeystoneGetRewardLootTemplateId(uint16 mapId, uint8 level)
 {
     if (level < 2 || level > 10)

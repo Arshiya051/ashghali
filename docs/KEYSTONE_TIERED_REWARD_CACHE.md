@@ -17,7 +17,9 @@ normal creature loot table.
 
 There are 11 supported dungeons. Each dungeon/tier pair has its own gameobject
 loot template. A cache roll guarantees one item and has a 50% chance to roll a
-second item from the same map/tier pool.
+second item from the same map/tier pool. The outer gameobject loot rows must
+have groupid=0 so the core resolves their negative reference IDs. The nested
+reference rows use groupid=1 to choose one random item from that tier's pool.
 
 ## Import order (world1)
 
@@ -26,11 +28,17 @@ second item from the same map/tier pool.
 3. Ensure the +6..+10 item templates are imported (the consolidated +6..+10
    item installer creates entries 1104000-1108306).
 4. Import `sql/keystone/world/011_keystone_reward_cache_plus6_plus10.sql`.
-5. Rebuild the core and restart worldserver.
+5. Import `sql/keystone/world/015_keystone_reward_reference_group_fix.sql`.
+6. Rebuild the core and restart worldserver.
 
-Both SQL migrations are additive to normal dungeon loot. They only create or
-rebuild reserved Keystone cache loot IDs and the dedicated reward mapping
-tables. Normal Heroic boss creature loot tables are not edited.
+The reward SQL uses separate INSERT statements for the two +6..+10 reference
+pools, avoiding MySQL 5.7's "Can't reopen table" limitation with temporary
+tables. The +6..+10 installer also writes the outer reference rows as
+ungrouped rolls; migration 015 repairs already-imported +2..+10 pools.
+
+These SQL migrations only create or rebuild reserved Keystone cache loot IDs
+and the dedicated reward mapping tables. Normal Heroic boss creature loot
+tables are not edited.
 
 ## Source behavior
 
@@ -39,7 +47,18 @@ from the original dungeon map and original key level. If the run upgrades the
 player's next key, the completed run still receives the tier it started with.
 The cache is spawned only when that exact map/tier gameobject loot pool exists.
 Opening entry 900002 reads from `LootTemplates_Gameobject`, never from
-`LootTemplates_Creature`.
+`LootTemplates_Creature`. The outer loot rows are ungrouped reference rolls;
+their nested reference templates select a random tier item. This distinction
+is required by this core's `LootTemplate::Process` implementation.
+
+## Depletion progression
+
+When a timed run expires and completes in overtime, or a forced interruption
+depletes the run, the activating player's key loses exactly one level. The
+minimum level is +2: +2 remains +2, +3 becomes +2, +4 becomes +3, and +10
+becomes +9. The physical key item and `character_keystone` row are updated
+together; if the owner is offline, the downgraded key is queued for the
+Keystone Steward. Other party members' keys are never changed.
 
 ## Verification
 
