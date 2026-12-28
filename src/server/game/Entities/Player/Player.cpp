@@ -9324,10 +9324,10 @@ void Player::SendLoot(uint64 guid, LootType loot_type)
     Loot* loot = 0;
     PermissionTypes permission = ALL_PERMISSION;
 
-    sLog->outDebug(LOG_FILTER_LOOT, "Player::SendLoot");
+    sLog->outDebug(LOG_FILTER_GENERAL, "Player::SendLoot");
     if (IS_GAMEOBJECT_GUID(guid))
     {
-        sLog->outDebug(LOG_FILTER_LOOT, "IS_GAMEOBJECT_GUID(guid)");
+        sLog->outDebug(LOG_FILTER_GENERAL, "IS_GAMEOBJECT_GUID(guid)");
         GameObject* go = GetMap()->GetGameObject(guid);
 
         // not check distance for GO in case owned GO (fishing bobber case, for example)
@@ -9357,14 +9357,32 @@ void Player::SendLoot(uint64 guid, LootType loot_type)
             if (go->GetEntry() == 900002)
             {
                 loot->clear();
-                InstanceScript* keystoneInstance = go->GetInstanceScript();
+                // Resolve the owning instance from the map, not from the
+                // summoned GameObject's zone-script pointer. Dynamically
+                // summoned reward chests must always use the active run's
+                // frozen map+tier loot pool.
+                InstanceMap* instanceMap = go->GetMap() ? go->GetMap()->ToInstanceMap() : NULL;
+                InstanceScript* keystoneInstance = instanceMap ? instanceMap->GetInstanceScript() : NULL;
                 uint32 rewardLootId = keystoneInstance ? keystoneInstance->GetKeystoneRewardLootId() : 0;
+
                 if (rewardLootId && LootTemplates_Gameobject.HaveLootFor(rewardLootId))
                 {
                     // This is a dedicated map+tier pool. Its loot template
                     // guarantees one item and rolls a 50% chance for a second.
-                    loot->FillLoot(rewardLootId, LootTemplates_Gameobject, this, false, false, go->GetLootMode());
+                    bool const lootGenerated = loot->FillLoot(
+                        rewardLootId, LootTemplates_Gameobject, this, false, false, go->GetLootMode());
+
+                    sLog->outDebug(LOG_FILTER_GENERAL,
+                        "Keystone reward chest opened: player=%u map=%u instance=%u lootId=%u generated=%u items=%u",
+                        GetGUIDLow(), go->GetMapId(), instanceMap->GetInstanceId(),
+                        rewardLootId, lootGenerated ? 1 : 0, uint32(loot->items.size()));
                 }
+                else
+                    sLog->outError(LOG_FILTER_GENERAL,
+                        "Keystone reward chest has no active reward pool: player=%u entry=%u map=%u instance=%u instanceScript=%u lootId=%u",
+                        GetGUIDLow(), go->GetEntry(), go->GetMapId(),
+                        instanceMap ? instanceMap->GetInstanceId() : 0,
+                        keystoneInstance ? 1 : 0, rewardLootId);
             }
             else if (lootid)
             {
