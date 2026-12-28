@@ -125,7 +125,7 @@ inline uint8 KeystoneGetDepletedLevel(uint8 level)
 
 inline uint32 KeystoneGetRewardLootTemplateId(uint16 mapId, uint8 level)
 {
-    if (level < 2 || level > 10)
+    if (level < 2 || level > 15)
         return 0;
 
     uint32 dungeonIndex = 0;
@@ -150,7 +150,10 @@ inline uint32 KeystoneGetRewardLootTemplateId(uint16 mapId, uint8 level)
     if (level <= 5)
         return 16000000 + dungeonIndex * 4 + uint32(level - 2);
 
-    return 16000044 + dungeonIndex * 5 + uint32(level - 6);
+    if (level <= 10)
+        return 16000044 + dungeonIndex * 5 + uint32(level - 6);
+
+    return 16000099 + dungeonIndex * 5 + uint32(level - 11);
 }
 
 #endif
