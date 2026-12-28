@@ -165,10 +165,12 @@ BEGIN
             SET MESSAGE_TEXT = 'All 307 gear templates for each tier +2..+10 must exist first.';
     END IF;
 
-    SELECT COUNT(*) INTO v_count FROM creature_template WHERE entry = 61000;
+    SELECT COUNT(*) INTO v_count
+    FROM creature_template
+    WHERE entry = 61000 AND (npcflag & 128) <> 0;
     IF v_count <> 1 THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Base vendor creature_template 61000 is missing.';
+            SET MESSAGE_TEXT = 'Base vendor 61000 is missing or does not have the vendor NPC flag.';
     END IF;
 
     SELECT COUNT(*) INTO v_count FROM gameobject_template WHERE entry = 900002;
@@ -186,6 +188,12 @@ BEGIN
           WHERE g.entry BETWEEN 16000000 AND 16000153
             AND g.item = r.entry
             AND g.mincountOrRef = -r.entry
+      )
+      AND NOT EXISTS (
+          SELECT 1
+          FROM information_schema.tables b
+          WHERE b.table_schema = DATABASE()
+            AND b.table_name = 'keystone_full_rebuild_bak_reference_loot'
       );
     IF v_count <> 0 THEN
         SIGNAL SQLSTATE '45000'
@@ -300,7 +308,7 @@ WHERE table_schema = DATABASE()
 
 SET @keystone_item_upsert_sql = CONCAT(
     'INSERT INTO item_template (', @keystone_item_columns, ') ',
-    'SELECT ', @keystone_item_columns, ' FROM tmp_keystone_rebuild_tier_item ',
+    'SELECT ', @keystone_item_columns, ' FROM tmp_keystone_rebuild_tier_item WHERE 1=1 ',
     'ON DUPLICATE KEY UPDATE ', @keystone_item_updates
 );
 
@@ -582,6 +590,8 @@ INNER JOIN keystone_dungeon_reward_item r
 
 -- Rebuild all tier vendor NPC templates from known-good base template 61000.
 -- Existing world creature spawns are preserved; only templates/inventories update.
+-- These templates are not auto-spawned: use ".npc add 61001" .. ".npc add 61014"
+-- at the desired locations if the server does not already have creature spawns.
 DROP TEMPORARY TABLE IF EXISTS tmp_keystone_vendor_base;
 CREATE TEMPORARY TABLE tmp_keystone_vendor_base LIKE creature_template;
 INSERT INTO tmp_keystone_vendor_base
@@ -698,19 +708,23 @@ FROM item_template i
 LEFT JOIN item_script_names s ON s.Id = i.entry
 WHERE i.entry BETWEEN 1007001 AND 1007266;
 
-SELECT entry, name, npcflag, ScriptName
+SELECT entry, name, npcflag, ScriptName,
+       CASE
+           WHEN entry = 900001 AND ScriptName = 'npc_keystone_steward'
+               THEN 'STEWARD_SCRIPT_OK'
+           WHEN entry BETWEEN 61001 AND 61014 AND (npcflag & 128) <> 0
+               THEN 'VENDOR_FLAG_OK'
+           WHEN entry = 61000 AND (npcflag & 128) <> 0
+               THEN 'BASE_VENDOR_OK'
+           ELSE 'CHECK_NPC_TEMPLATE'
+       END AS template_status
 FROM creature_template
 WHERE entry IN (900001, 61000)
    OR entry BETWEEN 61001 AND 61014
 ORDER BY entry;
 
--- Read-only Character DB status. Existing boss/forces objective data and player
--- Keystone records are intentionally preserved by this World DB rebuild.
-SELECT map_id, enabled, required_forces, time_limit_seconds,
-       min_keystone_level, max_keystone_level
-FROM characters1.keystone_dungeon_config
-WHERE map_id IN (33,36,568,643,644,645,657,670,725,755,939)
-ORDER BY map_id;
+-- This installer intentionally does not query or modify characters1.
+-- Keystone boss/forces objectives, player keys and progress remain untouched.
 
 DROP TEMPORARY TABLE IF EXISTS tmp_keystone_vendor_base;
 DROP TEMPORARY TABLE IF EXISTS tmp_keystone_rebuild_tier_item;
