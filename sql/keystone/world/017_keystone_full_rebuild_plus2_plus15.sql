@@ -188,6 +188,12 @@ BEGIN
           WHERE g.entry BETWEEN 16000000 AND 16000153
             AND g.item = r.entry
             AND g.mincountOrRef = -r.entry
+      )
+      AND NOT EXISTS (
+          SELECT 1
+          FROM information_schema.tables b
+          WHERE b.table_schema = DATABASE()
+            AND b.table_name = 'keystone_full_rebuild_bak_reference_loot'
       );
     IF v_count <> 0 THEN
         SIGNAL SQLSTATE '45000'
