@@ -160,8 +160,10 @@ namespace MMAP
         bool haveLiquid = false;
         if (fread(&hheader, sizeof(map_heightHeader), 1, mapFile) == 1)
         {
-            haveTerrain = !(hheader.flags & MAP_HEIGHT_NO_HEIGHT);
             haveLiquid = fheader.liquidMapOffset && !m_skipLiquid;
+            // A flat tile stores only its height. Build it when it carries water (open sea, lakes);
+            // dry flat tiles are left out so no floor appears below sky platforms.
+            haveTerrain = !(hheader.flags & MAP_HEIGHT_NO_HEIGHT) || haveLiquid;
         }
 
         // no data in this map file
@@ -186,7 +188,15 @@ namespace MMAP
             float V9[V9_SIZE_SQ], V8[V8_SIZE_SQ];
             int expected = V9_SIZE_SQ + V8_SIZE_SQ;
 
-            if (hheader.flags & MAP_HEIGHT_AS_INT8)
+            if (hheader.flags & MAP_HEIGHT_NO_HEIGHT)
+            {
+                for (int i = 0; i < V9_SIZE_SQ; ++i)
+                    V9[i] = hheader.gridHeight;
+
+                for (int i = 0; i < V8_SIZE_SQ; ++i)
+                    V8[i] = hheader.gridHeight;
+            }
+            else if (hheader.flags & MAP_HEIGHT_AS_INT8)
             {
                 uint8 v9[V9_SIZE_SQ];
                 uint8 v8[V8_SIZE_SQ];
@@ -318,7 +328,8 @@ namespace MMAP
                 }
             }
 
-            if (liquid_map)
+            // MAP_LIQUID_NO_HEIGHT means one level for the whole tile, that water still needs a surface
+            if (liquid_map || (lheader.flags & MAP_LIQUID_NO_HEIGHT))
             {
                 int count = meshData.liquidVerts.size() / 3;
                 float xoffset = (float(tileX)-32)*GRID_SIZE;

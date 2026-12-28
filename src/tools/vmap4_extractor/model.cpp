@@ -23,6 +23,8 @@
 #include "mpqfile.h"
 #include <cassert>
 #include <algorithm>
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <map>
 #include <G3D/Matrix3.h>
@@ -274,6 +276,26 @@ static uint32 GetDoodadUniqueId(uint32 mapID, uint32 wmoUniqueId, uint16 index)
     return id;
 }
 
+// Inverse of Matrix3::fromEulerAnglesZYX (radians). Matrix3::toEulerAnglesZYX of the bundled G3D cannot
+// be used: it reads elt[2][1] instead of elt[2][0] for the Y angle, giving wrong tilts and NaN.
+static void ToServerEulerAngles(G3D::Matrix3 const& m, float& angleZ, float& angleY, float& angleX)
+{
+    float const sinY = std::max(-1.0f, std::min(1.0f, -m[2][0]));
+    angleY = asinf(sinY);
+
+    if (fabsf(sinY) < 0.999999f)
+    {
+        angleZ = atan2f(m[1][0], m[0][0]);
+        angleX = atan2f(m[2][1], m[2][2]);
+    }
+    else
+    {
+        // gimbal lock: only Z -/+ X is defined, keep X at zero
+        angleZ = atan2f(-m[0][1], m[1][1]);
+        angleX = 0.0f;
+    }
+}
+
 void ExtractWmoDoodads(char const* wmoName, Vec3D const& position, Vec3D const& rotation, uint32 wmoUniqueId,
     uint16 doodadSet, uint32 mapID, uint32 tileX, uint32 tileY, FILE* pDirfile)
 {
@@ -352,7 +374,7 @@ void ExtractWmoDoodads(char const* wmoName, Vec3D const& position, Vec3D const& 
 
         G3D::Matrix3 const world = wmoRotation * G3D::Quat(quat[0], quat[1], quat[2], quat[3]).toRotationMatrix();
         float angleX = 0.f, angleY = 0.f, angleZ = 0.f;
-        world.toEulerAnglesZYX(angleZ, angleY, angleX);
+        ToServerEulerAngles(world, angleZ, angleY, angleX);
 
         float const outPos[3] = { pos.x, pos.y, pos.z };
         float const outRot[3] = { angleY * toDeg, angleZ * toDeg, angleX * toDeg };   // iRot.x, iRot.y, iRot.z
