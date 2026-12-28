@@ -85,3 +85,20 @@ The workflow `.github/workflows/keystone-sql.yml` validates the base Character D
 ## Deployment database names
 
 This repository's current Keystone SQL targets the live server schema names `characters1` and `world1`. Run the character migrations with `characters1` selected and the World audit with `world1` selected. Cross-database references in the audit/gate explicitly use these schema names.
+
+
+## Add Keystone +11 through +15 equipment and rewards
+
+For an existing installation with the +2..+10 equipment and reward cache already imported:
+
+1. Build and deploy the source change that extends the reward lookup through +15.
+2. Confirm the +10 item templates (entries 1108000-1108306), the +2 reward mappings, and the +6..+10 reward migration are present in `world1`.
+3. Import `world/016_keystone_plus11_plus15_items_and_rewards.sql` into `world1`.
+4. Restart `worldserver`.
+5. Spawn the new equipment vendors with `.npc add 61010` through `.npc add 61014`.
+
+The migration creates 307 items per tier. Item levels are +11=383, +12=386, +13=389, +14=392, and +15=395. Stats are recalculated from each original dungeon item at +15%, +17%, +19%, +21%, and +23% respectively (a two-percentage-point increase per tier over the original item). Original display IDs, item types, sockets, effects, and weapon delay are preserved.
+
+Vendor entries: 61010 (+11), 61011 (+12), 61012 (+13), 61013 (+14), and 61014 (+15). The chest pools use gameobject loot IDs 16000099-16000153 and reference IDs 16001198-16001307. Each map/tier pool guarantees one random item and independently rolls a 50% second item. Normal Heroic boss loot tables are not modified.
+
+The SQL ends with audits for item counts, map coverage, vendor stock, loot-pool rows, and reference grouping. Review those results before testing the chests in-game. The SQL has not been executed against the live database, and the source has not yet been compiled with VS2013.
