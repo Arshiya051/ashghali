@@ -129,10 +129,12 @@ WHERE entry BETWEEN 16001088 AND 16001197;
 
 INSERT INTO gameobject_loot_template
     (entry,item,ChanceOrQuestChance,lootmode,groupid,mincountOrRef,maxcount)
-SELECT loot_template_id,ref_loot_id_1,100,1,1,-ref_loot_id_1,1
-FROM tmp_keystone_reward_pools
-UNION ALL
-SELECT loot_template_id,ref_loot_id_2,50,1,1,-ref_loot_id_2,1
+SELECT loot_template_id,ref_loot_id_1,100,1,0,-ref_loot_id_1,1
+FROM tmp_keystone_reward_pools;
+
+INSERT INTO gameobject_loot_template
+    (entry,item,ChanceOrQuestChance,lootmode,groupid,mincountOrRef,maxcount)
+SELECT loot_template_id,ref_loot_id_2,50,1,0,-ref_loot_id_2,1
 FROM tmp_keystone_reward_pools;
 
 -- Both reference groups use the same tier-specific item pool; the first roll
@@ -142,8 +144,10 @@ INSERT INTO reference_loot_template
 SELECT p.ref_loot_id_1,r.item_entry,0,1,1,1,1
 FROM tmp_keystone_reward_pools p
 JOIN keystone_dungeon_reward_item r
-  ON r.map_id=p.map_id AND r.keystone_level=p.keystone_level
-UNION ALL
+  ON r.map_id=p.map_id AND r.keystone_level=p.keystone_level;
+
+INSERT INTO reference_loot_template
+    (entry,item,ChanceOrQuestChance,lootmode,groupid,mincountOrRef,maxcount)
 SELECT p.ref_loot_id_2,r.item_entry,0,1,1,1,1
 FROM tmp_keystone_reward_pools p
 JOIN keystone_dungeon_reward_item r
