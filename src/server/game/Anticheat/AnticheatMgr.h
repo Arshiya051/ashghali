@@ -125,6 +125,9 @@ class AnticheatMgr
         void AnticheatGlobalCommand(ChatHandler* handler);
         void AnticheatDeleteCommand(uint32 guid);
 
+        // Lists characters the anticheat froze and nobody has released yet
+        void ShowFrozenPlayers(ChatHandler& handler, bool sayWhenEmpty);
+
     private:
         AnticheatMgr();
 
@@ -134,6 +137,7 @@ class AnticheatMgr
         void Suspect(AnticheatPlayerState& state, Player* player, ReportTypes type, char const* reason, MovementInfo const& movementInfo, float value);
         // Same effect as the .freeze command, so .unfreeze and .listfreeze work on it
         void Freeze(Player* player, char const* reason);
+        void RememberFrozen(Player* player, char const* reason);
         void WriteLog(Player* player, char const* reason, MovementInfo const& movementInfo, float value, float allowed);
 
         typedef std::map<uint32, AnticheatPlayerState> PlayerStateMap;
@@ -148,6 +152,7 @@ class AnticheatMgr
         uint32 m_freezeScore;
         uint32 m_exemptLevel;
         std::string m_logFile;
+        std::string m_frozenFile;   // survives restarts
 };
 
 #define sAnticheatMgr AnticheatMgr::instance()

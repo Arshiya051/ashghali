@@ -6,6 +6,7 @@
 #include "AnticheatScripts.h"
 #include "Chat.h"
 #include "Config.h"
+#include "DatabaseEnv.h"
 #include "Language.h"
 #include "Log.h"
 #include "Map.h"
@@ -21,6 +22,8 @@
 #include <ace/Guard_T.h>
 #include <cstdio>
 #include <ctime>
+#include <set>
+#include <vector>
 
 namespace
 {
@@ -62,6 +65,46 @@ namespace
     uint32 const FALL_FLAGS = MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR;
 
     typedef ACE_Guard<ACE_Thread_Mutex> Guard;
+
+    struct FrozenEntry
+    {
+        uint32 guid;
+        std::string reason;
+        std::string date;
+    };
+
+    // one line per character: guid reason date time
+    std::vector<FrozenEntry> ReadFrozen(std::string const& path)
+    {
+        std::vector<FrozenEntry> list;
+        FILE* file = fopen(path.c_str(), "r");
+        if (!file)
+            return list;
+
+        unsigned int guid = 0;
+        char reason[64], day[16], clock[16];
+        while (fscanf(file, "%u %63s %15s %15s", &guid, reason, day, clock) == 4)
+        {
+            FrozenEntry entry;
+            entry.guid = guid;
+            entry.reason = reason;
+            entry.date = std::string(day) + " " + clock;
+            list.push_back(entry);
+        }
+        fclose(file);
+        return list;
+    }
+
+    void WriteFrozen(std::string const& path, std::vector<FrozenEntry> const& list)
+    {
+        FILE* file = fopen(path.c_str(), "w");
+        if (!file)
+            return;
+
+        for (size_t i = 0; i < list.size(); ++i)
+            fprintf(file, "%u %s %s\n", list[i].guid, list[i].reason.c_str(), list[i].date.c_str());
+        fclose(file);
+    }
 }
 
 AnticheatPlayerState::AnticheatPlayerState()
@@ -71,7 +114,7 @@ AnticheatPlayerState::AnticheatPlayerState()
     wasAlive = true;
 }
 
-AnticheatMgr::AnticheatMgr() : m_action(ANTICHEAT_BLOCK), m_kickThreshold(15), m_tolerance(1.10f), m_blockWallClip(false), m_freeze(true), m_freezeScore(4), m_exemptLevel(SEC_MODERATOR), m_logFile("Anticheat.log")
+AnticheatMgr::AnticheatMgr() : m_action(ANTICHEAT_BLOCK), m_kickThreshold(15), m_tolerance(1.10f), m_blockWallClip(false), m_freeze(true), m_freezeScore(4), m_exemptLevel(SEC_MODERATOR), m_logFile("Anticheat.log"), m_frozenFile("AnticheatFrozen.txt")
 {
 }
 
@@ -100,11 +143,12 @@ void AnticheatMgr::LoadConfig()
     if (!dir.empty() && dir[dir.size() - 1] != '/' && dir[dir.size() - 1] != '\\')
         dir += '/';
     m_logFile = dir + "Anticheat.log";
+    m_frozenFile = dir + "AnticheatFrozen.txt";
 
     // proves which build and which settings are running
     if (FILE* file = fopen(m_logFile.c_str(), "a"))
     {
-        fprintf(file, "Anticheat v7 loaded: Enable=%d Action=%u Detections=%u SpeedTolerance=%.2f BlockWallClip=%d Freeze=%d ExemptGMLevel=%u\n",
+        fprintf(file, "Anticheat v8 loaded: Enable=%d Action=%u Detections=%u SpeedTolerance=%.2f BlockWallClip=%d Freeze=%d ExemptGMLevel=%u\n",
             ConfigMgr::GetBoolDefault("Anticheat.Enable", true) ? 1 : 0, m_action,
             uint32(ConfigMgr::GetIntDefault("Anticheat.DetectionsEnabled", 2047)), m_tolerance, m_blockWallClip ? 1 : 0, m_freeze ? 1 : 0, m_exemptLevel);
         fclose(file);
@@ -584,10 +628,89 @@ void AnticheatMgr::Freeze(Player* player, char const* reason)
         Aura::TryRefreshStackOrCreate(spellInfo, MAX_EFFECT_MASK, player, player);
 
     player->SaveToDB();     // the freeze survives a relog
+    RememberFrozen(player, reason);
 
     std::string const text = std::string("Anticheat froze ") + player->GetName() + " (" + reason +
         "). Check the player, then use .unfreeze " + player->GetName();
     sWorld->SendGMText(LANG_GM_BROADCAST, text.c_str());
+}
+
+void AnticheatMgr::RememberFrozen(Player* player, char const* reason)
+{
+    time_t const t = time(NULL);
+    char date[32];
+    strftime(date, sizeof(date), "%Y-%m-%d %H:%M", localtime(&t));
+
+    Guard guard(m_lock);
+    std::vector<FrozenEntry> list = ReadFrozen(m_frozenFile);
+    for (size_t i = 0; i < list.size(); ++i)
+        if (list[i].guid == player->GetGUIDLow())
+        {
+            list.erase(list.begin() + i);
+            break;
+        }
+
+    FrozenEntry entry;
+    entry.guid = player->GetGUIDLow();
+    entry.reason = reason;
+    entry.date = date;
+    list.push_back(entry);
+    WriteFrozen(m_frozenFile, list);
+}
+
+void AnticheatMgr::ShowFrozenPlayers(ChatHandler& handler, bool sayWhenEmpty)
+{
+    std::vector<FrozenEntry> list;
+    {
+        Guard guard(m_lock);
+        list = ReadFrozen(m_frozenFile);
+    }
+
+    std::set<uint32> released;
+    bool header = false;
+    for (size_t i = 0; i < list.size(); ++i)
+    {
+        std::string name;
+        bool online = false;
+        if (Player* target = sObjectMgr->GetPlayerByLowGUID(list[i].guid))
+        {
+            if (target->HasAura(FREEZE_SPELL))
+            {
+                name = target->GetName().c_str();
+                online = true;
+            }
+        }
+        else if (QueryResult result = CharacterDatabase.PQuery("SELECT c.name FROM characters c "
+            "INNER JOIN character_aura a ON a.guid = c.guid WHERE c.guid = %u AND a.spell = %u", list[i].guid, FREEZE_SPELL))
+            name = result->Fetch()[0].GetString().c_str();
+
+        if (name.empty())       // unfrozen or deleted: drop it from the list
+        {
+            released.insert(list[i].guid);
+            continue;
+        }
+
+        if (!header)
+        {
+            handler.SendSysMessage("Anticheat: these characters are still frozen:");
+            header = true;
+        }
+        handler.PSendSysMessage("- %s (%s): %s, %s. Use .unfreeze %s", name.c_str(), online ? "online" : "offline",
+            list[i].reason.c_str(), list[i].date.c_str(), name.c_str());
+    }
+
+    if (!header && sayWhenEmpty)
+        handler.SendSysMessage("Anticheat: no character is waiting for a GM.");
+
+    if (released.empty())
+        return;
+
+    Guard guard(m_lock);
+    std::vector<FrozenEntry> current = ReadFrozen(m_frozenFile), kept;
+    for (size_t i = 0; i < current.size(); ++i)
+        if (!released.count(current[i].guid))
+            kept.push_back(current[i]);
+    WriteFrozen(m_frozenFile, kept);
 }
 
 bool AnticheatMgr::Confirm(AnticheatPlayerState& state, ReportTypes type, bool condition, uint8 needed)
@@ -711,6 +834,12 @@ void AnticheatMgr::WriteLog(Player* player, char const* reason, MovementInfo con
 
 void AnticheatMgr::HandlePlayerLogin(Player* player)
 {
+    if (player->GetSession()->GetSecurity() >= SEC_MODERATOR && uint32(player->GetSession()->GetSecurity()) >= m_exemptLevel)
+    {
+        ChatHandler handler(player->GetSession());
+        ShowFrozenPlayers(handler, false);
+    }
+
     if (uint32(player->GetSession()->GetSecurity()) >= m_exemptLevel)
         if (FILE* file = fopen(m_logFile.c_str(), "a"))
         {
