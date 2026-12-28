@@ -2734,9 +2734,9 @@ Anticheat.SpeedTolerance = 1.10
 #     Anticheat.BlockWallClip
 #        Description: Also send players back when they move through a wall.
 #                     Sharp corners can cause false positives.
-#        Default: 0 - (only log, never freezes)
+#        Default: 1 - (send back, never freezes)
 
-Anticheat.BlockWallClip = 0
+Anticheat.BlockWallClip = 1
 
 #     Anticheat.Freeze
 #        Description: Freeze a cheating player (like .freeze) until a GM uses .unfreeze.

@@ -58,6 +58,7 @@ namespace
     float const STEP_SLACK         = 1.0f;
     float const BUDGET_SLACK       = 6.0f;
     float const GRACE_MAX_STEP     = 60.0f;
+    float const GRACE_MAX_TRAVEL   = 120.0f;
 
     uint32 const MOVING_FLAGS = MOVEMENTFLAG_FORWARD | MOVEMENTFLAG_BACKWARD | MOVEMENTFLAG_STRAFE_LEFT |
         MOVEMENTFLAG_STRAFE_RIGHT | MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR | MOVEMENTFLAG_SWIMMING |
@@ -114,7 +115,7 @@ AnticheatPlayerState::AnticheatPlayerState()
     wasAlive = true;
 }
 
-AnticheatMgr::AnticheatMgr() : m_action(ANTICHEAT_BLOCK), m_kickThreshold(15), m_tolerance(1.10f), m_blockWallClip(false), m_freeze(true), m_freezeScore(4), m_exemptLevel(SEC_MODERATOR), m_logFile("Anticheat.log"), m_frozenFile("AnticheatFrozen.txt")
+AnticheatMgr::AnticheatMgr() : m_action(ANTICHEAT_BLOCK), m_kickThreshold(15), m_tolerance(1.10f), m_blockWallClip(true), m_freeze(true), m_freezeScore(4), m_exemptLevel(SEC_MODERATOR), m_logFile("Anticheat.log"), m_frozenFile("AnticheatFrozen.txt")
 {
 }
 
@@ -130,7 +131,7 @@ void AnticheatMgr::LoadConfig()
     m_action = ConfigMgr::GetIntDefault("Anticheat.Action", ANTICHEAT_BLOCK);
     m_kickThreshold = ConfigMgr::GetIntDefault("Anticheat.KickThreshold", 15);
     m_tolerance = ConfigMgr::GetFloatDefault("Anticheat.SpeedTolerance", 1.10f);
-    m_blockWallClip = ConfigMgr::GetBoolDefault("Anticheat.BlockWallClip", false);
+    m_blockWallClip = ConfigMgr::GetBoolDefault("Anticheat.BlockWallClip", true);
     m_freeze = ConfigMgr::GetBoolDefault("Anticheat.Freeze", true);
     m_freezeScore = ConfigMgr::GetIntDefault("Anticheat.FreezeScore", 4);
     m_exemptLevel = ConfigMgr::GetIntDefault("Anticheat.ExemptGMLevel", SEC_MODERATOR);
@@ -148,7 +149,7 @@ void AnticheatMgr::LoadConfig()
     // proves which build and which settings are running
     if (FILE* file = fopen(m_logFile.c_str(), "a"))
     {
-        fprintf(file, "Anticheat v8 loaded: Enable=%d Action=%u Detections=%u SpeedTolerance=%.2f BlockWallClip=%d Freeze=%d ExemptGMLevel=%u\n",
+        fprintf(file, "Anticheat v10 loaded: Enable=%d Action=%u Detections=%u SpeedTolerance=%.2f BlockWallClip=%d Freeze=%d ExemptGMLevel=%u\n",
             ConfigMgr::GetBoolDefault("Anticheat.Enable", true) ? 1 : 0, m_action,
             uint32(ConfigMgr::GetIntDefault("Anticheat.DetectionsEnabled", 2047)), m_tolerance, m_blockWallClip ? 1 : 0, m_freeze ? 1 : 0, m_exemptLevel);
         fclose(file);
@@ -321,18 +322,48 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
 
         #define DETECT(type, why, shown) { report = type; reason = why; value = shown; }
 
-        if (grace)
+        bool const badFlags =
+            ((rawFlags & (MOVEMENTFLAG_FLYING | MOVEMENTFLAG_CAN_FLY)) && !mayFly) ||
+            ((rawFlags & MOVEMENTFLAG_HOVER) && !mayHover) ||
+            (!instanced && (rawFlags & (MOVEMENTFLAG_DISABLE_GRAVITY | MOVEMENTFLAG_DISABLE_COLLISION)) && !mayFly && !mayHover);
+        bool const fakeSwim = !instanced && (rawFlags & MOVEMENTFLAG_SWIMMING) && !serverWater && !mayFly && !mayHover;
+
+        if ((detections & FLY_HACK_DETECTION) && badFlags)
         {
-            if ((detections & SPEED_HACK_DETECTION) && distance > GRACE_MAX_STEP)
+            DETECT(FLY_FLAG_REPORT, "IllegalFlags", float(rawFlags))
+            toSafe = true;
+        }
+        else if (Confirm(state, FLY_FLAG_REPORT, (detections & FLY_HACK_DETECTION) && fakeSwim, 2))
+        {
+            DETECT(FLY_FLAG_REPORT, "FakeSwim", 0.0f)
+            toSafe = true;
+        }
+        else if ((detections & WALK_WATER_HACK_DETECTION) && (rawFlags & MOVEMENTFLAG_WATERWALKING) && !mayWaterWalk && !mayFly && !mayHover)
+        {
+            DETECT(WALK_WATER_HACK_REPORT, "WaterWalk", 0.0f)
+            toSafe = true;
+        }
+
+        if (report >= 0)
+        {
+        }
+        else if (grace)
+        {
+            // a spell or boss moves the player: more room, but not unlimited
+            if ((detections & SPEED_HACK_DETECTION) && (distance > GRACE_MAX_STEP || state.graceTravel + distance > GRACE_MAX_TRAVEL))
                 DETECT(SPEED_HACK_REPORT, "Teleport", distance)
+            else
+            {
+                state.graceTravel += distance;
+                if (distance > stepLimit && getMSTimeDiff(state.lastExcuseLog, now) >= 5000)
+                {
+                    state.lastExcuseLog = now;
+                    WriteLog(player, "Excused:SpellOrBoss", movementInfo, distance, stepLimit);
+                }
+            }
         }
         else
         {
-            bool const badFlags =
-                ((rawFlags & (MOVEMENTFLAG_FLYING | MOVEMENTFLAG_CAN_FLY)) && !mayFly) ||
-                ((rawFlags & MOVEMENTFLAG_HOVER) && !mayHover) ||
-                (!instanced && (rawFlags & (MOVEMENTFLAG_DISABLE_GRAVITY | MOVEMENTFLAG_DISABLE_COLLISION)) && !mayFly && !mayHover);
-            bool const fakeSwim = !instanced && (rawFlags & MOVEMENTFLAG_SWIMMING) && !serverWater && !mayFly && !mayHover;
             bool const waterWalk = !mayWaterWalk && !mayFly && !mayHover &&
                 ((rawFlags & MOVEMENTFLAG_WATERWALKING) || (onWaterSurface && distance > 0.5f));
             // not falling down and nothing under the feet
@@ -361,17 +392,7 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
                 DETECT(JUMP_HACK_REPORT, "DoubleJump", 0.0f)
             else if (!excused)
             {
-                if ((detections & FLY_HACK_DETECTION) && badFlags)
-                {
-                    DETECT(FLY_FLAG_REPORT, "IllegalFlags", float(rawFlags))
-                    toSafe = true;
-                }
-                else if (Confirm(state, FLY_FLAG_REPORT, (detections & FLY_HACK_DETECTION) && fakeSwim, 2))
-                {
-                    DETECT(FLY_FLAG_REPORT, "FakeSwim", 0.0f)
-                    toSafe = true;
-                }
-                else if ((detections & FLY_HACK_DETECTION) && !airAllowed && state.airKnown && z - state.airBaseZ > 5.0f)
+                if ((detections & FLY_HACK_DETECTION) && !airAllowed && state.airKnown && z - state.airBaseZ > 5.0f)
                 {
                     DETECT(FLY_HACK_REPORT, "FlyUp", z - state.airBaseZ)
                     toSafe = true;
@@ -449,9 +470,13 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
             (report == SPEED_HACK_REPORT && distance > std::max(40.0f, allowed * 3.0f));
         // Map geometry is not reliable enough to freeze on, and while a speed spell
         // runs only certain cheats count
-        bool const countsForFreeze = report != WALL_CLIP_REPORT && (certain || !speedSpell);
+        // no spell produces twice the allowed distance
+        bool const gross = report == SPEED_HACK_REPORT && allowed > 0.0f && distance > allowed * 2.0f + 2.0f;
+        bool const impossible = report == FLY_FLAG_REPORT || report == WALK_WATER_HACK_REPORT;
+        bool const countsForFreeze = report != WALL_CLIP_REPORT && (certain || gross || !speedSpell) &&
+            (!bossFight || impossible);
 
-        if (blocked && m_freeze && !bossFight && countsForFreeze && (!state.lastScore || getMSTimeDiff(state.lastScore, now) >= 500))
+        if (blocked && m_freeze && countsForFreeze && (!state.lastScore || getMSTimeDiff(state.lastScore, now) >= 500))
         {
             if (!state.score || getMSTimeDiff(state.scoreStart, now) > 60000)
             {
@@ -477,6 +502,7 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
         if (blocked)
         {
             sendBack = true;
+            state.lastSendBack = now;
             state.ownTeleport = true;   // keeps fall and air data through our own teleport
 
             if (toSafe && state.safeKnown && state.safeMap == player->GetMapId() &&
@@ -740,6 +766,7 @@ void AnticheatMgr::AllowServerMovement(Player* player, uint32 durationMs)
 
     state.graceStart = now;
     state.graceDuration = duration;
+    state.graceTravel = 0.0f;
 }
 
 void AnticheatMgr::AllowKnockback(Player* player, float speedXY)
@@ -780,7 +807,6 @@ void AnticheatMgr::HandleTeleport(Player* player)
         return;
 
     AnticheatPlayerState& state = it->second;
-    state.lastTeleportOwn = state.ownTeleport;
     if (state.ownTeleport)
     {
         state.ownTeleport = false;
@@ -799,12 +825,18 @@ void AnticheatMgr::HandleTeleportDone(Player* player)
         Guard guard(m_lock);
         PlayerStateMap::iterator it = m_players.find(player->GetGUIDLow());
         // no grace after our own "send back", or every cheat attempt would open a window
-        if (it == m_players.end() || it->second.lastTeleportOwn)
+        if (it == m_players.end() ||
+            (it->second.lastSendBack && getMSTimeDiff(it->second.lastSendBack, getMSTime()) < 3000 + player->GetSession()->GetLatency()))
             return;
         it->second.prevClientTime = 0;
         it->second.clockServer = 0;
     }
     AllowServerMovement(player, SPELL_MOVE_GRACE);
+
+    // after an arrival only normal movement is expected: a few seconds at the player's own speed
+    float const speed = player->GetSpeed(player->HasAuraType(SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED) ? MOVE_FLIGHT : MOVE_RUN);
+    Guard guard(m_lock);
+    m_players[player->GetGUIDLow()].graceTravel = std::max(GRACE_MAX_TRAVEL - speed * 4.0f, 0.0f);
 }
 
 void AnticheatMgr::AllowSpeedChange(Player* player)

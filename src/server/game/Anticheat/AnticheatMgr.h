@@ -84,7 +84,9 @@ struct AnticheatPlayerState
     uint32 safeMap;
     bool   safeKnown;
     bool   ownTeleport;         // the running teleport is our own "send back"
-    bool   lastTeleportOwn;
+    uint32 lastSendBack;        // when we last sent the player back
+    float  graceTravel;         // distance covered inside the current grace window
+    uint32 lastExcuseLog;
     uint32 lastLog, windowStart, windowCount, firstReport, totalReports;
     uint32 typeReports[MAX_REPORT_TYPES];
     uint32 suspectStart[MAX_REPORT_TYPES];
