@@ -71,7 +71,7 @@ AnticheatPlayerState::AnticheatPlayerState()
     wasAlive = true;
 }
 
-AnticheatMgr::AnticheatMgr() : m_action(ANTICHEAT_BLOCK), m_kickThreshold(15), m_tolerance(1.10f), m_blockWallClip(true), m_freeze(true), m_freezeScore(4), m_exemptLevel(SEC_MODERATOR), m_logFile("Anticheat.log")
+AnticheatMgr::AnticheatMgr() : m_action(ANTICHEAT_BLOCK), m_kickThreshold(15), m_tolerance(1.10f), m_blockWallClip(false), m_freeze(true), m_freezeScore(4), m_exemptLevel(SEC_MODERATOR), m_logFile("Anticheat.log")
 {
 }
 
@@ -87,7 +87,7 @@ void AnticheatMgr::LoadConfig()
     m_action = ConfigMgr::GetIntDefault("Anticheat.Action", ANTICHEAT_BLOCK);
     m_kickThreshold = ConfigMgr::GetIntDefault("Anticheat.KickThreshold", 15);
     m_tolerance = ConfigMgr::GetFloatDefault("Anticheat.SpeedTolerance", 1.10f);
-    m_blockWallClip = ConfigMgr::GetBoolDefault("Anticheat.BlockWallClip", true);
+    m_blockWallClip = ConfigMgr::GetBoolDefault("Anticheat.BlockWallClip", false);
     m_freeze = ConfigMgr::GetBoolDefault("Anticheat.Freeze", true);
     m_freezeScore = ConfigMgr::GetIntDefault("Anticheat.FreezeScore", 4);
     m_exemptLevel = ConfigMgr::GetIntDefault("Anticheat.ExemptGMLevel", SEC_MODERATOR);
@@ -104,7 +104,7 @@ void AnticheatMgr::LoadConfig()
     // proves which build and which settings are running
     if (FILE* file = fopen(m_logFile.c_str(), "a"))
     {
-        fprintf(file, "Anticheat v6 loaded: Enable=%d Action=%u Detections=%u SpeedTolerance=%.2f BlockWallClip=%d Freeze=%d ExemptGMLevel=%u\n",
+        fprintf(file, "Anticheat v7 loaded: Enable=%d Action=%u Detections=%u SpeedTolerance=%.2f BlockWallClip=%d Freeze=%d ExemptGMLevel=%u\n",
             ConfigMgr::GetBoolDefault("Anticheat.Enable", true) ? 1 : 0, m_action,
             uint32(ConfigMgr::GetIntDefault("Anticheat.DetectionsEnabled", 2047)), m_tolerance, m_blockWallClip ? 1 : 0, m_freeze ? 1 : 0, m_exemptLevel);
         fclose(file);
@@ -144,7 +144,8 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
     bool const onWaterSurface = onSurface && serverWater && !map->IsUnderWater(x, y, z + 0.5f) && groundKnown && z - ground > 3.0f;
     bool const instanced = map->IsDungeon(); // platforms made of game objects are not in the map files
     bool const throughWall = (detections & WALL_CLIP_DETECTION) && distance > 0.5f && distance < GRACE_MAX_STEP &&
-        !map->isInLineOfSight(oldX, oldY, oldZ + 1.5f, x, y, z + 1.5f, phase);
+        !map->isInLineOfSight(oldX, oldY, oldZ + 1.2f, x, y, z + 1.2f, phase) &&
+        !map->isInLineOfSight(oldX, oldY, oldZ + 2.2f, x, y, z + 2.2f, phase);
 
     // Frozen (by the anticheat or by .freeze): nothing but standing or falling is accepted
     if (player->HasAura(FREEZE_SPELL) && uint32(player->GetSession()->GetSecurity()) < m_exemptLevel)
@@ -230,6 +231,8 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
             tolerance = std::max(tolerance, 1.5f);
         else if (HasTemporarySpeedBuff(player))
             tolerance = std::max(tolerance, 1.35f);
+
+        bool const speedSpell = speedChanged || HasTemporarySpeedBuff(player);
 
         // Limit 1, server clock: a faked client time changes nothing
         uint32 const elapsed = state.lastPacket ? std::min(getMSTimeDiff(state.lastPacket, now), BUDGET_TIME) : BUDGET_TIME;
@@ -359,7 +362,7 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
                 }
             }
 
-            if (report < 0 && throughWall && !state.knockbackStart && !speedChanged)
+            if (report < 0 && throughWall && !state.knockbackStart && !speedSpell)
             {
                 if (m_blockWallClip)
                     DETECT(WALL_CLIP_REPORT, "WallClip", distance)
@@ -397,7 +400,14 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
         // Collect evidence: certain cheats count double, one point per half second at most
         bool const bossFight = instanced && player->isInCombat();
 
-        if (blocked && m_freeze && !bossFight && (!state.lastScore || getMSTimeDiff(state.lastScore, now) >= 500))
+        bool const certain = report == FLY_FLAG_REPORT || report == FLY_HACK_REPORT || report == HOVER_REPORT ||
+            report == WALK_WATER_HACK_REPORT || report == IGNORE_CONTROL_REPORT ||
+            (report == SPEED_HACK_REPORT && distance > std::max(40.0f, allowed * 3.0f));
+        // Map geometry is not reliable enough to freeze on, and while a speed spell
+        // runs only certain cheats count
+        bool const countsForFreeze = report != WALL_CLIP_REPORT && (certain || !speedSpell);
+
+        if (blocked && m_freeze && !bossFight && countsForFreeze && (!state.lastScore || getMSTimeDiff(state.lastScore, now) >= 500))
         {
             if (!state.score || getMSTimeDiff(state.scoreStart, now) > 60000)
             {
@@ -406,9 +416,6 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
             }
             state.lastScore = now;
 
-            bool const certain = report == FLY_FLAG_REPORT || report == FLY_HACK_REPORT || report == HOVER_REPORT ||
-                report == WALK_WATER_HACK_REPORT || report == IGNORE_CONTROL_REPORT ||
-                (report == SPEED_HACK_REPORT && distance > std::max(40.0f, allowed * 3.0f));
             state.score += certain ? 2 : 1;
 
             if (state.score >= m_freezeScore)
