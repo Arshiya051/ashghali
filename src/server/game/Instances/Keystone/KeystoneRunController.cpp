@@ -881,7 +881,8 @@ bool KeystoneRunController::Interrupt(bool depleteKey)
     {
         uint16 const mapId = _instance && _instance->instance
             ? uint16(_instance->instance->GetId()) : 0;
-        uint8 const depletedLevel = KeystoneGetDepletedLevel(_keystoneLevel);
+        uint8 const oldLevel = _keystoneLevel;
+        uint8 const depletedLevel = KeystoneGetDepletedLevel(oldLevel);
         _keystoneLevel = depletedLevel;
 
         if (mapId && _keyOwnerGuid)
@@ -896,8 +897,7 @@ bool KeystoneRunController::Interrupt(bool depleteKey)
 
             KeystoneDebugLog("controller",
                 "Depleted Keystone downgraded owner=%u map=%u oldLevel=%u newLevel=%u",
-                _keyOwnerGuid, mapId, uint32(depletedLevel + (depletedLevel < _keystoneLevel ? 1 : 0)),
-                uint32(depletedLevel));
+                _keyOwnerGuid, mapId, uint32(oldLevel), uint32(depletedLevel));
         }
     }
 
