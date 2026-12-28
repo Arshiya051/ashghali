@@ -9324,10 +9324,10 @@ void Player::SendLoot(uint64 guid, LootType loot_type)
     Loot* loot = 0;
     PermissionTypes permission = ALL_PERMISSION;
 
-    sLog->outDebug(LOG_FILTER_LOOT, "Player::SendLoot");
+    sLog->outDebug(LOG_FILTER_GENERAL, "Player::SendLoot");
     if (IS_GAMEOBJECT_GUID(guid))
     {
-        sLog->outDebug(LOG_FILTER_LOOT, "IS_GAMEOBJECT_GUID(guid)");
+        sLog->outDebug(LOG_FILTER_GENERAL, "IS_GAMEOBJECT_GUID(guid)");
         GameObject* go = GetMap()->GetGameObject(guid);
 
         // not check distance for GO in case owned GO (fishing bobber case, for example)
@@ -9372,13 +9372,13 @@ void Player::SendLoot(uint64 guid, LootType loot_type)
                     bool const lootGenerated = loot->FillLoot(
                         rewardLootId, LootTemplates_Gameobject, this, false, false, go->GetLootMode());
 
-                    sLog->outDebug(LOG_FILTER_LOOT,
+                    sLog->outDebug(LOG_FILTER_GENERAL,
                         "Keystone reward chest opened: player=%u map=%u instance=%u lootId=%u generated=%u items=%u",
                         GetGUIDLow(), go->GetMapId(), instanceMap->GetInstanceId(),
                         rewardLootId, lootGenerated ? 1 : 0, uint32(loot->items.size()));
                 }
                 else
-                    sLog->outError(LOG_FILTER_LOOT,
+                    sLog->outError(LOG_FILTER_GENERAL,
                         "Keystone reward chest has no active reward pool: player=%u entry=%u map=%u instance=%u instanceScript=%u lootId=%u",
                         GetGUIDLow(), go->GetEntry(), go->GetMapId(),
                         instanceMap ? instanceMap->GetInstanceId() : 0,
