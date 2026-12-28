@@ -178,11 +178,18 @@ BEGIN
     END IF;
 
     SELECT COUNT(*) INTO v_count
-    FROM reference_loot_template
-    WHERE entry BETWEEN 8300000 AND 8300307;
+    FROM reference_loot_template r
+    WHERE r.entry BETWEEN 8300000 AND 8300307
+      AND NOT EXISTS (
+          SELECT 1
+          FROM gameobject_loot_template g
+          WHERE g.entry BETWEEN 16000000 AND 16000153
+            AND g.item = r.entry
+            AND g.mincountOrRef = -r.entry
+      );
     IF v_count <> 0 THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Reserved safe reference IDs 8300000-8300307 are already occupied.';
+            SET MESSAGE_TEXT = 'Safe reference range is occupied by non-Keystone loot data.';
     END IF;
 
     SELECT COUNT(*) INTO v_signed_column
@@ -228,10 +235,19 @@ CREATE TABLE IF NOT EXISTS keystone_full_rebuild_bak_vendor_template LIKE creatu
 INSERT IGNORE INTO keystone_full_rebuild_bak_vendor_template
 SELECT * FROM creature_template WHERE entry BETWEEN 61001 AND 61014;
 
-CREATE TABLE IF NOT EXISTS keystone_full_rebuild_bak_plus11_plus15_items LIKE item_template;
-INSERT IGNORE INTO keystone_full_rebuild_bak_plus11_plus15_items
+CREATE TABLE IF NOT EXISTS keystone_full_rebuild_bak_all_tier_items LIKE item_template;
+INSERT IGNORE INTO keystone_full_rebuild_bak_all_tier_items
 SELECT * FROM item_template
-WHERE entry BETWEEN 1109000 AND 1109306
+WHERE entry BETWEEN 1100000 AND 1100306
+   OR entry BETWEEN 1101000 AND 1101306
+   OR entry BETWEEN 1102000 AND 1102306
+   OR entry BETWEEN 1103000 AND 1103306
+   OR entry BETWEEN 1104000 AND 1104306
+   OR entry BETWEEN 1105000 AND 1105306
+   OR entry BETWEEN 1106000 AND 1106306
+   OR entry BETWEEN 1107000 AND 1107306
+   OR entry BETWEEN 1108000 AND 1108306
+   OR entry BETWEEN 1109000 AND 1109306
    OR entry BETWEEN 1110000 AND 1110306
    OR entry BETWEEN 1111000 AND 1111306
    OR entry BETWEEN 1112000 AND 1112306
@@ -558,6 +574,11 @@ INNER JOIN keystone_dungeon_reward_item r
 
 -- Rebuild all tier vendor NPC templates from known-good base template 61000.
 -- Existing world creature spawns are preserved; only templates/inventories update.
+DROP TEMPORARY TABLE IF EXISTS tmp_keystone_vendor_base;
+CREATE TEMPORARY TABLE tmp_keystone_vendor_base LIKE creature_template;
+INSERT INTO tmp_keystone_vendor_base
+SELECT * FROM creature_template WHERE entry = 61000;
+
 SELECT GROUP_CONCAT(CONCAT(CHAR(96), column_name, CHAR(96))
                     ORDER BY ordinal_position SEPARATOR ',')
 INTO @keystone_vendor_columns
@@ -589,7 +610,7 @@ WHERE table_schema = DATABASE()
 SET @keystone_vendor_upsert_sql = CONCAT(
     'INSERT INTO creature_template (', @keystone_vendor_columns, ') ',
     'SELECT ', @keystone_vendor_select, ' ',
-    'FROM creature_template base_vendor ',
+    'FROM tmp_keystone_vendor_base base_vendor ',
     'CROSS JOIN tmp_keystone_rebuild_levels tiers ',
     'WHERE base_vendor.entry = 61000 ',
     'ON DUPLICATE KEY UPDATE ', @keystone_vendor_updates
@@ -665,6 +686,7 @@ FROM characters1.keystone_dungeon_config
 WHERE map_id IN (33,36,568,643,644,645,657,670,725,755,939)
 ORDER BY map_id;
 
+DROP TEMPORARY TABLE IF EXISTS tmp_keystone_vendor_base;
 DROP TEMPORARY TABLE IF EXISTS tmp_keystone_rebuild_tier_item;
 DROP TEMPORARY TABLE IF EXISTS tmp_keystone_rebuild_pools;
 DROP TEMPORARY TABLE IF EXISTS tmp_keystone_rebuild_base_items;
