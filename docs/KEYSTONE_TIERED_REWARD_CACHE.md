@@ -31,9 +31,14 @@ reference rows use groupid=1 to choose one random item from that tier's pool.
 5. Import `sql/keystone/world/015_keystone_reward_reference_group_fix.sql`.
 6. Rebuild the core and restart worldserver.
 
-Both SQL migrations are additive to normal dungeon loot. They only create or
-rebuild reserved Keystone cache loot IDs and the dedicated reward mapping
-tables. Normal Heroic boss creature loot tables are not edited.
+The reward SQL uses separate INSERT statements for the two +6..+10 reference
+pools, avoiding MySQL 5.7's "Can't reopen table" limitation with temporary
+tables. The +6..+10 installer also writes the outer reference rows as
+ungrouped rolls; migration 015 repairs already-imported +2..+10 pools.
+
+These SQL migrations only create or rebuild reserved Keystone cache loot IDs
+and the dedicated reward mapping tables. Normal Heroic boss creature loot
+tables are not edited.
 
 ## Source behavior
 
@@ -45,6 +50,15 @@ Opening entry 900002 reads from `LootTemplates_Gameobject`, never from
 `LootTemplates_Creature`. The outer loot rows are ungrouped reference rolls;
 their nested reference templates select a random tier item. This distinction
 is required by this core's `LootTemplate::Process` implementation.
+
+## Depletion progression
+
+When a timed run expires and completes in overtime, or a forced interruption
+depletes the run, the activating player's key loses exactly one level. The
+minimum level is +2: +2 remains +2, +3 becomes +2, +4 becomes +3, and +10
+becomes +9. The physical key item and `character_keystone` row are updated
+together; if the owner is offline, the downgraded key is queued for the
+Keystone Steward. Other party members' keys are never changed.
 
 ## Verification
 
