@@ -192,6 +192,14 @@ BEGIN
             SET MESSAGE_TEXT = 'Safe reference range is occupied by non-Keystone loot data.';
     END IF;
 
+    SELECT COUNT(*) INTO v_count
+    FROM creature_loot_template
+    WHERE mincountOrRef BETWEEN -8300307 AND -8300000;
+    IF v_count <> 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Safe reference IDs are already used by creature loot.';
+    END IF;
+
     SELECT COUNT(*) INTO v_signed_column
     FROM information_schema.columns
     WHERE table_schema = DATABASE()
@@ -677,6 +685,24 @@ LEFT JOIN item_template i ON i.entry = r.item_entry
 WHERE r.keystone_level BETWEEN 2 AND 15
 GROUP BY r.map_id, r.dungeon_name, r.keystone_level
 ORDER BY r.map_id, r.keystone_level;
+
+-- Activation-key catalogue and Steward checks (read-only).
+-- The 14-dungeon key catalogue is intentionally preserved; three maps remain
+-- excluded from the current 11-dungeon reward-pool mapping.
+SELECT
+    COUNT(i.entry) AS activation_key_items,
+    SUM(s.ScriptName = 'item_keystone_pilot') AS script_bound_key_items,
+    MIN(i.entry) AS first_key_entry,
+    MAX(i.entry) AS last_key_entry
+FROM item_template i
+LEFT JOIN item_script_names s ON s.Id = i.entry
+WHERE i.entry BETWEEN 1007001 AND 1007266;
+
+SELECT entry, name, npcflag, ScriptName
+FROM creature_template
+WHERE entry IN (900001, 61000)
+   OR entry BETWEEN 61001 AND 61014
+ORDER BY entry;
 
 -- Read-only Character DB status. Existing boss/forces objective data and player
 -- Keystone records are intentionally preserved by this World DB rebuild.
