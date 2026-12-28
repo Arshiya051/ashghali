@@ -877,6 +877,30 @@ bool KeystoneRunController::Interrupt(bool depleteKey)
 
     _depleted = depleteKey;
 
+    if (depleteKey)
+    {
+        uint16 const mapId = _instance && _instance->instance
+            ? uint16(_instance->instance->GetId()) : 0;
+        uint8 const depletedLevel = KeystoneGetDepletedLevel(_keystoneLevel);
+        _keystoneLevel = depletedLevel;
+
+        if (mapId && _keyOwnerGuid)
+        {
+            Player* keyOwner = ObjectAccessor::FindPlayer(
+                MAKE_NEW_GUID(_keyOwnerGuid, 0, HIGHGUID_PLAYER));
+            if (keyOwner)
+                UpdateOwnerKeystone(keyOwner, _keyOwnerGuid,
+                    mapId, depletedLevel, true);
+            else
+                QueuePendingKeystoneReward(_keyOwnerGuid, mapId, depletedLevel, true);
+
+            KeystoneDebugLog("controller",
+                "Depleted Keystone downgraded owner=%u map=%u oldLevel=%u newLevel=%u",
+                _keyOwnerGuid, mapId, uint32(depletedLevel + (depletedLevel < _keystoneLevel ? 1 : 0)),
+                uint32(depletedLevel));
+        }
+    }
+
     bool const interrupted = _state.Interrupt();
     if (interrupted)
     {
@@ -1020,6 +1044,8 @@ bool KeystoneRunController::TryComplete()
             _config.TwoUpgradeRemainingPercent, _config.ThreeUpgradeRemainingPercent,
             _config.MaxKeystoneLevel);
     }
+    else
+        resultLevel = KeystoneGetDepletedLevel(_keystoneLevel);
 
     if (resultLevel > KEYSTONE_LEVEL_MAX)
         resultLevel = KEYSTONE_LEVEL_MAX;
