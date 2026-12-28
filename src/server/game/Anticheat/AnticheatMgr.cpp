@@ -32,6 +32,26 @@ namespace
     uint32 const KNOCKBACK_TIME    = 5000;
     uint32 const LOGIN_GRACE       = 5000;
     uint32 const FREEZE_SPELL      = 9454;
+    uint32 const SPELL_MOVE_GRACE  = 2000;
+    uint32 const SPEED_CHANGE_TIME = 4000;
+    uint32 const CLOCK_WINDOW      = 30000;
+
+    // sprint, dash, darkflight, roar, boss buffs: speed auras that run out
+    bool HasTemporarySpeedBuff(Player* player)
+    {
+        AuraType const types[3] = { SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS, SPELL_AURA_MOD_SPEED_NOT_STACK };
+        for (uint8 i = 0; i < 3; ++i)
+        {
+            Unit::AuraEffectList const& effects = player->GetAuraEffectsByType(types[i]);
+            for (Unit::AuraEffectList::const_iterator itr = effects.begin(); itr != effects.end(); ++itr)
+            {
+                int32 const duration = (*itr)->GetBase()->GetMaxDuration();
+                if (duration > 0 && duration <= 60000 && (*itr)->GetAmount() > 0)
+                    return true;
+            }
+        }
+        return false;
+    }
     float const STEP_SLACK         = 1.0f;
     float const BUDGET_SLACK       = 6.0f;
     float const GRACE_MAX_STEP     = 60.0f;
@@ -84,7 +104,7 @@ void AnticheatMgr::LoadConfig()
     // proves which build and which settings are running
     if (FILE* file = fopen(m_logFile.c_str(), "a"))
     {
-        fprintf(file, "Anticheat v5 loaded: Enable=%d Action=%u Detections=%u SpeedTolerance=%.2f BlockWallClip=%d Freeze=%d ExemptGMLevel=%u\n",
+        fprintf(file, "Anticheat v6 loaded: Enable=%d Action=%u Detections=%u SpeedTolerance=%.2f BlockWallClip=%d Freeze=%d ExemptGMLevel=%u\n",
             ConfigMgr::GetBoolDefault("Anticheat.Enable", true) ? 1 : 0, m_action,
             uint32(ConfigMgr::GetIntDefault("Anticheat.DetectionsEnabled", 2047)), m_tolerance, m_blockWallClip ? 1 : 0, m_freeze ? 1 : 0, m_exemptLevel);
         fclose(file);
@@ -198,17 +218,24 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
         }
         speed = state.peakSpeed;
 
-        if (state.knockbackStart && (getMSTimeDiff(state.knockbackStart, now) > KNOCKBACK_TIME ||
-            (opcode == MSG_MOVE_FALL_LAND && getMSTimeDiff(state.knockbackStart, now) > 100)))
+        if (state.knockbackStart && getMSTimeDiff(state.knockbackStart, now) > KNOCKBACK_TIME)
             state.knockbackStart = 0;
         if (state.knockbackStart)
             speed = std::max(speed, state.knockbackSpeed);
 
+        // A speed spell or a server speed change gets more room
+        bool const speedChanged = state.speedChangeTime && getMSTimeDiff(state.speedChangeTime, now) < SPEED_CHANGE_TIME + latency;
+        float tolerance = m_tolerance;
+        if (speedChanged)
+            tolerance = std::max(tolerance, 1.5f);
+        else if (HasTemporarySpeedBuff(player))
+            tolerance = std::max(tolerance, 1.35f);
+
         // Limit 1, server clock: a faked client time changes nothing
         uint32 const elapsed = state.lastPacket ? std::min(getMSTimeDiff(state.lastPacket, now), BUDGET_TIME) : BUDGET_TIME;
         state.lastPacket = now;
-        float const budgetCap = speed * m_tolerance * BUDGET_TIME / 1000.0f + BUDGET_SLACK;
-        state.moveBudget = std::min(state.moveBudget + speed * m_tolerance * elapsed / 1000.0f, budgetCap);
+        float const budgetCap = speed * tolerance * BUDGET_TIME / 1000.0f + BUDGET_SLACK;
+        state.moveBudget = std::min(state.moveBudget + speed * tolerance * elapsed / 1000.0f, budgetCap);
 
         // Limit 2, one step: from the previous packet to this one. A standing client can not be somewhere else.
         uint32 stepTime = CLIENT_STEP_TIME;
@@ -220,7 +247,7 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
                 stepTime = movementInfo.time > state.prevClientTime ?
                     std::min(movementInfo.time - state.prevClientTime, CLIENT_STEP_TIME) : 0;
         }
-        float const stepLimit = speed * m_tolerance * stepTime / 1000.0f + STEP_SLACK;
+        float const stepLimit = speed * tolerance * stepTime / 1000.0f + STEP_SLACK;
 
         bool const grace = state.graceDuration && getMSTimeDiff(state.graceStart, now) < state.graceDuration;
         bool const prevFalling = (state.prevFlags & FALL_FLAGS) != 0;
@@ -332,7 +359,7 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
                 }
             }
 
-            if (report < 0 && throughWall && !state.knockbackStart)
+            if (report < 0 && throughWall && !state.knockbackStart && !speedChanged)
             {
                 if (m_blockWallClip)
                     DETECT(WALL_CLIP_REPORT, "WallClip", distance)
@@ -368,7 +395,9 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
         }
 
         // Collect evidence: certain cheats count double, one point per half second at most
-        if (blocked && m_freeze && (!state.lastScore || getMSTimeDiff(state.lastScore, now) >= 500))
+        bool const bossFight = instanced && player->isInCombat();
+
+        if (blocked && m_freeze && !bossFight && (!state.lastScore || getMSTimeDiff(state.lastScore, now) >= 500))
         {
             if (!state.score || getMSTimeDiff(state.scoreStart, now) > 60000)
             {
@@ -463,6 +492,38 @@ bool AnticheatMgr::CheckMovement(Player* player, MovementInfo const& movementInf
                             WriteLog(player, "NoFallDamage", movementInfo, state.fallTopZ - z, 0.0f);
                     }
                     state.fell = false;
+                }
+            }
+        }
+
+        // the knockback ends AFTER its landing packet was judged
+        if (opcode == MSG_MOVE_FALL_LAND && state.knockbackStart && getMSTimeDiff(state.knockbackStart, now) > 100)
+            state.knockbackStart = 0;
+
+        // Modified client: its clock runs faster than the server clock (time based speed hacks)
+        if (detections & SPEED_HACK_DETECTION)
+        {
+            if (!state.clockServer || movementInfo.time < state.clockClient)
+            {
+                state.clockServer = now;
+                state.clockClient = movementInfo.time;
+                state.clockStrikes = 0;
+            }
+            else if (getMSTimeDiff(state.clockServer, now) >= CLOCK_WINDOW)
+            {
+                float const ratio = float(movementInfo.time - state.clockClient) / float(getMSTimeDiff(state.clockServer, now));
+                // two windows in a row, so one lag spike is not enough
+                state.clockStrikes = ratio > 1.15f ? state.clockStrikes + 1 : 0;
+                state.clockServer = now;
+                state.clockClient = movementInfo.time;
+                if (state.clockStrikes >= 2)
+                {
+                    state.clockStrikes = 0;
+                    ++state.totalReports;
+                    ++state.typeReports[CLOCK_HACK_REPORT];
+                    WriteLog(player, "ClockHack", movementInfo, ratio, 1.0f);
+                    if (m_freeze && m_action != ANTICHEAT_LOG_ONLY)
+                        freezeReason = "ClockHack";
                 }
             }
         }
@@ -589,6 +650,7 @@ void AnticheatMgr::HandleTeleport(Player* player)
         return;
 
     AnticheatPlayerState& state = it->second;
+    state.lastTeleportOwn = state.ownTeleport;
     if (state.ownTeleport)
     {
         state.ownTeleport = false;
@@ -601,6 +663,26 @@ void AnticheatMgr::HandleTeleport(Player* player)
     state.fell = state.inAir = state.airKnown = state.safeKnown = false;
 }
 
+void AnticheatMgr::HandleTeleportDone(Player* player)
+{
+    {
+        Guard guard(m_lock);
+        PlayerStateMap::iterator it = m_players.find(player->GetGUIDLow());
+        // no grace after our own "send back", or every cheat attempt would open a window
+        if (it == m_players.end() || it->second.lastTeleportOwn)
+            return;
+        it->second.prevClientTime = 0;
+        it->second.clockServer = 0;
+    }
+    AllowServerMovement(player, SPELL_MOVE_GRACE);
+}
+
+void AnticheatMgr::AllowSpeedChange(Player* player)
+{
+    Guard guard(m_lock);
+    m_players[player->GetGUIDLow()].speedChangeTime = getMSTime();
+}
+
 void AnticheatMgr::WriteLog(Player* player, char const* reason, MovementInfo const& movementInfo, float value, float allowed)
 {
     FILE* file = fopen(m_logFile.c_str(), "a");
@@ -611,12 +693,12 @@ void AnticheatMgr::WriteLog(Player* player, char const* reason, MovementInfo con
     char date[32];
     strftime(date, sizeof(date), "%Y-%m-%d %H:%M:%S", localtime(&t));
 
-    fprintf(file, "%s [%s] player=%s guid=%u account=%u map=%u zone=%u latency=%u from=(%.1f %.1f %.1f) to=(%.1f %.1f %.1f) value=%.1f allowed=%.1f\n",
+    fprintf(file, "%s [%s] player=%s guid=%u account=%u map=%u zone=%u latency=%u from=(%.1f %.1f %.1f) to=(%.1f %.1f %.1f) value=%.1f allowed=%.1f speed=%.1f combat=%d\n",
         date, reason, player->GetName().c_str(), player->GetGUIDLow(), player->GetSession()->GetAccountId(),
         player->GetMapId(), player->GetZoneId(), player->GetSession()->GetLatency(),
         player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(),
         movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY(), movementInfo.pos.GetPositionZ(),
-        value, allowed);
+        value, allowed, player->GetSpeed(MOVE_RUN), player->isInCombat() ? 1 : 0);
     fclose(file);
 }
 

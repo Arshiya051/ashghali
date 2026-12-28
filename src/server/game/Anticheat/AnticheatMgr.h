@@ -32,6 +32,7 @@ enum ReportTypes
     WALL_CLIP_REPORT,
     UNDERWATER_WALK_REPORT,
     FLY_FLAG_REPORT,
+    CLOCK_HACK_REPORT,
     MAX_REPORT_TYPES
 };
 
@@ -83,12 +84,16 @@ struct AnticheatPlayerState
     uint32 safeMap;
     bool   safeKnown;
     bool   ownTeleport;         // the running teleport is our own "send back"
+    bool   lastTeleportOwn;
     uint32 lastLog, windowStart, windowCount, firstReport, totalReports;
     uint32 typeReports[MAX_REPORT_TYPES];
     uint32 suspectStart[MAX_REPORT_TYPES];
     uint32 suspectCount[MAX_REPORT_TYPES];
     uint8  streak[MAX_REPORT_TYPES];
     uint32 score, scoreStart, lastScore;    // evidence collected for the automatic freeze
+    uint32 speedChangeTime;     // server changed a speed
+    uint32 clockServer, clockClient;    // start of the client clock measurement, 0 = none
+    uint8  clockStrikes;
 };
 
 class AnticheatMgr
@@ -107,6 +112,8 @@ class AnticheatMgr
         void AllowServerMovement(Player* player, uint32 durationMs);
         void AllowKnockback(Player* player, float speedXY);
 
+        void HandleTeleportDone(Player* player);    // the client arrived after a server teleport
+        void AllowSpeedChange(Player* player);
         void HandleTeleport(Player* player);   // forget fall and air data
         void HandlePlayerLogin(Player* player);
         void HandlePlayerLogout(Player* player);

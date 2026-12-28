@@ -100,6 +100,8 @@ void WorldSession::HandleMoveWorldportAckOpcode()
     GetPlayer()->SetMap(newMap);
 
     GetPlayer()->SendInitialPacketsBeforeAddToMap();
+    sAnticheatMgr->HandleTeleportDone(GetPlayer());
+
     if (!GetPlayer()->GetMap()->AddPlayerToMap(GetPlayer()))
     {
         sLog->outError(LOG_FILTER_NETWORKIO, "WORLD: failed to teleport player %s (%d) to map %d because of unknown reason!",
@@ -226,6 +228,7 @@ void WorldSession::HandleMoveTeleportAck(WorldPacket& recvPacket)
 
     WorldLocation const& dest = plMover->GetTeleportDest();
     plMover->UpdatePosition(dest, true);
+    sAnticheatMgr->HandleTeleportDone(plMover);
 
     WorldPacket data(SMSG_MOVE_UPDATE_TELEPORT);
     MovementInfo info = MovementInfo(plMover->m_movementInfo);
