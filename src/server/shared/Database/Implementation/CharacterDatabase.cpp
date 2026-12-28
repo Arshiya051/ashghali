@@ -759,7 +759,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
     PrepareStatement(CHAR_UPD_KEYSTONE_DEPL_TERMINAL,
         "UPDATE character_keystone ck INNER JOIN keystone_runs kr ON ck.active_run_id = kr.run_id "
-        "SET ck.is_depleted = 1, ck.active_run_id = NULL "
+        "SET ck.keystone_level = GREATEST(2, ck.keystone_level - 1), "
+        "ck.is_depleted = 1, ck.active_run_id = NULL "
         "WHERE kr.run_id = ? AND kr.state = 'INTERRUPTED'", CONNECTION_BOTH);
 
 
