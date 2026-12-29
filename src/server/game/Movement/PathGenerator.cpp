@@ -68,14 +68,28 @@ bool PathGenerator::CalculatePath(float destX, float destY, float destZ, bool fo
 
     sLog->outDebug(LOG_FILTER_MAPS, "++ PathGenerator::CalculatePath() for %u \n", _sourceUnit->GetGUIDLow());
 
-    // make sure navMesh works - we can run on map w/o mmap
-    // check if the start and end point have a .mmtile loaded (can we pass via not loaded tile on the way?)
-    if (!_navMesh || !_navMeshQuery || _sourceUnit->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING) ||
-        !HaveTile(start) || !HaveTile(dest))
+    // Explicitly requested pathfinding bypasses are retained for scripted movement
+    // such as charge/knockback. Missing navmesh data is NOT a valid reason to
+    // create a straight-line path: doing so lets ground units cross walls and gaps.
+    if (_sourceUnit->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING))
     {
         BuildShortcut();
         _type = PathType(PATHFIND_NORMAL | PATHFIND_NOT_USING_PATH);
         return true;
+    }
+
+    // A missing manager, query, or tile means collision-safe navigation cannot be
+    // guaranteed. Report NOPATH so callers can stop/retry instead of walking through
+    // unbuilt geometry.
+    if (!_navMesh || !_navMeshQuery || !HaveTile(start) || !HaveTile(dest))
+    {
+        _pathPoints.clear();
+        _polyLength = 0;
+        _type = PATHFIND_NOPATH;
+        sLog->outError(LOG_FILTER_MAPS,
+            "PathGenerator: refusing unsafe shortcut for unit %u on map %u (missing navmesh/tile)",
+            _sourceUnit->GetGUIDLow(), _sourceUnit->GetMapId());
+        return false;
     }
 
     UpdateFilter();
