@@ -130,3 +130,47 @@ For an existing installation with the +2..+15 reward system and the +2..+20 phys
 | +25 | 450 | +47% |
 
 Stat bonuses are calculated from each original source item, not compounded from rounded prior-tier values. The existing display IDs, item types, sockets, effects, and weapon delay are inherited from the +15 templates. The +16..+25 chest pools use gameobject loot IDs 16000154-16000263 and reference IDs 16001308-16001527. Each pool guarantees one random item and independently rolls a 50% second item. Existing +2..+15 chest pools are not rebuilt.
+
+
+## Active Keystone Heroic re-entry safety and Steward controls
+
+This follow-up branch is based on `feature/keystone-plus16-plus25-cap` and is intended to be tested together with the +16..+25 work.
+
+### No Heroic lockout from a Keystone run
+
+- The active instance map already bypasses normal instance binding and entry-count creation on reconnect. The follow-up also guards the lower-level `Player::BindToInstance` and `Group::BindToInstance` paths: while a Keystone run is active, new binds are transient in-memory routes only and are not written to `character_instance` or `group_instance`.
+- Pre-existing permanent binds are not converted, overwritten, or deleted.
+- Roster reconnects clear the normal instance-entry counter for that challenge instance.
+- Completion, depletion, failure, and interruption continue to release temporary player/group routes and delete temporary instance rows. Existing Keystone run history and rewards remain persistent.
+- The current group-leave rule remains unchanged: the run is depleted when at least three of the original five roster members are absent/disconnected. One or two members leaving does not by itself deplete the run. Dead players still count as present while inside.
+
+### Keystone Steward daily dungeon reroll
+
+Run `characters/010_keystone_steward_reroll_pricing_and_downgrade.sql` against `characters1`.
+
+Per character, the daily counter resets on `CURDATE()`. The price for the next random dungeon change is:
+
+| Change today | Price |
+|---:|---:|
+| First | Free |
+| Second | 1,000 gold |
+| Third | 5,000 gold |
+| Fourth and later | 10,000 gold each |
+
+The NPC checks the player's balance before changing the key, charges only after the new dungeon/key is verified, and increments the daily counter only after a successful change.
+
+### Manual one-level downgrade
+
+The Steward adds a separate option to lower the registered Keystone by exactly one level. It is unavailable during an active run and at the minimum +2 level. The physical item and `character_keystone` record are updated together; a failed verification restores the previous item entry. A manual downgrade clears the depleted flag so the newly lowered key can be used.
+
+### Combined test sequence
+
+1. Deploy and compile the complete branch (including PR #47's +16..+25 changes).
+2. Run `world/019_keystone_plus16_plus25_items_rewards.sql` on `world1`.
+3. Run `characters/009_keystone_level_25_cap.sql` and `characters/010_keystone_steward_reroll_pricing_and_downgrade.sql` on `characters1`.
+4. Test a Keystone run with one player leaving and rejoining; repeat with two leaving; then test three or more leaving and confirm the run depletes without creating a Heroic lockout.
+5. Test full group exit, owner exit, and completion/depletion; verify all five players can re-enter a fresh Heroic dungeon after the run is terminal.
+6. At the Steward, test first/second/third/fourth rerolls (0/1,000/5,000/10,000 gold) and verify the counter resets the next calendar day.
+7. Test downgrades +25→+24→+23 and confirm +2 cannot be lowered further.
+
+No source compilation or live MySQL execution is claimed by this change; these are the required local validation steps.
