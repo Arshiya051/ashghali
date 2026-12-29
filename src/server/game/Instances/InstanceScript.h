@@ -180,6 +180,7 @@ class InstanceScript : public ZoneScript
         bool ShouldSuppressKeystoneLoot() const;
         bool ShouldSuppressInstanceSave() const;
         uint32 GetKeystoneRewardLootId() const;
+        uint8 GetKeystoneLevel() const;
         void DoSendKeystoneMessage(char const* format, ...);
 
         //Handle open / close objects
