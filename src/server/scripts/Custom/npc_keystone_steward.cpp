@@ -282,7 +282,8 @@ namespace
         }
 
         uint32 const cost = GetKeystoneRerollCost(player->GetGUIDLow());
-        if (player->GetMoney() < cost)
+        uint32 const copperCost = cost * 10000;
+        if (player->GetMoney() < copperCost)
         {
             player->GetSession()->SendNotification(
                 "Changing your Keystone costs %u gold. You do not have enough gold.", cost);
@@ -347,8 +348,8 @@ namespace
             return false;
         }
 
-        if (cost)
-            player->ModifyMoney(-int32(cost));
+        if (copperCost)
+            player->ModifyMoney(-int32(copperCost));
 
         CharacterDatabase.DirectPExecute(
             "INSERT INTO character_keystone_daily_actions (guid, last_reroll_date, rerolls_today) "
