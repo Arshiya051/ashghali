@@ -45,6 +45,7 @@ public:
     bool ShouldSuppressLoot() const { return _started; }
     bool ShouldSuppressInstanceSave() const { return _started; }
     uint32 GetRewardLootId() const { return _rewardLootId; }
+    uint8 GetKeystoneLevel() const { return _keystoneLevel; }
     bool IsRosterLocked() const { return _started && _state.GetStatus() != KEYSTONE_RUN_FAILED && _state.GetStatus() != KEYSTONE_RUN_INTERRUPTED; }
     bool IsScalingActive() const { return _started && (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME); }
     void TrackScaledCreature(Creature* creature);
