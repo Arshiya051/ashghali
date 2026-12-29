@@ -17,6 +17,7 @@ namespace
     uint32 const KEYSTONE_NPC_ACTION_RESTORE = GOSSIP_ACTION_INFO_DEF + 3;
     uint32 const KEYSTONE_NPC_ACTION_CLAIM = GOSSIP_ACTION_INFO_DEF + 4;
     uint32 const KEYSTONE_NPC_ACTION_REROLL = GOSSIP_ACTION_INFO_DEF + 5;
+    uint32 const KEYSTONE_NPC_ACTION_DELEVEL = GOSSIP_ACTION_INFO_DEF + 6;
 
     struct KeystoneStewardDungeon
     {
@@ -228,6 +229,26 @@ namespace
 }
 
 
+    uint32 GetKeystoneRerollCountToday(uint32 guid)
+    {
+        QueryResult count = CharacterDatabase.PQuery(
+            "SELECT IF(last_reroll_date = CURDATE(), rerolls_today, 0) "
+            "FROM character_keystone_daily_actions WHERE guid = %u", guid);
+        return count ? count->Fetch()[0].GetUInt32() : 0;
+    }
+
+    uint32 GetKeystoneRerollCost(uint32 guid)
+    {
+        uint32 const used = GetKeystoneRerollCountToday(guid);
+        if (used == 0)
+            return 0;
+        if (used == 1)
+            return 1000;
+        if (used == 2)
+            return 5000;
+        return 10000;
+    }
+
     bool RerollKeystoneDungeon(Player* player)
     {
         if (!player)
@@ -238,7 +259,7 @@ namespace
             "FROM character_keystone WHERE guid = %u", player->GetGUIDLow());
         if (!stored)
         {
-            player->GetSession()->SendNotification("Choose your first Keystone +2 before using the daily change.");
+            player->GetSession()->SendNotification("Choose your first Keystone +2 before using the dungeon change.");
             return false;
         }
 
@@ -253,19 +274,18 @@ namespace
             return false;
         }
 
-        QueryResult usedToday = CharacterDatabase.PQuery(
-            "SELECT last_reroll_date = CURDATE() FROM character_keystone_daily_actions WHERE guid = %u",
-            player->GetGUIDLow());
-        if (usedToday && (usedToday->Fetch()[0].GetUInt8() != 0))
-        {
-            player->GetSession()->SendNotification("You have already changed your Keystone today. Try again after the daily reset.");
-            return false;
-        }
-
         Item* keyItem = FindRegisteredKeystoneItem(player, itemGuid);
         if (!keyItem)
         {
-            player->GetSession()->SendNotification("Your saved Keystone is not in your bags. Restore it first, then use the daily change.");
+            player->GetSession()->SendNotification("Your saved Keystone is not in your bags. Restore it first.");
+            return false;
+        }
+
+        uint32 const cost = GetKeystoneRerollCost(player->GetGUIDLow());
+        if (player->GetMoney() < cost)
+        {
+            player->GetSession()->SendNotification(
+                "Changing your Keystone costs %u gold. You do not have enough gold.", cost);
             return false;
         }
 
@@ -327,15 +347,104 @@ namespace
             return false;
         }
 
+        if (cost)
+            player->ModifyMoney(-int32(cost));
+
         CharacterDatabase.DirectPExecute(
-            "INSERT INTO character_keystone_daily_actions (guid, last_reroll_date) "
-            "VALUES (%u, CURDATE()) "
-            "ON DUPLICATE KEY UPDATE last_reroll_date = CURDATE()",
+            "INSERT INTO character_keystone_daily_actions (guid, last_reroll_date, rerolls_today) "
+            "VALUES (%u, CURDATE(), 1) "
+            "ON DUPLICATE KEY UPDATE "
+            "rerolls_today = IF(last_reroll_date = CURDATE(), rerolls_today + 1, 1), "
+            "last_reroll_date = CURDATE()",
             player->GetGUIDLow());
 
         player->GetSession()->SendNotification(
-            "Your Keystone was randomly changed to %s +%u (Pars-WoW). This option is available once per day.",
-            KeystoneGetDungeonName(newMap), uint32(level));
+            "Your Keystone was changed to %s +%u. Cost: %u gold. Daily changes: %u.",
+            KeystoneGetDungeonName(newMap), uint32(level), cost,
+            GetKeystoneRerollCountToday(player->GetGUIDLow()));
+        return true;
+    }
+
+    bool LowerKeystoneLevel(Player* player)
+    {
+        if (!player)
+            return false;
+
+        QueryResult stored = CharacterDatabase.PQuery(
+            "SELECT item_guid, map_id, keystone_level, active_run_id "
+            "FROM character_keystone WHERE guid = %u", player->GetGUIDLow());
+        if (!stored)
+        {
+            player->GetSession()->SendNotification("You do not have a registered Keystone.");
+            return false;
+        }
+
+        Field* fields = stored->Fetch();
+        uint32 const itemGuid = fields[0].GetUInt32();
+        uint16 const mapId = fields[1].GetUInt16();
+        uint8 const oldLevel = fields[2].GetUInt8();
+        if (!fields[3].IsNull())
+        {
+            player->GetSession()->SendNotification("You cannot lower a Keystone while its run is active.");
+            return false;
+        }
+        if (oldLevel <= KEYSTONE_LEVEL_MIN)
+        {
+            player->GetSession()->SendNotification("Keystone +2 is the minimum level.");
+            return false;
+        }
+
+        Item* keyItem = FindRegisteredKeystoneItem(player, itemGuid);
+        if (!keyItem)
+        {
+            player->GetSession()->SendNotification("Your Keystone item is missing. Restore it before lowering its level.");
+            return false;
+        }
+
+        uint8 const newLevel = uint8(oldLevel - 1);
+        uint32 const newEntry = KeystoneGetItemEntry(mapId, newLevel);
+        if (!newEntry)
+        {
+            player->GetSession()->SendNotification("The lower Keystone item is not configured for this dungeon.");
+            return false;
+        }
+
+        QueryResult itemReady = WorldDatabase.PQuery(
+            "SELECT entry FROM item_template WHERE entry = %u", newEntry);
+        if (!itemReady)
+        {
+            player->GetSession()->SendNotification("The lower Keystone item template is missing. No change was made.");
+            return false;
+        }
+
+        uint32 const oldEntry = keyItem->GetEntry();
+        keyItem->SetEntry(newEntry);
+        keyItem->SetState(ITEM_CHANGED, player);
+        player->SaveToDB();
+
+        CharacterDatabase.DirectPExecute(
+            "UPDATE character_keystone SET keystone_level = %u, is_depleted = 0 "
+            "WHERE guid = %u AND item_guid = %u AND keystone_level = %u "
+            "AND active_run_id IS NULL",
+            uint32(newLevel), player->GetGUIDLow(), itemGuid, uint32(oldLevel));
+
+        QueryResult verify = CharacterDatabase.PQuery(
+            "SELECT item_guid FROM character_keystone "
+            "WHERE guid = %u AND item_guid = %u AND map_id = %u "
+            "AND keystone_level = %u AND is_depleted = 0 AND active_run_id IS NULL",
+            player->GetGUIDLow(), itemGuid, uint32(mapId), uint32(newLevel));
+        if (!verify)
+        {
+            keyItem->SetEntry(oldEntry);
+            keyItem->SetState(ITEM_CHANGED, player);
+            player->SaveToDB();
+            player->GetSession()->SendNotification("Keystone downgrade failed; your previous item was restored.");
+            return false;
+        }
+
+        player->GetSession()->SendNotification(
+            "Your Keystone has been lowered by one level: %s +%u. It is ready to use.",
+            KeystoneGetDungeonName(mapId), uint32(newLevel));
         return true;
     }
 
@@ -430,9 +539,23 @@ public:
                     GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_RESTORE);
 
                 if (!pendingReward)
-                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,
-                        "Randomly change my Keystone dungeon (once per day)",
+                {
+                    uint32 const rerollCost = GetKeystoneRerollCost(player->GetGUIDLow());
+                    std::ostringstream rerollLabel;
+                    rerollLabel << "Randomly change Keystone dungeon - "
+                        << (rerollCost ? rerollCost : 0) << " gold";
+                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, rerollLabel.str(),
                         GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_REROLL);
+
+                    if (level > KEYSTONE_LEVEL_MIN)
+                    {
+                        std::ostringstream lowerLabel;
+                        lowerLabel << "Lower my Keystone by one level (+"
+                            << uint32(level) << " to +" << uint32(level - 1) << ")";
+                        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, lowerLabel.str(),
+                            GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_DELEVEL);
+                    }
+                }
             }
         }
         else if (!pendingReward)
@@ -553,6 +676,10 @@ public:
         else if (action == KEYSTONE_NPC_ACTION_REROLL)
         {
             RerollKeystoneDungeon(player);
+        }
+        else if (action == KEYSTONE_NPC_ACTION_DELEVEL)
+        {
+            LowerKeystoneLevel(player);
         }
         else if (action == KEYSTONE_NPC_ACTION_RESTORE)
         {
