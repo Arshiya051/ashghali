@@ -28,8 +28,48 @@
 
 #include "DisableMgr.h"
 #include <ace/OS_NS_unistd.h>
+#include <map>
+#include <vector>
 
-uint32 GetLiquidFlags(uint32 /*liquidType*/) { return 0; }
+namespace
+{
+    // LiquidType.dbc: id -> type (0 water, 1 ocean, 2 magma, 3 slime)
+    std::map<uint32, uint32> sLiquidTypes;
+
+    // must run before the builder threads start
+    void LoadLiquidTypes()
+    {
+        FILE* f = fopen("dbc/LiquidType.dbc", "rb");
+        if (!f)
+        {
+            printf("WARNING: dbc/LiquidType.dbc not found - water and lava inside buildings will be missing from the mmaps!\n");
+            return;
+        }
+
+        uint32 header[5]; // magic, records, fields, record size, string block size
+        if (fread(header, sizeof(uint32), 5, f) == 5 && header[0] == 0x43424457 && header[2] > 3 && header[3] >= 16 && header[3] <= 4096)
+        {
+            std::vector<uint32> record(header[3] / sizeof(uint32) + 1);
+            for (uint32 i = 0; i < header[1]; ++i)
+            {
+                if (fread(&record[0], 1, header[3], f) != header[3])
+                    break;
+                sLiquidTypes[record[0]] = record[3];
+            }
+        }
+
+        if (sLiquidTypes.empty())
+            printf("WARNING: dbc/LiquidType.dbc could not be read\n");
+
+        fclose(f);
+    }
+}
+
+uint32 GetLiquidFlags(uint32 liquidType)
+{
+    std::map<uint32, uint32>::const_iterator itr = sLiquidTypes.find(liquidType);
+    return itr != sLiquidTypes.end() ? 1 << itr->second : 0;
+}
 namespace DisableMgr
 {
     bool IsDisabledFor(DisableType /*type*/, uint32 /*entry*/, Unit const* /*unit*/, uint8 /*flags*/ /*= 0*/) { return false; }
@@ -65,6 +105,7 @@ namespace MMAP
         m_bigBaseUnit        (bigBaseUnit),
         m_rcContext          (NULL)
     {
+        LoadLiquidTypes();
         m_terrainBuilder = new TerrainBuilder(skipLiquid);
 
         m_rcContext = new rcContext(false);
@@ -553,14 +594,14 @@ namespace MMAP
         config.borderSize = config.walkableRadius + 3;
         config.maxEdgeLen = VERTEX_PER_TILE + 1;        // anything bigger than tileSize
         config.walkableHeight = m_bigBaseUnit ? 3 : 6;
-        // a value >= 3|6 allows npcs to walk over some fences
-        // a value >= 4|8 allows npcs to walk over all fences
-        config.walkableClimb = m_bigBaseUnit ? 4 : 8;
+        // maximum step height. It has to stay at or below walkableHeight, larger values
+        // let npcs walk over fences and low walls
+        config.walkableClimb = m_bigBaseUnit ? 3 : 6;
         config.minRegionArea = rcSqr(60);
         config.mergeRegionArea = rcSqr(50);
         config.maxSimplificationError = 1.8f;           // eliminates most jagged edges (tiny polygons)
-        config.detailSampleDist = config.cs * 64;
-        config.detailSampleMaxError = config.ch * 2;
+        config.detailSampleDist = config.cs * 16;
+        config.detailSampleMaxError = config.ch * 1;
 
         // this sets the dimensions of the heightfield - should maybe happen before border padding
         rcCalcGridSize(config.bmin, config.bmax, config.cs, &config.width, &config.height);

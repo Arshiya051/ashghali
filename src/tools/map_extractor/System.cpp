@@ -163,7 +163,7 @@ int   CONF_extract = EXTRACT_MAP | EXTRACT_DBC;
 
 // This option allow limit minimum height to some value (Allow save some memory)
 bool  CONF_allow_height_limit = true;
-float CONF_use_minHeight = -500.0f;
+float CONF_use_minHeight = -2000.0f;
 
 // This option allow use float to int conversion
 bool  CONF_allow_float_to_int   = true;

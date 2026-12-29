@@ -5678,7 +5678,7 @@ SpellCastResult Spell::CheckCast(bool strict)
 			target->GetFirstCollisionPosition(pos, CONTACT_DISTANCE, target->GetRelativeAngle(m_caster));
 
 			bool result = m_preGeneratedPath.CalculatePath(pos.m_positionX, pos.m_positionY, pos.m_positionZ + 0.5f /*target->GetObjectSize()*/);
-			if (!result || m_preGeneratedPath.GetPathType() & PATHFIND_INCOMPLETE || m_preGeneratedPath.GetPathLength() > (m_spellInfo->GetMaxRange(true) * 1.5f))
+			if (!result || m_preGeneratedPath.GetPathType() & (PATHFIND_INCOMPLETE | PATHFIND_NOPATH) || m_preGeneratedPath.GetPathLength() > (m_spellInfo->GetMaxRange(true) * 1.5f))
 				return SPELL_FAILED_NOPATH;
 
 			break;

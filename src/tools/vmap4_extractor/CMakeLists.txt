@@ -23,6 +23,7 @@ endif()
 
 include_directories(
   ${CMAKE_SOURCE_DIR}/dep/StormLib/src
+  ${CMAKE_SOURCE_DIR}/dep/g3dlite/include
 )
 
 add_executable(vmap4extractor ${sources})
@@ -40,6 +41,7 @@ target_link_libraries(vmap4extractor
   ${BZIP2_LIBRARIES}
   ${ZLIB_LIBRARIES}
   storm
+  g3dlib
 )
 
 add_dependencies(vmap4extractor storm)

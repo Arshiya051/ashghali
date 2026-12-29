@@ -164,6 +164,9 @@ class GridMap
     // Area data
     uint16* _areaMap;
 
+    // Terrain holes (cave entrances, building footprints): 16x16 bit masks
+    uint16* _holes;
+
     // Liquid data
     float _liquidLevel;
     uint16* _liquidEntry;
@@ -180,6 +183,8 @@ class GridMap
     bool loadAreaData(FILE* in, uint32 offset, uint32 size);
     bool loadHeightData(FILE* in, uint32 offset, uint32 size);
     bool loadLiquidData(FILE* in, uint32 offset, uint32 size);
+    bool loadHolesData(FILE* in, uint32 offset, uint32 size);
+    bool isHole(int row, int col) const;
 
     // Get height functions and pointers
     typedef float (GridMap::*GetHeightPtr) (float x, float y) const;

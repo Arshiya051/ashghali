@@ -92,13 +92,19 @@ void TargetedMovementGeneratorMedium<T,D>::_setTargetLocation(T* owner, bool upd
     if (!i_path)
         i_path = new PathGenerator(owner);
 
-    // allow pets to use shortcut if no path found when following their master
-    bool forceDest = (owner->GetTypeId() == TYPEID_UNIT && owner->ToCreature()->isPet()
-        && owner->HasUnitState(UNIT_STATE_FOLLOW));
+    // allow pets to use shortcut if no path found when following their master,
+    // but never through a wall or a hill
+    bool const petFollow = owner->GetTypeId() == TYPEID_UNIT && owner->ToCreature()->isPet()
+        && owner->HasUnitState(UNIT_STATE_FOLLOW);
+    bool forceDest = petFollow && owner->IsWithinLOSInMap(i_target.getTarget());
 
     bool result = i_path->CalculatePath(x, y, z, forceDest);
     if (!result || (i_path->GetPathType() & PATHFIND_NOPATH))
     {
+        // a pet left far behind an obstacle rejoins its master instead of staying stuck
+        if (petFollow && !forceDest && !owner->IsWithinDistInMap(i_target.getTarget(), 40.0f))
+            owner->NearTeleportTo(i_target->GetPositionX(), i_target->GetPositionY(), i_target->GetPositionZ(), owner->GetOrientation());
+
         // Cant reach target
         i_recalculateTravel = true;
         return;

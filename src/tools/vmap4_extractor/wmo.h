@@ -22,7 +22,10 @@
 #define CHUNKSIZE ((TILESIZE) / 16.0f)
 
 #include <string>
+#include <map>
 #include <set>
+#include <string>
+#include <vector>
 #include "vec3d.h"
 #include "mpqfile.h"
 
@@ -47,6 +50,38 @@ class MPQFile;
 /* for whatever reason a certain company just can't stick to one coordinate system... */
 static inline Vec3D fixCoords(const Vec3D &v){ return Vec3D(v.z, v.x, v.y); }
 
+// Doodads (M2 props) placed inside a WMO: pillars, railings, furniture, trees...
+// Without them the server has no collision for those objects.
+#pragma pack(push, 1)
+struct WMODoodadSet                 // MODS
+{
+    char name[20];
+    uint32 startIndex;
+    uint32 count;
+    uint32 unused;
+};
+
+struct WMODoodadDef                 // MODD
+{
+    uint32 nameIndexAndFlags;       // low 24 bits: offset into MODN
+    float position[3];
+    float rotation[4];              // quaternion x, y, z, w
+    float scale;
+    uint32 color;
+};
+#pragma pack(pop)
+
+struct WMODoodadData
+{
+    std::vector<WMODoodadSet> sets;
+    std::vector<WMODoodadDef> spawns;
+    std::vector<char> names;        // MODN, zero terminated paths
+    std::set<uint16> references;    // MODR of every group that was converted
+};
+
+// filled while the WMOs are converted, keyed by the file name used in Buildings/
+extern std::map<std::string, WMODoodadData> WmoDoodads;
+
 class WMORoot
 {
 private:
@@ -56,6 +91,9 @@ public:
     uint32 nTextures, nGroups, nP, nLights, nModels, nDoodads, nDoodadSets, RootWMOID, liquidType;
     float bbcorn1[3];
     float bbcorn2[3];
+
+    WMODoodadData doodads;
+    std::vector<char> groupNames;   // MOGN
 
     WMORoot(std::string& filename);
 
@@ -114,6 +152,10 @@ public:
     unsigned int nVertices; // number when loaded
     int nTriangles; // number when loaded
     uint32 liquflags;
+
+    std::vector<uint16> doodadRefs; // MODR
+
+    bool ShouldSkip(WMORoot const* root) const;
 
     WMOGroup(std::string const& filename);
     ~WMOGroup();
