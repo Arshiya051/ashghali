@@ -143,6 +143,25 @@ namespace
     }
 
 
+    // Persist a Keystone reward when it cannot be applied to the owner's item
+    // immediately (offline owner, full bags, or an existing active reservation).
+    // The steward exposes this row through its pending-reward claim action.
+    void QueuePendingKeystoneReward(uint32 characterGuid, uint16 mapId,
+        uint8 level, bool depleted)
+    {
+        if (!characterGuid || !mapId || !level)
+            return;
+
+        CharacterDatabase.DirectPExecute(
+            "INSERT INTO keystone_pending_rewards "
+            "(character_guid, map_id, keystone_level, is_depleted) "
+            "VALUES (%u, %u, %u, %u) "
+            "ON DUPLICATE KEY UPDATE map_id = VALUES(map_id), "
+            "keystone_level = VALUES(keystone_level), "
+            "is_depleted = VALUES(is_depleted)",
+            characterGuid, uint32(mapId), uint32(level), depleted ? 1 : 0);
+    }
+
     // Only the player who activated this run may have their Keystone changed.
     // Keep that player's physical item GUID when possible; recreate a deleted
     // key and repair only the owner's character_keystone row.
