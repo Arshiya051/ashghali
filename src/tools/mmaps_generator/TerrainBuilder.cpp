@@ -146,15 +146,56 @@ namespace MMAP
 
         map_fileheader fheader;
         if (fread(&fheader, sizeof(map_fileheader), 1, mapFile) != 1 ||
+            fheader.mapMagic != *((uint32 const*)"MAPS") ||
             fheader.versionMagic != *((uint32 const*)(MAP_VERSION_MAGIC)))
         {
             fclose(mapFile);
-            printf("%s is the wrong version, please extract new .map files\n", mapFileName);
+            printf("%s has an invalid header or version; re-extract map files\n", mapFileName);
+            return false;
+        }
+
+        // Validate every section against the physical file size before reading any
+        // variable-sized terrain/liquid data. A corrupt offset must never be allowed
+        // to seek outside the file or partially populate a navigation mesh.
+        if (fseek(mapFile, 0, SEEK_END) != 0)
+        {
+            fclose(mapFile);
+            return false;
+        }
+        long fileSize = ftell(mapFile);
+        if (fileSize < (long)sizeof(map_fileheader))
+        {
+            fclose(mapFile);
+            printf("%s is truncated\n", mapFileName);
+            return false;
+        }
+
+        const uint32 headerSize = sizeof(map_fileheader);
+        if ((fheader.areaMapOffset && (fheader.areaMapOffset < headerSize || fheader.areaMapOffset > (uint32)fileSize || fheader.areaMapSize > (uint32)fileSize - fheader.areaMapOffset)) ||
+            (fheader.heightMapOffset && (fheader.heightMapOffset < headerSize || fheader.heightMapOffset > (uint32)fileSize || fheader.heightMapSize > (uint32)fileSize - fheader.heightMapOffset)) ||
+            (fheader.liquidMapOffset && (fheader.liquidMapOffset < headerSize || fheader.liquidMapOffset > (uint32)fileSize || fheader.liquidMapSize > (uint32)fileSize - fheader.liquidMapOffset)) ||
+            (fheader.holesSize && (fheader.holesOffset < headerSize || fheader.holesOffset > (uint32)fileSize || fheader.holesSize > (uint32)fileSize - fheader.holesOffset || fheader.holesSize > sizeof(uint16) * 16 * 16)))
+        {
+            fclose(mapFile);
+            printf("%s contains an out-of-range section; tile skipped\n", mapFileName);
+            return false;
+        }
+
+        if (!fheader.heightMapOffset || fheader.heightMapSize < sizeof(map_heightHeader) ||
+            fseek(mapFile, fheader.heightMapOffset, SEEK_SET) != 0)
+        {
+            fclose(mapFile);
+            printf("%s has no valid height section\n", mapFileName);
             return false;
         }
 
         map_heightHeader hheader;
-        fseek(mapFile, fheader.heightMapOffset, SEEK_SET);
+        if (fread(&hheader, sizeof(map_heightHeader), 1, mapFile) != 1)
+        {
+            fclose(mapFile);
+            printf("%s has a truncated height header\n", mapFileName);
+            return false;
+        }
 
         bool haveTerrain = false;
         bool haveLiquid = false;
@@ -204,7 +245,11 @@ namespace MMAP
                 count += fread(v9, sizeof(uint8), V9_SIZE_SQ, mapFile);
                 count += fread(v8, sizeof(uint8), V8_SIZE_SQ, mapFile);
                 if (count != expected)
-                    printf("TerrainBuilder::loadMap: Failed to read some data expected %d, read %d\n", expected, count);
+                {
+                    fclose(mapFile);
+                    printf("TerrainBuilder::loadMap: Truncated height data in %s\n", mapFileName);
+                    return false;
+                }
 
                 heightMultiplier = (hheader.gridMaxHeight - hheader.gridHeight) / 255;
 
@@ -244,10 +289,14 @@ namespace MMAP
             // hole data
             if (fheader.holesSize != 0)
             {
-                memset(holes, 0, fheader.holesSize);
-                fseek(mapFile, fheader.holesOffset, SEEK_SET);
-                if (fread(holes, fheader.holesSize, 1, mapFile) != 1)
-                    printf("TerrainBuilder::loadMap: Failed to read some data expected 1, read 0\n");
+                memset(holes, 0, sizeof(holes));
+                if (fseek(mapFile, fheader.holesOffset, SEEK_SET) != 0 ||
+                    fread(holes, fheader.holesSize, 1, mapFile) != 1)
+                {
+                    fclose(mapFile);
+                    printf("TerrainBuilder::loadMap: Invalid hole data in %s\n", mapFileName);
+                    return false;
+                }
             }
 
             int count = meshData.solidVerts.size() / 3;
