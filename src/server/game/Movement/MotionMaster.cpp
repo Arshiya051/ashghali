@@ -375,10 +375,14 @@ void MotionMaster::MoveKnockbackFrom(float srcX, float srcY, float speedXY, floa
     float dist = 2 * moveTimeHalf * speedXY;
     float max_height = -Movement::computeFallElevation(moveTimeHalf, false, -speedZ);
 
-    _owner->GetNearPoint(_owner, x, y, z, _owner->GetObjectSize(), dist, _owner->GetAngle(srcX, srcY) + M_PI);
+    // stop at walls and ledges, GetNearPoint has no collision check
+    Position dest;
+    _owner->MoveBlink(dest, dist + _owner->GetObjectSize(), _owner->GetAngle(srcX, srcY) + M_PI - _owner->GetOrientation());
+    dest.GetPosition(x, y, z);
 
     Movement::MoveSplineInit init(_owner);
-    init.MoveTo(x, y, z);
+    // the end point is already checked, a ground path here would replace the straight throw
+    init.MoveTo(x, y, z, false);
     init.SetParabolic(max_height, 0);
     init.SetOrientationFixed(true);
     init.SetVelocity(speedXY);
@@ -399,7 +403,9 @@ void MotionMaster::MoveJumpTo(float angle, float speedXY, float speedZ)
 
     float moveTimeHalf = speedZ / Movement::gravity;
     float dist = 2 * moveTimeHalf * speedXY;
-    _owner->GetClosePoint(x, y, z, _owner->GetObjectSize(), dist, angle);
+    Position dest;
+    _owner->GetFirstCollisionPosition(dest, dist + _owner->GetObjectSize(), angle);
+    dest.GetPosition(x, y, z);
     MoveJump(x, y, z, speedXY, speedZ);
 }
 
