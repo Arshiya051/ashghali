@@ -94,6 +94,8 @@ class PathGenerator
         bool RaycastOnNavMesh(float destX, float destY, float destZ, float& hitX, float& hitY, float& hitZ);
 
     private:
+        bool IsOnUnmappedFloor(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos, float distToStartPoly) const;
+
 
         dtPolyRef      _pathPolyRefs[MAX_PATH_LENGTH];   // array of detour polygon references
         uint32         _polyLength;                      // number of polygons in the path

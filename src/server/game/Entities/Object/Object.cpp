@@ -3027,6 +3027,57 @@ void WorldObject::MovePosition(Position &pos, float dist, float angle, bool limi
     pos.SetOrientation(GetOrientation());
 }
 
+// Server side moves of a unit standing on the ground follow the navmesh: it ends at walls, cliffs and
+// steep slopes and knows the floor height. Returns false (pos untouched) if that is not possible:
+// jumping, swimming, flying, no mmaps, or pos is not where the unit stands.
+bool WorldObject::MoveOnNavMesh(Position &pos, float destx, float desty)
+{
+    Unit* unit = ToUnit();
+    if (!unit || unit->HasUnitMovementFlag(MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR | MOVEMENTFLAG_SWIMMING | MOVEMENTFLAG_FLYING)
+        || unit->IsInWater() || !IsWithinDist3d(&pos, 0.5f))
+        return false;
+
+    float const savex = pos.m_positionX;
+    float const savey = pos.m_positionY;
+    float const savez = pos.m_positionZ;
+
+    PathGenerator path(unit);
+    float hitx, hity, hitz;
+    if (!path.RaycastOnNavMesh(destx, desty, savez, hitx, hity, hitz))
+        return false;
+
+    // doors and other gameobjects (and thin walls) are not part of the navmesh
+    float const eye = 1.5f;
+    float wallx, wally, wallz;
+    bool col = VMAP::VMapFactory::createOrGetVMapManager()->getObjectHitPos(GetMapId(), savex, savey, savez + eye,
+        hitx, hity, hitz + eye, wallx, wally, wallz, -CONTACT_DISTANCE);
+    if (col)
+    {
+        hitx = wallx;
+        hity = wally;
+        hitz = wallz - eye;
+    }
+
+    if (GetMap()->getObjectHitPos(GetPhaseMask(), savex, savey, savez + eye, hitx, hity, hitz + eye, wallx, wally, wallz, -CONTACT_DISTANCE))
+    {
+        hitx = wallx;
+        hity = wally;
+        hitz = wallz - eye;
+        col = true;
+    }
+
+    // the point where a wall was hit lies between two floor heights, snap it to the floor
+    if (col)
+    {
+        float const ground = GetMap()->GetHeight(GetPhaseMask(), hitx, hity, hitz, true);
+        if (ground > INVALID_HEIGHT && std::fabs(ground - hitz) < 3.0f)
+            hitz = ground;
+    }
+
+    pos.Relocate(hitx, hity, hitz + 0.1f);
+    return true;
+}
+
 void WorldObject::MoveBlink(Position &pos, float dist, float angle)
 {
     GetPosition(&pos);
@@ -3057,49 +3108,8 @@ void WorldObject::MoveBlink(Position &pos, float dist, float angle)
         if (ToPlayer()->IsFalling() && destz - savez > 2.0f)
             return;
 
-    // On solid ground follow the navmesh: it ends at walls, cliffs and steep slopes and knows the floor height.
-    // Jumping, swimming, flying and maps without mmaps use the collision stepping below.
-    Unit* unit = ToUnit();
-    if (unit && !unit->HasUnitMovementFlag(MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FALLING_FAR | MOVEMENTFLAG_SWIMMING | MOVEMENTFLAG_FLYING)
-        && !unit->IsInWater())
-    {
-        PathGenerator path(unit);
-        float hitx, hity, hitz;
-        if (path.RaycastOnNavMesh(destx, desty, savez, hitx, hity, hitz))
-        {
-            // doors and other gameobjects (and thin walls) are not part of the navmesh
-            float const eye = 1.5f;
-            float wallx, wally, wallz;
-            bool col = VMAP::VMapFactory::createOrGetVMapManager()->getObjectHitPos(GetMapId(), savex, savey, savez + eye,
-                hitx, hity, hitz + eye, wallx, wally, wallz, -CONTACT_DISTANCE);
-            if (col)
-            {
-                hitx = wallx;
-                hity = wally;
-                hitz = wallz - eye;
-            }
-
-            if (GetMap()->getObjectHitPos(GetPhaseMask(), savex, savey, savez + eye, hitx, hity, hitz + eye, wallx, wally, wallz, -CONTACT_DISTANCE))
-            {
-                hitx = wallx;
-                hity = wally;
-                hitz = wallz - eye;
-                col = true;
-            }
-
-            // the point where a wall was hit lies between two floor heights, snap it to the floor
-            if (col)
-            {
-                float const ground = GetMap()->GetHeight(GetPhaseMask(), hitx, hity, hitz, true);
-                if (ground > INVALID_HEIGHT && fabs(ground - hitz) < 3.0f)
-                    hitz = ground;
-            }
-
-            pos.Relocate(hitx, hity, hitz + 0.1f);
-            pos.m_orientation = m_orientation;
-            return;
-        }
-    }
+    if (MoveOnNavMesh(pos, destx, desty))
+        return;
 
     while (newDist <= dist)
     {
@@ -3143,7 +3153,6 @@ void WorldObject::MovePositionToFirstCollision(Position &pos, float dist, float 
 {
     angle += GetOrientation();
     float destx, desty, destz, ground, floor;
-    pos.m_positionZ += 2.0f;
     destx = pos.m_positionX + dist * std::cos(angle);
     desty = pos.m_positionY + dist * std::sin(angle);
 
@@ -3154,6 +3163,10 @@ void WorldObject::MovePositionToFirstCollision(Position &pos, float dist, float 
         return;
     }
 
+    if (MoveOnNavMesh(pos, destx, desty))
+        return;
+
+    pos.m_positionZ += 2.0f;
     ground = GetMap()->GetHeight(GetPhaseMask(), destx, desty, MAX_HEIGHT, true);
     floor = GetMap()->GetHeight(GetPhaseMask(), destx, desty, pos.m_positionZ, true);
     destz = fabs(ground - pos.m_positionZ) <= fabs(floor - pos.m_positionZ) ? ground : floor;
@@ -3181,6 +3194,7 @@ void WorldObject::MovePositionToFirstCollision(Position &pos, float dist, float 
     }
 
     float step = dist/10.0f;
+    bool moved = false;
 
     for (uint8 j = 0; j < 10; ++j)
     {
@@ -3197,9 +3211,13 @@ void WorldObject::MovePositionToFirstCollision(Position &pos, float dist, float 
         else
         {
             pos.Relocate(destx, desty, destz);
+            moved = true;
             break;
         }
     }
+
+    if (!moved)
+        pos.m_positionZ -= 2.0f;
 
     Trinity::NormalizeMapCoord(pos.m_positionX);
     Trinity::NormalizeMapCoord(pos.m_positionY);

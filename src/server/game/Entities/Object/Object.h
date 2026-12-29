@@ -694,6 +694,7 @@ class WorldObject : public Object, public WorldLocation
             MovePosition(pos, dist, angle, limitZValue);
         }
         void MovePositionToFirstCollision(Position &pos, float dist, float angle);
+        bool MoveOnNavMesh(Position &pos, float destx, float desty);
         void GetFirstCollisionPosition(Position &pos, float dist, float angle)
         {
             GetPosition(&pos);

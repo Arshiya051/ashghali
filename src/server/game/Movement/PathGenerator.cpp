@@ -226,6 +226,11 @@ void PathGenerator::BuildPolyPath(Vector3 const& startPos, Vector3 const& endPos
             }
         }
 
+        // Standing on a gameobject (bridge, platform) the nearest polygon is the floor far below.
+        // Walking there would drop the unit through the platform, so cross it directly instead.
+        if (!buildShotrcut && IsOnUnmappedFloor(startPos, endPos, distToStartPoly))
+            buildShotrcut = true;
+
         if (buildShotrcut)
         {
             BuildShortcut();
@@ -456,17 +461,13 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
         _type = PATHFIND_NOPATH;
         return;
     }
-    else if (pointCount == _pointPathLimit)
-    {
-        sLog->outDebug(LOG_FILTER_MAPS, "++ PathGenerator::BuildPointPath FAILED! path sized %d returned, lower than limit set to %d\n", pointCount, _pointPathLimit);
-        BuildShortcut();
-        _type = PATHFIND_SHORT;
-        return;
-    }
-
     _pathPoints.resize(pointCount);
     for (uint32 i = 0; i < pointCount; ++i)
         _pathPoints[i] = Vector3(pathPoints[i*VERTEX_SIZE+2], pathPoints[i*VERTEX_SIZE], pathPoints[i*VERTEX_SIZE+1]);
+
+    // the path was cut at the point limit: follow the valid part, the caller recalculates from there
+    if (pointCount >= _pointPathLimit && !InRange(GetEndPosition(), _pathPoints[pointCount-1], 1.0f, 1.0f))
+        _type = PATHFIND_INCOMPLETE;
 
     NormalizePath();
 
@@ -572,6 +573,19 @@ bool PathGenerator::RaycastOnNavMesh(float destX, float destY, float destZ, floa
     hitY = result[0];
     hitZ = height;
     return true;
+}
+
+bool PathGenerator::IsOnUnmappedFloor(Vector3 const& startPos, Vector3 const& endPos, float distToStartPoly) const
+{
+    if (distToStartPoly <= 7.0f || std::fabs(startPos.z - endPos.z) > 5.0f)
+        return false;
+
+    Map* map = _sourceUnit->GetMap();
+    float const startFloor = map->GetHeight(_sourceUnit->GetPhaseMask(), startPos.x, startPos.y, startPos.z, true);
+    float const endFloor = map->GetHeight(_sourceUnit->GetPhaseMask(), endPos.x, endPos.y, endPos.z, true);
+
+    return std::fabs(startFloor - startPos.z) < 3.0f && std::fabs(endFloor - endPos.z) < 3.0f &&
+        _sourceUnit->IsWithinLOS(endPos.x, endPos.y, endPos.z);
 }
 
 void PathGenerator::CreateFilter()

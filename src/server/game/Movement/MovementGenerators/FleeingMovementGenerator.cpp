@@ -95,7 +95,7 @@ void FleeingMovementGenerator<T>::_getPoint(T* owner, float &x, float &y, float 
     }
 
     Position pos;
-    owner->GetFirstCollisionPosition(pos, dist, angle);
+    owner->GetFirstCollisionPosition(pos, dist, angle - owner->GetOrientation());
     x = pos.m_positionX;
     y = pos.m_positionY;
     z = pos.m_positionZ;
