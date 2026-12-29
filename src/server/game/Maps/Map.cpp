@@ -2626,7 +2626,11 @@ void InstanceMap::RemovePlayerFromMap(Player* player, bool remove)
         m_unloadTimer = m_unloadWhenEmpty ? MIN_UNLOAD_DELAY : std::max(sWorld->getIntConfig(CONFIG_INSTANCE_UNLOAD_DELAY), (uint32)MIN_UNLOAD_DELAY);
     Map::RemovePlayerFromMap(player, remove);
     if (i_data)
+    {
         i_data->OnPlayerLeave(player);
+        if (i_data->GetKeystoneRunController())
+            i_data->GetKeystoneRunController()->OnPlayerLeave(player);
+    }
     // for normal instances schedule the reset after all players have left
     SetResetSchedule(true);
 }
