@@ -14,6 +14,7 @@ static uint8 const KEYSTONE_LEVEL_MAX = 25;
 // a separate appended range so existing physical items never change identity.
 static uint32 const KEYSTONE_LEGACY_LEVEL_COUNT = 19;
 static uint32 const KEYSTONE_EXTENDED_LEVEL_COUNT = 5;
+static uint32 const KEYSTONE_SUPPORTED_DUNGEON_COUNT = 14;
 static uint32 const KEYSTONE_LEGACY_ITEM_COUNT =
     KEYSTONE_LEGACY_LEVEL_COUNT * KEYSTONE_SUPPORTED_DUNGEON_COUNT;
 static uint32 const KEYSTONE_CATALOG_ITEM_COUNT =
