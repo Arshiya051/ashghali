@@ -2,6 +2,7 @@
 #include "KeystoneDebugLog.h"
 
 #include "Creature.h"
+#include "CreatureAI.h"
 #include "GameObject.h"
 #include "Player.h"
 #include "WorldSession.h"
@@ -136,7 +137,7 @@ namespace
 
                 // Keep surviving enemies neutral after the evade reset so
                 // they remain yellow and cannot reacquire the party.
-                creature->SetUInt32Value(UNIT_FIELD_FACTIONTEMPLATE, 7);
+                creature->SetUInt32Value(UNIT_FIELD_FACTIONTEMPLATE, 35);
             }
         }
     }
