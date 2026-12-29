@@ -443,422 +443,422 @@ DROP TEMPORARY TABLE IF EXISTS tmp_keystone_key_item;
 CREATE TEMPORARY TABLE tmp_keystone_key_item LIKE item_template;
 
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007267, name='Blackrock Caverns Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007267, name='Keystone: Blackrock Caverns +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007267,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007268, name='Blackrock Caverns Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007268, name='Keystone: Blackrock Caverns +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007268,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007269, name='Blackrock Caverns Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007269, name='Keystone: Blackrock Caverns +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007269,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007270, name='Blackrock Caverns Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007270, name='Keystone: Blackrock Caverns +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007270,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007271, name='Blackrock Caverns Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007271, name='Keystone: Blackrock Caverns +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007271,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007272, name='The Stonecore Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007272, name='Keystone: The Stonecore +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007272,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007273, name='The Stonecore Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007273, name='Keystone: The Stonecore +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007273,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007274, name='The Stonecore Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007274, name='Keystone: The Stonecore +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007274,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007275, name='The Stonecore Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007275, name='Keystone: The Stonecore +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007275,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007276, name='The Stonecore Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007276, name='Keystone: The Stonecore +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007276,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007277, name='The Vortex Pinnacle Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007277, name='Keystone: The Vortex Pinnacle +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007277,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007278, name='The Vortex Pinnacle Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007278, name='Keystone: The Vortex Pinnacle +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007278,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007279, name='The Vortex Pinnacle Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007279, name='Keystone: The Vortex Pinnacle +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007279,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007280, name='The Vortex Pinnacle Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007280, name='Keystone: The Vortex Pinnacle +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007280,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007281, name='The Vortex Pinnacle Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007281, name='Keystone: The Vortex Pinnacle +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007281,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007282, name='Shadowfang Keep Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007282, name='Keystone: Shadowfang Keep +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007282,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007283, name='Shadowfang Keep Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007283, name='Keystone: Shadowfang Keep +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007283,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007284, name='Shadowfang Keep Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007284, name='Keystone: Shadowfang Keep +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007284,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007285, name='Shadowfang Keep Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007285, name='Keystone: Shadowfang Keep +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007285,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007286, name='Shadowfang Keep Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007286, name='Keystone: Shadowfang Keep +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007286,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007287, name='The Deadmines Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007287, name='Keystone: The Deadmines +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007287,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007288, name='The Deadmines Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007288, name='Keystone: The Deadmines +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007288,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007289, name='The Deadmines Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007289, name='Keystone: The Deadmines +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007289,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007290, name='The Deadmines Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007290, name='Keystone: The Deadmines +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007290,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007291, name='The Deadmines Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007291, name='Keystone: The Deadmines +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007291,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007292, name='Zul''Aman Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007292, name='Keystone: Zul''Aman +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007292,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007293, name='Zul''Aman Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007293, name='Keystone: Zul''Aman +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007293,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007294, name='Zul''Aman Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007294, name='Keystone: Zul''Aman +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007294,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007295, name='Zul''Aman Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007295, name='Keystone: Zul''Aman +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007295,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007296, name='Zul''Aman Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007296, name='Keystone: Zul''Aman +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007296,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007297, name='Throne of the Tides Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007297, name='Keystone: Throne of the Tides +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007297,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007298, name='Throne of the Tides Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007298, name='Keystone: Throne of the Tides +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007298,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007299, name='Throne of the Tides Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007299, name='Keystone: Throne of the Tides +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007299,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007300, name='Throne of the Tides Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007300, name='Keystone: Throne of the Tides +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007300,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007301, name='Throne of the Tides Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007301, name='Keystone: Throne of the Tides +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007301,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007302, name='Halls of Origination Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007302, name='Keystone: Halls of Origination +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007302,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007303, name='Halls of Origination Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007303, name='Keystone: Halls of Origination +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007303,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007304, name='Halls of Origination Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007304, name='Keystone: Halls of Origination +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007304,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007305, name='Halls of Origination Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007305, name='Keystone: Halls of Origination +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007305,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007306, name='Halls of Origination Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007306, name='Keystone: Halls of Origination +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007306,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007307, name='Grim Batol Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007307, name='Keystone: Grim Batol +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007307,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007308, name='Grim Batol Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007308, name='Keystone: Grim Batol +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007308,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007309, name='Grim Batol Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007309, name='Keystone: Grim Batol +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007309,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007310, name='Grim Batol Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007310, name='Keystone: Grim Batol +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007310,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007311, name='Grim Batol Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007311, name='Keystone: Grim Batol +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007311,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007312, name='Lost City of the Tol''vir Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007312, name='Keystone: Lost City of the Tol''vir +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007312,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007313, name='Lost City of the Tol''vir Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007313, name='Keystone: Lost City of the Tol''vir +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007313,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007314, name='Lost City of the Tol''vir Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007314, name='Keystone: Lost City of the Tol''vir +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007314,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007315, name='Lost City of the Tol''vir Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007315, name='Keystone: Lost City of the Tol''vir +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007315,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007316, name='Lost City of the Tol''vir Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007316, name='Keystone: Lost City of the Tol''vir +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007316,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007317, name='Zul''Gurub Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007317, name='Keystone: Zul''Gurub +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007317,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007318, name='Zul''Gurub Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007318, name='Keystone: Zul''Gurub +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007318,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007319, name='Zul''Gurub Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007319, name='Keystone: Zul''Gurub +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007319,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007320, name='Zul''Gurub Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007320, name='Keystone: Zul''Gurub +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007320,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007321, name='Zul''Gurub Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007321, name='Keystone: Zul''Gurub +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007321,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007322, name='End Time Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007322, name='Keystone: End Time +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007322,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007323, name='End Time Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007323, name='Keystone: End Time +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007323,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007324, name='End Time Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007324, name='Keystone: End Time +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007324,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007325, name='End Time Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007325, name='Keystone: End Time +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007325,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007326, name='End Time Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007326, name='Keystone: End Time +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007326,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007327, name='Well of Eternity Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007327, name='Keystone: Well of Eternity +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007327,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007328, name='Well of Eternity Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007328, name='Keystone: Well of Eternity +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007328,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007329, name='Well of Eternity Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007329, name='Keystone: Well of Eternity +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007329,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007330, name='Well of Eternity Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007330, name='Keystone: Well of Eternity +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007330,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007331, name='Well of Eternity Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007331, name='Keystone: Well of Eternity +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007331,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007332, name='Hour of Twilight Keystone +21 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +21 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007332, name='Keystone: Hour of Twilight +21', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +21.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007332,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007333, name='Hour of Twilight Keystone +22 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +22 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007333, name='Keystone: Hour of Twilight +22', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +22.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007333,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007334, name='Hour of Twilight Keystone +23 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +23 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007334, name='Keystone: Hour of Twilight +23', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +23.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007334,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007335, name='Hour of Twilight Keystone +24 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +24 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007335, name='Keystone: Hour of Twilight +24', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +24.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007335,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
 DELETE FROM tmp_keystone_key_item;
-INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=28769 LIMIT 1;
-UPDATE tmp_keystone_key_item SET entry=1007336, name='Hour of Twilight Keystone +25 (Pars-WoW)', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Right-click inside the matching Heroic dungeon to begin a +25 Mythic Keystone challenge.';
+INSERT INTO tmp_keystone_key_item SELECT * FROM item_template WHERE entry=1007000 LIMIT 1;
+UPDATE tmp_keystone_key_item SET entry=1007336, name='Keystone: Hour of Twilight +25', Quality=4, Flags=2048, FlagsExtra=8192, stackable=1, spellid_1=8599, spelltrigger_1=0, spellcharges_1=0, spellcooldown_1=-1, bonding=1, description='Cataclysm Keystone for Blackrock Caverns. Level +25.';
 INSERT INTO item_template SELECT * FROM tmp_keystone_key_item
 ON DUPLICATE KEY UPDATE name=VALUES(name), displayid=VALUES(displayid), Quality=VALUES(Quality), Flags=VALUES(Flags), FlagsExtra=VALUES(FlagsExtra), stackable=VALUES(stackable), spellid_1=VALUES(spellid_1), spelltrigger_1=VALUES(spelltrigger_1), spellcharges_1=VALUES(spellcharges_1), spellcooldown_1=VALUES(spellcooldown_1), bonding=VALUES(bonding), description=VALUES(description);
 INSERT INTO item_script_names (Id,ScriptName) VALUES (1007336,'item_keystone_pilot') ON DUPLICATE KEY UPDATE ScriptName=VALUES(ScriptName);
