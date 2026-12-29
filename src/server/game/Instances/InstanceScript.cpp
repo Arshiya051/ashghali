@@ -100,6 +100,11 @@ uint32 InstanceScript::GetKeystoneRewardLootId() const
     return keystoneController ? keystoneController->GetRewardLootId() : 0;
 }
 
+uint8 InstanceScript::GetKeystoneLevel() const
+{
+    return keystoneController ? keystoneController->GetKeystoneLevel() : 0;
+}
+
 void InstanceScript::OnKeystoneCreatureKill(Creature* creature, Unit* /*killer*/, Player* creditedPlayer)
 {
     if (keystoneController && keystoneController->IsActive())
