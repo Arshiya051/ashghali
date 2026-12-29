@@ -49,6 +49,11 @@ enum actionOzumat
     ACTION_CHANGE_PHASE,
 };
 
+// Final phase placement: on the platform floor, inside the fight area, at a size players can click and reach.
+// Raise/lower OZUMAT_FIGHT_SCALE if he looks too small or is still too big to target.
+const Position ozumatFightPos = {-128.356f, 980.962f, 231.0f, 2.86f};
+const float OZUMAT_FIGHT_SCALE = 0.35f;
+
 class npc_neptulon : public CreatureScript
 {
 public:
@@ -487,7 +492,17 @@ public:
                     UNIT_FLAG_IMMUNE_TO_PC |
                     UNIT_FLAG_UNK_6);
                 me->setFaction(14);
-                me->SetReactState(REACT_AGGRESSIVE);
+                // Passive + rooted: he stays where players can hit him instead of chasing someone away
+                me->SetReactState(REACT_PASSIVE);
+                me->AttackStop();
+                if (_phase != PHASE_TWO)
+                {
+                    // The full size model hovering high above the platform cannot be clicked
+                    me->SetObjectScale(OZUMAT_FIGHT_SCALE);
+                    me->NearTeleportTo(ozumatFightPos.GetPositionX(), ozumatFightPos.GetPositionY(),
+                        ozumatFightPos.GetPositionZ(), ozumatFightPos.GetOrientation());
+                    me->SetControlled(true, UNIT_STATE_ROOT);
+                }
                 _phase = PHASE_TWO;
                 _damageEnabled = true;
                 me->SetInCombatWithZone();
