@@ -410,7 +410,9 @@ namespace
         }
 
         QueryResult itemReady = WorldDatabase.PQuery(
-            "SELECT entry FROM item_template WHERE entry = %u", newEntry);
+            "SELECT i.entry FROM item_template i "
+            "INNER JOIN item_script_names s ON s.Id = i.entry "
+            "WHERE i.entry = %u AND s.ScriptName = 'item_keystone_pilot'", newEntry);
         if (!itemReady)
         {
             player->GetSession()->SendNotification("The lower Keystone item template is missing. No change was made.");
@@ -542,8 +544,11 @@ public:
                 {
                     uint32 const rerollCost = GetKeystoneRerollCost(player->GetGUIDLow());
                     std::ostringstream rerollLabel;
-                    rerollLabel << "Randomly change Keystone dungeon - "
-                        << (rerollCost ? rerollCost : 0) << " gold";
+                    rerollLabel << "Randomly change Keystone dungeon - ";
+                    if (rerollCost)
+                        rerollLabel << rerollCost << " gold";
+                    else
+                        rerollLabel << "FREE (first change today)";
                     player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, rerollLabel.str(),
                         GOSSIP_SENDER_MAIN, KEYSTONE_NPC_ACTION_REROLL);
 
