@@ -1,24 +1,24 @@
 -- Pars-WoW Keystone reward integrity fix and audit
 -- MySQL 5.7 / world database
--- Removes the three explicitly retired +11 items and every Keystone/vendor/loot reference to them.
+-- Removes only retired items 1109001 and 1109002 and every Keystone/vendor/loot reference to them. Item 1109000 is preserved.
 -- Audits the complete 11-dungeon x 14-tier reward pool matrix (154 pools).
 
 START TRANSACTION;
 
 DELETE FROM npc_vendor
-WHERE item IN (1109000, 1109001, 1109002);
+WHERE item IN (1109001, 1109002);
 
 DELETE FROM item_script_names
-WHERE id IN (1109000, 1109001, 1109002);
+WHERE id IN (1109001, 1109002);
 
 DELETE FROM reference_loot_template
-WHERE item IN (1109000, 1109001, 1109002);
+WHERE item IN (1109001, 1109002);
 
 DELETE FROM keystone_dungeon_reward_item
-WHERE item_entry IN (1109000, 1109001, 1109002);
+WHERE item_entry IN (1109001, 1109002);
 
 DELETE FROM item_template
-WHERE entry IN (1109000, 1109001, 1109002);
+WHERE entry IN (1109001, 1109002);
 
 COMMIT;
 
@@ -201,12 +201,12 @@ WHERE r.keystone_level BETWEEN 2 AND 15
 GROUP BY r.keystone_level
 ORDER BY r.keystone_level;
 
--- 6) Explicit retired-item verification. All three counts must be zero.
+-- 6) Explicit retired-item verification. All four counts must be zero for the two retired items.
 SELECT
-    (SELECT COUNT(*) FROM item_template WHERE entry IN (1109000,1109001,1109002)) AS remaining_item_templates,
-    (SELECT COUNT(*) FROM npc_vendor WHERE item IN (1109000,1109001,1109002)) AS remaining_vendor_links,
-    (SELECT COUNT(*) FROM keystone_dungeon_reward_item WHERE item_entry IN (1109000,1109001,1109002)) AS remaining_reward_links,
-    (SELECT COUNT(*) FROM reference_loot_template WHERE item IN (1109000,1109001,1109002)) AS remaining_reference_links;
+    (SELECT COUNT(*) FROM item_template WHERE entry IN (1109001,1109002)) AS remaining_item_templates,
+    (SELECT COUNT(*) FROM npc_vendor WHERE item IN (1109001,1109002)) AS remaining_vendor_links,
+    (SELECT COUNT(*) FROM keystone_dungeon_reward_item WHERE item_entry IN (1109001,1109002)) AS remaining_reward_links,
+    (SELECT COUNT(*) FROM reference_loot_template WHERE item IN (1109001,1109002)) AS remaining_reference_links;
 
 -- 7) Per-item ItemLevel detail for every mapped reward item.
 SELECT
