@@ -59,10 +59,12 @@ def validate_mmap_tile(path):
         raise ValueError("invalid MMAP magic")
     if generator_version != MMAP_VERSION:
         raise ValueError("generator version %d; expected %d" % (generator_version, MMAP_VERSION))
-    if payload_size < 1 or size != MMAP_TILE_HEADER.size + 1 + payload_size:
-        # The C++ header has a one-byte bitfield after its four uint32 fields.
+    # MmapTileHeader ends with a one-bit bool field and is padded to 20 bytes
+    # by the C++ ABI used by the extractor/runtime.
+    header_size = 20
+    if payload_size < 1 or size != header_size + payload_size:
         raise ValueError("payload size mismatch (declared=%d actual=%d)" %
-                         (payload_size, size - MMAP_TILE_HEADER.size - 1))
+                         (payload_size, size - header_size))
     return "MMTILE detour=%d payload=%d" % (dt_version, payload_size)
 
 
