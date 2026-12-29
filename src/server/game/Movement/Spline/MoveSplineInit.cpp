@@ -212,6 +212,12 @@ namespace Movement
                 MovebyPath(path.GetPath());
                 return;
             }
+
+            // Do not silently downgrade a failed path request to a two-point
+            // spline. That fallback bypasses navmesh and can cross buildings,
+            // cliffs, and unloaded terrain. Callers that intentionally need
+            // scripted straight-line movement must pass generatePath=false.
+            return;
         }
 
         args.path_Idx_offset = 0;
