@@ -22,6 +22,26 @@ WHERE entry IN (1109000, 1109001, 1109002);
 
 COMMIT;
 
+-- Normalize all known generated tiers to their intended ItemLevel.
+-- +2..+5 retain their original catalogue levels; +6..+15 use the explicit
+-- tier progression defined by the Keystone reward design.
+UPDATE item_template i
+INNER JOIN keystone_dungeon_reward_item r ON r.item_entry = i.entry
+SET i.ItemLevel = CASE r.keystone_level
+    WHEN 6 THEN 368
+    WHEN 7 THEN 373
+    WHEN 8 THEN 375
+    WHEN 9 THEN 377
+    WHEN 10 THEN 380
+    WHEN 11 THEN 383
+    WHEN 12 THEN 386
+    WHEN 13 THEN 389
+    WHEN 14 THEN 392
+    WHEN 15 THEN 395
+    ELSE i.ItemLevel
+END
+WHERE r.keystone_level BETWEEN 6 AND 15;
+
 DROP TEMPORARY TABLE IF EXISTS tmp_keystone_audit_maps;
 CREATE TEMPORARY TABLE tmp_keystone_audit_maps
 (
