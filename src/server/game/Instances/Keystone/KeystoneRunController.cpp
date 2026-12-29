@@ -935,7 +935,9 @@ void KeystoneRunController::OnPlayerLeave(Player* player)
         if (!winnerGuid)
             continue;
 
-        Item* rewardItem = Item::CreateItem(lootItem.itemid, lootItem.count, NULL);
+        Player* rewardOwner = ObjectAccessor::FindPlayer(
+            MAKE_NEW_GUID(winnerGuid, 0, HIGHGUID_PLAYER));
+        Item* rewardItem = Item::CreateItem(lootItem.itemid, lootItem.count, rewardOwner);
         if (!rewardItem)
         {
             KeystoneDebugLog("reward", "Auto-loot item creation failed run=%llu item=%u slot=%u",
@@ -943,8 +945,15 @@ void KeystoneRunController::OnPlayerLeave(Player* player)
             continue;
         }
 
+        // SetItemRandomProperties updates the online owner's item queue. For
+        // offline winners, write the saved random-property fields directly.
         if (lootItem.randomPropertyId)
-            rewardItem->SetItemRandomProperties(lootItem.randomPropertyId);
+        {
+            if (rewardOwner)
+                rewardItem->SetItemRandomProperties(lootItem.randomPropertyId);
+            else
+                rewardItem->SetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID, lootItem.randomPropertyId);
+        }
         if (lootItem.randomSuffix)
             rewardItem->SetUInt32Value(ITEM_FIELD_PROPERTY_SEED, lootItem.randomSuffix);
 
