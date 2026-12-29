@@ -197,15 +197,32 @@ namespace MMAP
             return false;
         }
 
-        bool haveTerrain = false;
-        bool haveLiquid = false;
-        if (fread(&hheader, sizeof(map_heightHeader), 1, mapFile) == 1)
+        uint32 heightPayloadSize = sizeof(map_heightHeader);
+        if (!(hheader.flags & MAP_HEIGHT_NO_HEIGHT))
         {
-            haveLiquid = fheader.liquidMapOffset && !m_skipLiquid;
-            // A flat tile stores only its height. Build it when it carries water (open sea, lakes);
-            // dry flat tiles are left out so no floor appears below sky platforms.
-            haveTerrain = !(hheader.flags & MAP_HEIGHT_NO_HEIGHT) || haveLiquid;
+            if ((hheader.flags & MAP_HEIGHT_AS_INT8) && (hheader.flags & MAP_HEIGHT_AS_INT16))
+            {
+                fclose(mapFile);
+                printf("%s has conflicting height encodings\\n", mapFileName);
+                return false;
+            }
+
+            uint32 valueSize = (hheader.flags & MAP_HEIGHT_AS_INT8) ? sizeof(uint8) :
+                ((hheader.flags & MAP_HEIGHT_AS_INT16) ? sizeof(uint16) : sizeof(float));
+            heightPayloadSize += (V9_SIZE_SQ + V8_SIZE_SQ) * valueSize;
         }
+        if (heightPayloadSize > fheader.heightMapSize)
+        {
+            fclose(mapFile);
+            printf("%s has truncated height payload\\n", mapFileName);
+            return false;
+        }
+
+        bool haveTerrain = true;
+        bool haveLiquid = fheader.liquidMapOffset && !m_skipLiquid;
+        // A flat tile stores only its height. Build it when it carries water (open sea, lakes);
+        // dry flat tiles are left out so no floor appears below sky platforms.
+        haveTerrain = !(hheader.flags & MAP_HEIGHT_NO_HEIGHT) || haveLiquid;
 
         // no data in this map file
         if (!haveTerrain && !haveLiquid)
@@ -338,10 +355,30 @@ namespace MMAP
         if (haveLiquid)
         {
             map_liquidHeader lheader;
-            fseek(mapFile, fheader.liquidMapOffset, SEEK_SET);
-            if (fread(&lheader, sizeof(map_liquidHeader), 1, mapFile) != 1)
-                printf("TerrainBuilder::loadMap: Failed to read some data expected 1, read 0\n");
+            if (fheader.liquidMapSize < sizeof(map_liquidHeader) ||
+                fseek(mapFile, fheader.liquidMapOffset, SEEK_SET) != 0 ||
+                fread(&lheader, sizeof(map_liquidHeader), 1, mapFile) != 1 ||
+                lheader.offsetX > V8_SIZE || lheader.offsetY > V8_SIZE ||
+                lheader.width > V8_SIZE || lheader.height > V8_SIZE ||
+                lheader.offsetX + lheader.width > V8_SIZE ||
+                lheader.offsetY + lheader.height > V8_SIZE)
+            {
+                fclose(mapFile);
+                printf("TerrainBuilder::loadMap: Invalid liquid header in %s\\n", mapFileName);
+                return false;
+            }
 
+            uint32 liquidRequired = sizeof(map_liquidHeader);
+            if (!(lheader.flags & MAP_LIQUID_NO_TYPE))
+                liquidRequired += sizeof(uint16) * 16 * 16 + sizeof(uint8) * 16 * 16;
+            if (!(lheader.flags & MAP_LIQUID_NO_HEIGHT))
+                liquidRequired += sizeof(float) * lheader.width * lheader.height;
+            if (liquidRequired > fheader.liquidMapSize)
+            {
+                fclose(mapFile);
+                printf("TerrainBuilder::loadMap: Truncated liquid payload in %s\\n", mapFileName);
+                return false;
+            }
 
             float* liquid_map = NULL;
 
