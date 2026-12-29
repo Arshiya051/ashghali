@@ -9364,25 +9364,44 @@ void Player::SendLoot(uint64 guid, LootType loot_type)
                 InstanceMap* instanceMap = go->GetMap() ? go->GetMap()->ToInstanceMap() : NULL;
                 InstanceScript* keystoneInstance = instanceMap ? instanceMap->GetInstanceScript() : NULL;
                 uint32 rewardLootId = keystoneInstance ? keystoneInstance->GetKeystoneRewardLootId() : 0;
+                uint8 keystoneLevel = keystoneInstance ? keystoneInstance->GetKeystoneLevel() : 0;
 
-                if (rewardLootId && LootTemplates_Gameobject.HaveLootFor(rewardLootId))
+                // This branch is exclusive for the Keystone chest. If its
+                // dedicated tier pool is unavailable, leave the loot empty:
+                // never continue into the ordinary GameObject/Heroic loot path.
+                if (rewardLootId && keystoneLevel && LootTemplates_Gameobject.HaveLootFor(rewardLootId))
                 {
-                    // This is a dedicated map+tier pool. Its loot template
-                    // guarantees one item and rolls a 50% chance for a second.
                     bool const lootGenerated = loot->FillLoot(
                         rewardLootId, LootTemplates_Gameobject, this, false, false, go->GetLootMode());
 
                     sLog->outDebug(LOG_FILTER_GENERAL,
-                        "Keystone reward chest opened: player=%u map=%u instance=%u lootId=%u generated=%u items=%u",
+                        "Keystone reward chest opened: player=%u map=%u instance=%u keyLevel=%u lootId=%u generated=%u items=%u",
                         GetGUIDLow(), go->GetMapId(), instanceMap->GetInstanceId(),
-                        rewardLootId, lootGenerated ? 1 : 0, uint32(loot->items.size()));
+                        uint32(keystoneLevel), rewardLootId, lootGenerated ? 1 : 0, uint32(loot->items.size()));
+
+                    for (uint32 itemIndex = 0; itemIndex < loot->items.size(); ++itemIndex)
+                    {
+                        uint32 const itemEntry = loot->items[itemIndex].itemid;
+                        ItemTemplate const* itemTemplate = sObjectMgr->GetItemTemplate(itemEntry);
+                        sLog->outDebug(LOG_FILTER_GENERAL,
+                            "Keystone reward item: player=%u map=%u instance=%u keyLevel=%u lootId=%u item=%u itemLevel=%u",
+                            GetGUIDLow(), go->GetMapId(), instanceMap->GetInstanceId(),
+                            uint32(keystoneLevel), rewardLootId, itemEntry,
+                            itemTemplate ? uint32(itemTemplate->ItemLevel) : 0);
+                    }
+
+                    if (!lootGenerated || loot->items.empty())
+                        sLog->outError(LOG_FILTER_GENERAL,
+                            "Keystone reward pool produced no items: player=%u map=%u instance=%u keyLevel=%u lootId=%u; Heroic fallback blocked",
+                            GetGUIDLow(), go->GetMapId(), instanceMap->GetInstanceId(),
+                            uint32(keystoneLevel), rewardLootId);
                 }
                 else
                     sLog->outError(LOG_FILTER_GENERAL,
-                        "Keystone reward chest has no active reward pool: player=%u entry=%u map=%u instance=%u instanceScript=%u lootId=%u",
+                        "Keystone reward chest has no valid tier pool: player=%u entry=%u map=%u instance=%u keyLevel=%u instanceScript=%u lootId=%u; Heroic fallback blocked",
                         GetGUIDLow(), go->GetEntry(), go->GetMapId(),
                         instanceMap ? instanceMap->GetInstanceId() : 0,
-                        keystoneInstance ? 1 : 0, rewardLootId);
+                        uint32(keystoneLevel), keystoneInstance ? 1 : 0, rewardLootId);
             }
             else if (lootid)
             {
