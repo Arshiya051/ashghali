@@ -83,7 +83,7 @@ namespace
             if (!_searcher || !creature || !creature->isAlive() ||
                 !creature->GetDBTableGUIDLow() || creature->isSummon() ||
                 creature->isPet() || creature->isTotem() || creature->isTrigger() ||
-                !_searcher->IsWithinDistInMap(creature, 300.0f))
+                !_searcher->IsWithinDistInMap(creature, 1000.0f))
                 return false;
 
             if (_objectives.CreatureForces.find(creature->GetEntry()) != _objectives.CreatureForces.end())
@@ -122,7 +122,7 @@ namespace
             std::list<Creature*> creatures;
             KeystoneCompletionCreatureCheck check(player, objectives);
             Trinity::CreatureListSearcher<KeystoneCompletionCreatureCheck> searcher(player, creatures, check);
-            instance->instance->VisitAll(player->GetPositionX(), player->GetPositionY(), 300.0f, searcher);
+            instance->instance->VisitAll(player->GetPositionX(), player->GetPositionY(), 1000.0f, searcher);
 
             for (std::list<Creature*>::const_iterator creatureItr = creatures.begin();
                 creatureItr != creatures.end(); ++creatureItr)
