@@ -36,9 +36,14 @@ namespace VMAP
     class MapRayCallback
     {
         public:
-            MapRayCallback(ModelInstance* val): prims(val), hit(false) {}
+            MapRayCallback(ModelInstance* val, bool skip): prims(val), hit(false), skipDoodads(skip) {}
             bool operator()(const G3D::Ray& ray, uint32 entry, float& distance, bool pStopAtFirstHit=true)
             {
+                // Props placed inside WMOs (ids from the top of the range, see vmap4extractor) are solid
+                // for movement and height, but like before they must not block spells or sight.
+                if (skipDoodads && (prims[entry].flags & MOD_M2) && prims[entry].ID >= 0xF0000000u)
+                    return false;
+
                 bool result = prims[entry].intersectRay(ray, distance, pStopAtFirstHit);
                 if (result)
                     hit = true;
@@ -48,6 +53,7 @@ namespace VMAP
     protected:
         ModelInstance* prims;
         bool hit;
+        bool skipDoodads;
     };
 
     class AreaInfoCallback
@@ -141,10 +147,10 @@ namespace VMAP
     Else, pMaxDist is not modified and returns false;
     */
 
-    bool StaticMapTree::getIntersectionTime(const G3D::Ray& pRay, float &pMaxDist, bool pStopAtFirstHit) const
+    bool StaticMapTree::getIntersectionTime(const G3D::Ray& pRay, float &pMaxDist, bool pStopAtFirstHit, bool pSkipDoodads) const
     {
         float distance = pMaxDist;
-        MapRayCallback intersectionCallBack(iTreeValues);
+        MapRayCallback intersectionCallBack(iTreeValues, pSkipDoodads);
         iTree.intersectRay(pRay, intersectionCallBack, distance, pStopAtFirstHit);
         if (intersectionCallBack.didHit())
             pMaxDist = distance;
@@ -168,7 +174,7 @@ namespace VMAP
             return true;
         // direction with length of 1
         G3D::Ray ray = G3D::Ray::fromOriginAndDirection(pos1, (pos2 - pos1)/maxDist);
-        if (getIntersectionTime(ray, maxDist, true))
+        if (getIntersectionTime(ray, maxDist, true, true))
             return false;
 
         return true;
