@@ -31,6 +31,7 @@
 #include "BattlegroundMgr.h"
 #include "MapManager.h"
 #include "InstanceSaveMgr.h"
+#include "InstanceScript.h"
 #include "MapInstanced.h"
 #include "Util.h"
 #include "LFGMgr.h"
@@ -2121,7 +2122,22 @@ InstanceGroupBind* Group::BindToInstance(InstanceSave* save, bool permanent, boo
         return NULL;
 
     InstanceGroupBind& bind = m_boundInstances[save->GetDifficulty()][save->GetMapId()];
-    if (!load && (!bind.save || permanent != bind.perm || save != bind.save))
+
+    // Active Keystone challenges may keep a transient in-memory group route
+    // for reconnects, but must never persist a Heroic group_instance lockout.
+    // Do not alter a permanent bind that existed before the Keystone started.
+    bool suppressKeystonePersistence = false;
+    Map* bindMap = sMapMgr->FindMap(save->GetMapId(), save->GetInstanceId());
+    if (bindMap && bindMap->IsDungeon())
+        if (InstanceScript* bindScript = ((InstanceMap*)bindMap)->GetInstanceScript())
+            if (bindScript->ShouldSuppressInstanceSave() && (!bind.save || !bind.perm))
+            {
+                suppressKeystonePersistence = true;
+                permanent = false;
+            }
+
+    if (!load && !suppressKeystonePersistence &&
+        (!bind.save || permanent != bind.perm || save != bind.save))
     {
         PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_GROUP_INSTANCE);
 
