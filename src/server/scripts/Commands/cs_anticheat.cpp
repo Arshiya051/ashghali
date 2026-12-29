@@ -27,6 +27,7 @@ public:
     {
         static ChatCommand anticheatCommandTable[] =
         {
+            { "frozen",         SEC_GAMEMASTER,     false, &HandleAntiCheatFrozenCommand,         "", NULL },
             { "global",         SEC_GAMEMASTER,     true,  &HandleAntiCheatGlobalCommand,         "", NULL },
             { "player",         SEC_GAMEMASTER,     true,  &HandleAntiCheatPlayerCommand,         "", NULL },
             { "delete",         SEC_ADMINISTRATOR,  true,  &HandleAntiCheatDeleteCommand,         "", NULL },
@@ -43,6 +44,12 @@ public:
         };
 
         return commandTable;
+    }
+
+    static bool HandleAntiCheatFrozenCommand(ChatHandler* handler, const char* /*args*/)
+    {
+        sAnticheatMgr->ShowFrozenPlayers(*handler, true);
+        return true;
     }
 
     static bool HandleAnticheatWarnCommand(ChatHandler* handler, const char* args)

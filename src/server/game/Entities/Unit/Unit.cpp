@@ -13594,6 +13594,7 @@ void Unit::SetSpeed(UnitMoveType mtype, float rate, bool forced)
     if (GetTypeId() == TYPEID_PLAYER && ToPlayer())
     {
         ToPlayer()->m_forced_speed_changes[mtype] = m_movementCounter;
+        sAnticheatMgr->AllowSpeedChange(ToPlayer());
 
         if (!isInCombat())
             if (Pet* pet = ToPlayer()->GetPet())

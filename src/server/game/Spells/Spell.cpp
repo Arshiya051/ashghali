@@ -16,6 +16,7 @@
 * with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "AnticheatMgr.h"
 #include "Common.h"
 #include "DatabaseEnv.h"
 #include "WorldPacket.h"
@@ -5117,6 +5118,31 @@ void Spell::HandleEffects(Unit* pUnitTarget, Item* pItemTarget, GameObject* pGOT
 	gameObjTarget = pGOTarget;
 	destTarget = &m_destTargets[i]._position;
 	uint8 eff = m_spellInfo->Effects[i].Effect;
+
+	// spells and boss mechanics that move players must not look like cheating
+	switch (eff)
+	{
+		case SPELL_EFFECT_TELEPORT_UNITS:
+		case SPELL_EFFECT_TELEPORT_UNITS_FACE_CASTER:
+		case SPELL_EFFECT_LEAP:
+		case SPELL_EFFECT_LEAP_BACK:
+		case SPELL_EFFECT_JUMP:
+		case SPELL_EFFECT_JUMP_DEST:
+		case SPELL_EFFECT_CHARGE:
+		case SPELL_EFFECT_CHARGE_DEST:
+			if (Player* player = m_caster->ToPlayer())      // the caster moves himself
+				sAnticheatMgr->AllowServerMovement(player, 2000);
+		case SPELL_EFFECT_PULL:
+		case SPELL_EFFECT_PULL_TOWARDS:
+		case SPELL_EFFECT_PULL_TOWARDS_DEST:
+		case SPELL_EFFECT_KNOCK_BACK:
+		case SPELL_EFFECT_KNOCK_BACK_DEST:
+			if (Player* player = unitTarget ? unitTarget->ToPlayer() : NULL)
+				sAnticheatMgr->AllowServerMovement(player, 2000);
+			break;
+		default:
+			break;
+	}
 
 	sLog->outDebug(LOG_FILTER_SPELLS_AURAS, "Spell: %u Effect : %u", m_spellInfo->Id, eff);
 

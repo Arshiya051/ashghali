@@ -108,6 +108,14 @@ void WorldSession::HandleMessagechatOpcode(WorldPacket& recvData)
     {
         recvData >> lang;
 
+        // "talk to all" hacks: a normal client never speaks the universal language
+        if (lang == LANG_UNIVERSAL && sender->GetSession()->GetSecurity() == SEC_PLAYER)
+        {
+            SendNotification(LANG_UNKNOWN_LANGUAGE);
+            recvData.rfinish();
+            return;
+        }
+
         // prevent talking at unknown language (cheating)
         LanguageDesc const* langDesc = GetLanguageDescByID(lang);
         if (!langDesc)
