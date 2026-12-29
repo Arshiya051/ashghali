@@ -75,35 +75,24 @@ namespace
 
     struct KeystoneCompletionCreatureCheck
     {
-        KeystoneCompletionCreatureCheck(WorldObject const* searcher, KeystoneDungeonObjectives const& objectives)
-            : _searcher(searcher), _objectives(objectives) { }
+        explicit KeystoneCompletionCreatureCheck(Unit const* target) : _target(target) { }
 
         bool operator()(Creature* creature) const
         {
-            if (!_searcher || !creature || !creature->isAlive() ||
-                !creature->GetDBTableGUIDLow() || creature->isSummon() ||
-                creature->isPet() || creature->isTotem() || creature->isTrigger() ||
-                !_searcher->IsWithinDistInMap(creature, 1000.0f))
-                return false;
-
-            if (_objectives.CreatureForces.find(creature->GetEntry()) != _objectives.CreatureForces.end())
-                return true;
-
-            for (std::map<uint8, uint32>::const_iterator itr = _objectives.BossEntries.begin();
-                itr != _objectives.BossEntries.end(); ++itr)
-                if (itr->second == creature->GetEntry())
-                    return true;
-
-            return false;
+            return _target && creature && creature->isAlive() &&
+                !creature->isPet() && !creature->isTotem() && !creature->isTrigger() &&
+                creature->GetCreatureType() != CREATURE_TYPE_CRITTER &&
+                !creature->isSpiritService() && !creature->isGuard() &&
+                creature->IsHostileTo(_target) &&
+                _target->IsWithinDistInMap(creature, 1000.0f);
         }
 
     private:
-        WorldObject const* _searcher;
-        KeystoneDungeonObjectives const& _objectives;
+        Unit const* _target;
     };
 
     void EndKeystoneCombatAndNeutralize(InstanceScript* instance,
-        KeystoneRunRoster const& roster, KeystoneDungeonObjectives const& objectives)
+        KeystoneRunRoster const& roster)
     {
         if (!instance || !instance->instance)
             return;
@@ -117,10 +106,14 @@ namespace
             if (!player || !roster.CanEnter(player->GetGUIDLow()))
                 continue;
 
-            player->CombatStop(true);
+            // Clear player and controlled-pet combat first.
+            player->CombatStopWithPets(true);
 
+            // Include hostile summoned adds as well as database-spawned NPCs.
+            // Some dungeon adds are invisible/temporary summons and were
+            // previously skipped by the DB-GUID and objective-entry filters.
             std::list<Creature*> creatures;
-            KeystoneCompletionCreatureCheck check(player, objectives);
+            KeystoneCompletionCreatureCheck check(player);
             Trinity::CreatureListSearcher<KeystoneCompletionCreatureCheck> searcher(player, creatures, check);
             instance->instance->VisitAll(player->GetPositionX(), player->GetPositionY(), 1000.0f, searcher);
 
@@ -131,27 +124,23 @@ namespace
                 if (!creature || !processedCreatures.insert(creature->GetGUID()).second)
                     continue;
 
-                creature->CombatStop(true);
-                creature->DeleteThreatList();
+                // Evade clears combat/threat and sends normal dungeon NPCs
+                // back to their home position using their normal movement AI.
+                if (creature->AI())
+                    creature->AI()->EnterEvadeMode();
+                else
+                {
+                    creature->CombatStop(true);
+                    creature->DeleteThreatList();
+                }
+
+                // Keep surviving enemies neutral after the evade reset so
+                // they remain yellow and cannot reacquire the party.
                 creature->SetUInt32Value(UNIT_FIELD_FACTIONTEMPLATE, 7);
             }
         }
-    };
-
-    void QueuePendingKeystoneReward(uint32 characterGuid, uint16 mapId,
-        uint8 level, bool depleted)
-    {
-        if (!characterGuid || !KeystoneGetItemEntry(mapId, level))
-            return;
-
-        CharacterDatabase.DirectPExecute(
-            "INSERT INTO keystone_pending_rewards "
-            "(character_guid, map_id, keystone_level, is_depleted) "
-            "VALUES (%u, %u, %u, %u) "
-            "ON DUPLICATE KEY UPDATE map_id = VALUES(map_id), "
-            "keystone_level = VALUES(keystone_level), is_depleted = VALUES(is_depleted)",
-            characterGuid, uint32(mapId), uint32(level), depleted ? 1 : 0);
     }
+
 
     // Only the player who activated this run may have their Keystone changed.
     // Keep that player's physical item GUID when possible; recreate a deleted
@@ -1156,7 +1145,7 @@ bool KeystoneRunController::TryComplete()
     bool const completed = _state.Complete();
     if (completed)
     {
-        EndKeystoneCombatAndNeutralize(_instance, _roster, _objectives);
+        EndKeystoneCombatAndNeutralize(_instance, _roster);
 
         if (nextMapId)
             CharacterDatabase.DirectPExecute(
@@ -1212,28 +1201,13 @@ bool KeystoneRunController::TryComplete()
                     player->GetOrientation(), 0.0f, 0.0f, 0.0f, 0.0f, 0);
                 if (chest)
                 {
-                    // The shared chest template cannot encode 110 different
-                    // dungeon/tier loot IDs. Initialize it from this run's pool.
-                    chest->loot.clear();
-                    bool const lootGenerated = chest->loot.FillLoot(
-                        _rewardLootId, LootTemplates_Gameobject, player, false);
-                    if (!lootGenerated || chest->loot.empty())
-                    {
-                        KeystoneDebugLog("controller",
-                            "Reward chest loot generation failed entry=%u map=%u level=%u lootId=%u generated=%u",
-                            chest->GetEntry(), _instance->instance->GetId(), _keystoneLevel,
-                            _rewardLootId, lootGenerated ? 1 : 0);
-                        chest->Delete();
-                        continue;
-                    }
-
                     chest->SetLootRecipient(player);
                     chest->SetLootState(GO_READY);
                     _rewardChestSpawned = true;
                     KeystoneDebugLog("controller",
-                        "Tiered reward chest spawned and initialized entry=%u map=%u level=%u lootId=%u owner=%u items=%u",
+                        "Tiered reward chest spawned entry=%u map=%u level=%u lootId=%u owner=%u",
                         chest->GetEntry(), _instance->instance->GetId(), _keystoneLevel,
-                        _rewardLootId, player->GetGUIDLow(), uint32(chest->loot.items.size()));
+                        _rewardLootId, player->GetGUIDLow());
                     break;
                 }
             }
