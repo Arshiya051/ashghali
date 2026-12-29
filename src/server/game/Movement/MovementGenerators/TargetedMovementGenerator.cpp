@@ -101,11 +101,9 @@ void TargetedMovementGeneratorMedium<T,D>::_setTargetLocation(T* owner, bool upd
     bool result = i_path->CalculatePath(x, y, z, forceDest);
     if (!result || (i_path->GetPathType() & PATHFIND_NOPATH))
     {
-        // a pet left far behind an obstacle rejoins its master instead of staying stuck
-        if (petFollow && !forceDest && !owner->IsWithinDistInMap(i_target.getTarget(), 40.0f))
-            owner->NearTeleportTo(i_target->GetPositionX(), i_target->GetPositionY(), i_target->GetPositionZ(), owner->GetOrientation());
-
-        // Cant reach target
+        // Never teleport a pet through an obstacle as a pathfinding fallback.
+        // Recalculate periodically; the pet can resume following when a valid
+        // collision-safe route becomes available.
         i_recalculateTravel = true;
         return;
     }
