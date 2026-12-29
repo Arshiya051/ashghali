@@ -808,6 +808,10 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
     if (!IsRosterLocked() || !player || !_roster.CanEnter(player->GetGUIDLow()) || !_instance || !_instance->instance)
         return;
 
+    // Re-entering an active Keystone must not consume a normal Heroic
+    // dungeon-entry slot for any original roster member.
+    player->RemoveInstanceEnterTime(_instance->instance->GetInstanceId());
+
     _instance->DoSendKeystoneMessage("[Keystone] START %s %u %u",
         _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
     _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
