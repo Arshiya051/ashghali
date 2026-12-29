@@ -102,3 +102,31 @@ The migration creates 307 items per tier. Item levels are +11=383, +12=386, +13=
 Vendor entries: 61010 (+11), 61011 (+12), 61012 (+13), 61013 (+14), and 61014 (+15). The chest pools use gameobject loot IDs 16000099-16000153 and reference IDs 16001198-16001307. Each map/tier pool guarantees one random item and independently rolls a 50% second item. Normal Heroic boss loot tables are not modified.
 
 The SQL ends with audits for item counts, map coverage, vendor stock, loot-pool rows, and reference grouping. Review those results before testing the chests in-game. The SQL has not been executed against the live database, and the source has not yet been compiled with VS2013.
+
+
+## Extend Keystone +16 through +25 (final level cap)
+
+For an existing installation with the +2..+15 reward system and the +2..+20 physical Keystone catalogue already installed:
+
+1. Pull the branch `feature/keystone-plus16-plus25-cap` and compile/deploy the updated source. The item catalogue preserves every existing +2..+20 item entry and appends +21..+25 in entries 1007267-1007336.
+2. Run `world/019_keystone_plus16_plus25_items_rewards.sql` against **world1**. It adds 307 equipment items per tier, vendors 61015-61024, +21..+25 physical keys for all 14 catalog dungeons, and 110 new reward-chest pools for the 11 supported reward dungeons.
+3. Run `characters/009_keystone_level_25_cap.sql` against **characters1**. It sets the maximum Keystone level to exactly 25 for all 11 supported reward dungeons.
+4. Restart `worldserver` so item templates, script bindings, and the updated C++ catalogue are loaded.
+5. Spawn the equipment vendors with `.npc add 61015` through `.npc add 61024`. These NPC templates are cloned from the existing vendor template 61000; the migration does not place them automatically.
+6. Review every verification result set emitted by the World migration. Each gear tier should have 307 items at its exact ItemLevel; each vendor should stock 307 items; there should be 110 map/tier mappings; and the outer-loot mismatch query should return no rows.
+7. Test a +16 and +25 completion in-game, including opening the reward chest and checking the item level of every reward. Confirm that a successful +25 run cannot upgrade the key above +25.
+
+| Keystone | ItemLevel | Stat bonus vs original item |
+|---:|---:|---:|
+| +16 | 400 | +25% |
+| +17 | 405 | +27% |
+| +18 | 410 | +29% |
+| +19 | 415 | +31% |
+| +20 | 420 | +33% |
+| +21 | 425 | +34% |
+| +22 | 430 | +36% |
+| +23 | 435 | +37% |
+| +24 | 440 | +42% |
+| +25 | 450 | +47% |
+
+Stat bonuses are calculated from each original source item, not compounded from rounded prior-tier values. The existing display IDs, item types, sockets, effects, and weapon delay are inherited from the +15 templates. The +16..+25 chest pools use gameobject loot IDs 16000154-16000263 and reference IDs 16001308-16001527. Each pool guarantees one random item and independently rolls a 50% second item. Existing +2..+15 chest pools are not rebuilt.
