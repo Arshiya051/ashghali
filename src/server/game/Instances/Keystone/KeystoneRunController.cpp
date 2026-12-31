@@ -24,6 +24,7 @@
 #include "LootMgr.h"
 #include "Mail.h"
 #include "DatabaseEnv.h"
+#include "LFGMgr.h"
 #include "Util.h"
 
 
@@ -882,10 +883,16 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 
 void KeystoneRunController::OnPlayerLeave(Player* player)
 {
-    if (!player || !_instance || !_instance->instance ||
+    if (!player || !_roster.IsMember(player->GetGUIDLow()))
+        return;
+
+    // A player leaving, disconnecting, or being removed from the instance
+    // during a Keystone must not retain the LFG Dungeon Deserter aura.
+    player->RemoveAurasDueToSpell(LFG_SPELL_DUNGEON_DESERTER);
+
+    if (!_instance || !_instance->instance ||
         _state.GetStatus() != KEYSTONE_RUN_COMPLETED ||
-        !_rewardChestSpawned || !_rewardChestGuid || _rewardAutoLootProcessed ||
-        !_roster.IsMember(player->GetGUIDLow()))
+        !_rewardChestSpawned || !_rewardChestGuid || _rewardAutoLootProcessed)
         return;
 
     // Run this only after the final original roster member has left the
@@ -994,6 +1001,9 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
 {
     if (!IsRosterLocked() || !player || !_roster.CanEnter(player->GetGUIDLow()) || !_instance || !_instance->instance)
         return;
+
+    // Clear any stale LFG Deserter aura when an original member reconnects.
+    player->RemoveAurasDueToSpell(LFG_SPELL_DUNGEON_DESERTER);
 
     // Re-entering an active Keystone must not consume a normal Heroic
     // dungeon-entry slot for any original roster member.
