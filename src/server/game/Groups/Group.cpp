@@ -552,11 +552,14 @@ bool Group::RemoveMember(uint64 guid, const RemoveMethod &method /*= GROUP_REMOV
     // Remove it only for characters whose Keystone run is still reserved.
     if (Player* leavingPlayer = ObjectAccessor::FindPlayer(guid))
     {
-        QueryResult activeKeystone = CharacterDatabase.PQuery(
-            "SELECT 1 FROM character_keystone WHERE guid = %u "
-            "AND active_run_id IS NOT NULL LIMIT 1",
-            leavingPlayer->GetGUIDLow());
-        if (activeKeystone)
+        QueryResult keystoneRoster = CharacterDatabase.PQuery(
+            "SELECT 1 FROM keystone_run_members m "
+            "INNER JOIN keystone_runs r ON r.run_id = m.run_id "
+            "WHERE m.character_guid = %u AND r.map_id = %u "
+            "AND r.instance_id = %u LIMIT 1",
+            leavingPlayer->GetGUIDLow(), leavingPlayer->GetMapId(),
+            leavingPlayer->GetInstanceId());
+        if (keystoneRoster)
             leavingPlayer->RemoveAurasDueToSpell(LFG_SPELL_DUNGEON_DESERTER);
     }
 
