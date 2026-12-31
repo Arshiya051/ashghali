@@ -1336,7 +1336,7 @@ void KeystoneRunController::UpdateSanguineAffix(uint32 diff)
                 if (!damage)
                     damage = 1;
 
-                player->DealDamage(player, damage, NULL, DIRECT_DAMAGE,
+                player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
                     SPELL_SCHOOL_MASK_SHADOW, NULL, false);
             }
 
