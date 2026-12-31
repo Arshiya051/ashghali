@@ -19258,7 +19258,22 @@ InstancePlayerBind* Player::BindToInstance(InstanceSave* save, bool permanent, b
     if (save)
     {
         InstancePlayerBind& bind = m_boundInstances[save->GetDifficulty()][save->GetMapId()];
-        if (!load)
+
+        // Keystone instances are repeatable Heroic challenges. Keep a transient
+        // in-memory route for roster reconnects, but never write a new
+        // character_instance lockout while that run is active. Preserve any
+        // pre-existing permanent bind unchanged.
+        bool suppressKeystonePersistence = false;
+        Map* bindMap = sMapMgr->FindMap(save->GetMapId(), save->GetInstanceId());
+        if (bindMap && bindMap->IsDungeon())
+            if (InstanceScript* bindScript = ((InstanceMap*)bindMap)->GetInstanceScript())
+                if (bindScript->ShouldSuppressInstanceSave() && (!bind.save || !bind.perm))
+                {
+                    suppressKeystonePersistence = true;
+                    permanent = false;
+                }
+
+        if (!load && !suppressKeystonePersistence)
         {
             if (bind.save)
             {
