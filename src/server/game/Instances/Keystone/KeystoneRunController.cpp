@@ -53,6 +53,15 @@ namespace
         return keystoneLevel >= KEYSTONE_SANGUINE_MIN_LEVEL;
     }
 
+    char const* GetKeystoneAffixList(uint8 keystoneLevel)
+    {
+        if (IsKeystoneSanguineEnabled(keystoneLevel))
+            return "RAGING|SANGUINE";
+        if (IsKeystoneRagingEnabled(keystoneLevel))
+            return "RAGING";
+        return "NONE";
+    }
+
     bool IsKeystoneRagingEligible(Creature* creature, KeystoneDungeonObjectives const& objectives)
     {
         if (!creature || !creature->isAlive() || !creature->GetDBTableGUIDLow() ||
@@ -575,7 +584,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
             _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
         _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
         _instance->DoSendKeystoneMessage("[Keystone] AFFIXES %s",
-            IsKeystoneRagingEnabled(_keystoneLevel) ? "RAGING" : "NONE");
+            GetKeystoneAffixList(_keystoneLevel));
         SendProgress();
     }
     KeystoneDebugLog("controller", "Start succeeded runId=%llu map=%u instance=%u level=%u", (unsigned long long)_runId, mapId, instanceId, keystoneLevel);
@@ -1064,7 +1073,7 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
         _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
     _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
     _instance->DoSendKeystoneMessage("[Keystone] AFFIXES %s",
-        IsKeystoneRagingEnabled(_keystoneLevel) ? "RAGING" : "NONE");
+        GetKeystoneAffixList(_keystoneLevel));
 
     char const* stateName = "COUNTDOWN";
     if (_state.GetStatus() == KEYSTONE_RUN_RUNNING)
