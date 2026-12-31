@@ -16,6 +16,7 @@
 #include "KeystoneRunState.h"
 
 #include <set>
+#include <vector>
 
 class Creature;
 class Player;
@@ -66,6 +67,9 @@ private:
     void SendProgress();
     bool TryComplete();
     void UpdateRagingAffix(uint32 diff);
+    void SpawnSanguinePool(Creature* creature, Player* creditedPlayer);
+    void UpdateSanguineAffix(uint32 diff);
+    void ClearSanguineAffix();
     void ApplyRagingAffix(Creature* creature);
     void ClearRagingAffix();
     void ClearScaling();
@@ -91,7 +95,15 @@ private:
     InstanceScript* _instance;
     uint32 _completionRetryTimer;
     bool _completionAttemptPending;
+    struct SanguinePool
+    {
+        uint64 TriggerGuid;
+        uint32 RemainingMs;
+    };
+
     uint32 _ragingAffixTimer;
+    uint32 _sanguineAffixTimer;
+    std::vector<SanguinePool> _sanguinePools;
     std::set<uint64> _ragingAffectedCreatures;
     std::set<uint64> _scaledCreatures;
 };
