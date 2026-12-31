@@ -15,6 +15,13 @@ local affixDefinitions = {
   description = "At 30% health or lower, eligible non-boss trash deals 2x damage and gains 30% melee attack speed.",
   exclusion = "Bosses, summons, pets, triggers, critters and guards are excluded.",
   note = "Crowd-control immunity is not part of this pilot."
+ },
+ SANGUINE = {
+  spellID = 17731,
+  title = "Sanguine",
+  description = "When a non-boss enemy dies, it leaves a pool for 180 seconds. Players standing in the pool take damage.",
+  exclusion = "Hostile non-boss dungeon creatures standing in the pool are healed. Bosses are not healed.",
+  note = "Move enemies out of the pool and keep players clear of it."
  }
 }
 local renderAccumulator = 0
