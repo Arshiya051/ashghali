@@ -36,6 +36,7 @@ namespace
     uint8 const KEYSTONE_SANGUINE_MIN_LEVEL = 11;
     uint32 const KEYSTONE_SANGUINE_VISUAL_KIT = 4409; // WorldEffect 7714 from Onyxia's Eruption (17731).
     uint32 const KEYSTONE_SANGUINE_POOL_DURATION = 180000;
+    size_t const KEYSTONE_SANGUINE_MAX_POOLS = 50;
     uint32 const KEYSTONE_SANGUINE_TICK_INTERVAL = 1000;
     float const KEYSTONE_SANGUINE_POOL_RADIUS = 1.0f;
     uint32 const KEYSTONE_SANGUINE_PLAYER_DAMAGE_PERCENT = 2;
@@ -95,9 +96,23 @@ namespace
 
         bool operator()(Creature* creature) const
         {
-            return _searcher && creature && creature->IsHostileToPlayers() &&
-                _searcher->IsWithinDistInMap(creature, KEYSTONE_SANGUINE_POOL_RADIUS) &&
-                IsKeystoneRagingEligible(creature, _objectives);
+            if (!_searcher || !creature || !creature->isAlive() ||
+                !creature->GetDBTableGUIDLow() || !creature->IsHostileToPlayers() ||
+                creature->isSummon() || creature->isTrigger() || creature->isTotem() ||
+                creature->isPet() || creature->GetCreatureType() == CREATURE_TYPE_CRITTER ||
+                creature->isSpiritService() || creature->isGuard() ||
+                !_searcher->IsWithinDistInMap(creature, KEYSTONE_SANGUINE_POOL_RADIUS))
+                return false;
+
+            // Sanguine heals dungeon trash, never bosses or temporary encounter
+            // helpers. This deliberately includes hostile dungeon NPCs that
+            // are not part of the Enemy Forces percentage table.
+            for (std::map<uint8, uint32>::const_iterator itr = _objectives.BossEntries.begin();
+                itr != _objectives.BossEntries.end(); ++itr)
+                if (itr->second == creature->GetEntry())
+                    return false;
+
+            return true;
         }
 
     private:
@@ -1224,6 +1239,15 @@ void KeystoneRunController::SpawnSanguinePool(Creature* creature, Player* credit
         _objectives.CreatureForces.find(creature->GetEntry());
     if (source == _objectives.CreatureForces.end() || source->second.IsBoss)
         return;
+
+    // Bound the amount of active trigger objects and per-tick searches in
+    // unusually large pulls. Evict the oldest pool when the cap is reached.
+    if (_sanguinePools.size() >= KEYSTONE_SANGUINE_MAX_POOLS)
+    {
+        if (Creature* oldest = _instance->instance->GetCreature(_sanguinePools.front().TriggerGuid))
+            oldest->DespawnOrUnsummon();
+        _sanguinePools.erase(_sanguinePools.begin());
+    }
 
     // Use an invisible trigger as the world-space anchor. The visual kit is
     // sent directly; the original Onyxia spell is never cast, so its damage
