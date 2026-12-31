@@ -149,9 +149,15 @@ namespace MMAP
         getDirContents(files, "vmaps", "*.vmtree");
         for (uint32 i = 0; i < files.size(); ++i)
         {
+            if (files[i].length() < 3)
+                continue;
+
             mapID = uint32(atoi(files[i].substr(0,3).c_str()));
-            m_tiles.insert(std::pair<uint32, std::set<uint32>*>(mapID, new std::set<uint32>));
-            count++;
+            if (m_tiles.find(mapID) == m_tiles.end())
+            {
+                m_tiles.insert(std::pair<uint32, std::set<uint32>*>(mapID, new std::set<uint32>));
+                count++;
+            }
         }
         printf("found %u.\n", count);
 
@@ -167,12 +173,18 @@ namespace MMAP
             getDirContents(files, "vmaps", filter);
             for (uint32 i = 0; i < files.size(); ++i)
             {
+                // Expected format: MMM_YY_XX.vmtile
+                if (files[i].length() < 12 || files[i][3] != '_' || files[i][6] != '_')
+                    continue;
+
                 tileX = uint32(atoi(files[i].substr(7,2).c_str()));
                 tileY = uint32(atoi(files[i].substr(4,2).c_str()));
-                tileID = StaticMapTree::packTileID(tileY, tileX);
+                if (tileX > 63 || tileY > 63)
+                    continue;
 
-                tiles->insert(tileID);
-                count++;
+                tileID = StaticMapTree::packTileID(tileY, tileX);
+                if (tiles->insert(tileID).second)
+                    count++;
             }
 
             sprintf(filter, "%03u*", mapID);

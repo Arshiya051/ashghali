@@ -149,6 +149,12 @@ namespace VMAP
 
     bool StaticMapTree::getIntersectionTime(const G3D::Ray& pRay, float &pMaxDist, bool pStopAtFirstHit, bool pSkipDoodads) const
     {
+        // Reject non-finite ray limits before entering the BIH traversal.
+        // NaN distances can otherwise poison intersection ordering.
+        if (!(pMaxDist >= 0.0f) || pMaxDist != pMaxDist ||
+            pMaxDist == std::numeric_limits<float>::infinity())
+            return false;
+
         float distance = pMaxDist;
         MapRayCallback intersectionCallBack(iTreeValues, pSkipDoodads);
         iTree.intersectRay(pRay, intersectionCallBack, distance, pStopAtFirstHit);
@@ -161,8 +167,9 @@ namespace VMAP
     bool StaticMapTree::isInLineOfSight(const Vector3& pos1, const Vector3& pos2) const
     {
         float maxDist = (pos2 - pos1).magnitude();
-        // return false if distance is over max float, in case of cheater teleporting to the end of the universe
-        if (maxDist == std::numeric_limits<float>::max() ||
+        // Reject NaN, infinity and overflow before constructing a ray.
+        if (!(maxDist >= 0.0f) || maxDist != maxDist ||
+            maxDist == std::numeric_limits<float>::max() ||
             maxDist == std::numeric_limits<float>::infinity())
             return false;
 
