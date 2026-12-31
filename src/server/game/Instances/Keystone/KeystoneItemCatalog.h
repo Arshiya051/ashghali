@@ -9,11 +9,17 @@
 static uint32 const KEYSTONE_LEGACY_ITEM_ENTRY = 1007000;
 static uint32 const KEYSTONE_FIRST_CATALOG_ITEM_ENTRY = 1007001;
 static uint8 const KEYSTONE_LEVEL_MIN = 2;
-static uint8 const KEYSTONE_LEVEL_MAX = 20;
-static uint32 const KEYSTONE_LEVEL_COUNT = 19;
+static uint8 const KEYSTONE_LEVEL_MAX = 25;
+// Preserve the deployed +2..+20 item-entry layout. New +21..+25 keys use
+// a separate appended range so existing physical items never change identity.
+static uint32 const KEYSTONE_LEGACY_LEVEL_COUNT = 19;
+static uint32 const KEYSTONE_EXTENDED_LEVEL_COUNT = 5;
 static uint32 const KEYSTONE_SUPPORTED_DUNGEON_COUNT = 14;
+static uint32 const KEYSTONE_LEGACY_ITEM_COUNT =
+    KEYSTONE_LEGACY_LEVEL_COUNT * KEYSTONE_SUPPORTED_DUNGEON_COUNT;
 static uint32 const KEYSTONE_CATALOG_ITEM_COUNT =
-    KEYSTONE_LEVEL_COUNT * KEYSTONE_SUPPORTED_DUNGEON_COUNT;
+    KEYSTONE_LEGACY_ITEM_COUNT +
+    KEYSTONE_EXTENDED_LEVEL_COUNT * KEYSTONE_SUPPORTED_DUNGEON_COUNT;
 
 // Original pilot maps (645, 725, 657) retain offsets 0, 19 and 38.
 // Additional Cataclysm 5-player dungeons follow those ranges.
@@ -49,7 +55,7 @@ inline bool KeystoneGetDungeonOffset(uint16 mapId, uint32& offset)
     for (uint32 i = 0; i < KEYSTONE_SUPPORTED_DUNGEON_COUNT; ++i)
         if (KeystoneGetSupportedMap(i) == mapId)
         {
-            offset = i * KEYSTONE_LEVEL_COUNT;
+            offset = i * KEYSTONE_LEGACY_LEVEL_COUNT;
             return true;
         }
 
@@ -71,8 +77,13 @@ inline uint32 KeystoneGetItemEntry(uint16 mapId, uint8 level)
     if (!KeystoneGetDungeonOffset(mapId, dungeonOffset))
         return 0;
 
-    return KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + dungeonOffset +
-        uint32(level - KEYSTONE_LEVEL_MIN);
+    if (level <= 20)
+        return KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + dungeonOffset +
+            uint32(level - KEYSTONE_LEVEL_MIN);
+
+    uint32 const dungeonIndex = dungeonOffset / KEYSTONE_LEGACY_LEVEL_COUNT;
+    return KEYSTONE_FIRST_CATALOG_ITEM_ENTRY + KEYSTONE_LEGACY_ITEM_COUNT +
+        dungeonIndex * KEYSTONE_EXTENDED_LEVEL_COUNT + uint32(level - 21);
 }
 
 inline bool KeystoneDecodeItemEntry(uint32 entry, uint16& mapId, uint8& level)
@@ -82,9 +93,21 @@ inline bool KeystoneDecodeItemEntry(uint32 entry, uint16& mapId, uint8& level)
         return false;
 
     uint32 const offset = entry - KEYSTONE_FIRST_CATALOG_ITEM_ENTRY;
-    uint32 const dungeonIndex = offset / KEYSTONE_LEVEL_COUNT;
+    if (offset < KEYSTONE_LEGACY_ITEM_COUNT)
+    {
+        uint32 const dungeonIndex = offset / KEYSTONE_LEGACY_LEVEL_COUNT;
+        mapId = KeystoneGetSupportedMap(dungeonIndex);
+        level = uint8(KEYSTONE_LEVEL_MIN + (offset % KEYSTONE_LEGACY_LEVEL_COUNT));
+        return mapId != 0;
+    }
+
+    uint32 const extendedOffset = offset - KEYSTONE_LEGACY_ITEM_COUNT;
+    uint32 const dungeonIndex = extendedOffset / KEYSTONE_EXTENDED_LEVEL_COUNT;
+    if (dungeonIndex >= KEYSTONE_SUPPORTED_DUNGEON_COUNT)
+        return false;
+
     mapId = KeystoneGetSupportedMap(dungeonIndex);
-    level = uint8(KEYSTONE_LEVEL_MIN + (offset % KEYSTONE_LEVEL_COUNT));
+    level = uint8(21 + (extendedOffset % KEYSTONE_EXTENDED_LEVEL_COUNT));
     return mapId != 0;
 }
 
@@ -125,7 +148,7 @@ inline uint8 KeystoneGetDepletedLevel(uint8 level)
 
 inline uint32 KeystoneGetRewardLootTemplateId(uint16 mapId, uint8 level)
 {
-    if (level < 2 || level > 15)
+    if (level < 2 || level > 25)
         return 0;
 
     uint32 dungeonIndex = 0;
@@ -153,7 +176,11 @@ inline uint32 KeystoneGetRewardLootTemplateId(uint16 mapId, uint8 level)
     if (level <= 10)
         return 16000044 + dungeonIndex * 5 + uint32(level - 6);
 
-    return 16000099 + dungeonIndex * 5 + uint32(level - 11);
+    if (level <= 15)
+        return 16000099 + dungeonIndex * 5 + uint32(level - 11);
+
+    // +16..+25: 10 contiguous reward pools per supported reward dungeon.
+    return 16000154 + dungeonIndex * 10 + uint32(level - 16);
 }
 
 #endif

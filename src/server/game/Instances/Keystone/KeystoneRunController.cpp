@@ -291,11 +291,15 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
         return false;
     }
 
+    uint8 const effectiveMaxKeystoneLevel =
+        _config.MaxKeystoneLevel < KEYSTONE_LEVEL_MAX
+            ? _config.MaxKeystoneLevel : KEYSTONE_LEVEL_MAX;
     if (keystoneLevel < _config.MinKeystoneLevel ||
-        keystoneLevel > _config.MaxKeystoneLevel)
+        keystoneLevel > effectiveMaxKeystoneLevel)
     {
-        KeystoneDebugLog("controller", "Start rejected: level out of range keyLevel=%u min=%u max=%u map=%u",
-            keystoneLevel, _config.MinKeystoneLevel, _config.MaxKeystoneLevel, mapId);
+        KeystoneDebugLog("controller", "Start rejected: level out of range keyLevel=%u min=%u max=%u configuredMax=%u map=%u",
+            keystoneLevel, _config.MinKeystoneLevel, effectiveMaxKeystoneLevel,
+            _config.MaxKeystoneLevel, mapId);
         return false;
     }
 

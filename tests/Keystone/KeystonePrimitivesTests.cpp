@@ -179,6 +179,50 @@ static void TestDepletedKeystoneLevel()
     assert(KeystoneGetDepletedLevel(4) == 3);
     assert(KeystoneGetDepletedLevel(10) == 9);
     assert(KeystoneGetDepletedLevel(20) == 19);
+    assert(KeystoneGetDepletedLevel(25) == 24);
+}
+
+static void TestKeystoneCatalogLevel25()
+{
+    for (uint32 dungeonIndex = 0; dungeonIndex < KEYSTONE_SUPPORTED_DUNGEON_COUNT; ++dungeonIndex)
+    {
+        uint16 const mapId = KeystoneGetSupportedMap(dungeonIndex);
+        assert(mapId != 0);
+
+        for (uint8 level = 2; level <= 20; ++level)
+        {
+            uint32 const entry = KeystoneGetItemEntry(mapId, level);
+            assert(entry == KEYSTONE_FIRST_CATALOG_ITEM_ENTRY +
+                dungeonIndex * KEYSTONE_LEGACY_LEVEL_COUNT + (level - 2));
+
+            uint16 decodedMap = 0;
+            uint8 decodedLevel = 0;
+            assert(KeystoneDecodeItemEntry(entry, decodedMap, decodedLevel));
+            assert(decodedMap == mapId && decodedLevel == level);
+        }
+
+        for (uint8 level = 21; level <= 25; ++level)
+        {
+            uint32 const entry = KeystoneGetItemEntry(mapId, level);
+            assert(entry == KEYSTONE_FIRST_CATALOG_ITEM_ENTRY +
+                KEYSTONE_LEGACY_ITEM_COUNT +
+                dungeonIndex * KEYSTONE_EXTENDED_LEVEL_COUNT + (level - 21));
+
+            uint16 decodedMap = 0;
+            uint8 decodedLevel = 0;
+            assert(KeystoneDecodeItemEntry(entry, decodedMap, decodedLevel));
+            assert(decodedMap == mapId && decodedLevel == level);
+        }
+
+        assert(KeystoneGetItemEntry(mapId, 26) == 0);
+    }
+
+    assert(KEYSTONE_LEVEL_MAX == 25);
+    assert(KEYSTONE_CATALOG_ITEM_COUNT == 336);
+    assert(KeystoneGetRewardLootTemplateId(33, 16) == 16000154);
+    assert(KeystoneGetRewardLootTemplateId(33, 25) == 16000163);
+    assert(KeystoneGetRewardLootTemplateId(939, 25) == 16000263);
+    assert(KeystoneGetRewardLootTemplateId(33, 26) == 0);
 }
 
 static void TestAffixTierGates()
@@ -199,7 +243,8 @@ static void TestTimedUpgradeRules()
     assert(KeystoneCalculateUpgradeLevel(2, 30000, 100000, 40, 60, 30) == 3);
     assert(KeystoneCalculateUpgradeLevel(2, 40000, 100000, 40, 60, 30) == 4);
     assert(KeystoneCalculateUpgradeLevel(2, 60000, 100000, 40, 60, 30) == 5);
-    assert(KeystoneCalculateUpgradeLevel(29, 60000, 100000, 40, 60, 30) == 30);
+    assert(KeystoneCalculateUpgradeLevel(24, 60000, 100000, 40, 60, 25) == 25);
+    assert(KeystoneCalculateUpgradeLevel(25, 60000, 100000, 40, 60, 25) == 25);
     assert(KeystoneCalculateUpgradeLevel(2, 100000, 100000, 40, 60, 30) == 5);
     assert(KeystoneCalculateUpgradeLevel(2, 50000, 0, 40, 60, 30) == 2);
     assert(KeystoneCalculateUpgradeLevel(2, 50000, 100000, 70, 60, 30) == 2);
@@ -236,6 +281,7 @@ int main()
     TestTimedUpgradeRules();
     TestAffixTierGates();
     TestDepletedKeystoneLevel();
+    TestKeystoneCatalogLevel25();
     TestScalingMultiplier();
     return 0;
 }
