@@ -2,6 +2,7 @@
 #include "KeystoneDebugLog.h"
 
 #include "Creature.h"
+#include "CreatureAI.h"
 #include "GameObject.h"
 #include "Player.h"
 #include "WorldSession.h"
@@ -73,10 +74,82 @@ namespace
         KeystoneDungeonObjectives const& _objectives;
     };
 
+    struct KeystoneCompletionCreatureCheck
+    {
+        explicit KeystoneCompletionCreatureCheck(Unit const* target) : _target(target) { }
+
+        bool operator()(Creature* creature) const
+        {
+            return _target && creature && creature->isAlive() &&
+                !creature->isPet() && !creature->isTotem() && !creature->isTrigger() &&
+                creature->GetCreatureType() != CREATURE_TYPE_CRITTER &&
+                !creature->isSpiritService() && !creature->isGuard() &&
+                creature->IsHostileTo(_target) &&
+                _target->IsWithinDistInMap(creature, 1000.0f);
+        }
+
+    private:
+        Unit const* _target;
+    };
+
+    void EndKeystoneCombatAndNeutralize(InstanceScript* instance,
+        KeystoneRunRoster const& roster)
+    {
+        if (!instance || !instance->instance)
+            return;
+
+        std::set<uint64> processedCreatures;
+        Map::PlayerList const& players = instance->instance->GetPlayers();
+        for (Map::PlayerList::const_iterator playerItr = players.begin();
+            playerItr != players.end(); ++playerItr)
+        {
+            Player* player = playerItr->getSource();
+            if (!player || !roster.CanEnter(player->GetGUIDLow()))
+                continue;
+
+            // Clear player and controlled-pet combat first.
+            player->CombatStopWithPets(true);
+
+            // Include hostile summoned adds as well as database-spawned NPCs.
+            // Some dungeon adds are invisible/temporary summons and were
+            // previously skipped by the DB-GUID and objective-entry filters.
+            std::list<Creature*> creatures;
+            KeystoneCompletionCreatureCheck check(player);
+            Trinity::CreatureListSearcher<KeystoneCompletionCreatureCheck> searcher(player, creatures, check);
+            instance->instance->VisitAll(player->GetPositionX(), player->GetPositionY(), 1000.0f, searcher);
+
+            for (std::list<Creature*>::const_iterator creatureItr = creatures.begin();
+                creatureItr != creatures.end(); ++creatureItr)
+            {
+                Creature* creature = *creatureItr;
+                if (!creature || !processedCreatures.insert(creature->GetGUID()).second)
+                    continue;
+
+                // Evade clears combat/threat and sends normal dungeon NPCs
+                // back to their home position using their normal movement AI.
+                if (creature->AI())
+                    creature->AI()->EnterEvadeMode();
+                else
+                {
+                    creature->CombatStop(true);
+                    creature->DeleteThreatList();
+                }
+
+                // Keep surviving enemies neutral after the evade reset so
+                // they remain yellow and cannot reacquire the party.
+                creature->SetUInt32Value(UNIT_FIELD_FACTIONTEMPLATE, 35);
+            }
+        }
+    }
+
+
+    // Persist a Keystone reward when it cannot be applied to the owner's item
+    // immediately (offline owner, full bags, or an existing active reservation).
+    // The steward exposes this row through its pending-reward claim action.
     void QueuePendingKeystoneReward(uint32 characterGuid, uint16 mapId,
         uint8 level, bool depleted)
     {
-        if (!characterGuid || !KeystoneGetItemEntry(mapId, level))
+        if (!characterGuid || !mapId || !level)
             return;
 
         CharacterDatabase.DirectPExecute(
@@ -84,7 +157,8 @@ namespace
             "(character_guid, map_id, keystone_level, is_depleted) "
             "VALUES (%u, %u, %u, %u) "
             "ON DUPLICATE KEY UPDATE map_id = VALUES(map_id), "
-            "keystone_level = VALUES(keystone_level), is_depleted = VALUES(is_depleted)",
+            "keystone_level = VALUES(keystone_level), "
+            "is_depleted = VALUES(is_depleted)",
             characterGuid, uint32(mapId), uint32(level), depleted ? 1 : 0);
     }
 
@@ -1091,6 +1165,8 @@ bool KeystoneRunController::TryComplete()
     bool const completed = _state.Complete();
     if (completed)
     {
+        EndKeystoneCombatAndNeutralize(_instance, _roster);
+
         if (nextMapId)
             CharacterDatabase.DirectPExecute(
                 "UPDATE character_keystone SET map_id = %u, keystone_level = %u "
@@ -1146,6 +1222,7 @@ bool KeystoneRunController::TryComplete()
                 if (chest)
                 {
                     chest->SetLootRecipient(player);
+                    chest->SetLootState(GO_READY);
                     _rewardChestSpawned = true;
                     KeystoneDebugLog("controller",
                         "Tiered reward chest spawned entry=%u map=%u level=%u lootId=%u owner=%u",
