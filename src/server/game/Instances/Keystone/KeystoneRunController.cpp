@@ -1215,8 +1215,14 @@ void KeystoneRunController::SpawnSanguinePool(Creature* creature, Player* credit
     if (!IsActive() || !IsKeystoneSanguineEnabled(_keystoneLevel) ||
         (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
         !_instance || !_instance->instance || !creature || !creditedPlayer ||
-        !_roster.CanEnter(creditedPlayer->GetGUIDLow()) ||
-        !IsKeystoneRagingEligible(creature, _objectives))
+        !_roster.CanEnter(creditedPlayer->GetGUIDLow()))
+        return;
+
+    // OnCreatureKill is called after the creature has died, so the live-trash
+    // eligibility helper used by Raging must not be reused here.
+    std::map<uint32, KeystoneCreatureForceData>::const_iterator source =
+        _objectives.CreatureForces.find(creature->GetEntry());
+    if (source == _objectives.CreatureForces.end() || source->second.IsBoss)
         return;
 
     // Use an invisible trigger as the world-space anchor. The visual kit is
