@@ -22,6 +22,7 @@
 #include "SpellAuraEffects.h"
 #include "ObjectMgr.h"
 #include "LootMgr.h"
+#include "Mail.h"
 #include "DatabaseEnv.h"
 #include "Util.h"
 
@@ -276,6 +277,8 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _keyItemGuid(0),
       _rewardLootId(0),
       _rewardChestSpawned(false),
+      _rewardChestGuid(0),
+      _rewardAutoLootProcessed(false),
       _started(false),
       _depleted(false),
       _instance(instance),
@@ -877,6 +880,116 @@ bool KeystoneRunController::OnBossStateChange(uint32 bossId, bool isDone)
 
 
 
+void KeystoneRunController::OnPlayerLeave(Player* player)
+{
+    if (!player || !_instance || !_instance->instance ||
+        _state.GetStatus() != KEYSTONE_RUN_COMPLETED ||
+        !_rewardChestSpawned || !_rewardChestGuid || _rewardAutoLootProcessed ||
+        !_roster.IsMember(player->GetGUIDLow()))
+        return;
+
+    // Run this only after the final original roster member has left the
+    // instance. A single player leaving must never trigger group distribution.
+    Map::PlayerList const& players = _instance->instance->GetPlayers();
+    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+        if (Player* remaining = itr->getSource())
+            if (_roster.IsMember(remaining->GetGUIDLow()))
+                return;
+
+    GameObject* chest = _instance->instance->GetGameObject(_rewardChestGuid);
+    if (!chest)
+    {
+        KeystoneDebugLog("reward", "Auto-loot skipped: reward chest missing run=%llu guid=%llu",
+            (unsigned long long)_runId, (unsigned long long)_rewardChestGuid);
+        return;
+    }
+
+    _rewardAutoLootProcessed = true;
+    uint32 mailedItems = 0;
+    SQLTransaction trans = CharacterDatabase.BeginTransaction();
+
+    for (uint32 slot = 0; slot < chest->loot.items.size(); ++slot)
+    {
+        LootItem& lootItem = chest->loot.items[slot];
+        if (lootItem.is_looted || !lootItem.itemid || !lootItem.count)
+            continue;
+
+        // Simulate a 1-100 group roll for each remaining chest item.
+        // Every original roster member participates, including offline players.
+        uint32 winnerGuid = 0;
+        uint32 winningRoll = 0;
+        for (uint8 memberIndex = 0; memberIndex < KeystoneRunRoster::MAX_MEMBERS; ++memberIndex)
+        {
+            uint32 memberGuid = 0;
+            if (!_roster.GetMemberGuid(memberIndex, memberGuid))
+                continue;
+
+            uint32 roll = urand(1, 100);
+            if (!winnerGuid || roll > winningRoll)
+            {
+                winnerGuid = memberGuid;
+                winningRoll = roll;
+            }
+        }
+
+        if (!winnerGuid)
+            continue;
+
+        Player* rewardOwner = ObjectAccessor::FindPlayer(
+            MAKE_NEW_GUID(winnerGuid, 0, HIGHGUID_PLAYER));
+        Item* rewardItem = Item::CreateItem(lootItem.itemid, lootItem.count, rewardOwner);
+        if (!rewardItem)
+        {
+            KeystoneDebugLog("reward", "Auto-loot item creation failed run=%llu item=%u slot=%u",
+                (unsigned long long)_runId, lootItem.itemid, slot);
+            continue;
+        }
+
+        // SetItemRandomProperties updates the online owner's item queue. For
+        // offline winners, write the saved random-property fields directly.
+        if (lootItem.randomPropertyId)
+        {
+            if (rewardOwner)
+                rewardItem->SetItemRandomProperties(lootItem.randomPropertyId);
+            else
+                rewardItem->SetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID, lootItem.randomPropertyId);
+        }
+        if (lootItem.randomSuffix)
+            rewardItem->SetUInt32Value(ITEM_FIELD_PROPERTY_SEED, lootItem.randomSuffix);
+
+        rewardItem->SaveToDB(trans);
+
+        char body[256];
+        snprintf(body, sizeof(body),
+            "Congratulations! You won the group roll (%u/100) for this item from your Pars-WoW Keystone +%u reward chest. The item is attached to this mail. Run ID: %llu.",
+            winningRoll, uint32(_keystoneLevel), (unsigned long long)_runId);
+
+        MailDraft draft("Pars-WoW Keystone Reward", body);
+        draft.AddItem(rewardItem).SendMailTo(
+            trans, MailReceiver(winnerGuid), MailSender(MAIL_CREATURE, 900002));
+        lootItem.is_looted = true;
+        ++mailedItems;
+
+        KeystoneDebugLog("reward", "Auto-loot roll run=%llu slot=%u item=%u count=%u winner=%u roll=%u",
+            (unsigned long long)_runId, slot, lootItem.itemid, uint32(lootItem.count),
+            winnerGuid, winningRoll);
+    }
+
+    if (mailedItems)
+        CharacterDatabase.CommitTransaction(trans);
+
+    if (mailedItems)
+    {
+        chest->loot.unlootedCount = 0;
+        chest->loot.gold = 0;
+        KeystoneDebugLog("reward", "Auto-loot completed run=%llu mailedItems=%u",
+            (unsigned long long)_runId, mailedItems);
+    }
+    else
+        KeystoneDebugLog("reward", "Auto-loot found no remaining items run=%llu",
+            (unsigned long long)_runId);
+}
+
 void KeystoneRunController::OnPlayerEnter(Player* player)
 {
     if (!IsRosterLocked() || !player || !_roster.CanEnter(player->GetGUIDLow()) || !_instance || !_instance->instance)
@@ -1222,6 +1335,10 @@ bool KeystoneRunController::TryComplete()
                 if (chest)
                 {
                     chest->SetLootRecipient(player);
+                    // Generate the exact reward pool once at spawn so an unopened
+                    // chest has the same frozen item rolls available for auto-mail.
+                    chest->loot.FillLoot(_rewardLootId, LootTemplates_Gameobject, player, false);
+                    _rewardChestGuid = chest->GetGUID();
                     chest->SetLootState(GO_READY);
                     _rewardChestSpawned = true;
                     KeystoneDebugLog("controller",

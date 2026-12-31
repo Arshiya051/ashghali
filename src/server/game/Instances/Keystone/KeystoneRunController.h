@@ -38,6 +38,7 @@ public:
     bool OnBossStateChange(uint32 bossId, bool isDone);
     bool OnPlayerDeath(Player* deadPlayer);
     void OnPlayerEnter(Player* player);
+    void OnPlayerLeave(Player* player);
     bool Fail();
     bool Interrupt(bool depleteKey = false);
 
@@ -83,6 +84,8 @@ private:
     uint32 _keyItemGuid;
     uint32 _rewardLootId;
     bool _rewardChestSpawned;
+    uint64 _rewardChestGuid;
+    bool _rewardAutoLootProcessed;
     bool _started;
     bool _depleted;
     InstanceScript* _instance;
