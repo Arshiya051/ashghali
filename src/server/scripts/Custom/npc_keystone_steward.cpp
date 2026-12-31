@@ -3,6 +3,7 @@
 #include "Keystone/KeystoneItemCatalog.h"
 
 #include "DatabaseEnv.h"
+#include "LFGMgr.h"
 #include "Item.h"
 #include "Player.h"
 #include "WorldSession.h"
@@ -140,6 +141,30 @@ namespace
         }
 
         return true;
+    }
+
+    void ClearRecoveredKeystoneLockout(Player* player, uint16 mapId)
+    {
+        if (!player || !mapId)
+            return;
+
+        // Clear this character's in-memory bind for this map at every
+        // difficulty. Never touch another dungeon's bind or group-wide saves.
+        for (uint8 difficultyIndex = 0; difficultyIndex < MAX_DIFFICULTY; ++difficultyIndex)
+        {
+            Difficulty const difficulty = Difficulty(difficultyIndex);
+            Player::BoundInstancesMap& binds = player->GetBoundInstances(difficulty);
+            if (binds.find(mapId) != binds.end())
+                player->UnbindInstance(mapId, difficulty, false);
+        }
+
+        // Also remove an offline/stale database row for this character and
+        // map, but only when its instance record identifies the same dungeon.
+        CharacterDatabase.DirectPExecute(
+            "DELETE ci FROM character_instance ci "
+            "INNER JOIN instance i ON i.id = ci.instance "
+            "WHERE ci.guid = %u AND i.map = %u",
+            player->GetGUIDLow(), uint32(mapId));
     }
 
     bool GrantInitialKeystone(Player* player, uint16 requestedMap)
@@ -738,9 +763,17 @@ public:
             }
 
             if (CreateOrRestoreKeystone(player, mapId, level, itemGuid, false))
+            {
+                if (depleted)
+                {
+                    player->RemoveAurasDueToSpell(LFG_SPELL_DUNGEON_DESERTER);
+                    ClearRecoveredKeystoneLockout(player, mapId);
+                }
+
                 player->GetSession()->SendNotification(
                     "Your Keystone +%u for %s is ready again.",
                     uint32(level), KeystoneGetDungeonName(mapId));
+            }
         }
 
         return true;

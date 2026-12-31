@@ -548,6 +548,21 @@ bool Group::RemoveMember(uint64 guid, const RemoveMethod &method /*= GROUP_REMOV
 
     sScriptMgr->OnGroupRemoveMember(this, guid, method, kicker, reason);
 
+    // LFG scripts may apply the Dungeon Finder Deserter aura during a leave/kick.
+    // Remove it only for characters whose Keystone run is still reserved.
+    if (Player* leavingPlayer = ObjectAccessor::FindPlayer(guid))
+    {
+        QueryResult keystoneRoster = CharacterDatabase.PQuery(
+            "SELECT 1 FROM keystone_run_members m "
+            "INNER JOIN keystone_runs r ON r.run_id = m.run_id "
+            "WHERE m.character_guid = %u AND r.map_id = %u "
+            "AND r.instance_id = %u LIMIT 1",
+            leavingPlayer->GetGUIDLow(), leavingPlayer->GetMapId(),
+            leavingPlayer->GetInstanceId());
+        if (keystoneRoster)
+            leavingPlayer->RemoveAurasDueToSpell(LFG_SPELL_DUNGEON_DESERTER);
+    }
+
     // LFG group vote kick handled in scripts
     if (isLFGGroup() && method == GROUP_REMOVEMETHOD_KICK)
         return m_memberSlots.size();
