@@ -33,11 +33,23 @@ namespace
     uint32 const KEYSTONE_RAGING_SPELL = 8599;
     uint8 const KEYSTONE_RAGING_MIN_LEVEL = 6;
     uint32 const KEYSTONE_RAGING_UPDATE_INTERVAL = 1000;
+    uint8 const KEYSTONE_SANGUINE_MIN_LEVEL = 11;
+    uint32 const KEYSTONE_SANGUINE_VISUAL_KIT = 4409; // WorldEffect 7714 from Onyxia's Eruption (17731).
+    uint32 const KEYSTONE_SANGUINE_POOL_DURATION = 180000;
+    uint32 const KEYSTONE_SANGUINE_TICK_INTERVAL = 1000;
+    float const KEYSTONE_SANGUINE_POOL_RADIUS = 1.0f;
+    uint32 const KEYSTONE_SANGUINE_PLAYER_DAMAGE_PERCENT = 2;
+    uint32 const KEYSTONE_SANGUINE_CREATURE_HEAL_PERCENT = 5;
     float const KEYSTONE_RAGING_HEALTH_THRESHOLD = 30.0f;
 
     bool IsKeystoneRagingEnabled(uint8 keystoneLevel)
     {
         return keystoneLevel >= KEYSTONE_RAGING_MIN_LEVEL;
+    }
+
+    bool IsKeystoneSanguineEnabled(uint8 keystoneLevel)
+    {
+        return keystoneLevel >= KEYSTONE_SANGUINE_MIN_LEVEL;
     }
 
     bool IsKeystoneRagingEligible(Creature* creature, KeystoneDungeonObjectives const& objectives)
@@ -68,6 +80,23 @@ namespace
         {
             return _searcher && creature &&
                 _searcher->IsWithinDistInMap(creature, 100.0f) &&
+                IsKeystoneRagingEligible(creature, _objectives);
+        }
+
+    private:
+        WorldObject const* _searcher;
+        KeystoneDungeonObjectives const& _objectives;
+    };
+
+    struct KeystoneSanguineCreatureCheck
+    {
+        KeystoneSanguineCreatureCheck(WorldObject const* searcher, KeystoneDungeonObjectives const& objectives)
+            : _searcher(searcher), _objectives(objectives) { }
+
+        bool operator()(Creature* creature) const
+        {
+            return _searcher && creature && creature->IsHostileToPlayers() &&
+                _searcher->IsWithinDistInMap(creature, KEYSTONE_SANGUINE_POOL_RADIUS) &&
                 IsKeystoneRagingEligible(creature, _objectives);
         }
 
@@ -285,7 +314,8 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _instance(instance),
       _completionRetryTimer(0),
       _completionAttemptPending(false),
-      _ragingAffixTimer(0)
+      _ragingAffixTimer(0),
+      _sanguineAffixTimer(0)
 {
 }
 
@@ -668,7 +698,10 @@ bool KeystoneRunController::Update(uint32 diff)
         Checkpoint();
 
     if (_state.GetStatus() == KEYSTONE_RUN_RUNNING || _state.GetStatus() == KEYSTONE_RUN_OVERTIME)
+    {
         UpdateRagingAffix(diff);
+        UpdateSanguineAffix(diff);
+    }
 
     if (_instance && stateChanged)
     {
@@ -836,6 +869,9 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
             _progress.GetCurrentForces(), _progress.GetRequiredForces());
         return false;
     }
+
+    if (IsKeystoneSanguineEnabled(_keystoneLevel))
+        SpawnSanguinePool(creature, creditedPlayer);
 
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
@@ -1059,6 +1095,7 @@ bool KeystoneRunController::Fail()
     if (failed)
     {
         ClearRagingAffix();
+        ClearSanguineAffix();
         ClearScaling();
         ReleaseTemporaryInstanceBinds();
     }
@@ -1110,6 +1147,7 @@ bool KeystoneRunController::Interrupt(bool depleteKey)
     if (interrupted)
     {
         ClearRagingAffix();
+        ClearSanguineAffix();
         ClearScaling();
         ReleaseTemporaryInstanceBinds();
     }
@@ -1170,6 +1208,156 @@ void KeystoneRunController::UpdateRagingAffix(uint32 diff)
             ApplyRagingAffix(creature);
         }
     }
+}
+
+void KeystoneRunController::SpawnSanguinePool(Creature* creature, Player* creditedPlayer)
+{
+    if (!IsActive() || !IsKeystoneSanguineEnabled(_keystoneLevel) ||
+        (_state.GetStatus() != KEYSTONE_RUN_RUNNING && _state.GetStatus() != KEYSTONE_RUN_OVERTIME) ||
+        !_instance || !_instance->instance || !creature || !creditedPlayer ||
+        !_roster.CanEnter(creditedPlayer->GetGUIDLow()) ||
+        !IsKeystoneRagingEligible(creature, _objectives))
+        return;
+
+    // Use an invisible trigger as the world-space anchor. The visual kit is
+    // sent directly; the original Onyxia spell is never cast, so its damage
+    // and object-activation effects cannot leak into a Keystone run.
+    Creature* trigger = creditedPlayer->SummonTrigger(
+        creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+        creature->GetOrientation(), KEYSTONE_SANGUINE_POOL_DURATION);
+    if (!trigger)
+    {
+        KeystoneDebugLog("affix", "Sanguine pool skipped: visual trigger summon failed entry=%u",
+            creature->GetEntry());
+        return;
+    }
+
+    trigger->SendPlaySpellVisualKit(KEYSTONE_SANGUINE_VISUAL_KIT, 0);
+
+    SanguinePool pool;
+    pool.TriggerGuid = trigger->GetGUID();
+    pool.RemainingMs = KEYSTONE_SANGUINE_POOL_DURATION;
+    _sanguinePools.push_back(pool);
+
+    KeystoneDebugLog("affix",
+        "Sanguine pool created entry=%u trigger=%llu visualKit=%u radius=%.1f durationMs=%u",
+        creature->GetEntry(), (unsigned long long)pool.TriggerGuid,
+        KEYSTONE_SANGUINE_VISUAL_KIT, KEYSTONE_SANGUINE_POOL_RADIUS,
+        KEYSTONE_SANGUINE_POOL_DURATION);
+}
+
+void KeystoneRunController::UpdateSanguineAffix(uint32 diff)
+{
+    if (!IsActive() || !IsKeystoneSanguineEnabled(_keystoneLevel) ||
+        !_instance || !_instance->instance || _sanguinePools.empty())
+        return;
+
+    for (std::vector<SanguinePool>::iterator itr = _sanguinePools.begin();
+        itr != _sanguinePools.end();)
+    {
+        if (itr->RemainingMs <= diff ||
+            !_instance->instance->GetCreature(itr->TriggerGuid))
+        {
+            if (Creature* trigger = _instance->instance->GetCreature(itr->TriggerGuid))
+                trigger->DespawnOrUnsummon();
+            itr = _sanguinePools.erase(itr);
+        }
+        else
+        {
+            itr->RemainingMs -= diff;
+            ++itr;
+        }
+    }
+
+    if (_sanguinePools.empty())
+    {
+        _sanguineAffixTimer = 0;
+        return;
+    }
+
+    _sanguineAffixTimer += diff;
+    while (_sanguineAffixTimer >= KEYSTONE_SANGUINE_TICK_INTERVAL)
+    {
+        _sanguineAffixTimer -= KEYSTONE_SANGUINE_TICK_INTERVAL;
+
+        std::set<uint64> damagedPlayers;
+        std::set<uint64> healedCreatures;
+        Map::PlayerList const& players = _instance->instance->GetPlayers();
+
+        for (std::vector<SanguinePool>::const_iterator poolItr = _sanguinePools.begin();
+            poolItr != _sanguinePools.end(); ++poolItr)
+        {
+            Creature* trigger = _instance->instance->GetCreature(poolItr->TriggerGuid);
+            if (!trigger)
+                continue;
+
+            for (Map::PlayerList::const_iterator playerItr = players.begin();
+                playerItr != players.end(); ++playerItr)
+            {
+                Player* player = playerItr->getSource();
+                if (!player || !player->isAlive() ||
+                    !_roster.CanEnter(player->GetGUIDLow()) ||
+                    !trigger->IsWithinDistInMap(player, KEYSTONE_SANGUINE_POOL_RADIUS) ||
+                    !damagedPlayers.insert(player->GetGUID()).second)
+                    continue;
+
+                uint32 damage = player->GetMaxHealth() *
+                    KEYSTONE_SANGUINE_PLAYER_DAMAGE_PERCENT / 100;
+                if (!damage)
+                    damage = 1;
+
+                player->DealDamage(player, damage, NULL, DIRECT_DAMAGE,
+                    SPELL_SCHOOL_MASK_SHADOW, NULL, false);
+            }
+
+            std::list<Creature*> creatures;
+            KeystoneSanguineCreatureCheck check(trigger, _objectives);
+            Trinity::CreatureListSearcher<KeystoneSanguineCreatureCheck> searcher(
+                trigger, creatures, check);
+            _instance->instance->VisitAll(trigger->GetPositionX(),
+                trigger->GetPositionY(), KEYSTONE_SANGUINE_POOL_RADIUS + 1.0f, searcher);
+
+            for (std::list<Creature*>::const_iterator creatureItr = creatures.begin();
+                creatureItr != creatures.end(); ++creatureItr)
+            {
+                Creature* creature = *creatureItr;
+                if (!creature || !creature->isAlive() ||
+                    !healedCreatures.insert(creature->GetGUID()).second)
+                    continue;
+
+                uint32 missingHealth = creature->GetMaxHealth() - creature->GetHealth();
+                if (!missingHealth)
+                    continue;
+
+                uint32 heal = creature->GetMaxHealth() *
+                    KEYSTONE_SANGUINE_CREATURE_HEAL_PERCENT / 100;
+                if (!heal)
+                    heal = 1;
+                if (heal > missingHealth)
+                    heal = missingHealth;
+
+                creature->ModifyHealth(heal);
+            }
+        }
+    }
+}
+
+void KeystoneRunController::ClearSanguineAffix()
+{
+    KeystoneDebugLog("affix", "ClearSanguineAffix pools=%u", uint32(_sanguinePools.size()));
+
+    if (_instance && _instance->instance)
+    {
+        for (std::vector<SanguinePool>::const_iterator itr = _sanguinePools.begin();
+            itr != _sanguinePools.end(); ++itr)
+        {
+            if (Creature* trigger = _instance->instance->GetCreature(itr->TriggerGuid))
+                trigger->DespawnOrUnsummon();
+        }
+    }
+
+    _sanguinePools.clear();
+    _sanguineAffixTimer = 0;
 }
 
 void KeystoneRunController::ClearRagingAffix()
@@ -1313,6 +1501,7 @@ bool KeystoneRunController::TryComplete()
         }
 
         ClearRagingAffix();
+        ClearSanguineAffix();
         ClearScaling();
         ReleaseTemporaryInstanceBinds();
     }
