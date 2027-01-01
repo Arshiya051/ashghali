@@ -111,6 +111,10 @@ namespace
 
                     if (IsKnownKeystoneWeeklyAffix(token))
                         AppendKeystoneAffix(result, used, token);
+                    else
+                        KeystoneDebugLog("affix",
+                            "Ignored unknown configured affix name='%s' setting=%s",
+                            token.c_str(), configKey);
                     token.clear();
                 }
             }
