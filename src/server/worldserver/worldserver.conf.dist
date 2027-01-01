@@ -3351,4 +3351,4 @@ PlayerBots.LFG.WaitSeconds = 30
 Keystone.Affix.Level5 = "FORTIFIED"
 Keystone.Affix.Level10 = "BURSTING"
 Keystone.Affix.Level15 = "VOLCANIC"
-Keystone.Affix.Level20 = "PRIDEFUL"
+Keystone.Affix.Level20 = "GRIEVOUS"
