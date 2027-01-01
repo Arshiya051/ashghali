@@ -57,6 +57,7 @@ public:
     bool IsRagingAffixCreature(Creature const* creature) const;
     bool HasAffix(char const* name) const;
     float GetCreatureScalingMultiplier(Creature const* creature) const;
+    void ApplyNecroticAffix(Unit* attacker, Unit* victim, uint32 damage);
     KeystoneRunStatus GetStatus() const { return _state.GetStatus(); }
     uint64 GetRunId() const { return _runId; }
     uint32 GetElapsedMs() const { return _state.GetElapsedMs(); }
@@ -75,6 +76,7 @@ private:
     void UpdateVolcanicAffix(uint32 diff);
     void UpdateQuakingAffix(uint32 diff);
     void UpdateGrievousAffix(uint32 diff);
+    void UpdateInspiringAffix(uint32 diff);
     void ApplyBolsteringAffix(Creature* deadCreature);
     void ClearWeeklyAffixes();
     void SpawnSanguinePool(Creature* creature, Player* creditedPlayer);
@@ -118,6 +120,8 @@ private:
     uint32 _volcanicTimer;
     uint32 _quakingTimer;
     uint32 _grievousTimer;
+    uint32 _inspiringTimer;
+    std::set<uint64> _inspiringCreatures;
     std::map<uint64, uint8> _bolsteringStacks;
     struct VolcanicHazard
     {
