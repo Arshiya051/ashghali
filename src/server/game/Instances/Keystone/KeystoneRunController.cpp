@@ -29,6 +29,7 @@
 #include "Config.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cctype>
 #include <string>
 
@@ -510,6 +511,8 @@ float KeystoneRunController::GetCreatureScalingMultiplier(Creature const* creatu
 
     if (isBoss && HasAffix("TYRANNICAL"))
         multiplier *= 1.30f;
+    if (isBoss && HasAffix("AWAKENED"))
+        multiplier *= 1.15f;
     else if (!isBoss && HasAffix("FORTIFIED") &&
         IsKeystoneRagingEligible(const_cast<Creature*>(creature), _objectives))
         multiplier *= 1.20f;
