@@ -3329,8 +3329,8 @@ PlayerBots.LFG.WaitSeconds = 30
 # PARS-WOW KEYSTONE WEEKLY AFFIX ROTATION
 #
 # Four cumulative weekly affix slots unlock at Keystone +5, +10, +15 and +20.
-# Each value accepts one affix name or a comma/pipe-separated list. Names are
-# case-insensitive. Unknown names are ignored. Duplicate affixes are included once.
+# Each value accepts one affix name. Names are case-insensitive.
+# Unknown names are ignored; duplicate affixes across tiers are included once.
 #
 # Supported names:
 # BOLSTERING, TYRANNICAL, BURSTING, FORTIFIED, VOLCANIC, BEGUILING,
