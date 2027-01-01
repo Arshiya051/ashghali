@@ -17,12 +17,15 @@ float KeystoneCalculateScalingMultiplier(float multiplierPerLevel, uint8 keyston
 
 uint8 KeystoneGetAffixTier(uint8 keystoneLevel)
 {
-
-    if (keystoneLevel >= 10)
+    // Four cumulative weekly-affix unlocks. Legacy Raging/Sanguine are
+    // independent and retain their existing +6/+11 thresholds.
+    if (keystoneLevel >= 20)
+        return 4;
+    if (keystoneLevel >= 15)
         return 3;
-    if (keystoneLevel >= 7)
+    if (keystoneLevel >= 10)
         return 2;
-    if (keystoneLevel >= 4)
+    if (keystoneLevel >= 5)
         return 1;
     return 0;
 }
