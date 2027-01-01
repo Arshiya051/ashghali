@@ -136,6 +136,7 @@ private:
     uint32 _thunderingTimer;
     uint8 _pridefulMilestone;
     std::set<uint64> _inspiringCreatures;
+    std::set<uint32> _affixAffectedPlayers;
     std::set<uint64> _teemingSummons;
     std::map<uint64, uint8> _bolsteringStacks;
     struct VolcanicHazard
