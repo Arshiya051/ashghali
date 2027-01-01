@@ -656,6 +656,9 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _runId = createdRunId;
     _keystoneLevel = keystoneLevel;
     _activeAffixList = GetKeystoneAffixList(keystoneLevel);
+    KeystoneDebugLog("affix", "Run affix selection map=%u level=%u tier=%u active=%s",
+        mapId, uint32(keystoneLevel), uint32(KeystoneGetAffixTier(keystoneLevel)),
+        _activeAffixList.c_str());
     _volcanicTimer = HasAffix("INFERNAL") ? 15000 : 10000;
     _scalingMultiplier = KeystoneCalculateScalingMultiplier(
         _config.HealthDamageMultiplierPerLevel, _keystoneLevel);
