@@ -1572,7 +1572,16 @@ bool KeystoneRunController::TryComplete()
                     player->GetOrientation(), 0.0f, 0.0f, 0.0f, 0.0f, 0);
                 if (chest)
                 {
-                    chest->SetLootRecipient(player);
+                    // Keystone reward access is controlled by the frozen five-player
+                    // roster and instance-entry checks, not by the temporary Group
+                    // object that happened to be attached to the first player here.
+                    // SetLootRecipient(player) binds the chest to that player's current
+                    // group; if the group was rebuilt, dissolved, or differs from the
+                    // frozen Keystone roster, every legitimate runner can receive
+                    // "not the loot recipient" while a GM can still open it.
+                    // Keep the loot pool shared and clear the GameObject recipient gate.
+                    chest->SetLootRecipient(NULL);
+
                     // Generate the exact reward pool once at spawn so an unopened
                     // chest has the same frozen item rolls available for auto-mail.
                     chest->loot.FillLoot(_rewardLootId, LootTemplates_Gameobject, player, false);
