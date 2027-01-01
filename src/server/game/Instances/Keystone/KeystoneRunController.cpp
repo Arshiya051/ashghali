@@ -439,6 +439,8 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _stormingTimer(15000),
       _explosiveTimer(20000),
       _thunderingTimer(20000),
+      _thunderingWarningTimer(0),
+      _thunderingPending(false),
       _pridefulMilestone(0)
 {
 }
@@ -1878,38 +1880,58 @@ void KeystoneRunController::UpdateThunderingAffix(uint32 diff)
     if (!HasAffix("THUNDERING") || !_instance || !_instance->instance)
         return;
 
+    if (_thunderingPending)
+    {
+        if (diff < _thunderingWarningTimer)
+        {
+            _thunderingWarningTimer -= diff;
+            return;
+        }
+
+        _thunderingPending = false;
+        _thunderingWarningTimer = 0;
+
+        Map::PlayerList const& players = _instance->instance->GetPlayers();
+        for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+        {
+            Player* player = itr->getSource();
+            if (!player || !player->isAlive() || !player->isInCombat() ||
+                !_roster.CanEnter(player->GetGUIDLow()))
+                continue;
+
+            uint32 nearby = 0;
+            for (Map::PlayerList::const_iterator otherItr = players.begin();
+                otherItr != players.end(); ++otherItr)
+            {
+                Player* other = otherItr->getSource();
+                if (other && other != player && other->isAlive() && other->isInCombat() &&
+                    _roster.CanEnter(other->GetGUIDLow()) &&
+                    player->IsWithinDistInMap(other, 5.0f))
+                    ++nearby;
+            }
+
+            uint32 damage = uint32(uint64(player->GetMaxHealth()) * (nearby ? 10 : 4) / 100);
+            if (!damage)
+                damage = 1;
+            player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
+                SPELL_SCHOOL_MASK_NATURE, NULL, false);
+        }
+
+        KeystoneDebugLog("affix", "Thundering pulse resolved");
+        return;
+    }
+
     if (diff < _thunderingTimer)
     {
         _thunderingTimer -= diff;
         return;
     }
+
     _thunderingTimer = 20000;
-
-    Map::PlayerList const& players = _instance->instance->GetPlayers();
-    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
-    {
-        Player* player = itr->getSource();
-        if (!player || !player->isAlive() || !player->isInCombat() ||
-            !_roster.CanEnter(player->GetGUIDLow()))
-            continue;
-
-        uint32 nearby = 0;
-        for (Map::PlayerList::const_iterator otherItr = players.begin();
-            otherItr != players.end(); ++otherItr)
-        {
-            Player* other = otherItr->getSource();
-            if (other && other != player && other->isAlive() && other->isInCombat() &&
-                _roster.CanEnter(other->GetGUIDLow()) &&
-                player->IsWithinDistInMap(other, 5.0f))
-                ++nearby;
-        }
-
-        uint32 damage = uint32(uint64(player->GetMaxHealth()) * (nearby ? 10 : 4) / 100);
-        if (!damage)
-            damage = 1;
-        player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
-            SPELL_SCHOOL_MASK_NATURE, NULL, false);
-    }
+    _thunderingPending = true;
+    _thunderingWarningTimer = 2500;
+    _instance->DoSendKeystoneMessage("[Keystone] Thundering! Spread out!");
+    KeystoneDebugLog("affix", "Thundering warning started");
 }
 
 void KeystoneRunController::UpdatePridefulAffix()
@@ -2217,6 +2239,8 @@ void KeystoneRunController::ClearWeeklyAffixes()
     _stormingTimer = 15000;
     _explosiveTimer = 20000;
     _thunderingTimer = 20000;
+    _thunderingWarningTimer = 0;
+    _thunderingPending = false;
     _pridefulMilestone = 0;
     _bolsteringStacks.clear();
 
