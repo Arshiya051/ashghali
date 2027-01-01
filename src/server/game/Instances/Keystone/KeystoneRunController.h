@@ -56,7 +56,6 @@ public:
     bool IsRagingAffixCreature(Creature const* creature) const;
     bool HasAffix(char const* name) const;
     float GetCreatureScalingMultiplier(Creature const* creature) const;
-    void UpdateDamageAffixes(uint32 diff);
     KeystoneRunStatus GetStatus() const { return _state.GetStatus(); }
     uint64 GetRunId() const { return _runId; }
     uint32 GetElapsedMs() const { return _state.GetElapsedMs(); }
@@ -74,6 +73,7 @@ private:
     void UpdateBurstingAffix(uint32 diff);
     void UpdateVolcanicAffix(uint32 diff);
     void UpdateQuakingAffix(uint32 diff);
+    void ClearWeeklyAffixes();
     void SpawnSanguinePool(Creature* creature, Player* creditedPlayer);
     void UpdateSanguineAffix(uint32 diff);
     void ClearSanguineAffix();
