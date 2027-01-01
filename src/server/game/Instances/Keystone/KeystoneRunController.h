@@ -134,6 +134,8 @@ private:
     uint32 _stormingTimer;
     uint32 _explosiveTimer;
     uint32 _thunderingTimer;
+    uint32 _thunderingWarningTimer;
+    bool _thunderingPending;
     uint8 _pridefulMilestone;
     std::set<uint64> _inspiringCreatures;
     std::set<uint32> _affixAffectedPlayers;
