@@ -1619,8 +1619,8 @@ void KeystoneRunController::SpawnTeemingEnemy(Creature* source, Player* credited
         source->GetPositionY() + std::sin(angle) * 4.0f,
         source->GetPositionZ(), source->GetOrientation());
 
-    TempSummon* summon = _instance->instance->SummonCreature(
-        source->GetEntry(), position, NULL, 45000, NULL);
+    TempSummon* summon = source->SummonCreature(
+        source->GetEntry(), position, TEMPSUMMON_TIMED_DESPAWN, 45000);
     if (!summon)
         return;
 
