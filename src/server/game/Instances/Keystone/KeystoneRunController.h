@@ -77,6 +77,11 @@ private:
     void UpdateQuakingAffix(uint32 diff);
     void UpdateGrievousAffix(uint32 diff);
     void UpdateInspiringAffix(uint32 diff);
+    void UpdateStormingAffix(uint32 diff);
+    void UpdateExplosiveAffix(uint32 diff);
+    void UpdateThunderingAffix(uint32 diff);
+    void UpdatePridefulAffix();
+    void ApplyShroudedAffix();
     void ApplyBolsteringAffix(Creature* deadCreature);
     void ClearWeeklyAffixes();
     void SpawnSanguinePool(Creature* creature, Player* creditedPlayer);
@@ -121,6 +126,10 @@ private:
     uint32 _quakingTimer;
     uint32 _grievousTimer;
     uint32 _inspiringTimer;
+    uint32 _stormingTimer;
+    uint32 _explosiveTimer;
+    uint32 _thunderingTimer;
+    uint8 _pridefulMilestone;
     std::set<uint64> _inspiringCreatures;
     std::map<uint64, uint8> _bolsteringStacks;
     struct VolcanicHazard
@@ -129,6 +138,8 @@ private:
         uint32 RemainingMs;
     };
     std::vector<VolcanicHazard> _volcanicHazards;
+    std::vector<VolcanicHazard> _stormingHazards;
+    std::vector<VolcanicHazard> _explosiveHazards;
     std::vector<SanguinePool> _sanguinePools;
     std::set<uint64> _ragingAffectedCreatures;
     std::set<uint64> _scaledCreatures;
