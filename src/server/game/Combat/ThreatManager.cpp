@@ -68,7 +68,7 @@ float ThreatCalcHelper::calcThreat(Unit* hatedUnit, Unit* hatingUnit, float thre
                 {
                     Unit* threatOwner = hatedUnit->GetCharmerOrOwnerPlayerOrPlayerItself();
                     Player* threatPlayer = threatOwner ? threatOwner->ToPlayer() : hatedUnit->ToPlayer();
-                    if (controller->IsRosterLocked() && threatPlayer &&
+                    if (controller->IsActive() && threatPlayer &&
                         controller->GetRoster().CanEnter(threatPlayer->GetGUIDLow()) &&
                         controller->HasAffix("SKITTISH"))
                         threat *= 0.25f;
