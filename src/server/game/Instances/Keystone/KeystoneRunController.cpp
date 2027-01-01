@@ -1873,13 +1873,17 @@ void KeystoneRunController::UpdatePridefulAffix()
     if (!_instance || !_instance->instance)
         return;
 
-    uint32 const spellId = HasAffix("ENCRYPTED") ? 95233 : 93774;
     Map::PlayerList const& players = _instance->instance->GetPlayers();
     for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
     {
         Player* player = itr->getSource();
-        if (player && _roster.CanEnter(player->GetGUIDLow()))
-            player->AddAura(spellId, player);
+        if (!player || !_roster.CanEnter(player->GetGUIDLow()))
+            continue;
+
+        if (HasAffix("PRIDEFUL"))
+            player->AddAura(93774, player);
+        if (HasAffix("ENCRYPTED"))
+            player->AddAura(95233, player);
     }
 
     KeystoneDebugLog("affix", "Prideful/Encrypted milestone=%u forces=%u/%u",
