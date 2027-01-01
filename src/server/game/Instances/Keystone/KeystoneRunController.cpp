@@ -1246,7 +1246,7 @@ void KeystoneRunController::OnPlayerEnter(Player* player)
         _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
     _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
     _instance->DoSendKeystoneMessage("[Keystone] AFFIXES %s",
-        GetKeystoneAffixList(_keystoneLevel));
+        _activeAffixList.c_str());
 
     char const* stateName = "COUNTDOWN";
     if (_state.GetStatus() == KEYSTONE_RUN_RUNNING)
