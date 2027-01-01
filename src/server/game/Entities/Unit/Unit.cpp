@@ -13724,7 +13724,7 @@ void Unit::AddThreat(Unit* victim, float fThreat, SpellSchoolMask schoolMask, Sp
     if (victim)
         if (Player* threatOwner = victim->GetCharmerOrOwnerPlayerOrPlayerItself())
             if (KeystoneRunController* controller = GetInstanceKeystoneController(this))
-                if (controller->HasAffix("SKITTISH") &&
+                if (controller->IsScalingActive() && controller->HasAffix("SKITTISH") &&
                     controller->GetRoster().CanEnter(threatOwner->GetGUIDLow()))
                     fThreat *= 0.80f;
 
