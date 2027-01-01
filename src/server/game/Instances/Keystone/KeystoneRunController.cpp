@@ -133,7 +133,7 @@ namespace
         if (keystoneLevel >= 15)
             AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level15", "VOLCANIC");
         if (keystoneLevel >= 20)
-            AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level20", "PRIDEFUL");
+            AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level20", "GRIEVOUS");
 
         return result.empty() ? "NONE" : result;
     }
