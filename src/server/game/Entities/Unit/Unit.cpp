@@ -13723,7 +13723,8 @@ void Unit::AddThreat(Unit* victim, float fThreat, SpellSchoolMask schoolMask, Sp
     // scripted threat share one consistent multiplier.
     if (victim && victim->GetTypeId() == TYPEID_PLAYER)
         if (KeystoneRunController* controller = GetInstanceKeystoneController(this))
-            if (controller->HasAffix("SKITTISH") &&
+            if (controller->IsScalingActive() &&
+                controller->HasAffix("SKITTISH") &&
                 controller->GetRoster().CanEnter(victim->GetGUIDLow()))
                 fThreat *= 0.80f;
 
