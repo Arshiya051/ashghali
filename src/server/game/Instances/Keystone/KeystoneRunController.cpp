@@ -418,7 +418,8 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _burstingTimer(0),
       _burstingStacks(0),
       _volcanicTimer(10000),
-      _quakingTimer(20000)
+      _quakingTimer(20000),
+      _grievousTimer(1000)
 {
 }
 
@@ -490,6 +491,10 @@ float KeystoneRunController::GetCreatureScalingMultiplier(Creature const* creatu
     else if (!isBoss && HasAffix("FORTIFIED") &&
         IsKeystoneRagingEligible(const_cast<Creature*>(creature), _objectives))
         multiplier *= 1.20f;
+
+    std::map<uint64, uint8>::const_iterator bolstering = _bolsteringStacks.find(creature->GetGUID());
+    if (bolstering != _bolsteringStacks.end())
+        multiplier *= 1.0f + (0.20f * bolstering->second);
 
     return multiplier;
 }
@@ -842,6 +847,7 @@ bool KeystoneRunController::Update(uint32 diff)
         UpdateBurstingAffix(diff);
         UpdateVolcanicAffix(diff);
         UpdateQuakingAffix(diff);
+        UpdateGrievousAffix(diff);
     }
 
     if (_instance && stateChanged)
@@ -1022,6 +1028,9 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
         KeystoneDebugLog("affix", "Bursting stack queued stacks=%u sourceEntry=%u",
             uint32(_burstingStacks), creature->GetEntry());
     }
+
+    if (HasAffix("BOLSTERING"))
+        ApplyBolsteringAffix(creature);
 
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
@@ -1509,6 +1518,70 @@ void KeystoneRunController::UpdateSanguineAffix(uint32 diff)
     }
 }
 
+void KeystoneRunController::ApplyBolsteringAffix(Creature* deadCreature)
+{
+    if (!deadCreature || !_instance || !_instance->instance)
+        return;
+
+    std::list<Creature*> creatures;
+    KeystoneRagingCreatureCheck check(deadCreature, _objectives);
+    Trinity::CreatureListSearcher<KeystoneRagingCreatureCheck> searcher(
+        deadCreature, creatures, check);
+    _instance->instance->VisitAll(deadCreature->GetPositionX(),
+        deadCreature->GetPositionY(), 30.0f, searcher);
+
+    for (std::list<Creature*>::const_iterator itr = creatures.begin();
+        itr != creatures.end(); ++itr)
+    {
+        Creature* creature = *itr;
+        if (!creature || creature == deadCreature ||
+            !creature->IsWithinDistInMap(deadCreature, 30.0f))
+            continue;
+
+        uint8& stacks = _bolsteringStacks[creature->GetGUID()];
+        if (stacks < 5)
+            ++stacks;
+
+        TrackScaledCreature(creature);
+        creature->ApplyKeystoneScaling(GetCreatureScalingMultiplier(creature));
+        KeystoneDebugLog("affix",
+            "Bolstering applied entry=%u guid=%llu stacks=%u multiplier=%.2f",
+            creature->GetEntry(), (unsigned long long)creature->GetGUID(),
+            uint32(stacks), GetCreatureScalingMultiplier(creature));
+    }
+}
+
+void KeystoneRunController::UpdateGrievousAffix(uint32 diff)
+{
+    if (!HasAffix("GRIEVOUS") || !_instance || !_instance->instance)
+        return;
+
+    if (diff < _grievousTimer)
+    {
+        _grievousTimer -= diff;
+        return;
+    }
+    _grievousTimer = 1000;
+
+    Map::PlayerList const& players = _instance->instance->GetPlayers();
+    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+    {
+        Player* player = itr->getSource();
+        if (!player || !player->isAlive() || !_roster.CanEnter(player->GetGUIDLow()) ||
+            uint64(player->GetHealth()) * 100 >= uint64(player->GetMaxHealth()) * 90)
+            continue;
+
+        uint32 damage = player->GetMaxHealth() * 2 / 100;
+        if (!damage)
+            damage = 1;
+        if (damage > player->GetHealth())
+            damage = player->GetHealth();
+
+        player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
+            SPELL_SCHOOL_MASK_BLEED, NULL, false);
+    }
+}
+
 void KeystoneRunController::UpdateBurstingAffix(uint32 diff)
 {
     if (!HasAffix("BURSTING") || !_burstingStacks)
@@ -1668,6 +1741,8 @@ void KeystoneRunController::ClearWeeklyAffixes()
     _burstingStacks = 0;
     _volcanicTimer = 10000;
     _quakingTimer = 20000;
+    _grievousTimer = 1000;
+    _bolsteringStacks.clear();
 
     if (_instance && _instance->instance)
         for (std::vector<VolcanicHazard>::const_iterator itr = _volcanicHazards.begin();
