@@ -60,7 +60,7 @@ local affixDefinitions = {
   description = "Players below 90% health suffer 2% maximum-health damage every second until healed above the threshold.",
   exclusion = "Only original Keystone roster members are affected.", note = "Keep the party healthy." },
  QUAKING = { spellID = 77478, title = "Quaking",
-  description = "Every 20 seconds, roster members take 5% maximum-health damage, increased to 10% when near another player.",
+  description = "Every 20 seconds, a 2.5-second warning precedes a pulse. Roster members take 5% maximum-health damage, increased to 10% when within 5 yards of another player.",
   exclusion = "Only original Keystone roster members are affected.", note = "Avoid stacking during the pulse." },
  INSPIRING = { spellID = 81707, title = "Inspiring",
   description = "Eligible nearby trash gains a Windfury haste aura while the roster is nearby.",
