@@ -613,7 +613,7 @@ uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDam
         if (Creature* attackerCreature = ToCreature())
             if (!attackerCreature->GetCharmerOrOwnerPlayerOrPlayerItself())
             {
-                float const multiplier = attackerRun->GetScalingMultiplier();
+                float const multiplier = attackerRun->GetCreatureScalingMultiplier(attackerCreature);
                 attackerCreature->ApplyKeystoneScaling(multiplier);
 
                 if (multiplier > 1.0f && damagetype != NODAMAGE && !splitted)
@@ -636,7 +636,7 @@ uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDam
     if (victimRun)
         if (Creature* victimCreature = victim->ToCreature())
             if (!victimCreature->GetCharmerOrOwnerPlayerOrPlayerItself())
-                victimCreature->ApplyKeystoneScaling(victimRun->GetScalingMultiplier());
+                victimCreature->ApplyKeystoneScaling(victimRun->GetCreatureScalingMultiplier(victimCreature));
 
     if (victim->IsAIEnabled && !victim->GetAI())
     {
