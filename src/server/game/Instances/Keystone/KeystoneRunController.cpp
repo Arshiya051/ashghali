@@ -2137,6 +2137,21 @@ void KeystoneRunController::ClearWeeklyAffixes()
 
     if (_instance && _instance->instance)
     {
+        // Remove temporary player-side affix effects when a run ends so
+        // Grievous/Necrotic and reward buffs cannot leak outside the challenge.
+        Map::PlayerList const& players = _instance->instance->GetPlayers();
+        for (Map::PlayerList::const_iterator playerItr = players.begin();
+            playerItr != players.end(); ++playerItr)
+        {
+            Player* player = playerItr->getSource();
+            if (!player || !_roster.CanEnter(player->GetGUIDLow()))
+                continue;
+
+            player->RemoveAurasDueToSpell(28776); // Necrotic Poison
+            player->RemoveAurasDueToSpell(93774); // Prideful critical strike
+            player->RemoveAurasDueToSpell(95233); // Encrypted/Shrouded haste
+        }
+
         for (std::set<uint64>::const_iterator itr = _inspiringCreatures.begin();
             itr != _inspiringCreatures.end(); ++itr)
             if (Creature* creature = _instance->instance->GetCreature(*itr))
