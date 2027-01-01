@@ -522,8 +522,11 @@ float KeystoneRunController::GetCreatureScalingMultiplier(Creature const* creatu
         multiplier *= 1.30f;
     if (isBoss && HasAffix("AWAKENED"))
         multiplier *= 1.15f;
-    else if (!isBoss && HasAffix("FORTIFIED") &&
-        IsKeystoneRagingEligible(const_cast<Creature*>(creature), _objectives))
+
+    bool const isTeemingSummon =
+        _teemingSummons.find(creature->GetGUID()) != _teemingSummons.end();
+    if (!isBoss && HasAffix("FORTIFIED") &&
+        (isTeemingSummon || IsKeystoneRagingEligible(const_cast<Creature*>(creature), _objectives)))
         multiplier *= 1.20f;
 
     std::map<uint64, uint8>::const_iterator bolstering = _bolsteringStacks.find(creature->GetGUID());
@@ -1631,6 +1634,8 @@ void KeystoneRunController::SpawnTeemingEnemy(Creature* source, Player* credited
         return;
 
     _teemingSummons.insert(summon->GetGUID());
+    TrackScaledCreature(summon);
+    summon->ApplyKeystoneScaling(GetCreatureScalingMultiplier(summon));
     summon->SetInCombatWith(creditedPlayer);
     creditedPlayer->SetInCombatWith(summon);
     if (summon->AI())
