@@ -1667,6 +1667,12 @@ void KeystoneRunController::SpawnTeemingEnemy(Creature* source, Player* credited
     _teemingSummons.insert(summon->GetGUID());
     TrackScaledCreature(summon);
     summon->ApplyKeystoneScaling(GetCreatureScalingMultiplier(summon));
+    if (HasAffix("INSPIRING"))
+        summon->AddAura(81707, summon);
+    if (HasAffix("BEGUILING"))
+        summon->AddAura(80215, summon);
+    if (HasAffix("INSPIRING") || HasAffix("BEGUILING"))
+        _inspiringCreatures.insert(summon->GetGUID());
     summon->SetInCombatWith(creditedPlayer);
     creditedPlayer->SetInCombatWith(summon);
     if (summon->AI())
