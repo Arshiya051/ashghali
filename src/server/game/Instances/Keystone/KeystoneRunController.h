@@ -20,6 +20,7 @@
 
 class Creature;
 class Player;
+class Unit;
 class InstanceScript;
 
 class KeystoneRunController
@@ -53,6 +54,9 @@ public:
     void TrackScaledCreature(Creature* creature);
     void TryApplyRagingAffix(Creature* creature, uint32 incomingDamage);
     bool IsRagingAffixCreature(Creature const* creature) const;
+    bool HasAffix(char const* name) const;
+    float GetCreatureScalingMultiplier(Creature const* creature) const;
+    void UpdateDamageAffixes(uint32 diff);
     KeystoneRunStatus GetStatus() const { return _state.GetStatus(); }
     uint64 GetRunId() const { return _runId; }
     uint32 GetElapsedMs() const { return _state.GetElapsedMs(); }
@@ -67,6 +71,9 @@ private:
     void SendProgress();
     bool TryComplete();
     void UpdateRagingAffix(uint32 diff);
+    void UpdateBurstingAffix(uint32 diff);
+    void UpdateVolcanicAffix(uint32 diff);
+    void UpdateQuakingAffix(uint32 diff);
     void SpawnSanguinePool(Creature* creature, Player* creditedPlayer);
     void UpdateSanguineAffix(uint32 diff);
     void ClearSanguineAffix();
@@ -103,6 +110,16 @@ private:
 
     uint32 _ragingAffixTimer;
     uint32 _sanguineAffixTimer;
+    uint32 _burstingTimer;
+    uint8 _burstingStacks;
+    uint32 _volcanicTimer;
+    uint32 _quakingTimer;
+    struct VolcanicHazard
+    {
+        uint64 TriggerGuid;
+        uint32 RemainingMs;
+    };
+    std::vector<VolcanicHazard> _volcanicHazards;
     std::vector<SanguinePool> _sanguinePools;
     std::set<uint64> _ragingAffectedCreatures;
     std::set<uint64> _scaledCreatures;
