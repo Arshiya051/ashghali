@@ -506,6 +506,7 @@ void KeystoneRunController::ApplyNecroticAffix(Unit* attacker, Unit* victim, uin
     // Cataclysm's Necrotic Poison aura is a healing-reduction debuff. Reapply
     // on each eligible enemy hit so its duration is maintained during combat.
     player->AddAura(28776, attacker);
+    _affixAffectedPlayers.insert(player->GetGUIDLow());
 }
 
 float KeystoneRunController::GetCreatureScalingMultiplier(Creature const* creature) const
@@ -1700,6 +1701,7 @@ void KeystoneRunController::ApplyShroudedAffix()
         // roster after a credited trash kill. The buff is applied through a
         // Cataclysm spell already present in the client DBC.
         player->AddAura(95233, player);
+        _affixAffectedPlayers.insert(player->GetGUIDLow());
     }
 }
 
@@ -1936,9 +1938,15 @@ void KeystoneRunController::UpdatePridefulAffix()
             continue;
 
         if (HasAffix("PRIDEFUL"))
+        {
             player->AddAura(93774, player);
+            _affixAffectedPlayers.insert(player->GetGUIDLow());
+        }
         if (HasAffix("ENCRYPTED"))
+        {
             player->AddAura(95233, player);
+            _affixAffectedPlayers.insert(player->GetGUIDLow());
+        }
     }
 
     KeystoneDebugLog("affix", "Prideful/Encrypted milestone=%u forces=%u/%u",
@@ -2212,10 +2220,22 @@ void KeystoneRunController::ClearWeeklyAffixes()
     _pridefulMilestone = 0;
     _bolsteringStacks.clear();
 
+    // Remove temporary player-side affix effects from every roster member
+    // who received them, including members who have already left the instance.
+    for (std::set<uint32>::const_iterator playerItr = _affixAffectedPlayers.begin();
+        playerItr != _affixAffectedPlayers.end(); ++playerItr)
+        if (Player* player = ObjectAccessor::FindPlayer(
+            MAKE_NEW_GUID(*playerItr, 0, HIGHGUID_PLAYER)))
+        {
+            player->RemoveAurasDueToSpell(28776); // Necrotic Poison
+            player->RemoveAurasDueToSpell(93774); // Prideful critical strike
+            player->RemoveAurasDueToSpell(95233); // Encrypted/Shrouded haste
+        }
+    _affixAffectedPlayers.clear();
+
     if (_instance && _instance->instance)
     {
-        // Remove temporary player-side affix effects when a run ends so
-        // Grievous/Necrotic and reward buffs cannot leak outside the challenge.
+        // Also clean current roster players as a defensive fallback.
         Map::PlayerList const& players = _instance->instance->GetPlayers();
         for (Map::PlayerList::const_iterator playerItr = players.begin();
             playerItr != players.end(); ++playerItr)
