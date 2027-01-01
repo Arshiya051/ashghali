@@ -66,8 +66,7 @@ float ThreatCalcHelper::calcThreat(Unit* hatedUnit, Unit* hatingUnit, float thre
             if (InstanceScript* instanceScript = creature->GetInstanceScript())
                 if (KeystoneRunController* controller = instanceScript->GetKeystoneRunController())
                 {
-                    Unit* threatOwner = hatedUnit->GetCharmerOrOwnerPlayerOrPlayerItself();
-                    Player* threatPlayer = threatOwner ? threatOwner->ToPlayer() : hatedUnit->ToPlayer();
+                    Player* threatPlayer = hatedUnit->GetCharmerOrOwnerPlayerOrPlayerItself();
                     if (controller->IsActive() && threatPlayer &&
                         controller->GetRoster().CanEnter(threatPlayer->GetGUIDLow()) &&
                         controller->HasAffix("SKITTISH"))
