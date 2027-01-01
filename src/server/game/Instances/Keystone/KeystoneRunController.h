@@ -15,6 +15,7 @@
 #include "KeystoneRunRoster.h"
 #include "KeystoneRunState.h"
 
+#include <map>
 #include <set>
 #include <vector>
 
@@ -73,6 +74,8 @@ private:
     void UpdateBurstingAffix(uint32 diff);
     void UpdateVolcanicAffix(uint32 diff);
     void UpdateQuakingAffix(uint32 diff);
+    void UpdateGrievousAffix(uint32 diff);
+    void ApplyBolsteringAffix(Creature* deadCreature);
     void ClearWeeklyAffixes();
     void SpawnSanguinePool(Creature* creature, Player* creditedPlayer);
     void UpdateSanguineAffix(uint32 diff);
@@ -114,6 +117,8 @@ private:
     uint8 _burstingStacks;
     uint32 _volcanicTimer;
     uint32 _quakingTimer;
+    uint32 _grievousTimer;
+    std::map<uint64, uint8> _bolsteringStacks;
     struct VolcanicHazard
     {
         uint64 TriggerGuid;
