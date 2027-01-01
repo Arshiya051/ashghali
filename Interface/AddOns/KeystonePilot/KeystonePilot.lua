@@ -23,7 +23,7 @@ local affixDefinitions = {
  TYRANNICAL = { spellID = 69172, title = "Tyrannical",
   description = "Dungeon bosses gain 30% health and outgoing damage.", exclusion = "Trash is unaffected.", note = "Plan cooldowns for bosses." },
  BURSTING = { spellID = 65624, title = "Bursting",
-  description = "Each credited trash death adds a stack. Four seconds after the last death, each stack deals 5% of maximum health to the roster.",
+  description = "Each credited trash death adds a stack, up to 10. Four seconds after the last death, each stack deals 5% of maximum health to the roster.",
   exclusion = "Only credited non-boss trash kills add stacks.", note = "Avoid chaining too many kills before the burst." },
  FORTIFIED = { spellID = 81707, title = "Fortified",
   description = "Eligible non-boss dungeon trash gains 20% health and outgoing damage.", exclusion = "Bosses are unaffected.", note = "Control large trash pulls." },
