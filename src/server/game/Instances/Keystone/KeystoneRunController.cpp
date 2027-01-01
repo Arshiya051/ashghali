@@ -432,6 +432,8 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _burstingStacks(0),
       _volcanicTimer(10000),
       _quakingTimer(20000),
+      _quakingWarningTimer(0),
+      _quakingPending(false),
       _grievousTimer(1000),
       _inspiringTimer(1000),
       _stormingTimer(15000),
@@ -2109,40 +2111,59 @@ void KeystoneRunController::UpdateQuakingAffix(uint32 diff)
     if (!HasAffix("QUAKING") || !_instance || !_instance->instance)
         return;
 
+    // Give the roster a short, visible warning window before the pulse.
+    if (_quakingPending)
+    {
+        if (diff < _quakingWarningTimer)
+        {
+            _quakingWarningTimer -= diff;
+            return;
+        }
+
+        _quakingPending = false;
+        _quakingWarningTimer = 0;
+
+        std::vector<Player*> targets;
+        Map::PlayerList const& players = _instance->instance->GetPlayers();
+        for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+        {
+            Player* player = itr->getSource();
+            if (player && player->isAlive() && player->isInCombat() &&
+                _roster.CanEnter(player->GetGUIDLow()))
+                targets.push_back(player);
+        }
+
+        for (std::vector<Player*>::const_iterator itr = targets.begin(); itr != targets.end(); ++itr)
+        {
+            Player* player = *itr;
+            uint32 nearby = 0;
+            for (std::vector<Player*>::const_iterator other = targets.begin(); other != targets.end(); ++other)
+                if (*other != player && player->IsWithinDistInMap(*other, 5.0f))
+                    ++nearby;
+
+            uint32 percent = 5 + (nearby ? 5 : 0);
+            uint32 damage = uint32(uint64(player->GetMaxHealth()) * percent / 100);
+            if (!damage)
+                damage = 1;
+            player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
+                SPELL_SCHOOL_MASK_NATURE, NULL, false);
+        }
+
+        KeystoneDebugLog("affix", "Quaking pulse hit rosterCount=%u", uint32(targets.size()));
+        return;
+    }
+
     if (diff < _quakingTimer)
     {
         _quakingTimer -= diff;
         return;
     }
+
     _quakingTimer = 20000;
-
-    std::vector<Player*> targets;
-    Map::PlayerList const& players = _instance->instance->GetPlayers();
-    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
-    {
-        Player* player = itr->getSource();
-        if (player && player->isAlive() && player->isInCombat() &&
-            _roster.CanEnter(player->GetGUIDLow()))
-            targets.push_back(player);
-    }
-
-    for (std::vector<Player*>::const_iterator itr = targets.begin(); itr != targets.end(); ++itr)
-    {
-        Player* player = *itr;
-        uint32 nearby = 0;
-        for (std::vector<Player*>::const_iterator other = targets.begin(); other != targets.end(); ++other)
-            if (*other != player && player->IsWithinDistInMap(*other, 5.0f))
-                ++nearby;
-
-        uint32 percent = 5 + (nearby ? 5 : 0);
-        uint32 damage = uint32(uint64(player->GetMaxHealth()) * percent / 100);
-        if (!damage)
-            damage = 1;
-        player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
-            SPELL_SCHOOL_MASK_NATURE, NULL, false);
-    }
-
-    KeystoneDebugLog("affix", "Quaking pulse hit rosterCount=%u", uint32(targets.size()));
+    _quakingPending = true;
+    _quakingWarningTimer = 2500;
+    _instance->DoSendKeystoneMessage("[Keystone] Quaking! Spread out!");
+    KeystoneDebugLog("affix", "Quaking warning started");
 }
 
 void KeystoneRunController::ClearWeeklyAffixes()
@@ -2151,6 +2172,8 @@ void KeystoneRunController::ClearWeeklyAffixes()
     _burstingStacks = 0;
     _volcanicTimer = HasAffix("INFERNAL") ? 15000 : 10000;
     _quakingTimer = 20000;
+    _quakingWarningTimer = 0;
+    _quakingPending = false;
     _grievousTimer = 1000;
     _inspiringTimer = 1000;
     _stormingTimer = 15000;
