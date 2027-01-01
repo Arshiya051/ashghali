@@ -1607,6 +1607,29 @@ void KeystoneRunController::ApplyBolsteringAffix(Creature* deadCreature)
             creature->GetEntry(), (unsigned long long)creature->GetGUID(),
             uint32(stacks), GetCreatureScalingMultiplier(creature));
     }
+
+    // Teeming reinforcements are temporary summons and are intentionally
+    // excluded from Enemy Forces, but they are still nearby enemies and can
+    // receive Bolstering like the original trash pack.
+    for (std::set<uint64>::const_iterator itr = _teemingSummons.begin();
+        itr != _teemingSummons.end(); ++itr)
+    {
+        Creature* creature = _instance->instance->GetCreature(*itr);
+        if (!creature || !creature->isAlive() || creature == deadCreature ||
+            !creature->IsWithinDistInMap(deadCreature, 30.0f))
+            continue;
+
+        uint8& stacks = _bolsteringStacks[creature->GetGUID()];
+        if (stacks < 5)
+            ++stacks;
+
+        TrackScaledCreature(creature);
+        creature->ApplyKeystoneScaling(GetCreatureScalingMultiplier(creature));
+        KeystoneDebugLog("affix",
+            "Bolstering applied to Teeming summon entry=%u guid=%llu stacks=%u",
+            creature->GetEntry(), (unsigned long long)creature->GetGUID(),
+            uint32(stacks));
+    }
 }
 
 void KeystoneRunController::SpawnTeemingEnemy(Creature* source, Player* creditedPlayer)
