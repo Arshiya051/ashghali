@@ -138,11 +138,11 @@ namespace
         if (keystoneLevel >= 5)
             AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level5", "FORTIFIED");
         if (keystoneLevel >= 10)
-            AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level10", "BURSTING");
+            AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level10", "BOLSTERING");
         if (keystoneLevel >= 15)
             AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level15", "VOLCANIC");
         if (keystoneLevel >= 20)
-            AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level20", "GRIEVOUS");
+            AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level20", "PRIDEFUL");
 
         return result.empty() ? "NONE" : result;
     }
