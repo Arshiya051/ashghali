@@ -1181,7 +1181,10 @@ void Creature::SelectLevel(const CreatureTemplate* cinfo)
         if (InstanceScript* instanceScript = GetInstanceScript())
             if (KeystoneRunController* controller = instanceScript->GetKeystoneRunController())
                 if (controller->IsScalingActive())
+                {
+                    controller->TrackScaledCreature(this);
                     ApplyKeystoneScaling(controller->GetCreatureScalingMultiplier(this));
+                }
 }
 
 
