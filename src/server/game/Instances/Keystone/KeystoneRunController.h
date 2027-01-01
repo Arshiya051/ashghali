@@ -127,6 +127,8 @@ private:
     uint8 _burstingStacks;
     uint32 _volcanicTimer;
     uint32 _quakingTimer;
+    uint32 _quakingWarningTimer;
+    bool _quakingPending;
     uint32 _grievousTimer;
     uint32 _inspiringTimer;
     uint32 _stormingTimer;
