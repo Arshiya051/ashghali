@@ -3,6 +3,7 @@
 
 #include "Creature.h"
 #include "CreatureAI.h"
+#include "TemporarySummon.h"
 #include "GameObject.h"
 #include "Player.h"
 #include "WorldSession.h"
@@ -1065,6 +1066,9 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
     if (HasAffix("SHROUDED") || HasAffix("ENCRYPTED"))
         ApplyShroudedAffix();
 
+    if (HasAffix("TEEMING"))
+        SpawnTeemingEnemy(creature, creditedPlayer);
+
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
     KeystoneDebugLog("controller", "Creature credited entry=%u force=%u total=%u/%u complete=%u", creature->GetEntry(), uint32(itr->second.Value), _progress.GetCurrentForces(), _progress.GetRequiredForces(), _completionAttemptPending ? 1 : 0);
@@ -1584,6 +1588,38 @@ void KeystoneRunController::ApplyBolsteringAffix(Creature* deadCreature)
     }
 }
 
+void KeystoneRunController::SpawnTeemingEnemy(Creature* source, Player* creditedPlayer)
+{
+    if (!source || !creditedPlayer || !_instance || !_instance->instance ||
+        !_roster.CanEnter(creditedPlayer->GetGUIDLow()) ||
+        _teemingSummons.size() >= 10 || urand(0, 3) != 0)
+        return;
+
+    // Teeming creates an additional temporary copy of a credited trash entry.
+    // The summon is deliberately not a database spawn and cannot award extra
+    // Enemy Forces credit, preventing recursive force inflation.
+    float const angle = frand(0.0f, 6.2831853f);
+    Position position(source->GetPositionX() + std::cos(angle) * 4.0f,
+        source->GetPositionY() + std::sin(angle) * 4.0f,
+        source->GetPositionZ(), source->GetOrientation());
+
+    TempSummon* summon = _instance->instance->SummonCreature(
+        source->GetEntry(), position, NULL, 45000, NULL);
+    if (!summon)
+        return;
+
+    _teemingSummons.insert(summon->GetGUID());
+    summon->SetInCombatWith(creditedPlayer);
+    creditedPlayer->SetInCombatWith(summon);
+    if (summon->AI())
+        summon->AI()->AttackStart(creditedPlayer);
+
+    KeystoneDebugLog("affix",
+        "Teeming extra enemy spawned entry=%u summon=%llu source=%llu",
+        source->GetEntry(), (unsigned long long)summon->GetGUID(),
+        (unsigned long long)source->GetGUID());
+}
+
 void KeystoneRunController::ApplyShroudedAffix()
 {
     if (!_instance || !_instance->instance)
@@ -2099,12 +2135,18 @@ void KeystoneRunController::ClearWeeklyAffixes()
             itr != _explosiveHazards.end(); ++itr)
             if (Creature* trigger = _instance->instance->GetCreature(itr->TriggerGuid))
                 trigger->DespawnOrUnsummon();
+
+        for (std::set<uint64>::const_iterator itr = _teemingSummons.begin();
+            itr != _teemingSummons.end(); ++itr)
+            if (Creature* summon = _instance->instance->GetCreature(*itr))
+                summon->DespawnOrUnsummon();
     }
 
     _inspiringCreatures.clear();
     _volcanicHazards.clear();
     _stormingHazards.clear();
     _explosiveHazards.clear();
+    _teemingSummons.clear();
 }
 
 void KeystoneRunController::ClearSanguineAffix()
