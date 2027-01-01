@@ -36,6 +36,7 @@
 // Calculate threat and apply Keystone affixes at the shared threat path.
 float ThreatCalcHelper::calcThreat(Unit* hatedUnit, Unit* hatingUnit, float threat, SpellSchoolMask schoolMask, SpellInfo const* threatSpell)
 {
+    bool isEnergize = false;
     if (threatSpell)
     {
         if (SpellThreatEntry const* threatEntry = sSpellMgr->GetSpellThreatEntry(threatSpell->Id))
@@ -44,7 +45,6 @@ float ThreatCalcHelper::calcThreat(Unit* hatedUnit, Unit* hatingUnit, float thre
 
         // Energize is not affected by player spell modifiers, but it still
         // obeys Keystone affixes such as Skittish.
-        bool isEnergize = false;
         for (uint8 i = 0; i < MAX_SPELL_EFFECTS; i++)
             if (threatSpell->Effects[i].Effect == SPELL_EFFECT_ENERGIZE ||
                 threatSpell->Effects[i].ApplyAuraName == SPELL_AURA_PERIODIC_ENERGIZE)
@@ -57,6 +57,11 @@ float ThreatCalcHelper::calcThreat(Unit* hatedUnit, Unit* hatingUnit, float thre
             if (Player* modOwner = hatedUnit->GetSpellModOwner())
                 modOwner->ApplySpellMod(threatSpell->Id, SPELLMOD_THREAT, threat);
     }
+
+    // Preserve the core's original Energize behavior: bypass total threat
+    // modifiers, while still applying the Keystone Skittish reduction above.
+    if (isEnergize)
+        return threat;
 
     return hatedUnit->ApplyTotalThreatModifier(threat, schoolMask);
 }
