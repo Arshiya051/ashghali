@@ -26,6 +26,10 @@
 #include "DatabaseEnv.h"
 #include "LFGMgr.h"
 #include "Util.h"
+#include "Config.h"
+
+#include <algorithm>
+#include <cctype>
 
 
 namespace
@@ -53,13 +57,84 @@ namespace
         return keystoneLevel >= KEYSTONE_SANGUINE_MIN_LEVEL;
     }
 
-    char const* GetKeystoneAffixList(uint8 keystoneLevel)
+    bool IsKnownKeystoneWeeklyAffix(std::string const& name)
     {
-        if (IsKeystoneSanguineEnabled(keystoneLevel))
-            return "RAGING|SANGUINE";
+        static char const* const names[] =
+        {
+            "BOLSTERING", "TYRANNICAL", "BURSTING", "FORTIFIED",
+            "VOLCANIC", "BEGUILING", "AWAKENED", "STORMING",
+            "PRIDEFUL", "INFERNAL", "ENCRYPTED", "SHROUDED",
+            "THUNDERING", "EXPLOSIVE", "GRIEVOUS", "QUAKING",
+            "INSPIRING", "NECROTIC", "TEEMING", "SKITTISH"
+        };
+
+        for (uint32 i = 0; i < sizeof(names) / sizeof(names[0]); ++i)
+            if (name == names[i])
+                return true;
+
+        return false;
+    }
+
+    void AppendKeystoneAffix(std::string& result, std::set<std::string>& used,
+        std::string const& name)
+    {
+        if (name.empty() || used.find(name) != used.end())
+            return;
+
+        if (!result.empty())
+            result += "|";
+        result += name;
+        used.insert(name);
+    }
+
+    void AppendConfiguredKeystoneAffixes(std::string& result,
+        std::set<std::string>& used, char const* configKey, char const* defaultValue)
+    {
+        std::string configured = ConfigMgr::GetStringDefault(configKey, defaultValue);
+        std::string token;
+
+        for (size_t i = 0; i <= configured.size(); ++i)
+        {
+            char ch = i < configured.size() ? configured[i] : ',';
+            if (ch == '|' || ch == ',' || ch == ';' || ch == ' ' || ch == '\\t' || ch == '\\r' || ch == '\\n')
+            {
+                if (!token.empty())
+                {
+                    std::transform(token.begin(), token.end(), token.begin(),
+                        [](unsigned char value) { return char(std::toupper(value)); });
+
+                    if (IsKnownKeystoneWeeklyAffix(token))
+                        AppendKeystoneAffix(result, used, token);
+                    token.clear();
+                }
+            }
+            else
+                token += ch;
+        }
+    }
+
+    std::string GetKeystoneAffixList(uint8 keystoneLevel)
+    {
+        std::string result;
+        std::set<std::string> used;
+
+        // Preserve the two existing Pars-WoW affixes and their original unlocks.
         if (IsKeystoneRagingEnabled(keystoneLevel))
-            return "RAGING";
-        return "NONE";
+            AppendKeystoneAffix(result, used, "RAGING");
+        if (IsKeystoneSanguineEnabled(keystoneLevel))
+            AppendKeystoneAffix(result, used, "SANGUINE");
+
+        // Weekly affixes unlock cumulatively at +5/+10/+15/+20.
+        if (keystoneLevel >= 5)
+            AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level5", "FORTIFIED");
+        if (keystoneLevel >= 10)
+            AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level10", "BURSTING");
+        if (keystoneLevel >= 15)
+            AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level15", "VOLCANIC");
+        if (keystoneLevel >= 20)
+            AppendConfiguredKeystoneAffixes(result, used, "Keystone.Affix.Level20", "PRIDEFUL");
+
+        return result.empty() ? "NONE" : result;
     }
 
     bool IsKeystoneRagingEligible(Creature* creature, KeystoneDungeonObjectives const& objectives)
@@ -584,7 +659,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
             _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
         _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
         _instance->DoSendKeystoneMessage("[Keystone] AFFIXES %s",
-            GetKeystoneAffixList(_keystoneLevel));
+            GetKeystoneAffixList(_keystoneLevel).c_str());
         SendProgress();
     }
     KeystoneDebugLog("controller", "Start succeeded runId=%llu map=%u instance=%u level=%u", (unsigned long long)_runId, mapId, instanceId, keystoneLevel);
