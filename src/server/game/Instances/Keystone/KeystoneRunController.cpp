@@ -419,7 +419,8 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _burstingStacks(0),
       _volcanicTimer(10000),
       _quakingTimer(20000),
-      _grievousTimer(1000)
+      _grievousTimer(1000),
+      _inspiringTimer(1000)
 {
 }
 
@@ -469,6 +470,22 @@ bool KeystoneRunController::HasAffix(char const* name) const
     std::string const token = std::string("|") + name + "|";
     std::string const padded = std::string("|") + affixes + "|";
     return padded.find(token) != std::string::npos;
+}
+
+void KeystoneRunController::ApplyNecroticAffix(Unit* attacker, Unit* victim, uint32 damage)
+{
+    if (!HasAffix("NECROTIC") || !damage || !attacker || !victim ||
+        victim->GetTypeId() != TYPEID_PLAYER || !attacker->ToCreature() ||
+        attacker->ToCreature()->GetCharmerOrOwnerPlayerOrPlayerItself())
+        return;
+
+    Player* player = victim->ToPlayer();
+    if (!player || !_roster.CanEnter(player->GetGUIDLow()))
+        return;
+
+    // Cataclysm's Necrotic Poison aura is a healing-reduction debuff. Reapply
+    // on each eligible enemy hit so its duration is maintained during combat.
+    player->AddAura(28776, attacker);
 }
 
 float KeystoneRunController::GetCreatureScalingMultiplier(Creature const* creature) const
@@ -848,6 +865,7 @@ bool KeystoneRunController::Update(uint32 diff)
         UpdateVolcanicAffix(diff);
         UpdateQuakingAffix(diff);
         UpdateGrievousAffix(diff);
+        UpdateInspiringAffix(diff);
     }
 
     if (_instance && stateChanged)
@@ -1551,6 +1569,49 @@ void KeystoneRunController::ApplyBolsteringAffix(Creature* deadCreature)
     }
 }
 
+void KeystoneRunController::UpdateInspiringAffix(uint32 diff)
+{
+    if (!HasAffix("INSPIRING") || !_instance || !_instance->instance)
+        return;
+
+    if (diff < _inspiringTimer)
+    {
+        _inspiringTimer -= diff;
+        return;
+    }
+    _inspiringTimer = 1000;
+
+    Map::PlayerList const& players = _instance->instance->GetPlayers();
+    for (Map::PlayerList::const_iterator playerItr = players.begin();
+        playerItr != players.end(); ++playerItr)
+    {
+        Player* player = playerItr->getSource();
+        if (!player || !_roster.CanEnter(player->GetGUIDLow()))
+            continue;
+
+        std::list<Creature*> creatures;
+        KeystoneRagingCreatureCheck check(player, _objectives);
+        Trinity::CreatureListSearcher<KeystoneRagingCreatureCheck> searcher(
+            player, creatures, check);
+        _instance->instance->VisitAll(player->GetPositionX(),
+            player->GetPositionY(), 20.0f, searcher);
+
+        for (std::list<Creature*>::const_iterator itr = creatures.begin();
+            itr != creatures.end(); ++itr)
+        {
+            Creature* creature = *itr;
+            if (!creature || !creature->isAlive() ||
+                !creature->IsWithinDistInMap(player, 15.0f))
+                continue;
+
+            if (!creature->HasAura(81707))
+                creature->AddAura(81707, creature);
+
+            _inspiringCreatures.insert(creature->GetGUID());
+        }
+    }
+}
+
 void KeystoneRunController::UpdateGrievousAffix(uint32 diff)
 {
     if (!HasAffix("GRIEVOUS") || !_instance || !_instance->instance)
@@ -1742,14 +1803,23 @@ void KeystoneRunController::ClearWeeklyAffixes()
     _volcanicTimer = 10000;
     _quakingTimer = 20000;
     _grievousTimer = 1000;
+    _inspiringTimer = 1000;
     _bolsteringStacks.clear();
 
     if (_instance && _instance->instance)
+    {
+        for (std::set<uint64>::const_iterator itr = _inspiringCreatures.begin();
+            itr != _inspiringCreatures.end(); ++itr)
+            if (Creature* creature = _instance->instance->GetCreature(*itr))
+                creature->RemoveAurasDueToSpell(81707);
+
         for (std::vector<VolcanicHazard>::const_iterator itr = _volcanicHazards.begin();
             itr != _volcanicHazards.end(); ++itr)
             if (Creature* trigger = _instance->instance->GetCreature(itr->TriggerGuid))
                 trigger->DespawnOrUnsummon();
+    }
 
+    _inspiringCreatures.clear();
     _volcanicHazards.clear();
 }
 
