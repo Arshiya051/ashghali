@@ -1822,7 +1822,8 @@ void KeystoneRunController::UpdateExplosiveAffix(uint32 diff)
             playerItr != players.end(); ++playerItr)
         {
             Player* player = playerItr->getSource();
-            if (!player || !player->isAlive() || !_roster.CanEnter(player->GetGUIDLow()))
+            if (!player || !player->isAlive() || !_roster.CanEnter(player->GetGUIDLow()) ||
+                !trigger->IsWithinDistInMap(player, 8.0f))
                 continue;
 
             uint32 damage = player->GetMaxHealth() * 8 / 100;
