@@ -1843,7 +1843,8 @@ void KeystoneRunController::UpdateThunderingAffix(uint32 diff)
     for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
     {
         Player* player = itr->getSource();
-        if (!player || !player->isAlive() || !_roster.CanEnter(player->GetGUIDLow()))
+        if (!player || !player->isAlive() || !player->isInCombat() ||
+            !_roster.CanEnter(player->GetGUIDLow()))
             continue;
 
         uint32 nearby = 0;
@@ -1851,7 +1852,7 @@ void KeystoneRunController::UpdateThunderingAffix(uint32 diff)
             otherItr != players.end(); ++otherItr)
         {
             Player* other = otherItr->getSource();
-            if (other && other != player && other->isAlive() &&
+            if (other && other != player && other->isAlive() && other->isInCombat() &&
                 _roster.CanEnter(other->GetGUIDLow()) &&
                 player->IsWithinDistInMap(other, 5.0f))
                 ++nearby;
@@ -2105,7 +2106,8 @@ void KeystoneRunController::UpdateQuakingAffix(uint32 diff)
     for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
     {
         Player* player = itr->getSource();
-        if (player && player->isAlive() && _roster.CanEnter(player->GetGUIDLow()))
+        if (player && player->isAlive() && player->isInCombat() &&
+            _roster.CanEnter(player->GetGUIDLow()))
             targets.push_back(player);
     }
 
