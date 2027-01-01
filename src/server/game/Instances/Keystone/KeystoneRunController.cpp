@@ -42,6 +42,9 @@ namespace
     uint32 const KEYSTONE_RAGING_UPDATE_INTERVAL = 1000;
     uint8 const KEYSTONE_SANGUINE_MIN_LEVEL = 11;
     uint32 const KEYSTONE_SANGUINE_VISUAL_KIT = 4409; // WorldEffect 7714 from Onyxia's Eruption (17731).
+    uint32 const KEYSTONE_VOLCANIC_VISUAL_KIT = 7824; // Spell 40118 -> SpellVisual 9466.
+    uint32 const KEYSTONE_STORMING_VISUAL_KIT = 388;  // Spell 53047 -> SpellVisual 246.
+    uint32 const KEYSTONE_EXPLOSIVE_VISUAL_KIT = 608; // Spell 4050 -> SpellVisual 791.
     uint32 const KEYSTONE_SANGUINE_POOL_DURATION = 180000;
     uint32 const KEYSTONE_SANGUINE_MAX_POOLS = 50;
     uint32 const KEYSTONE_SANGUINE_TICK_INTERVAL = 1000;
@@ -1715,7 +1718,7 @@ void KeystoneRunController::UpdateStormingAffix(uint32 diff)
     if (!trigger)
         return;
 
-    trigger->SendPlaySpellVisualKit(KEYSTONE_SANGUINE_VISUAL_KIT, 0);
+    trigger->SendPlaySpellVisualKit(KEYSTONE_STORMING_VISUAL_KIT, 0);
     VolcanicHazard hazard;
     hazard.TriggerGuid = trigger->GetGUID();
     hazard.RemainingMs = 2500;
@@ -1810,7 +1813,7 @@ void KeystoneRunController::UpdateExplosiveAffix(uint32 diff)
     if (!trigger)
         return;
 
-    trigger->SendPlaySpellVisualKit(KEYSTONE_SANGUINE_VISUAL_KIT, 0);
+    trigger->SendPlaySpellVisualKit(KEYSTONE_EXPLOSIVE_VISUAL_KIT, 0);
     VolcanicHazard hazard;
     hazard.TriggerGuid = trigger->GetGUID();
     hazard.RemainingMs = 5000;
@@ -2068,7 +2071,7 @@ void KeystoneRunController::UpdateVolcanicAffix(uint32 diff)
     if (!trigger)
         return;
 
-    trigger->SendPlaySpellVisualKit(KEYSTONE_SANGUINE_VISUAL_KIT, 0);
+    trigger->SendPlaySpellVisualKit(KEYSTONE_VOLCANIC_VISUAL_KIT, 0);
     VolcanicHazard hazard;
     hazard.TriggerGuid = trigger->GetGUID();
     hazard.RemainingMs = 2000;
