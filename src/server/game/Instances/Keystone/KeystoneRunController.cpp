@@ -1591,8 +1591,20 @@ void KeystoneRunController::ApplyBolsteringAffix(Creature* deadCreature)
 void KeystoneRunController::SpawnTeemingEnemy(Creature* source, Player* creditedPlayer)
 {
     if (!source || !creditedPlayer || !_instance || !_instance->instance ||
-        !_roster.CanEnter(creditedPlayer->GetGUIDLow()) ||
-        _teemingSummons.size() >= 10 || urand(0, 3) != 0)
+        !_roster.CanEnter(creditedPlayer->GetGUIDLow()))
+        return;
+
+    for (std::set<uint64>::iterator itr = _teemingSummons.begin();
+        itr != _teemingSummons.end();)
+    {
+        Creature* summon = _instance->instance->GetCreature(*itr);
+        if (!summon || !summon->isAlive())
+            itr = _teemingSummons.erase(itr);
+        else
+            ++itr;
+    }
+
+    if (_teemingSummons.size() >= 10 || urand(0, 3) != 0)
         return;
 
     // Teeming creates an additional temporary copy of a credited trash entry.
