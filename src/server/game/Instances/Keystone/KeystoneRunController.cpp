@@ -421,7 +421,11 @@ KeystoneRunController::KeystoneRunController(InstanceScript* instance)
       _volcanicTimer(10000),
       _quakingTimer(20000),
       _grievousTimer(1000),
-      _inspiringTimer(1000)
+      _inspiringTimer(1000),
+      _stormingTimer(15000),
+      _explosiveTimer(20000),
+      _thunderingTimer(20000),
+      _pridefulMilestone(0)
 {
 }
 
@@ -867,6 +871,10 @@ bool KeystoneRunController::Update(uint32 diff)
         UpdateQuakingAffix(diff);
         UpdateGrievousAffix(diff);
         UpdateInspiringAffix(diff);
+        UpdateStormingAffix(diff);
+        UpdateExplosiveAffix(diff);
+        UpdateThunderingAffix(diff);
+        UpdatePridefulAffix();
     }
 
     if (_instance && stateChanged)
@@ -1050,6 +1058,9 @@ bool KeystoneRunController::OnCreatureKill(Creature* creature, Player* creditedP
 
     if (HasAffix("BOLSTERING"))
         ApplyBolsteringAffix(creature);
+
+    if (HasAffix("SHROUDED") || HasAffix("ENCRYPTED"))
+        ApplyShroudedAffix();
 
     _completionAttemptPending = _progress.IsComplete();
     _completionRetryTimer = 0;
@@ -1570,9 +1581,262 @@ void KeystoneRunController::ApplyBolsteringAffix(Creature* deadCreature)
     }
 }
 
+void KeystoneRunController::ApplyShroudedAffix()
+{
+    if (!_instance || !_instance->instance)
+        return;
+
+    Map::PlayerList const& players = _instance->instance->GetPlayers();
+    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+    {
+        Player* player = itr->getSource();
+        if (!player || !_roster.CanEnter(player->GetGUIDLow()))
+            continue;
+
+        // Shrouded/Encrypted reward window: short haste buff for the original
+        // roster after a credited trash kill. The buff is applied through a
+        // Cataclysm spell already present in the client DBC.
+        player->AddAura(95233, player);
+    }
+}
+
+void KeystoneRunController::UpdateStormingAffix(uint32 diff)
+{
+    if (!HasAffix("STORMING") || !_instance || !_instance->instance)
+        return;
+
+    for (std::vector<VolcanicHazard>::iterator itr = _stormingHazards.begin();
+        itr != _stormingHazards.end();)
+    {
+        if (itr->RemainingMs > diff)
+        {
+            itr->RemainingMs -= diff;
+            ++itr;
+            continue;
+        }
+
+        Creature* trigger = _instance->instance->GetCreature(itr->TriggerGuid);
+        if (trigger)
+        {
+            Map::PlayerList const& players = _instance->instance->GetPlayers();
+            for (Map::PlayerList::const_iterator playerItr = players.begin();
+                playerItr != players.end(); ++playerItr)
+            {
+                Player* player = playerItr->getSource();
+                if (!player || !player->isAlive() ||
+                    !_roster.CanEnter(player->GetGUIDLow()) ||
+                    !trigger->IsWithinDistInMap(player, 4.0f))
+                    continue;
+
+                uint32 damage = player->GetMaxHealth() * 8 / 100;
+                if (!damage)
+                    damage = 1;
+                player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
+                    SPELL_SCHOOL_MASK_NATURE, NULL, false);
+            }
+            trigger->DespawnOrUnsummon();
+        }
+        itr = _stormingHazards.erase(itr);
+    }
+
+    if (diff < _stormingTimer)
+    {
+        _stormingTimer -= diff;
+        return;
+    }
+    _stormingTimer = 15000;
+
+    Map::PlayerList const& players = _instance->instance->GetPlayers();
+    std::vector<Player*> targets;
+    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+    {
+        Player* player = itr->getSource();
+        if (player && player->isAlive() && _roster.CanEnter(player->GetGUIDLow()))
+            targets.push_back(player);
+    }
+    if (targets.empty())
+        return;
+
+    Player* target = targets[urand(0, uint32(targets.size() - 1))];
+    Creature* trigger = target->SummonTrigger(target->GetPositionX(),
+        target->GetPositionY(), target->GetPositionZ(), target->GetOrientation(), 5000);
+    if (!trigger)
+        return;
+
+    trigger->SendPlaySpellVisualKit(KEYSTONE_SANGUINE_VISUAL_KIT, 0);
+    VolcanicHazard hazard;
+    hazard.TriggerGuid = trigger->GetGUID();
+    hazard.RemainingMs = 2500;
+    _stormingHazards.push_back(hazard);
+}
+
+void KeystoneRunController::UpdateExplosiveAffix(uint32 diff)
+{
+    if (!HasAffix("EXPLOSIVE") || !_instance || !_instance->instance)
+        return;
+
+    for (std::vector<VolcanicHazard>::iterator itr = _explosiveHazards.begin();
+        itr != _explosiveHazards.end();)
+    {
+        Creature* trigger = _instance->instance->GetCreature(itr->TriggerGuid);
+        if (!trigger)
+        {
+            itr = _explosiveHazards.erase(itr);
+            continue;
+        }
+
+        bool disarmed = false;
+        Map::PlayerList const& players = _instance->instance->GetPlayers();
+        for (Map::PlayerList::const_iterator playerItr = players.begin();
+            playerItr != players.end(); ++playerItr)
+        {
+            Player* player = playerItr->getSource();
+            if (player && player->isAlive() && _roster.CanEnter(player->GetGUIDLow()) &&
+                trigger->IsWithinDistInMap(player, 2.5f))
+            {
+                disarmed = true;
+                break;
+            }
+        }
+
+        if (disarmed)
+        {
+            trigger->DespawnOrUnsummon();
+            itr = _explosiveHazards.erase(itr);
+            KeystoneDebugLog("affix", "Explosive orb disarmed");
+            continue;
+        }
+
+        if (itr->RemainingMs > diff)
+        {
+            itr->RemainingMs -= diff;
+            ++itr;
+            continue;
+        }
+
+        for (Map::PlayerList::const_iterator playerItr = players.begin();
+            playerItr != players.end(); ++playerItr)
+        {
+            Player* player = playerItr->getSource();
+            if (!player || !player->isAlive() || !_roster.CanEnter(player->GetGUIDLow()))
+                continue;
+
+            uint32 damage = player->GetMaxHealth() * 8 / 100;
+            if (!damage)
+                damage = 1;
+            player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
+                SPELL_SCHOOL_MASK_FIRE, NULL, false);
+        }
+
+        trigger->DespawnOrUnsummon();
+        itr = _explosiveHazards.erase(itr);
+    }
+
+    if (diff < _explosiveTimer)
+    {
+        _explosiveTimer -= diff;
+        return;
+    }
+    _explosiveTimer = 20000;
+
+    std::vector<Player*> targets;
+    Map::PlayerList const& players = _instance->instance->GetPlayers();
+    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+    {
+        Player* player = itr->getSource();
+        if (player && player->isAlive() && _roster.CanEnter(player->GetGUIDLow()))
+            targets.push_back(player);
+    }
+    if (targets.empty())
+        return;
+
+    Player* target = targets[urand(0, uint32(targets.size() - 1))];
+    float const x = target->GetPositionX() + std::cos(target->GetOrientation()) * 6.0f;
+    float const y = target->GetPositionY() + std::sin(target->GetOrientation()) * 6.0f;
+    Creature* trigger = target->SummonTrigger(x, y, target->GetPositionZ(),
+        target->GetOrientation(), 6000);
+    if (!trigger)
+        return;
+
+    trigger->SendPlaySpellVisualKit(KEYSTONE_SANGUINE_VISUAL_KIT, 0);
+    VolcanicHazard hazard;
+    hazard.TriggerGuid = trigger->GetGUID();
+    hazard.RemainingMs = 5000;
+    _explosiveHazards.push_back(hazard);
+}
+
+void KeystoneRunController::UpdateThunderingAffix(uint32 diff)
+{
+    if (!HasAffix("THUNDERING") || !_instance || !_instance->instance)
+        return;
+
+    if (diff < _thunderingTimer)
+    {
+        _thunderingTimer -= diff;
+        return;
+    }
+    _thunderingTimer = 20000;
+
+    Map::PlayerList const& players = _instance->instance->GetPlayers();
+    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+    {
+        Player* player = itr->getSource();
+        if (!player || !player->isAlive() || !_roster.CanEnter(player->GetGUIDLow()))
+            continue;
+
+        uint32 nearby = 0;
+        for (Map::PlayerList::const_iterator otherItr = players.begin();
+            otherItr != players.end(); ++otherItr)
+        {
+            Player* other = otherItr->getSource();
+            if (other && other != player && other->isAlive() &&
+                _roster.CanEnter(other->GetGUIDLow()) &&
+                player->IsWithinDistInMap(other, 5.0f))
+                ++nearby;
+        }
+
+        uint32 damage = uint32(uint64(player->GetMaxHealth()) * (nearby ? 10 : 4) / 100);
+        if (!damage)
+            damage = 1;
+        player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
+            SPELL_SCHOOL_MASK_NATURE, NULL, false);
+    }
+}
+
+void KeystoneRunController::UpdatePridefulAffix()
+{
+    if (!HasAffix("PRIDEFUL") && !HasAffix("ENCRYPTED"))
+        return;
+
+    uint32 required = _progress.GetRequiredForces();
+    if (!required)
+        return;
+
+    uint32 percent = uint32(uint64(_progress.GetCurrentForces()) * 100 / required);
+    uint8 milestone = uint8(std::min<uint32>(5, percent / 20));
+    if (milestone <= _pridefulMilestone)
+        return;
+
+    _pridefulMilestone = milestone;
+    if (!_instance || !_instance->instance)
+        return;
+
+    uint32 const spellId = HasAffix("ENCRYPTED") ? 95233 : 93774;
+    Map::PlayerList const& players = _instance->instance->GetPlayers();
+    for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
+    {
+        Player* player = itr->getSource();
+        if (player && _roster.CanEnter(player->GetGUIDLow()))
+            player->AddAura(spellId, player);
+    }
+
+    KeystoneDebugLog("affix", "Prideful/Encrypted milestone=%u forces=%u/%u",
+        uint32(milestone), _progress.GetCurrentForces(), required);
+}
+
 void KeystoneRunController::UpdateInspiringAffix(uint32 diff)
 {
-    if (!HasAffix("INSPIRING") || !_instance || !_instance->instance)
+    if ((!HasAffix("INSPIRING") && !HasAffix("BEGUILING")) || !_instance || !_instance->instance)
         return;
 
     if (diff < _inspiringTimer)
@@ -1687,7 +1951,7 @@ void KeystoneRunController::UpdateBurstingAffix(uint32 diff)
 
 void KeystoneRunController::UpdateVolcanicAffix(uint32 diff)
 {
-    if (!HasAffix("VOLCANIC") || !_instance || !_instance->instance)
+    if ((!HasAffix("VOLCANIC") && !HasAffix("INFERNAL")) || !_instance || !_instance->instance)
         return;
 
     for (std::vector<VolcanicHazard>::iterator itr = _volcanicHazards.begin();
@@ -1713,7 +1977,7 @@ void KeystoneRunController::UpdateVolcanicAffix(uint32 diff)
                     !trigger->IsWithinDistInMap(player, 3.5f))
                     continue;
 
-                uint32 damage = player->GetMaxHealth() / 10;
+                uint32 damage = player->GetMaxHealth() * (HasAffix("INFERNAL") ? 15 : 10) / 100;
                 if (!damage)
                     damage = 1;
                 player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
@@ -1729,7 +1993,7 @@ void KeystoneRunController::UpdateVolcanicAffix(uint32 diff)
         _volcanicTimer -= diff;
         return;
     }
-    _volcanicTimer = 10000;
+    _volcanicTimer = HasAffix("INFERNAL") ? 15000 : 10000;
 
     std::vector<Player*> targets;
     Map::PlayerList const& players = _instance->instance->GetPlayers();
@@ -1805,6 +2069,10 @@ void KeystoneRunController::ClearWeeklyAffixes()
     _quakingTimer = 20000;
     _grievousTimer = 1000;
     _inspiringTimer = 1000;
+    _stormingTimer = 15000;
+    _explosiveTimer = 20000;
+    _thunderingTimer = 20000;
+    _pridefulMilestone = 0;
     _bolsteringStacks.clear();
 
     if (_instance && _instance->instance)
@@ -1818,10 +2086,22 @@ void KeystoneRunController::ClearWeeklyAffixes()
             itr != _volcanicHazards.end(); ++itr)
             if (Creature* trigger = _instance->instance->GetCreature(itr->TriggerGuid))
                 trigger->DespawnOrUnsummon();
+
+        for (std::vector<VolcanicHazard>::const_iterator itr = _stormingHazards.begin();
+            itr != _stormingHazards.end(); ++itr)
+            if (Creature* trigger = _instance->instance->GetCreature(itr->TriggerGuid))
+                trigger->DespawnOrUnsummon();
+
+        for (std::vector<VolcanicHazard>::const_iterator itr = _explosiveHazards.begin();
+            itr != _explosiveHazards.end(); ++itr)
+            if (Creature* trigger = _instance->instance->GetCreature(itr->TriggerGuid))
+                trigger->DespawnOrUnsummon();
     }
 
     _inspiringCreatures.clear();
     _volcanicHazards.clear();
+    _stormingHazards.clear();
+    _explosiveHazards.clear();
 }
 
 void KeystoneRunController::ClearSanguineAffix()
