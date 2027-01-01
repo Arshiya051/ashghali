@@ -493,7 +493,7 @@ bool KeystoneRunController::HasAffix(char const* name) const
 
 void KeystoneRunController::ApplyNecroticAffix(Unit* attacker, Unit* victim, uint32 damage)
 {
-    if (!HasAffix("NECROTIC") || !damage || !attacker || !victim ||
+    if (!IsActive() || !HasAffix("NECROTIC") || !damage || !attacker || !victim ||
         victim->GetTypeId() != TYPEID_PLAYER || !attacker->ToCreature() ||
         !attacker->IsHostileTo(victim) ||
         attacker->ToCreature()->GetCharmerOrOwnerPlayerOrPlayerItself())
