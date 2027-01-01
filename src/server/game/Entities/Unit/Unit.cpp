@@ -607,6 +607,9 @@ uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDam
         (victimRun && victimRun->GetStatus() == KEYSTONE_RUN_COUNTDOWN))
         return 0;
 
+    if (victimRun && damage && damagetype != NODAMAGE)
+        victimRun->ApplyNecroticAffix(this, victim, damage);
+
     // Scale NPC creature health lazily for already-loaded mobs, and scale all
     // creature outgoing damage centrally so melee and spell damage share a rule.
     if (attackerRun)
