@@ -83,6 +83,7 @@ private:
     void UpdatePridefulAffix();
     void ApplyShroudedAffix();
     void ApplyBolsteringAffix(Creature* deadCreature);
+    void SpawnTeemingEnemy(Creature* source, Player* creditedPlayer);
     void ClearWeeklyAffixes();
     void SpawnSanguinePool(Creature* creature, Player* creditedPlayer);
     void UpdateSanguineAffix(uint32 diff);
@@ -131,6 +132,7 @@ private:
     uint32 _thunderingTimer;
     uint8 _pridefulMilestone;
     std::set<uint64> _inspiringCreatures;
+    std::set<uint64> _teemingSummons;
     std::map<uint64, uint8> _bolsteringStacks;
     struct VolcanicHazard
     {
