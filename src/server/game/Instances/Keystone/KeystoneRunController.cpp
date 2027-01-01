@@ -1711,7 +1711,8 @@ void KeystoneRunController::UpdateStormingAffix(uint32 diff)
     for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
     {
         Player* player = itr->getSource();
-        if (player && player->isAlive() && _roster.CanEnter(player->GetGUIDLow()))
+        if (player && player->isAlive() && player->isInCombat() &&
+            _roster.CanEnter(player->GetGUIDLow()))
             targets.push_back(player);
     }
     if (targets.empty())
@@ -1804,7 +1805,8 @@ void KeystoneRunController::UpdateExplosiveAffix(uint32 diff)
     for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
     {
         Player* player = itr->getSource();
-        if (player && player->isAlive() && _roster.CanEnter(player->GetGUIDLow()))
+        if (player && player->isAlive() && player->isInCombat() &&
+            _roster.CanEnter(player->GetGUIDLow()))
             targets.push_back(player);
     }
     if (targets.empty())
@@ -2064,7 +2066,8 @@ void KeystoneRunController::UpdateVolcanicAffix(uint32 diff)
     for (Map::PlayerList::const_iterator itr = players.begin(); itr != players.end(); ++itr)
     {
         Player* player = itr->getSource();
-        if (player && player->isAlive() && _roster.CanEnter(player->GetGUIDLow()))
+        if (player && player->isAlive() && player->isInCombat() &&
+            _roster.CanEnter(player->GetGUIDLow()))
             targets.push_back(player);
     }
     if (targets.empty())
