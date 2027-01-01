@@ -490,6 +490,7 @@ void KeystoneRunController::ApplyNecroticAffix(Unit* attacker, Unit* victim, uin
 {
     if (!HasAffix("NECROTIC") || !damage || !attacker || !victim ||
         victim->GetTypeId() != TYPEID_PLAYER || !attacker->ToCreature() ||
+        !attacker->IsHostileTo(victim) ||
         attacker->ToCreature()->GetCharmerOrOwnerPlayerOrPlayerItself())
         return;
 
