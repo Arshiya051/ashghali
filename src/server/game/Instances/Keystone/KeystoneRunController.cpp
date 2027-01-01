@@ -1578,7 +1578,7 @@ void KeystoneRunController::UpdateGrievousAffix(uint32 diff)
             damage = player->GetHealth();
 
         player->DealDamage(player, damage, NULL, SPELL_DIRECT_DAMAGE,
-            SPELL_SCHOOL_MASK_BLEED, NULL, false);
+            SPELL_SCHOOL_MASK_NORMAL, NULL, false);
     }
 }
 
