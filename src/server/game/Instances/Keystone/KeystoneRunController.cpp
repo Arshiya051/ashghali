@@ -1937,8 +1937,11 @@ void KeystoneRunController::UpdateInspiringAffix(uint32 diff)
                 !creature->IsWithinDistInMap(player, 15.0f))
                 continue;
 
-            if (!creature->HasAura(81707))
-                creature->AddAura(81707, creature);
+            if (HasAffix("INSPIRING") && !creature->HasAura(81707))
+                creature->AddAura(81707, creature); // Windfury: melee, ranged and casting speed.
+
+            if (HasAffix("BEGUILING") && !creature->HasAura(80215))
+                creature->AddAura(80215, creature); // Dustwind: attack speed.
 
             _inspiringCreatures.insert(creature->GetGUID());
         }
@@ -2165,7 +2168,10 @@ void KeystoneRunController::ClearWeeklyAffixes()
         for (std::set<uint64>::const_iterator itr = _inspiringCreatures.begin();
             itr != _inspiringCreatures.end(); ++itr)
             if (Creature* creature = _instance->instance->GetCreature(*itr))
+            {
                 creature->RemoveAurasDueToSpell(81707);
+                creature->RemoveAurasDueToSpell(80215);
+            }
 
         for (std::vector<VolcanicHazard>::const_iterator itr = _volcanicHazards.begin();
             itr != _volcanicHazards.end(); ++itr)
