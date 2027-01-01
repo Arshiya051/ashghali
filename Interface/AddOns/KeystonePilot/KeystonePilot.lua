@@ -30,7 +30,7 @@ local affixDefinitions = {
  VOLCANIC = { spellID = 40117, title = "Volcanic",
   description = "A warning erupts beneath a random roster member every 10 seconds. Players near the eruption take 10% maximum-health Fire damage.",
   exclusion = "Only original Keystone roster members are affected.", note = "Move out of the warning area." },
- BEGUILING = { spellID = 93980, title = "Beguiling",
+ BEGUILING = { spellID = 80215, title = "Beguiling",
   description = "Eligible nearby trash gains a Dustwind attack-speed buff while the roster is nearby.",
   exclusion = "Bosses and non-force creatures are excluded.", note = "Prioritize dangerous packs." },
  AWAKENED = { spellID = 10258, title = "Awakened",
