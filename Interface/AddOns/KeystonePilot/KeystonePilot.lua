@@ -51,7 +51,7 @@ local affixDefinitions = {
   description = "Credited trash kills grant the original roster a temporary haste buff.",
   exclusion = "Only original Keystone roster members receive the buff.", note = "Keep the pace between packs." },
  THUNDERING = { spellID = 7803, title = "Thundering",
-  description = "Every 20 seconds, roster members take Nature damage. Players stacked within 5 yards take increased damage.",
+  description = "Every 20 seconds, a 2.5-second warning precedes a Nature pulse. Roster members take 4% maximum-health damage, increased to 10% when within 5 yards of another player.",
   exclusion = "Only original Keystone roster members are affected.", note = "Spread out before the pulse." },
  EXPLOSIVE = { spellID = 4050, title = "Explosive",
   description = "An explosive orb appears near a random roster member. Move within 2.5 yards to disarm it before it detonates.",
