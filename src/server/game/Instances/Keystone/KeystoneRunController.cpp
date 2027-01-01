@@ -110,11 +110,14 @@ namespace
                         [](unsigned char value) { return char(std::toupper(value)); });
 
                     if (IsKnownKeystoneWeeklyAffix(token))
+                    {
                         AppendKeystoneAffix(result, used, token);
-                    else
-                        KeystoneDebugLog("affix",
-                            "Ignored unknown configured affix name='%s' setting=%s",
-                            token.c_str(), configKey);
+                        return; // One weekly affix per configured tier slot.
+                    }
+
+                    KeystoneDebugLog("affix",
+                        "Ignored unknown configured affix name='%s' setting=%s",
+                        token.c_str(), configKey);
                     token.clear();
                 }
             }
