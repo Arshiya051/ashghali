@@ -648,6 +648,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _runId = createdRunId;
     _keystoneLevel = keystoneLevel;
     _activeAffixList = GetKeystoneAffixList(keystoneLevel);
+    _volcanicTimer = HasAffix("INFERNAL") ? 15000 : 10000;
     _scalingMultiplier = KeystoneCalculateScalingMultiplier(
         _config.HealthDamageMultiplierPerLevel, _keystoneLevel);
     _keyOwnerGuid = keyOwnerGuid;
@@ -2124,7 +2125,7 @@ void KeystoneRunController::ClearWeeklyAffixes()
 {
     _burstingTimer = 0;
     _burstingStacks = 0;
-    _volcanicTimer = 10000;
+    _volcanicTimer = HasAffix("INFERNAL") ? 15000 : 10000;
     _quakingTimer = 20000;
     _grievousTimer = 1000;
     _inspiringTimer = 1000;
