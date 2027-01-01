@@ -3341,6 +3341,8 @@ PlayerBots.LFG.WaitSeconds = 30
 #
 # RAGING (+6) and SANGUINE (+11) are legacy Pars-WoW affixes and are
 # controlled by their existing level thresholds, not by these four slots.
+# At +20 and above, a run can therefore have six total affixes: four weekly
+# slots plus the legacy Raging and Sanguine affixes when their thresholds apply.
 #
 # Examples:
 #   +5 to +9   : Level5
