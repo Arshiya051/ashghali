@@ -30,6 +30,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <string>
 
 
 namespace
@@ -96,7 +97,7 @@ namespace
         for (size_t i = 0; i <= configured.size(); ++i)
         {
             char ch = i < configured.size() ? configured[i] : ',';
-            if (ch == '|' || ch == ',' || ch == ';' || ch == ' ' || ch == '\\t' || ch == '\\r' || ch == '\\n')
+            if (ch == '|' || ch == ',' || ch == ';' || ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n')
             {
                 if (!token.empty())
                 {
