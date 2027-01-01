@@ -3324,3 +3324,31 @@ PlayerBots.OnDemand.MaxBotsPerTeam = 20
 # roles (tank / healer / dps) are created, join the queue and the core builds the group. The clock restarts with every new real player.
 PlayerBots.LFG.Enable = 1
 PlayerBots.LFG.WaitSeconds = 30
+
+###################################################################################################
+# PARS-WOW KEYSTONE WEEKLY AFFIX ROTATION
+#
+# Four cumulative weekly affix slots unlock at Keystone +5, +10, +15 and +20.
+# Each value accepts one affix name or a comma/pipe-separated list. Names are
+# case-insensitive. Unknown names are ignored. Duplicate affixes are included once.
+#
+# Supported names:
+# BOLSTERING, TYRANNICAL, BURSTING, FORTIFIED, VOLCANIC, BEGUILING,
+# AWAKENED, STORMING, PRIDEFUL, INFERNAL, ENCRYPTED, SHROUDED,
+# THUNDERING, EXPLOSIVE, GRIEVOUS, QUAKING, INSPIRING, NECROTIC,
+# TEEMING, SKITTISH
+#
+# RAGING (+6) and SANGUINE (+11) are legacy Pars-WoW affixes and are
+# controlled by their existing level thresholds, not by these four slots.
+#
+# Examples:
+#   +5 to +9   : Level5
+#   +10 to +14 : Level5 + Level10
+#   +15 to +19 : Level5 + Level10 + Level15
+#   +20+       : all four configured slots
+###################################################################################################
+
+Keystone.Affix.Level5 = "FORTIFIED"
+Keystone.Affix.Level10 = "BURSTING"
+Keystone.Affix.Level15 = "VOLCANIC"
+Keystone.Affix.Level20 = "PRIDEFUL"
