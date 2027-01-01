@@ -17,6 +17,7 @@
 
 #include <map>
 #include <set>
+#include <string>
 #include <vector>
 
 class Creature;
@@ -101,6 +102,7 @@ private:
     uint64 _runId;
     uint32 _checkpointTimer;
     uint8 _keystoneLevel;
+    std::string _activeAffixList;
     float _scalingMultiplier;
     uint32 _keyOwnerGuid;
     uint32 _keyItemGuid;
