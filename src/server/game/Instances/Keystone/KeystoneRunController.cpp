@@ -473,7 +473,7 @@ bool KeystoneRunController::HasAffix(char const* name) const
     if (!name || !*name)
         return false;
 
-    std::string const affixes = GetKeystoneAffixList(_keystoneLevel);
+    std::string const& affixes = _activeAffixList;
     std::string const token = std::string("|") + name + "|";
     std::string const padded = std::string("|") + affixes + "|";
     return padded.find(token) != std::string::npos;
@@ -644,6 +644,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
     _roster = roster;
     _runId = createdRunId;
     _keystoneLevel = keystoneLevel;
+    _activeAffixList = GetKeystoneAffixList(keystoneLevel);
     _scalingMultiplier = KeystoneCalculateScalingMultiplier(
         _config.HealthDamageMultiplierPerLevel, _keystoneLevel);
     _keyOwnerGuid = keyOwnerGuid;
@@ -729,7 +730,7 @@ bool KeystoneRunController::Start(uint16 mapId, uint32 instanceId, uint8 difficu
             _instance->instance->GetMapName(), _keystoneLevel, _config.TimeLimitSeconds);
         _instance->DoSendKeystoneMessage("[Keystone] AFFIX_TIER %u", KeystoneGetAffixTier(_keystoneLevel));
         _instance->DoSendKeystoneMessage("[Keystone] AFFIXES %s",
-            GetKeystoneAffixList(_keystoneLevel).c_str());
+            _activeAffixList.c_str());
         SendProgress();
     }
     KeystoneDebugLog("controller", "Start succeeded runId=%llu map=%u instance=%u level=%u", (unsigned long long)_runId, mapId, instanceId, keystoneLevel);
