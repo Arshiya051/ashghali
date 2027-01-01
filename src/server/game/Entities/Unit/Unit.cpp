@@ -640,8 +640,10 @@ uint32 Unit::DealDamage(Unit* victim, uint32 damage, CleanDamage const* cleanDam
     if (victimRun)
         if (Creature* victimCreature = victim->ToCreature())
             if (!victimCreature->GetCharmerOrOwnerPlayerOrPlayerItself())
+            {
                 victimRun->TrackScaledCreature(victimCreature);
                 victimCreature->ApplyKeystoneScaling(victimRun->GetCreatureScalingMultiplier(victimCreature));
+            }
 
     if (victim->IsAIEnabled && !victim->GetAI())
     {
